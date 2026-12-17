@@ -677,11 +677,10 @@ helaman 12:20
 helaman 12:21
 2nephi 26:15
 # direct-quote tests made default 2026-12-11 (atu-method eece688): held until its gated release
-# SEAM_NOUN_APPOS_DOUBT_JOIN holds (atu-method gates sec. 113, e546653): 3 Ne 23:1 postponed clause (w120 S-a); Alma 29:9, 3 Ne 27:13 lenses split (w244); Alma 58:10 w285 purpose; Alma 30:40 coordinated pair (FW-WT-PAIR); Moroni 2:2, Alma 56:43 carried m104 fronted-object faults (FRONTED_OBJ_CUT_FROM_VERB) - held until the follow-up classes ship
-3nephi 23:1
+# SEAM_NOUN_APPOS_DOUBT_JOIN holds (atu-method gates sec. 113, e546653): 3 Ne 23:1 postponed clause (w120 S-a); Alma 29:9, 3 Ne 27:13 lenses split (w244); Alma 58:10 w285 purpose; Alma 30:40 coordinated pair (FW-WT-PAIR); Moroni 2:2, Alma 56:43 carried m104 fronted-object faults (FRONTED_OBJ_CUT_FROM_VERB) - held until the follow-up classes ship; the follow-up ((i) w120, a32's exception, (iii) the be test; atu-method f529fff) takes 3 Ne 23:1, Alma 58:10 and Alma 30:40 off
 alma 29:9
 3nephi 27:13
-alma 58:10
-alma 30:40
 moroni 2:2
 alma 56:43
+# SEAM_NOUN_APPOS_DOUBT_JOIN follow-up hold (atu-method gates sec. 114, e79f219): Ether 7:25 (iii) break before that-they-should-go rejected by the atomicity lens (w285 purpose joins, below the bound); pre-existing go/whithersoever cut (FW-COMPLETE) open
+ether 7:25

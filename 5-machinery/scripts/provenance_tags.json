@@ -1,5 +1,5 @@
 {
- "about": "step provenance's tag table (4-process/design-step-provenance-v5.1-2026-12-14.md C8): each seam-bar tag and its public ID; hand rows are written by hand",
+ "about": "step provenance's tag table (4-process/design-step-provenance-v5.1-2026-12-14.md C8): each seam-bar tag and its public ID; hand rows are written by hand; untagged: the sha256 (12 hex) of each known untagged bar reason",
  "rows": {
   "FW-ADDRESS": {
    "hand": false,
@@ -426,6 +426,11 @@
    "in_source": true,
    "seen": false
   },
+  "w285": {
+   "hand": false,
+   "id": "w285",
+   "in_source": true
+  },
   "w338 (a), FW-SEAM-SA": {
    "hand": false,
    "id": "w338 (a) FW-SEAM-SA",
@@ -474,5 +479,6 @@
    "in_source": true,
    "seen": false
   }
- }
+ },
+ "untagged": []
 }
