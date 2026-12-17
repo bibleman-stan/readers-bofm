@@ -9378,6 +9378,47 @@ FJ_RESUMPTIVE_OBJ_LOG = set()   # (verse, band, frame kind, "topic … / pronoun
 # before the walk, its predicate's own subordinator 'for' following the break)
 FJ_WALK_SPAN = True   # shipped d0ef3b5; flag retired (release train sec. 4, no reach: v5 diff 0) - its calibration toggles this global
 FJ_WALK_SPAN_LOG = set()   # (verse, band, frame kind, "frame … / …" at the site, dependent, relation, span, own words, verdict)
+# SEAM_FJ_NONVERBAL_PRED (default off; atu-method ledger FRONTED_FRAME_JOIN_AT_15_NOT_TAKEN, 5d65476, and its ruling on the
+# switch's scope). frame_join_site's walk over what stands between a fronted frame and its predicate reads every dependent
+# of the predicate head there as a piece of the clause or an interrupting piece. Where the predicate is non-verbal - a
+# nominal, adjectival or prepositional predicate with a copula ("the Spirit of the Lord was upon him", Mosiah 18:13) - the
+# parse makes the predicate's head the noun or adjective, so the predicate's own preposition, determiner, adjective or
+# possessive hang on it as dependents and stand between the copula and the head: the walk read "upon" (case of "him") as
+# an interrupting piece and stopped, and the w106 (f) temporal frame's join (FW-KEEP-JD, at 15 joined words or fewer per
+# a93 / a98) was never weighed. Under the switch the predicate head's own function words that stand after its copula -
+# case, det, amod, nmod:poss (relations, no word list) - are the predicate's own words, not an interrupting piece, when
+# each stands wholly between the copula and the head and carries no clause of its own (the walk's own clausal test). A
+# clausal dependent of the predicate (acl, acl:relcl, advcl, ccomp) or a parenthetical still stops the walk, and so does
+# FW-KEEP-JD's interposed clause (2 Ne 9:16). Tree only: no punctuation test, no verse or word list.
+# atu-method gates sec. 121 (dd17446) bounds what the switch may do:
+# (1) the 15-word limit binds every join the switch makes, tested on the laid-out joined line with SEAM_W319_LEN's measure
+#     (_w17x_words, the 'And it came to pass' marker stripped; one figure, one measure): past it the switch does nothing
+#     and the input break stands. W319's own bars (w254, class 2) decide only whether W319 adds a break; they license no
+#     join. Read twice: frame_input_join does not join an input break the switch alone reaches when the joined line passes
+#     the figure; and simulate() lays such a verse out again with a switch-only seam suppressed wherever the laid-out line
+#     holding it passes the figure (_fjnv_simulate), until none does.
+# (2) the switch changes only the walk past the copular predicate's own function words; it fuses no other intervener. A
+#     site it alone admits is the frame / clause seam itself - the first word after the frame's whole subtree (its
+#     conjoined parts included), with no other clausal frame of the predicate after it (stacked frames, Mosiah 23:25) -
+#     and the frame it alone reaches joins nothing inside itself (_fj_frames registers it with no inside: Alma 39:6's
+#     conjoined parts, Moroni 7:19)
+FJ_NONVERBAL_PRED = os.environ.get("SEAM_FJ_NONVERBAL_PRED", "0") == "1"
+FJ_NONVERBAL_PRED_LOG = set()   # (verse, band, frame kind, "frame … / predicate", the dependent let through, its relation)
+FJ_NONVERBAL_PRED_PAST = set()  # (verse, band, where, words, the line): a switch-only seam left broken past the figure
+FJ_NONVERBAL_PRED_KNOCK = set()  # (verse, band, "+added/-dropped", the switch's lines): the knock-on guard sent it off
+_FJ_NONVERBAL_OWN = ("case", "det", "amod")   # the base relations; nmod:poss is read whole (nmod is not one of them)
+_FJ_NV_KO = set()   # calibration knock-outs only: "rel" drops the relation test, "scope" sec. 121 (2), "len" sec. 121 (1)
+# the switch's control state - a namespace, not a set / list / dict, so _orp_snapshot / _orp_restore never rewind it:
+# busy (a _fjnv_simulate layout is under way), suppress (ids of the site tokens laid out with their seam suppressed),
+# sites (this layout's switch-only site tokens, held so their ids stay theirs), last (frame_join_site's last call: its
+# site came through the switch alone), fig (a calibration plant of the figure; None reads SEAM_W319_LEN)
+import types as _fjnv_types
+_FJNV = _fjnv_types.SimpleNamespace(busy=False, suppress=frozenset(), sites=[], last=False, fig=None, plant_off=False)
+
+
+def _fjnv_fig():
+    """sec. 121 (1)'s figure: SEAM_W319_LEN's (a98's 15), the one figure the length grade reads"""
+    return _FJNV.fig if _FJNV.fig is not None else (W319_LEN or W329_WORDS)
 
 
 def _fj_dep_extent(x, by, kids, span):
@@ -9404,6 +9445,57 @@ def _fj_resumptive(F, x, c, by, kids):
         return False
     subj = [k for k in kids.get(c, []) if rel(k) in ("nsubj", "expl")]
     return not subj or max(_sub_ids(x, kids)) < min(min(_sub_ids(k, kids)) for k in subj)
+
+
+def _fj_nonverbal_own(x, xlo, xhi, c, by, kids, clausal):
+    """SEAM_FJ_NONVERBAL_PRED: x, a dependent of predicate c read at extent (xlo, xhi) between the fronted frame and c, is
+    the non-verbal predicate's own function word - c has a copula (cop) standing before x; x is a case, det, amod or
+    nmod:poss of c; its extent lies wholly after the copula and before c; and it carries no clause (clausal: the walk's own
+    test)."""
+    full = by[x].deprel or ""
+    if "rel" not in _FJ_NV_KO and not (full.split(":")[0] in _FJ_NONVERBAL_OWN or full == "nmod:poss"):
+        return False
+    cops = [k for k in kids.get(c, []) if (by[k].deprel or "").split(":")[0] == "cop"]
+    if not cops or not max(cops) < xlo or not xhi < c:
+        return False
+    return not clausal(x, xlo, xhi)
+
+
+def _fj_nv_scope(F, c, i, by, kids, span):
+    """SEAM_FJ_NONVERBAL_PRED, sec. 121 (2): a site the switch alone admits is the frame / clause seam itself - i is the
+    first word after frame F's whole subtree (its conjoined parts included), and no other clausal frame of predicate c
+    (an advcl or dislocated dependent, or a reached obl / advmod frame holding a verb) stands at or after i before c."""
+    r_ = lambda k: (by[k].deprel or "").split(":")[0]
+    sub = [k for k in _sub_ids(F, kids) if k in by and by[k].upos != "PUNCT"]
+    i0 = min((k for k in by if sub and k > max(sub) and by[k].upos != "PUNCT"), default=None)
+    if i != i0:
+        return False
+    for x in kids.get(c, []):
+        if x == F or x >= c:
+            continue
+        own = [k for k in _sub_ids(x, kids) if k in by and by[k].upos != "PUNCT"]
+        if not own or min(own) < i:
+            continue
+        if r_(x) in ("advcl", "dislocated") or (r_(x) in ("obl", "advmod") and frame_kind(x, by, kids, span)[1]
+                                                 and any(by[k].upos in ("VERB", "AUX") for k in own)):
+            return False
+    return True
+
+
+def _fjnv_maybe(sents):
+    """SEAM_FJ_NONVERBAL_PRED: can the switch act in this verse at all - a copular predicate with one of its own function
+    words standing between its copula and its head (the shape _fj_nonverbal_own reads)? A cheap test before the length
+    loop's layouts."""
+    for s in sents:
+        by, kids, _span = sp._tree(s)
+        for k in by:
+            if (by[k].deprel or "").split(":")[0] != "cop" or not by[k].head or int(by[k].head) not in by:
+                continue
+            h = int(by[k].head)
+            if any(k < x < h and ((by[x].deprel or "").split(":")[0] in _FJ_NONVERBAL_OWN or by[x].deprel == "nmod:poss")
+                   for x in kids.get(h, [])):
+                return True
+    return False
 
 
 def _fj_foreign_pieces(F, c, i, by, kids, span):
@@ -9735,11 +9827,16 @@ def _fj_frames(v):
                 hit = frame_join_site(k, by, kids, span)
                 if not hit:
                     continue
+                nv_ = _FJNV.last is not None
                 F = hit[0]
                 ft = [j for j in _fj_words(F, by, kids, span) if id(by[j]) in v.off]
                 if not ft:
                     continue
                 key = (id(s), F)
+                if key not in frames and nv_:
+                    # SEAM_FJ_NONVERBAL_PRED (sec. 121 (2)): a frame the switch alone reaches joins nothing inside itself -
+                    # registered with no inside (first offset = last), so only its frame / clause seam is its site
+                    frames[key] = (v.off[id(by[ft[-1]])], v.off[id(by[ft[-1]])], set())
                 if key not in frames:
                     first_ = ft[0]
                     # [m187 TC1: FW-W176]
@@ -9935,6 +10032,7 @@ def frame_join_site(i, by, kids, span):
     and the seams around it are weighed as any other."""
     r_ = lambda k: (by[k].deprel or "").split(":")[0]
     f_ = lambda k: (by[k].form or "").lower()
+    _FJNV.last = None                      # SEAM_FJ_NONVERBAL_PRED: set at the return below
     before = [k for k in sorted(by) if k < i and by[k].upos != "PUNCT"]
     if not before or not any(k >= i and by[k].upos != "PUNCT" for k in by):
         return None
@@ -10007,7 +10105,7 @@ def frame_join_site(i, by, kids, span):
             # that stopped it). log: record the resumptive pronouns it lets through (the reading the engine uses)
             clausal = lambda k, a_, b_: any(r_(j) in ("advcl", "acl", "ccomp", "csubj", "parataxis") or r_(j) == "mark"
                                             for j in range(a_, b_ + 1) if j in by and j != k) or by[k].upos in ("VERB", "AUX")
-            ok, stop = True, None
+            ok, stop, nv = True, None, False
             for x in kids[c]:
                 if x == F:
                     continue
@@ -10037,16 +10135,24 @@ def frame_join_site(i, by, kids, span):
                             FJ_RESUMPTIVE_OBJ_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", kind,
                                                        f"{by[F].form} … / {by[x].form}", by[x].deprel or "", by[c].form or ""))
                         continue
+                    if FJ_NONVERBAL_PRED and _fj_nonverbal_own(x, xlo, xhi, c, by, kids, clausal):
+                        # SEAM_FJ_NONVERBAL_PRED: a non-verbal predicate's own function word after its copula is the
+                        # predicate's own word, not an interrupting piece (Mosiah 18:13 'was upon him')
+                        if log:
+                            FJ_NONVERBAL_PRED_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", kind,
+                                                       f"{by[F].form} … / {by[c].form}", by[x].form or "", by[x].deprel or ""))
+                        nv = True
+                        continue
                     ok = False             # an interrupting piece (2 Ne 9:16)
                 if not ok:
                     stop = x if stop is None else stop
                     break
-            return ok, stop
-        ok, stop_ = walk(lambda x: _fj_dep_extent(x, by, kids, span), True)
+            return ok, stop, nv
+        ok, stop_, nv_ = walk(lambda x: _fj_dep_extent(x, by, kids, span), True)
         if FJ_WALK_SPAN:
             # SEAM_FJ_WALK_SPAN: each dependent read on its own words; where the span reading's verdict differs, log the
             # dependent that decides it (the walk's stop under one reading)
-            ok0_, stop0_ = walk(lambda x: span[x], False)
+            ok0_, stop0_, _nv0 = walk(lambda x: span[x], False)
             if ok != ok0_:
                 x_ = stop0_ if ok else stop_
                 ow_ = _fj_dep_extent(x_, by, kids, span)
@@ -10058,6 +10164,13 @@ def frame_join_site(i, by, kids, span):
                                       "walk stops on own words (the span reading passed)"))
         if not ok:
             continue
+        if nv_:
+            # SEAM_FJ_NONVERBAL_PRED: a site the switch alone admits - only the frame / clause seam (sec. 121 (2)), and not
+            # one _fjnv_simulate laid out with its seam suppressed (sec. 121 (1))
+            if "scope" not in _FJ_NV_KO and not _fj_nv_scope(F, c, i, by, kids, span):
+                continue
+            if id(by[i]) in _FJNV.suppress:
+                continue
         # the tokens between the frame and the break all belong to the clause (none to another structure)
         if any(k in by and by[k].upos != "PUNCT" and not (c in _ancestors(k, by) or k == c) for k in range(hi + 1, i)):
             # SEAM_FJ_NONCLAUSAL_PIECE: unless the frame is a w101 frame and every piece between is non-clausal (3 Ne 3:8)
@@ -10080,7 +10193,7 @@ def frame_join_site(i, by, kids, span):
         # atu-method W319 lenses, 2026-12-14: withdrawing the join here left the seam to the S-a layout, which broke inside
         # the frame or inside a content clause instead)
         # [m187 TC1: FW-KEEP-JD, FW-W98-JOIN]
-        cand = (F, (f"w98 (2) {kind}" if aictp and not reached else kind), aictp, last_, span_last)
+        cand = (F, (f"w98 (2) {kind}" if aictp and not reached else kind), aictp, last_, span_last, nv_)
         if best is None or cand[3] > best[3]:
             best = cand
     if best and FJ_SPAN_EXTENT and best[4] is not None and best[4] >= i:
@@ -10095,6 +10208,13 @@ def frame_join_site(i, by, kids, span):
         F = best[0]
         W181_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", _fj_exceptive(F, by, kids),
                       " ".join(by[k].form or "" for k in range(span[F][0], span[F][1] + 1) if k in by)[:60]))
+    # SEAM_FJ_NONVERBAL_PRED: whether this site came through the switch alone (read by _fj_frames, frame_input_join and
+    # _fjnv_simulate)
+    if best and best[5]:
+        f0_ = min(k for k in _sub_ids(best[0], kids) if k in by and by[k].upos != "PUNCT")
+        _FJNV.last = (by[i], by[f0_])          # the seam's first word, the frame's first word
+        if not any(t is by[i] for t, _f in _FJNV.sites):
+            _FJNV.sites.append(_FJNV.last)
     return best[:3] if best else None
 
 
@@ -10320,18 +10440,31 @@ def frame_input_join(lines, sents):
     frames, sites = _fj_frames(v)          # v2 (2): the whole frame joins - an input break inside it joins too
     ds_keys = _ds_frame_keys(v, lines, sents, frames) if DIRECT_SPEECH else set()   # SEAM_DIRECT_SPEECH arm (a)
     out, acc = [lines[0]], len(al(lines[0]))
+    ostarts = [0]                          # each out line's first offset (SEAM_FJ_NONVERBAL_PRED's measure)
     for ln in lines[1:]:
-        hit, key_ = None, None
+        hit, key_, nv_ = None, None, None
         for s in sents:
             tok = next((x for x in s if id(x) in v.off and v.off[id(x)] == acc and x.upos != "PUNCT"), None)
             if tok is not None:
                 by, kids, span = sp._tree(s)
                 if any(id(x) in v.off and v.off[id(x)] < acc for x in s):
                     hit = frame_join_site(int(tok.id), by, kids, span)
+                    nv_ = _FJNV.last if hit else None
                     key_ = (id(s), hit[0]) if hit else None
                     if hit and key_ in _FJ_LIFTED:
                         hit = None         # SEAM_FJ_FREEZE_ON_BOUND: the lifted frame's join failed on the laid-out line
                 break
+        if nv_ is not None and hit and not _FJNV.busy and "len" not in _FJ_NV_KO:
+            # SEAM_FJ_NONVERBAL_PRED (sec. 121 (1)), read here only outside a layout (a direct _input_passes call: the only
+            # line there is the joined input line; inside simulate() _fjnv_simulate reads the laid-out line): the joined
+            # line, from the frame's first word, past the figure - the switch does nothing, the input break stands
+            of_ = v.off.get(id(nv_[1]), ostarts[-1])
+            kf_ = max(j for j, st in enumerate(ostarts) if st <= of_)
+            j_ = " ".join(out[kf_:] + [ln])
+            if _w17x_words(j_) > _fjnv_fig():
+                FJ_NONVERBAL_PRED_PAST.add((CURRENT_VERSE or "", CURRENT_BAND or "", "input", str(_w17x_words(j_)),
+                                            out[-1][-40:] + " / " + ln[:40]))
+                hit = key_ = None
         inside = not hit and _fj_inside(v, acc, _fj_frozen(frames))   # SEAM_FJ_FREEZE_ON_BOUND: a lifted frame's break stays
         if ds_keys:
             # SEAM_DIRECT_SPEECH (a): a frame holding its own direct quotation is not joined, inside or to its clause
@@ -10339,6 +10472,7 @@ def frame_input_join(lines, sents):
                 hit = None
             if inside and all(k in ds_keys for k in _fj_frozen(frames) if frames[k][0] < acc <= frames[k][1]):
                 inside = False
+        start_ = acc
         acc += len(al(ln))
         if hit:
             FRAME_JOIN_INPUT.add((CURRENT_VERSE, hit[1], out[-1][-40:] + " / " + ln[:40]))
@@ -10348,6 +10482,7 @@ def frame_input_join(lines, sents):
             out[-1] = out[-1] + " " + ln
         else:
             out.append(ln)
+            ostarts.append(start_)
     return out
 
 
@@ -17099,7 +17234,7 @@ def w319_apply(lines, sents, band):
     add = set()
     keep = [(g, set(g)) for g in (FRAME_WHETHER, FRAME_TRAIL, FRAME_EXCEPT, FRAME_AICTP_LOG, FJ_RESUMPTIVE_OBJ_LOG,
                                   FJ_WALK_SPAN_LOG, FJ_NONCLAUSAL_PIECE_LOG, FJ_SPAN_EXTENT_LOG, FJ_KIND_WERE_IT_NOT_LOG,
-                                  W176_LOG, W181_LOG, FRAME_JOIN_LOG)]
+                                  W176_LOG, W181_LOG, FRAME_JOIN_LOG, FJ_NONVERBAL_PRED_LOG)]
     rows319, rows329 = [], []
     try:
         found = _w319_frames(sents, v_)
@@ -18175,10 +18310,110 @@ def _orp_simulate(lines, sents, band):
     return out_res
 
 
+def _fjnv_guard(any_site, on_b, off_b, joined_os):
+    """SEAM_FJ_NONVERBAL_PRED's knock-on guard (sec. 121 (2); accepted, atu-method ledger 80a60b6), for one verse-band:
+    None leaves the switch's layout; (breaks added, breaks dropped) sends the verse to the switch-off layout. It reads
+    only a verse the switch gave a site (any_site), so it is no general post-pass; a joined seam of the switch's own is
+    the one allowed difference (the knock-out "nojoin" drops that allowance: the must-find then fails)."""
+    if not any_site:
+        return None                                   # the scope: no site of this switch, never touched
+    if off_b is None:
+        return None                                   # calibration knock-out "knock"
+    allowed = set() if "nojoin" in _FJ_NV_KO else set(joined_os)
+    if on_b == off_b - allowed:
+        return None
+    return on_b - off_b, (off_b - on_b) - allowed
+
+
+def _fjnv_simulate(lines, sents, band):
+    """SEAM_FJ_NONVERBAL_PRED, sec. 121 (1): the verse laid out with the switch; every seam it alone admitted that the
+    layout joined is read on the laid-out line holding it (_w17x_words, SEAM_W319_LEN's measure); past the figure that seam
+    is suppressed (frame_join_site gives it no site) and the verse laid out again from the same module state, until no
+    switch-only seam is joined past the figure - so past it the switch does nothing there. The kept layout is the last laid
+    (every log its own).
+    Sec. 121 (2), the scope: the switch's only effect on a verse is to remove the break at a seam of its own. A seam it
+    admitted that the layout left broken is suppressed too (the switch did nothing there, so its site must change nothing
+    else - Alma 14:23, Alma 5:38), and if the settled layout still differs from the switch-off layout by anything other
+    than the joined seams' breaks (a knock-on: a break added, or one removed elsewhere), the verse takes the switch-off
+    layout, logged. Returns simulate's result."""
+    snap0 = _orp_snapshot()
+    _FJNV.busy = True
+    sup, past, knock = set(), [], []
+    on0 = FJ_NONVERBAL_PRED
+
+    def lay_off():
+        _orp_restore(snap0)
+        globals()["FJ_NONVERBAL_PRED"] = False
+        try:
+            return simulate(lines, sents, band)
+        finally:
+            globals()["FJ_NONVERBAL_PRED"] = on0
+    try:
+        off_b = None
+        if "knock" not in _FJ_NV_KO:
+            off_b = set(_breaks([x.rstrip() for x in lay_off()[0]]))
+        for _round in range(12):
+            _orp_restore(snap0)
+            _FJNV.suppress = frozenset(sup)
+            _FJNV.sites = []
+            res = simulate(lines, sents, band)
+            out = [x.rstrip() for x in res[0]]
+            v_ = Verse(out, sents)
+            starts = [0] + _breaks(out)
+            new_, joined_os = [], set()
+            for t, f0 in list(_FJNV.sites):
+                o = v_.off.get(id(t))
+                if o is None:
+                    continue                       # not placed
+                if o in starts:
+                    if "knock" not in _FJ_NV_KO:
+                        new_.append(id(t))         # the seam is broken: the switch did nothing there
+                    continue
+                if "len" in _FJ_NV_KO:
+                    joined_os.add(o)
+                    continue
+                # the joined line: the frame and its clause - from the line holding the frame's first word through the
+                # line holding the seam (a frame the layout broke inside counts whole, Alma 39:6)
+                k = max(j for j, st in enumerate(starts) if st <= o)
+                of = v_.off.get(id(f0), starts[k])
+                kf = max(j for j, st in enumerate(starts) if st <= of)
+                joined = " ".join(out[kf:k + 1])
+                n = _w17x_words(joined)
+                if n > _fjnv_fig():
+                    new_.append(id(t))
+                    past.append((CURRENT_VERSE or "", band, "layout", str(n), joined[:80]))
+                else:
+                    joined_os.add(o)
+            if not new_:
+                break
+            sup.update(new_)
+        else:
+            raise AssertionError(f"SEAM_FJ_NONVERBAL_PRED: {CURRENT_VERSE} ({band}) - the length loop did not settle")
+        if off_b is not None and _FJNV.plant_off:
+            off_b = off_b | {-1}               # calibration plant only: the off layout differs for a reason not the switch's
+        # the guard (atu-method ledger 80a60b6): this verse's own switch sites only - any_site is every site the switch
+        # gave this verse, suppressed ones included; a verse with none is never touched (_fjnv_guard's first line)
+        any_site = bool(sup) or bool(_FJNV.sites)
+        kn_ = _fjnv_guard(any_site, set(starts[1:]), off_b, joined_os)
+        if kn_ is not None:
+            knock.append((CURRENT_VERSE or "", band, f"+{len(kn_[0])}/-{len(kn_[1])}", " / ".join(out)[:120]))
+            res = lay_off()
+    finally:
+        globals()["FJ_NONVERBAL_PRED"] = on0
+        _FJNV.busy = False
+        _FJNV.suppress = frozenset()
+        _FJNV.sites = []
+    FJ_NONVERBAL_PRED_KNOCK.update(knock)
+    FJ_NONVERBAL_PRED_PAST.update(past)
+    return res
+
+
 def simulate(lines, sents, band):
     """the layout (_simulate_body), and at the outermost call SEAM_W174_AMEN_JOIN's attach of a closing lone Amen"""
     if OUTER_RULED_PHRASE and _SIM_DEPTH[0] == 0 and not _ORP["busy"] and _orp_site(sents):
         return _orp_simulate(lines, sents, band)   # SEAM_OUTER_RULED_PHRASE: without and with the switch, decided
+    if FJ_NONVERBAL_PRED and _SIM_DEPTH[0] == 0 and not _FJNV.busy and _fjnv_maybe(sents):
+        return _fjnv_simulate(lines, sents, band)  # SEAM_FJ_NONVERBAL_PRED: past the figure, the seam suppressed
     # SEAM_FJ_FREEZE_ON_BOUND sits inside SEAM_OUTER_RULED_PHRASE: each layout that switch decides between is the lifted one,
     # and its snapshot / restore covers this switch's state and log
     if FJ_FREEZE_ON_BOUND and FRAME_JOIN and _SIM_DEPTH[0] == 0 and not _FJ_LIFT_IN[0]:
@@ -21241,6 +21476,9 @@ def calibrate_new(get):
     if FJ_FREEZE_ON_BOUND:
         # SEAM_FJ_FREEZE_ON_BOUND reads the shipped SEAM_W319 step (on, at its SEAM_W319_LEN): it runs after W319's own
         calibrate_fj_freeze_on_bound(get)
+    if FJ_NONVERBAL_PRED:
+        # after SEAM_W319 is restored: the switch's length must-not is SEAM_W319_LEN's grade of the frame it reaches
+        calibrate_fj_nonverbal_pred(get)
 
 
 def calibrate_w329(get):
@@ -26750,6 +26988,15 @@ def _calibrate_new(get):
                 ("3nephi", (14, 25), ("silent",), "and the floods came, and the winds blew, and beat upon that house;")):
             for band in bands_:
                 out_ = cc_lines(bk, cv, band)
+                if FJ_NONVERBAL_PRED and (bk, cv) == ("alma", (30, 9)):
+                    # SEAM_FJ_NONVERBAL_PRED flips this fixture's line, not its point: the conditional frame joins its
+                    # copular clause ("it was his privilege to serve him", 14 words joined; FW-KEEP-JD at a98's 15), so the
+                    # line is the clause conjunct whole; the must-not stays that the bar never stops the line before its
+                    # predicate - it opens on 'or rather, if he believed in God' and holds 'privilege'
+                    assert any(x.startswith(ln) and "privilege" in x for x in out_), \
+                        f"calibration: SEAM_CONJ_CLAUSE must-not (SEAM_FJ_NONVERBAL_PRED on) - {bk} {cv[0]}:{cv[1]} opens a " \
+                        f"line on '{ln}' holding its predicate ({band}: {out_})"
+                    continue
                 assert ln in out_, f"calibration: SEAM_CONJ_CLAUSE must-not - {bk} {cv[0]}:{cv[1]} keeps '{ln}' ({band}: {out_})"
     # SEAM_G2 / G3 / G4 / G6: each guard's known case and its known non-case
     if G2 or G3 or G4 or G6:
@@ -32264,6 +32511,243 @@ def calibrate_fj_resumptive_obj(get):
           "no site")
 
 
+def calibrate_fj_nonverbal_pred(get):
+    """m23 for SEAM_FJ_NONVERBAL_PRED (atu-method ledger FRONTED_FRAME_JOIN_AT_15_NOT_TAKEN, 5d65476; scope and length per
+    atu-method gates sec. 121, dd17446). Every layout check is the engine's - simulate() on the verse's input lines, both
+    bands - never the published lines (Mosiah 18:13 is pinned in published, Stan's 2026-12-10 pin); no frozen gold chapter.
+    Must-find: Mosiah 18:13 'And when he had said these words, / the Spirit of the Lord was upon him' - with the switch on
+    the seam before 'the Spirit' is a temporal frame site (frame 'said'), the walk logging the copular predicate's own case
+    marker 'upon'; off, no site (the test is live); laid out, the frame and its clause share one line (15 words by
+    SEAM_W319_LEN's measure, not past the figure) on, and the frame keeps its own line off.
+    Must-not: 2 Ne 9:16 'as the Lord liveth, / for the Lord God' (FW-KEEP-JD's interposed for-clause) - no site on or off,
+    the layout the same on and off.
+    Must-not (corpus, sec. 121 (3)): Alma 39:6 (a frame the layout breaks inside, 31 words from its first word: sec. 121 (1)
+    and (2)), Mosiah 23:25 (stacked while-frames: (2)) and Mosiah 29:27 (27 words joined, which W319's w254 bar would have
+    kept: (1)) lay out the same on and off.
+    Must-not (planted on 18:13's tree; the corpus has no copular predicate with a reached fronted frame and a clausal
+    dependent between its copula and its head - 141 copular predicates with such a frame, 4 with such a dependent, none
+    both): 'upon' relabelled acl:relcl, acl, advcl, ccomp and parataxis in turn - no site with the switch on; the tree
+    restored. Knock-out: the relation test dropped lets the planted acl:relcl through.
+    Must-not (planted figure 14, the switch's own figure): 18:13's joined line (15) then passes it - the layout is the
+    switch-off layout, both bands, and the seam is logged left broken.
+    Knock-outs: the length test dropped fails the Mosiah 29:27 must-not; with the figure planted at 40 (so length does not
+    bind) Mosiah 23:25 still lays out the same on and off, and the scope test dropped fails it.
+    Refuses on any failure."""
+    who = "SEAM_FJ_NONVERBAL_PRED"
+    on0, band0, verse0, fig0 = FJ_NONVERBAL_PRED, CURRENT_BAND, CURRENT_VERSE, _FJNV.fig
+    joined_ = "And when he had said these words, the Spirit of the Lord was upon him,"
+    keyf = lambda bk, cv: f"{bk} {cv[0]}:{cv[1]}"
+
+    def site(sents, end, start, on):
+        globals()["FJ_NONVERBAL_PRED"] = on
+        try:
+            return frame_join_site(*_calib_seam(sents, end, start, who))
+        finally:
+            globals()["FJ_NONVERBAL_PRED"] = on0
+
+    def lay(key, l_, s_, band, on):
+        globals()["FJ_NONVERBAL_PRED"] = on
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key
+        globals()["CURRENT_BAND"] = band
+        try:
+            return [x.strip() for x in simulate(list(l_), s_, band)[0]]
+        finally:
+            globals()["FJ_NONVERBAL_PRED"] = on0
+
+    def same_on_off(bk, cv):
+        """the bands where the verse's layout differs on and off"""
+        l_, s_ = get(bk, cv)
+        return [band for band in BANDS if lay(keyf(bk, cv), l_, s_, band, True) != lay(keyf(bk, cv), l_, s_, band, False)]
+    res_ = []
+    try:
+        assert W319 and W319_LEN == 15 and _fjnv_fig() == 15, \
+            f"calibration: {who} - the figure is SEAM_W319_LEN's 15 (a98), one figure for the switch and W319: turn it on"
+        # must-find: Mosiah 18:13
+        key = "mosiah 18:13"
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key
+        l_, s_ = get("mosiah", (18, 13))
+        FJ_NONVERBAL_PRED_LOG.clear()
+        on_ = site(s_, "these words", "the Spirit", True)
+        i_, by_, kids_, span_ = _calib_seam(s_, "these words", "the Spirit", who)
+        assert on_ and on_[1] == "temporal" and by_[on_[0]].form == "said", \
+            f"calibration: {who} must-find - {key} 'these words / the Spirit' is a temporal frame site on 'said' ({on_})"
+        assert any(r[0] == key and r[4] == "upon" and r[5] == "case" for r in FJ_NONVERBAL_PRED_LOG), \
+            f"calibration: {who} must-find - {key}: the walk logs the predicate's own 'upon' ({sorted(FJ_NONVERBAL_PRED_LOG)})"
+        assert site(s_, "these words", "the Spirit", False) is None, \
+            f"calibration: {who} - {key} is no frame site with the switch off (the test is live)"
+        assert _w17x_words(joined_) <= _fjnv_fig(), f"calibration: {who} - {key}'s joined line must not pass the figure"
+        for band in BANDS:
+            on_, off_ = lay(key, l_, s_, band, True), lay(key, l_, s_, band, False)
+            assert joined_ in on_, f"calibration: {who} must-find - {key} ({band}) joins the frame to its clause ({on_})"
+            assert "And when he had said these words," in off_, \
+                f"calibration: {who} - {key} ({band}) keeps the frame's own line with the switch off (the test is live) ({off_})"
+        res_.append(f"FIND {key} (site, log 'upon' case, joined line 15, both bands; off: no site, frame's own line)")
+        # must-not: 2 Ne 9:16
+        key = "2nephi 9:16"
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key
+        l9_, s9_ = get("2nephi", (9, 16))
+        for on in (False, True):
+            r_ = site(s9_, "Lord liveth", "for the Lord", on)
+            assert r_ is None, f"calibration: {who} must-not - {key} 'Lord liveth / for the Lord' (the interposed " \
+                               f"for-clause) is no frame site (switch {'on' if on else 'off'}: {r_})"
+        bad_ = same_on_off("2nephi", (9, 16))
+        assert not bad_, f"calibration: {who} must-not - {key} lays out the same on and off ({bad_})"
+        res_.append(f"NOT {key} (no site on or off; same layout both bands)")
+        # must-not, corpus (sec. 121 (3)): the same on and off, both bands
+        for bk, cv in (("alma", (39, 6)), ("mosiah", (23, 25)), ("mosiah", (29, 27))):
+            bad_ = same_on_off(bk, cv)
+            assert not bad_, f"calibration: {who} must-not - {keyf(bk, cv)} lays out the same on and off (differs: {bad_})"
+            res_.append(f"NOT {keyf(bk, cv)} (same on / off, both bands)")
+        # must-not, corpus (sec. 121 (2), knock-ons): a site the layout leaves broken changes nothing else - Alma 14:23
+        # (the parenthetical between the frame and its clause was fused inside), Alma 5:38 (a break added at the seam),
+        # 1 Ne 10:17 (a relative fused, a break added in silent); the knock-on check dropped fails 14:23
+        for bk, cv in (("alma", (14, 23)), ("alma", (5, 38)), ("1nephi", (10, 17))):
+            bad_ = same_on_off(bk, cv)
+            assert not bad_, f"calibration: {who} must-not (knock-on) - {keyf(bk, cv)} lays out the same on and off " \
+                             f"(differs: {bad_})"
+            res_.append(f"NOT {keyf(bk, cv)} (knock-on; same on / off, both bands)")
+        _FJ_NV_KO.add("knock")
+        try:
+            ko_ = same_on_off("alma", (14, 23))
+        finally:
+            _FJ_NV_KO.discard("knock")
+        assert ko_, f"calibration: {who} - knock-out (knock-on check dropped) must fail the Alma 14:23 must-not; it passed"
+        res_.append(f"KO-KNOCK fails Alma 14:23 ({ko_})")
+        # the guard and the must-find (ledger 80a60b6 (2)): 18:13 passed above with the guard on, and no knock-on row
+        # names it; the guard's allowance for the switch's own joined seam dropped ("nojoin"), the guard sends 18:13 to
+        # the off layout - so the allowance is what keeps the must-find, and the guard is live on it
+        FJ_NONVERBAL_PRED_KNOCK.clear()
+        for band in BANDS:
+            assert joined_ in lay("mosiah 18:13", l_, s_, band, True), f"calibration: {who} - 18:13 ({band}) joined, guard on"
+        assert not any(r[0] == "mosiah 18:13" for r in FJ_NONVERBAL_PRED_KNOCK), \
+            f"calibration: {who} - the guard sent the must-find 18:13 off ({sorted(FJ_NONVERBAL_PRED_KNOCK)})"
+        _FJ_NV_KO.add("nojoin")
+        try:
+            for band in BANDS:
+                on_ = lay("mosiah 18:13", l_, s_, band, True)
+                assert joined_ not in on_ and "And when he had said these words," in on_, \
+                    f"calibration: {who} - knock-out (guard allowance dropped) must send 18:13 ({band}) off; it did not ({on_})"
+            assert any(r[0] == "mosiah 18:13" for r in FJ_NONVERBAL_PRED_KNOCK), \
+                f"calibration: {who} - knock-out (guard allowance dropped): 18:13's knock-on row is logged"
+        finally:
+            _FJ_NV_KO.discard("nojoin")
+            FJ_NONVERBAL_PRED_KNOCK.clear()
+        res_.append("GUARD ON 18:13 joined, no knock-on row; KO-NOJOIN (the guard's joined-seam allowance dropped) sends it "
+                    "off, logged")
+        # the guard's scope (ledger 80a60b6 (3)): only a verse this switch gave a site. Planted: the switch-off layout made
+        # to differ for a reason not the switch's (_FJNV.plant_off). 2 Ne 9:16, which has no site of this switch, laid out
+        # through the switch's own layout path: untouched (its lines as without the plant, no knock-on row); 18:13 with
+        # the same plant: the guard fires (the plant is live). The pure guard too: no site -> None, whatever the layouts
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = "2nephi 9:16"
+        for band in BANDS:
+            globals()["CURRENT_BAND"] = band
+            globals()["FJ_NONVERBAL_PRED"] = True
+            try:
+                base_ = [x.strip() for x in _fjnv_simulate(list(l9_), s9_, band)[0]]
+                _FJNV.plant_off = True
+                try:
+                    pl_ = [x.strip() for x in _fjnv_simulate(list(l9_), s9_, band)[0]]
+                finally:
+                    _FJNV.plant_off = False
+            finally:
+                globals()["FJ_NONVERBAL_PRED"] = on0
+            assert pl_ == base_ and not FJ_NONVERBAL_PRED_KNOCK, \
+                f"calibration: {who} must-not (scope, planted) - 2 Ne 9:16 ({band}), no site of this switch, is not touched " \
+                f"by the guard ({pl_} / {base_}; {sorted(FJ_NONVERBAL_PRED_KNOCK)})"
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = "mosiah 18:13"
+        _FJNV.plant_off = True
+        try:
+            for band in BANDS:
+                on_ = lay("mosiah 18:13", l_, s_, band, True)
+                assert joined_ not in on_, f"calibration: {who} - the scope plant is live: on 18:13 ({band}), a verse with " \
+                                           f"a site, the guard fires ({on_})"
+            assert any(r[0] == "mosiah 18:13" for r in FJ_NONVERBAL_PRED_KNOCK), \
+                f"calibration: {who} - the scope plant on 18:13 logs its knock-on row"
+        finally:
+            _FJNV.plant_off = False
+            FJ_NONVERBAL_PRED_KNOCK.clear()
+        assert _fjnv_guard(False, {3}, {3, 7}, set()) is None and _fjnv_guard(True, {3}, {3, 7}, set()) is not None, \
+            f"calibration: {who} - the guard reads only a verse with a site of this switch"
+        res_.append("NOT planted scope: 2 Ne 9:16 (no site) untouched under a differing off layout, both bands; the same "
+                    "plant fires on 18:13; pure guard: no site -> untouched")
+        # must-not, planted on 18:13's tree: a clausal dependent between the copula and the head stops the walk
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = "mosiah 18:13"
+        c_ = next(k for k in by_ if by_[k].form == "upon" and (by_[k].deprel or "") == "case")
+        globals()["FJ_NONVERBAL_PRED"] = True
+        try:
+            assert frame_join_site(i_, by_, kids_, span_), f"calibration: {who} - planting needs the site first"
+            rel0_ = by_[c_].deprel
+            for rel_ in ("acl:relcl", "acl", "advcl", "ccomp", "parataxis"):
+                try:
+                    by_[c_].deprel = rel_
+                    r_ = frame_join_site(i_, by_, kids_, span_)
+                    assert r_ is None, f"calibration: {who} must-not (planted) - a {rel_} between the copula and the " \
+                                       f"head stops the walk ({r_})"
+                finally:
+                    by_[c_].deprel = rel0_
+            assert frame_join_site(i_, by_, kids_, span_), f"calibration: {who} - the planted tree was not restored"
+            _FJ_NV_KO.add("rel")
+            try:
+                by_[c_].deprel = "acl:relcl"
+                ko_ = frame_join_site(i_, by_, kids_, span_)
+            finally:
+                by_[c_].deprel = rel0_
+                _FJ_NV_KO.discard("rel")
+            assert ko_, f"calibration: {who} - knock-out (relation test dropped) must let the planted acl:relcl through; " \
+                        f"it did not - the planted must-not is dead"
+        finally:
+            globals()["FJ_NONVERBAL_PRED"] = on0
+            _FJ_NV_KO.clear()
+        res_.append("NOT planted 18:13 'upon' as acl:relcl / acl / advcl / ccomp / parataxis (no site); KO-REL passes it")
+        # must-not, planted figure 14: 18:13's joined line passes it - the switch does nothing
+        _FJNV.fig = 14
+        try:
+            FJ_NONVERBAL_PRED_PAST.clear()
+            bad_ = same_on_off("mosiah", (18, 13))
+            assert not bad_, f"calibration: {who} must-not (planted figure 14) - 18:13 lays out as with the switch off " \
+                             f"(differs: {bad_})"
+            assert any(r[0] == "mosiah 18:13" for r in FJ_NONVERBAL_PRED_PAST), \
+                f"calibration: {who} must-not (planted figure 14) - the seam is logged left broken past the figure"
+        finally:
+            _FJNV.fig = fig0
+            FJ_NONVERBAL_PRED_PAST.clear()
+        res_.append("NOT planted figure 14 on 18:13 (the switch-off layout, both bands; logged)")
+        # knock-out: the length test dropped - Mosiah 29:27's must-not must fail
+        _FJ_NV_KO.add("len")
+        try:
+            ko_ = same_on_off("mosiah", (29, 27))
+        finally:
+            _FJ_NV_KO.discard("len")
+        assert ko_, f"calibration: {who} - knock-out (length test dropped) must fail the Mosiah 29:27 must-not; it passed"
+        res_.append(f"KO-LEN fails Mosiah 29:27 ({ko_})")
+        # scope, with the figure planted at 40 (length does not bind): Mosiah 23:25 the same on and off; the scope test
+        # dropped fails it
+        _FJNV.fig = 40
+        try:
+            bad_ = same_on_off("mosiah", (23, 25))
+            assert not bad_, f"calibration: {who} must-not (planted figure 40) - Mosiah 23:25's stacked frames stay as " \
+                             f"off (differs: {bad_})"
+            _FJ_NV_KO.add("scope")
+            try:
+                ko_ = same_on_off("mosiah", (23, 25))
+            finally:
+                _FJ_NV_KO.discard("scope")
+            assert ko_, f"calibration: {who} - knock-out (scope test dropped, figure 40) must fail the Mosiah 23:25 " \
+                        f"must-not; it passed"
+        finally:
+            _FJNV.fig = fig0
+        res_.append(f"NOT planted figure 40 Mosiah 23:25 (same on / off); KO-SCOPE fails it ({ko_})")
+    finally:
+        globals()["FJ_NONVERBAL_PRED"] = on0
+        _FJNV.fig = fig0
+        _FJNV.plant_off = False
+        _FJ_NV_KO.clear()
+        FJ_NONVERBAL_PRED_KNOCK.clear()
+        globals()["CURRENT_BAND"], globals()["CURRENT_VERSE"] = band0, verse0
+        sp.VERSE_TAG = verse0
+        FJ_NONVERBAL_PRED_LOG.clear()
+        FJ_NONVERBAL_PRED_PAST.clear()
+    print(f"calibration: {who} - {len(res_)} checks pass: " + "; ".join(res_))
 
 
 def calibrate_sa_default_keep(get):
@@ -35246,6 +35730,7 @@ def main():
         return
     stats = {b: Counter() for b in BANDS}
     W130_LOOKAHEAD_LOG.clear()     # SEAM_W130_LOOKAHEAD: rows a calibration's layout left are not the run's
+    FJ_NONVERBAL_PRED_LOG.clear(); FJ_NONVERBAL_PRED_PAST.clear(); FJ_NONVERBAL_PRED_KNOCK.clear()  # the same
     W130_LA_EXEMPT.clear(); del _W130_LA_CUTS[:]
     changed = {b: [] for b in BANDS}
     # step provenance A7 (design v4 A7, v5 A4 (b)): the main loop's kept break set of every verse-band, in the record's
@@ -35519,6 +36004,13 @@ def main():
                                      "SEAM_W130_LOOKAHEAD: layouts SEAM_W130's veto kept for the look-ahead's own swap"),
                                     (FJ_FREEZE_ON_BOUND, FJ_FREEZE_LOG, "fj-freeze-on-bound.txt",
                                      "SEAM_FJ_FREEZE_ON_BOUND: frames whose join failed on the laid-out line (lifted | kept)"),
+                                    (FJ_NONVERBAL_PRED, FJ_NONVERBAL_PRED_PAST, "fj-nonverbal-pred-past.txt",
+                                     "SEAM_FJ_NONVERBAL_PRED: switch-only seams left broken past the figure (sec. 121 (1))"),
+                                    (FJ_NONVERBAL_PRED, FJ_NONVERBAL_PRED_KNOCK, "fj-nonverbal-pred-knock.txt",
+                                     "SEAM_FJ_NONVERBAL_PRED: knock-ons - verses the guard sent to the switch-off layout "
+                                     "(ledger 80a60b6)"),
+                                    (FJ_NONVERBAL_PRED, FJ_NONVERBAL_PRED_LOG, "fj-nonverbal-pred.txt",
+                                     "SEAM_FJ_NONVERBAL_PRED: a non-verbal predicate's own function words let through the frame join's walk"),
                                     (W321, W321_LOG, "w321.txt", "SEAM_W321: sites"),
                                     (W322, W322_LOG, "w322.txt", "SEAM_W322: sites"),
                                     (W338, W338_LOG, "w338.txt", "SEAM_W338: an existential's extension kept with its noun"),
