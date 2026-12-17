@@ -6103,6 +6103,207 @@ def _w130_cprep(j, by, kids):
     return False
 
 
+# SEAM_W130_LOOKAHEAD (default off; atu-method's ruling, 2026-12-16, 2-evidence/bofm-cleared-switches.json): w130's "below
+# the outer bound" (FW-KEEP-SCOPE: "below the outer bound no break is taken before it on length or seam typing alone") is a
+# property of the line the trailing phrase ends up on, not of the span being split. split_line cuts a long line top-down,
+# one seam at a time, and score() reads w130's test on the span (within_bound of [a, b)): in a span past the bound w130 does
+# not act, so a cut before the phrase can win on balance there although an equal-rank cut would leave the phrase on a line
+# within the bound, where w130 then keeps it joined (Mosiah 18:13 under SEAM_NOUN_APPOS_DOUBT_JOIN: "God, / as a testimony
+# that ye have entered ...", where "having ... serve him" is 19 words / 32 syllables). Under the switch, in a span past the
+# bound (within_bound: the measure w130 reads, the same 35 syllables split_line's OUTER_ATU test reads), the seam the
+# ranking chose gives way to an equal-rank seam - the ranking key equal up to and including rank, so the weights ranked
+# before rank stand - when w130's own test (score() returning its [w130] join, as _w130_join_pass reads it) bars the chosen
+# seam on the line the other seam leaves, and does not bar the other seam on the line the chosen one leaves (a mutual case
+# keeps the ranking's choice). Of several such seams the ranking key's best is taken. Read from the tree and the engine's
+# own bound: no verse key, no word list, no punctuation test. The look-ahead stays a tie-breaker inside rank (atu-method,
+# 2026-12-16: "equal through rank" kept). Its swap is exempt from SEAM_W130's displacement veto (_simulate_body), scoped
+# to the cuts it logged (atu-method, 2026-12-16: the swap is the forced split choosing between cuts past the bound,
+# FW-SIZE-OUTER, not w130 moving a break)
+W130_LOOKAHEAD = os.environ.get("SEAM_W130_LOOKAHEAD", "0") == "1"
+W130_LOOKAHEAD_LOG = set()   # (verse, band, the seam that gave way: its line's first words, the seam taken: the same)
+W130_LA_EXEMPT = set()       # (verse, band, the switch-on layout): a layout SEAM_W130's veto kept because of the exemption
+_W130_LA_CUTS = []           # (verse, band, offset): every cut the look-ahead swapped in (the veto's exemption reads it)
+_W130_LA_KO = set()          # calibration knock-outs only: "rank" drops the equal-rank condition, "veto" the exemption
+
+
+def _w130_bars(v, a, o, b, tys, s, i):
+    """w130's own test at seam o on the line [a, b): score() returns its [w130] join (read as _w130_join_pass reads it). A
+    trial: the step stamps, protection / literal hits and w130's join counter that score() adds are taken back"""
+    n_st_, n_ph_, n_lh_, h0_ = len(W17X_STAMPS), len(PROT_HITS), len(LIT_HITS), _W130_HITS[0]
+    try:
+        r_ = score(v, a, o, b, tys, s, i)
+    finally:
+        del W17X_STAMPS[n_st_:], PROT_HITS[n_ph_:], LIT_HITS[n_lh_:]
+        _W130_HITS[0] = h0_
+    return r_[0] is None and any(w.startswith("[w130]") for w in r_[2])
+
+
+def w130_lookahead(v, a, b, best, cands, names, order):
+    """SEAM_W130_LOOKAHEAD: the seam the chosen one (best, an entry (key, offset, score, why, sentence, index, types) of
+    split_line's span [a, b), past the bound) gives way to, or None. cands are the span's seams weighed to the end, names
+    the key's part names, order the ranking the span's choice was made by"""
+    if not (W130 and best is not None and "rank" in names):
+        return None
+    r_ = names.index("rank") + 1
+    k0, o0, _sc, _why, s0, i0, t0 = best
+    alts_ = []
+    for e in cands:
+        o2 = e[1]
+        if o2 == o0 or ("rank" not in _W130_LA_KO and e[0][:r_] != k0[:r_]):
+            continue
+        la_, lb_ = (o2, b) if o2 < o0 else (a, o2)       # the line the other seam leaves, holding the chosen one
+        if not _w130_bars(v, la_, o0, lb_, t0, s0, i0):
+            continue
+        la_, lb_ = (o0, b) if o0 < o2 else (a, o0)       # the line the chosen seam leaves, holding the other
+        if _w130_bars(v, la_, o2, lb_, e[6], e[4], e[5]):
+            continue
+        alts_.append(e)
+    return max(alts_, key=order) if alts_ else None
+
+
+def calibrate_w130_lookahead(get):
+    """m23 for SEAM_W130_LOOKAHEAD (atu-method's ruling, 2026-12-16: "below the bound" is a property of the line the phrase
+    ends up on). Mosiah 18:13 is pinned in published, so every check is the engine's (split_line on the line's span, and
+    the engine layout), never the published lines; it is not a frozen gold chapter.
+    Must-find (span, both bands): 'Helam, I baptize thee, ... to serve him' (23 words, 38 syllables) is past the bound;
+    'having' and 'as' are equal-rank seams; cut at 'having', 'as a testimony' sits on a line within the bound (19 words,
+    32 syllables) where w130 bars it. On, the span is cut at 'having' and no piece opens at 'as a testimony'; off, one does.
+    The noun-clause seam 'that ye have entered' is skipped in every span check, so 'having' is the only other seam whether
+    or not SEAM_NOUN_APPOS_DOUBT_JOIN bars it.
+    Must-find (layout, both bands, SEAM_NOUN_APPOS_DOUBT_JOIN on where the engine has it): no line opens at 'as a
+    testimony'; off, one does. In the silent band the cut at 'having' is a break the w130-off layout does not have, so the
+    layout stands only through the look-ahead's exemption from SEAM_W130's displacement veto (atu-method, 2026-12-16).
+    Mosiah 18:13 as recorded: engine joins per w148 (a); published held by Stan's 2026-12-10 pin, FW-HANDSET reading open.
+    Must-not (planted bound): the same span with the bound planted at 31 syllables, so the line 'having' leaves (32) is
+    still past it: the look-ahead does not act, the piece at 'as a testimony' stands as off.
+    Must-not (planted rank): 'having' scored one rank lower in-process: no longer equal-rank, the piece at 'as a testimony'
+    stands.
+    Knock-outs: the switch off fails the must-finds; the veto exemption off fails the silent layout must-find (and only
+    it); the equal-rank condition dropped fails the rank must-not.
+    Refuses on any failure."""
+    who = "SEAM_W130_LOOKAHEAD"
+    assert W130, f"calibration: {who} reads w130's own test - turn SEAM_W130 on"
+    on0, syl0, score0, band0, verse0 = W130_LOOKAHEAD, W102_SYL, globals()["score"], CURRENT_BAND, CURRENT_VERSE
+    has_naj_ = "NOUN_APPOS_DOUBT_JOIN" in globals()
+    naj0 = globals().get("NOUN_APPOS_DOUBT_JOIN")
+    ref_ = "mosiah 18:13"
+    lines_, sents_ = get("mosiah", (18, 13))
+    j_ = " ".join(lines_)
+    off_ = lambda s_: len(al(j_[:j_.index(s_)]))
+    a_, b_ = off_("Helam, I baptize"), off_("until you are dead")
+    o_hav, o_as, o_that = off_("having authority"), off_("as a testimony"), off_("that ye have entered")
+    words_ = lambda x, y: [t.form for t in Verse([j_], sents_).toks(x, y) if t.upos != "PUNCT"]
+
+    def span(band, on):
+        """the pieces' starts of split_line on the span, the noun-clause seam skipped"""
+        globals()["W130_LOOKAHEAD"] = on
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = ref_
+        globals()["CURRENT_BAND"] = band
+        return [pa for pa, _pb, _x in split_line(Verse([j_], sents_), a_, b_, band, 0, frozenset({o_that}))]
+
+    def lay(band, on):
+        globals()["W130_LOOKAHEAD"] = on
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = ref_
+        globals()["CURRENT_BAND"] = band
+        return [x.strip() for x in simulate(list(lines_), sents_, band)[0]]
+
+    opens_ = lambda out: any(al(x).startswith(al("as a testimony")) for x in out)
+
+    def must_finds():
+        bad_ = []
+        for band in BANDS:
+            p0_, p1_ = span(band, False), span(band, True)
+            if not (o_as in p0_ and o_as not in p1_ and o_hav in p1_):
+                bad_.append(f"span {band}: off must cut at 'as', on at 'having' and not 'as' (off {p0_}, on {p1_})")
+        if not has_naj_:
+            return bad_
+        globals()["NOUN_APPOS_DOUBT_JOIN"] = True
+        try:
+            for band in BANDS:
+                l0_, l1_ = lay(band, False), lay(band, True)
+                if not (opens_(l0_) and not opens_(l1_)):
+                    bad_.append(f"layout {band} (NOUN_APPOS_DOUBT_JOIN on): off must open a line at 'as a testimony', on "
+                                f"must not (off {l0_}, on {l1_})")
+        finally:
+            globals()["NOUN_APPOS_DOUBT_JOIN"] = naj0
+        return bad_
+
+    def must_not_rank():
+        def score_(v, a, o, b, tys, s, i):
+            r_ = score0(v, a, o, b, tys, s, i)
+            return (r_[0], r_[1] - 1, r_[2] + ["[calibration plant] one rank lower"]) \
+                if (o == o_hav and r_[0] is not None and CURRENT_VERSE == ref_) else r_
+        globals()["score"] = score_
+        try:
+            return [f"rank {band}: a lower-rank 'having' must not take the cut ({p_})"
+                    for band in BANDS for p_ in [span(band, True)] if o_as not in p_]
+        finally:
+            globals()["score"] = score0
+    try:
+        res_ = []
+        assert not within_bound(words_(a_, b_)) and within_bound(words_(o_hav, b_)), \
+            f"calibration: {who} - the span must be past the bound and the 'having' line within it - re-derive"
+        bad_ = must_finds()
+        assert not bad_, f"calibration: {who} must-find - " + "; ".join(bad_)
+        res_.append(f"FIND {ref_} span (both bands)" + (", layout (both bands, NOUN_APPOS_DOUBT_JOIN on)" if has_naj_ else ""))
+        if not has_naj_:
+            print(f"calibration note: {who} - the layout must-find needs SEAM_NOUN_APPOS_DOUBT_JOIN, not in this engine "
+                  f"(without it the noun-clause seam is cut first and the 'as' line is within the bound): span checks only")
+        print(f"calibration note: {who} - {ref_}: engine joins per w148 (a); published held by Stan's 2026-12-10 pin, "
+              f"FW-HANDSET reading open")
+        # must-not, planted bound: the line the alternative leaves is still past it
+        globals()["W102_SYL"] = 31
+        try:
+            assert not within_bound(words_(o_hav, b_)), f"calibration: {who} - the planted bound must put the 'having' line past it"
+            bad_ = [f"bound {band}: past the planted bound the look-ahead must not act ({p_})"
+                    for band in BANDS for p_ in [span(band, True)] if not (o_as in p_ and p_ == span(band, False))]
+        finally:
+            globals()["W102_SYL"] = syl0
+        assert not bad_, f"calibration: {who} must-not - " + "; ".join(bad_)
+        res_.append("NOT planted bound (31 syllables: the 'having' line past it)")
+        bad_ = must_not_rank()
+        assert not bad_, f"calibration: {who} must-not - " + "; ".join(bad_)
+        res_.append("NOT planted rank ('having' one rank lower)")
+        # knock-out 1: the switch off - the must-finds must fail
+        span_on_ = span
+        span = lambda band, on: span_on_(band, False)
+        lay_on_ = lay
+        lay = lambda band, on: lay_on_(band, False)
+        try:
+            ko_ = must_finds()
+        finally:
+            span, lay = span_on_, lay_on_
+        assert ko_, f"calibration: {who} - knock-out (switch off) must fail the must-finds; it passed - the checks are dead"
+        res_.append(f"KO-OFF {len(ko_)} refusals")
+        # knock-out 3: the look-ahead's exemption from SEAM_W130's displacement veto off - the silent layout must-find,
+        # and only it, must fail
+        if has_naj_:
+            _W130_LA_KO.add("veto")
+            try:
+                ko_ = must_finds()
+            finally:
+                _W130_LA_KO.discard("veto")
+            assert ko_ and all(x.startswith("layout silent") for x in ko_), \
+                f"calibration: {who} - knock-out (veto exemption off) must fail the silent layout must-find only ({ko_})"
+            res_.append(f"KO-VETO {len(ko_)} refusal (silent layout)")
+        # knock-out 2: the equal-rank condition dropped - the rank must-not must fail
+        _W130_LA_KO.add("rank")
+        try:
+            ko_ = must_not_rank()
+        finally:
+            _W130_LA_KO.discard("rank")
+        assert ko_, f"calibration: {who} - knock-out (rank condition dropped) must fail the rank must-not; it passed"
+        res_.append(f"KO-RANK {len(ko_)} refusals")
+        print(f"calibration: {who} - {len(res_)} checks pass: " + "; ".join(res_))
+    finally:
+        globals()["W130_LOOKAHEAD"], globals()["W102_SYL"], globals()["score"] = on0, syl0, score0
+        if has_naj_:
+            globals()["NOUN_APPOS_DOUBT_JOIN"] = naj0
+        _W130_LA_KO.clear()
+        W130_LOOKAHEAD_LOG.clear(); W130_LA_EXEMPT.clear(); del _W130_LA_CUTS[:]
+        globals()["CURRENT_BAND"], globals()["CURRENT_VERSE"] = band0, verse0
+
+
 # SEAM_W119 (default off): w119 - 'liken … unto / like unto' is an obligatory prepositional complement (graded list)
 W119 = True
 W121_JD = -3        # Croft-1995 Table 12 p.861: 91% (135 of 149) whole (atu-method 736d123); a calibration start
@@ -13316,6 +13517,8 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
             entries.append((key, o, sc, why, s, i, tys))
         elif best is None or key > best[0]:
             best = (key, o, sc, why, s, i, tys)
+        if W130_LOOKAHEAD and not REL_END:
+            entries.append((key, o, sc, why, s, i, tys))     # SEAM_W130_LOOKAHEAD reads the span's seams
     W135_PAST = False
     if REL_END and entries:
         # SEAM_REL_END (atu-method, the Ether 1:43 drift hold): a relative clause's end outranks a seam inside that
@@ -13332,6 +13535,17 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
     # seam REL_END demoted is marked so
     won_ = best[1] if best is not None else None
     dem_ = plain[1] if (REL_END and entries and best[1] != plain[1]) else None
+    if W130_LOOKAHEAD and best is not None and not within_bound(span_words):
+        # SEAM_W130_LOOKAHEAD: in a span past the bound, a seam w130 would bar on the line an equal-rank seam leaves gives
+        # way to that seam (the step record keeps "scored" for every seam; "won" names the seam taken)
+        alt_ = w130_lookahead(v, a, b, best, entries, S_[0][2],
+                              (lambda e: (e[0][0], -1 if inside(e) else 0) + e[0][1:]) if REL_END else (lambda e: e[0]))
+        if alt_ is not None:
+            W130_LOOKAHEAD_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "",
+                                    " ".join(x.form or "" for x in v.toks(best[1], b) if x.upos != "PUNCT")[:60],
+                                    " ".join(x.form or "" for x in v.toks(alt_[1], b) if x.upos != "PUNCT")[:60]))
+            _W130_LA_CUTS.append((CURRENT_VERSE, CURRENT_BAND, alt_[1]))
+            best, won_ = alt_, alt_[1]
     G_ += [(o_, depth, a, b, "scored:rel-end-demoted" if o_ == dem_ else "scored",
             {"key": list(k_), "names": list(n_), "won": won_}) for o_, k_, n_ in S_]
     if best is None:
@@ -16621,9 +16835,12 @@ def _simulate_body(lines, sents, band):
     # with w130's joins made on it (_w130_join_pass), nothing moved
     if W130 and not _W130_IN:
         _W130_IN = True
+        la_ = set()
         try:
             hits0 = _W130_HITS[0]
+            n_la_ = len(_W130_LA_CUTS)
             out1 = simulate(lines, sents, band)
+            la_ = {o_ for v_, b_, o_ in _W130_LA_CUTS[n_la_:] if v_ == CURRENT_VERSE and b_ == band}
             if _W130_HITS[0] == hits0:
                 return out1                  # no w130 join scored: the switch-off layout itself
             W130 = False
@@ -16634,6 +16851,14 @@ def _simulate_body(lines, sents, band):
         finally:
             _W130_IN = False
         if _bset(out1[0]) <= _bset(out0[0]):
+            return out1
+        # SEAM_W130_LOOKAHEAD (atu-method's ruling, 2026-12-16): the look-ahead's own swap is exempt from this veto. The
+        # veto keeps w130's joins from moving a break; the look-ahead's swap is the forced split choosing between cuts
+        # past the bound (FW-SIZE-OUTER), not w130 moving a break. Scoped to the cuts the look-ahead logged in this
+        # layout: every other break the switch-on layout adds must still be in the switch-off layout (Mosiah 18:13's
+        # silent band: the cut at 'having' is the look-ahead's, the w130-off layout does not have it)
+        if la_ and "veto" not in _W130_LA_KO and (_bset(out1[0]) - la_) <= _bset(out0[0]):
+            W130_LA_EXEMPT.add((CURRENT_VERSE or "", band, " / ".join(out1[0])))
             return out1
         W130_VETO.add((CURRENT_VERSE or "", band, " / ".join(out1[0])))
         return (_pass(out0[0], "w130-veto", lambda x: _w130_join_pass(x, lines, sents)),) + tuple(out0[1:])
@@ -23201,6 +23426,8 @@ def _calibrate_new(get):
         calibrate_w324(get)
     if W322:
         calibrate_w322(get)
+    if W130_LOOKAHEAD:
+        calibrate_w130_lookahead(get)
     if SPEECHFRAME_TREE:
         calibrate_speechframe_tree(get)
     if NAMED_IN_PP:
@@ -32699,6 +32926,8 @@ def main():
                     print("   ", ln[:150])
         return
     stats = {b: Counter() for b in BANDS}
+    W130_LOOKAHEAD_LOG.clear()     # SEAM_W130_LOOKAHEAD: rows a calibration's layout left are not the run's
+    W130_LA_EXEMPT.clear(); del _W130_LA_CUTS[:]
     changed = {b: [] for b in BANDS}
     # step provenance A7 (design v4 A7, v5 A4 (b)): the main loop's kept break set of every verse-band, in the record's
     # units (provenance._breaks over al()), and the count of the loop's verse-band iterations - written to
@@ -32952,6 +33181,10 @@ def main():
                                     (W320_FJ, W320_FJ_LOG, "w320-fj.txt", "SEAM_W320_FJ: no frame join-default inside an offset"),
                                     (NAMED_IN_PP, NAMED_IN_PP_LOG, "named-in-pp.txt",
                                      "SEAM_NAMED_IN_PP: names inside a prepositional or of-phrase read as w47's name cue"),
+                                    (W130_LOOKAHEAD, W130_LOOKAHEAD_LOG, "w130-lookahead.txt",
+                                     "SEAM_W130_LOOKAHEAD: a seam w130 bars on the line an equal-rank seam leaves gave way to it"),
+                                    (W130_LOOKAHEAD, W130_LA_EXEMPT, "w130-lookahead-veto-exempt.txt",
+                                     "SEAM_W130_LOOKAHEAD: layouts SEAM_W130's veto kept for the look-ahead's own swap"),
                                     (W321, W321_LOG, "w321.txt", "SEAM_W321: sites"),
                                     (W322, W322_LOG, "w322.txt", "SEAM_W322: sites"),
                                     (W338, W338_LOG, "w338.txt", "SEAM_W338: an existential's extension kept with its noun"),
