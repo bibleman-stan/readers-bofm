@@ -556,7 +556,8 @@ SEAM_VERDICTS = frozenset({
     "backtrack:outer-content-frame", "backtrack:aside-refused", "held:join-default", "held:a21-neg-ceiling",
     "released:r5-ceiling", "retry:threshold", "taken", "taken:aside-close", "dropped:split-drops", "weighed:w17x"})
 KEY_NAMES = frozenset({"rank", "score", "balance", "offset", "w102:score-first", "frame-join-yield", "w124-v4-short-join",
-                       "outer-lean", "outer-content-release"})
+                       "outer-lean", "outer-content-release",
+                       "rel-end"})      # SEAM_OUTER_RULED_PHRASE's pair key: REL_END's demotion as a key part
 _UNTAGGED = re.compile(r"untagged-bar:[0-9a-f]{12}")
 
 
