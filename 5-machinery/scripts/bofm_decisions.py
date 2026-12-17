@@ -1277,6 +1277,33 @@ def opener(line):
     return w[0] if w else ""
 
 
+def _seam(verse_text, a_end, b_start):
+    """What stands between two lines being joined, in the verse text: its own spacing, and "" at a no-space junction
+    (atu-method ledger LEVER2_INPUT_BREAKS_STALE, 2026-12-17: an always-" " join turned 2 Ne 33:11 "judge ye--for
+    Christ" into "judge ye-- for Christ"). Every join in this module goes through it, so a joined line is a cut of
+    the text (5-machinery/scripts/line_cut_check.py). Where the two lines cannot be placed side by side in the text
+    (something other than whitespace between them), the old single space stands: a join never adds or drops a word."""
+    if verse_text is None or not (0 <= a_end <= b_start <= len(verse_text)):
+        return " "
+    gap = verse_text[a_end:b_start]
+    return gap if not gap.strip() else " "
+
+
+def _seam_after(L, i, verse_text):
+    """_seam between L[i] and L[i + 1], the lines placed in the verse text in order (each looked for after the one
+    before ends). The old single space when a line cannot be placed."""
+    if verse_text is None:
+        return " "
+    pos, sp = 0, []
+    for ln in L[:i + 2]:
+        k = verse_text.find(ln.strip(), pos)
+        if k < 0:
+            return " "
+        sp.append((k, k + len(ln.strip())))
+        pos = k + len(ln.strip())
+    return _seam(verse_text, sp[i][1], sp[i + 1][0])
+
+
 def for_job_join(lines, verse_text, sentences, clause_count):
     """a36 (a): a reason "For" that the parser starts a new sentence with is judged by its
     job, like any other "for": when the sentence before it is ONE clause, the reason
@@ -1316,7 +1343,7 @@ def for_job_join(lines, verse_text, sentences, clause_count):
             continue                          # the previous sentence does not end the line before
         if spans[li - 1][0] > min(t.start for t in prev):
             continue                          # the one-clause sentence is not whole on its line
-        L[li - 1] = L[li - 1].rstrip() + " " + L[li].lstrip()
+        L[li - 1] = L[li - 1].rstrip() + _seam(verse_text, spans[li - 1][1], spans[li][0]) + L[li].lstrip()
         del L[li]
         spans[li - 1] = (spans[li - 1][0], spans[li][1])
         del spans[li]
@@ -1386,7 +1413,7 @@ def remnant_join(lines, verse_text, sentences):
                 return False
             if tops and all((t.deprel or "").split(":")[0] == "conj" and h is not None and h.start < a
                             and not _two_remnants(t) for t, h in tops):
-                L[li - 1:li + 1] = [L[li - 1].rstrip() + " " + L[li].lstrip()]
+                L[li - 1:li + 1] = [L[li - 1].rstrip() + _seam(verse_text, spans[li - 1][1], a) + L[li].lstrip()]
                 spans[li - 1:li + 1] = [[spans[li - 1][0], b]]
         li -= 1
     return L
@@ -1523,7 +1550,8 @@ def subject_reunion(lines, verse_text, sentences):
                 ls = line_of(S)
                 between = verse_text[S.end:a]
                 if ls is not None and ls < li and not re.search(r"[:.?!]", between):
-                    L[ls:li + 1] = [" ".join(x.strip() for x in L[ls:li + 1])]
+                    L[ls:li + 1] = ["".join((_seam(verse_text, spans[j - 1][1], spans[j][0]) if j > ls else "")
+                                            + L[j].strip() for j in range(ls, li + 1))]
                     spans[ls:li + 1] = [[spans[ls][0], spans[li][1]]]
                     li = ls
                     merged = True
@@ -1605,17 +1633,18 @@ def quote_splits(lines):
     return L
 
 
-def post(base, lines):
+def post(base, lines, verse_text=None):
     """Rendered-line passes, relative to `base` (the same verse with the decisions off).
     a17 (own words join / quotation splits), G (stranded leaders move), a12 interim
-    length test, and the 3-word floor for lines the decisions created (a20 exception)."""
+    length test, and the 3-word floor for lines the decisions created (a20 exception).
+    `verse_text`: every join restores the text's own spacing (_seam_after); None keeps a single space."""
     L = list(lines)
     # a17 (i): the speaker's own "I say unto you (that)" at the end of a line joins what follows
     i = 0
     while i < len(L) - 1:
         m = OWN_FRAME.search(L[i])
         if m and len(words(m.group(1))) <= 4 and not re.search(r"[.?!]\s*$", L[i]):
-            L[i] = L[i].rstrip() + " " + L[i + 1].lstrip()
+            L[i] = L[i].rstrip() + _seam_after(L, i, verse_text) + L[i + 1].lstrip()
             del L[i + 1]
             continue
         i += 1
@@ -1644,8 +1673,9 @@ def post(base, lines):
         if tail.strip(" ,;:").lower() in ("yea", "nay") and re.search(
                 r"(?i)\b(say|saith|said)\b(\s+unto\s+\w+)?[\s,]*$", L[i][:m.start()]):
             continue
+        seam = _seam_after(L, i, verse_text)          # read before L[i] is cut
         L[i] = L[i][:m.start()].rstrip()
-        L[i + 1] = tail.strip() + " " + L[i + 1].lstrip()
+        L[i + 1] = tail.strip() + seam + L[i + 1].lstrip()
         gmoves.add(i + 1)
     # a12/a27: a12 licenses only the break BETWEEN an if-clause and its main clause, so a
     # break the decisions created BEFORE an if-clause is always undone (no length test)
@@ -1653,7 +1683,7 @@ def post(base, lines):
     i = 1
     while i < len(L):
         if starts(L)[i] not in bstarts and opener(L[i]) == "if" and i not in gmoves:
-            L[i - 1] = L[i - 1].rstrip() + " " + L[i].lstrip()
+            L[i - 1] = L[i - 1].rstrip() + _seam_after(L, i - 1, verse_text) + L[i].lstrip()
             del L[i]
             continue
         i += 1
@@ -1670,9 +1700,9 @@ def post(base, lines):
             and False
         if len(words(L[i])) < 3 and not x_even_x and (st[i] not in bstarts or end_new) and L[i] not in base:
             if i + 1 < len(L):
-                L[i + 1] = L[i].rstrip() + " " + L[i + 1].lstrip()
+                L[i + 1] = L[i].rstrip() + _seam_after(L, i, verse_text) + L[i + 1].lstrip()
             else:
-                L[i - 1] = L[i - 1].rstrip() + " " + L[i].lstrip()
+                L[i - 1] = L[i - 1].rstrip() + _seam_after(L, i - 1, verse_text) + L[i].lstrip()
             del L[i]
             continue
         i += 1
