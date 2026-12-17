@@ -258,6 +258,19 @@ Each colometric class should commit independently:
 
 Reasons: easier to revert if one class goes wrong; cleaner git log; class-by-class diff inspection is humanly readable; and it forces explicit articulation of each class's diagnostic shape in the commit message.
 
+### I7. Never carry a `--store-holds` run's held-lines.json into a real publish (2026-12-17)
+
+`publish_edition.py --dry-run --store-holds` rewrites `5-machinery/scripts/held-lines.json` **wholesale** from that run
+(`publish_edition.py` ~l.527-534, `publish_steps._restore`): every verse the run did not restore is dropped, and every
+stored verse is re-snapshotted (lines from the live v5-pregold, reason from this run's hold). On switch A's ship it
+dropped 51 verses and changed 54; carried into main, the real publish refused (anchor C6: 197 observed, 236 recorded),
+and nothing was written. A real publish refuses `--store-holds` (it asserts a dry run).
+
+The ship takes **main's held-lines.json plus only the named new entries**: a newly held verse's lines copied from the
+snapshot (the private helper merge_stored, in the bom-reader-private reviews folder for m204 holds of 2026-12-16; it
+appends and never re-sorts), a static takeover through the private add_static_holds helper, then set_c6 (same folder).
+Expect a held-lines diff of a few entries; hundreds of changed lines mean the snapshot or a re-sort got in.
+
 ---
 
 ## H. Origin of These Protocols

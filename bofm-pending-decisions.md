@@ -1,7 +1,7 @@
 # Pending Decisions — readers-bofm
 
 Open decisions only, each Stan's to make; ruled ones are in [`bofm-decision-log.md`](bofm-decision-log.md), the convention in [`4-process/decisions-convention.md`](4-process/decisions-convention.md).
-Next ID: **a101**.
+Next ID: **a102**.
 
 ---
 
@@ -51,3 +51,19 @@ yield to ruled changes and stay test cases. Measured at 41e6fc3 with every pin r
 **Kept pinned:** 18:9 (your "may be in, / even until death" break is canon's w53 example; the engine doesn't take it yet),
 18:13 and 18:28 (the unpinned lines drop or keep a wrong break; classes filed), and 18:2, 10, 30 (a hold covers them;
 the engine's own lines are worse than yours).
+
+### a101 — Ether 7:25: release it at the lines the new "go whithersoever" rule gives
+
+Logged 2026-12-17. SEAM_GO_WHITHER (FW-SEAM-SH's come/go bullet, atu-method 19d1214; wiki 4689d21): after "come" or
+"go" with no "forth / out / in", a "whither / whithersoever" clause is where they go, so no line breaks between them.
+The rule ships on its own with nothing on the page changing, because both verses it reaches are held. atu-method's two
+lenses passed Ether 7:25 at the lines below (gates sec. 118, b490f36); a test publish with its hold released moves
+Ether 7:25 alone, to exactly these lines (private: `reviews/m204-holds-2026-12-16/builds/noun-appos-doubt/iii-weigh2/go-only/`).
+
+- **Now:** "And he did execute a law throughout all the land, which gave power unto the prophets that they should go /
+  whithersoever they would; / and by this cause the people were brought unto repentance."
+- **Released:** "And he did execute a law throughout all the land, which gave power unto the prophets / that they should
+  go whithersoever they would; / and by this cause the people were brought unto repentance."
+
+Hel 6:8 (same rule) stays held: releasing it would also ship a break before "to buy and to sell" whose reading is still
+open (one of 19 low-confidence sites in atu-method's sec. 103 review list).
