@@ -8711,14 +8711,6 @@
     "if they did not repent."
    ]
   },
-  "ether 7:25": {
-   "reason": "switch gate: SEAM_NOUN_APPOS_DOUBT_JOIN follow-up (gates sec. 114)",
-   "lines": [
-    "And he did execute a law throughout all the land, which gave power unto the prophets that they should go",
-    "whithersoever they would;",
-    "and by this cause the people were brought unto repentance."
-   ]
-  },
   "ether 7:5": {
    "reason": "UD fold: lines held until gated (atu-method staged fold)",
    "lines": [
@@ -13321,6 +13313,35 @@
     "wrestling with God in mighty prayer,",
     "that he would pour out his Spirit upon the people who were in the city;",
     "that he would also grant that he might baptize them unto repentance."
+   ]
+  },
+  "mosiah 18:18": {
+   "reason": "UD fold: lines held until gated (atu-method staged fold)",
+   "lines": [
+    "And it came to pass that Alma,",
+    "having authority from God,",
+    "ordained priests;",
+    "even one priest to every fifty of their number did he ordain to preach unto them,",
+    "and to teach them concerning the things pertaining to the kingdom of God."
+   ]
+  },
+  "mosiah 18:25": {
+   "reason": "UD fold: lines held until gated (atu-method staged fold)",
+   "lines": [
+    "And there was one day in every week that was set apart",
+    "that they should gather themselves together to teach the people,",
+    "and to worship the Lord their God,",
+    "and also, as often as it was in their power, to assemble themselves together."
+   ]
+  },
+  "mosiah 18:32": {
+   "reason": "UD fold: lines held until gated (atu-method staged fold)",
+   "lines": [
+    "But behold, it came to pass that the king,",
+    "having discovered a movement among the people,",
+    "sent his servants to watch them.",
+    "Therefore on the day that they were assembling themselves together to hear the word of the Lord",
+    "they were discovered unto the king."
    ]
   }
  }
