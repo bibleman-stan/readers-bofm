@@ -88,7 +88,12 @@ the line may break there.
 - Alma 24:11, Alma 50:5, Hel 11:25, 3 Ne 3:25, Hel 4:18, Mormon 1:18. The coming rebuild of the purpose/result rule
   may settle some of these by itself, and those come off the list.
 
-**Cost:** at most 10 questions × 2 readers = 20 runs, about 150k tokens, roughly the size of one of today's builder agents.
+**Added 2026-12-17 (atu-method, gates sec. 124):**
+- Alma 8:10: in "Alma labored much in the spirit, wrestling with God in mighty prayer", does "wrestling …" describe "the
+  spirit", or tell what Alma was doing? The engine joined it to the line before, and both review lenses rejected that.
+  The verse is held at its current lines until this is answered.
+
+**Cost:** at most 11 questions × 2 readers = 22 runs, about 165k tokens, roughly the size of one of today's builder agents.
 
 **Recommendation: yes.** If no, these stay as they are: the 6 purpose/result verses keep their long lines (when unsure,
-no break), and the 4 grammar questions stay unrepaired.
+no break), the 4 grammar questions stay unrepaired, and Alma 8:10 stays held at its current lines.
