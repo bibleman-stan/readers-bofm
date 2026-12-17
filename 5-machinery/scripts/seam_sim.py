@@ -7175,12 +7175,48 @@ if NOUN_APPOS_DOUBT_JOIN:
 #         closed lists only, never extended (atu-method's brief); opportunity is on both, so it goes to review, as sign does.
 #         Read only at a site with no verdict on record (the 'review' kind): content heads and every head off the lists stay
 #         in doubt as the switch has them; a purpose head whose clause has no gap (_np_no_gap) and one of w196 (a)'s six
-#         modals ("that with a modal", w285 (c)'s own words) is w285 (c)'s finite purpose clause - the bar lifted and a21's join-default left to the seam (JD_PURPOSE, m122's 17 the calibration point,
-#         w114 (a)); a review head lifts the bar as the shipped 'review' kind does, so the verse goes to review and its
-#         published lines are kept (m41's reporting rule). The time heads never reach it: SEAM_NOUN_APPOS_V2 keeps them first
+#         modals ("that with a modal", w285 (c)'s own words) is w285 (c)'s finite purpose clause - the bar lifted and the
+#         seam weighed (NOUN_APPOS_PURPOSE_WEIGHT below); a review head lifts the bar as the shipped 'review' kind does, so
+#         the verse goes to review and its published lines are kept (m41's reporting rule). The time heads never reach it:
+#         SEAM_NOUN_APPOS_V2 keeps them first.
+#         NOUN_APPOS_PURPOSE_WEIGHT (atu-method gates sec. 115, 4949840; FW-KEEP-CEIL: "Each keep-reason has a weight, and
+#         length adds a growing cost ... The line splits at its best licensed, guarded seam where that seam's score plus the
+#         length cost (FW-SIZE's curve) beats the keep weight, so the release point varies by verse ... A former ceiling is
+#         a calibration point, the length at which an average alternative break wins, not a cut-off: m122's 17 for a finite
+#         purpose clause"). At 943ec3a the class only lifted the bar, so a "that … should" clause (Ether 7:25) carried no
+#         keep at all and a "that … might" one (Alma 58:10) carried a21's join-default gate with R5's force at 17; sec. 115
+#         rejects both that and a hold to the bound. Under the setting the (iii) seam carries w285's join as an ORDINARY
+#         weight in score() (-np_purpose_w(band, n), no "join-default:" reason, so split_line's gate and R5 never read it): the seam
+#         is taken where its score plus the band pressure (the engine's length cost, FW-SIZE's curve as BANDS steps it)
+#         reaches THRESHOLD. Read at the site's own "that" token (NOUN_APPOS_PURPOSE), as NOUN_APPOS_LIFTED is read.
+#         SEAM_NP_PURPOSE_WEIGHT (default off; atu-method gates sec. 118, b490f36): a flat weight cannot place the release at
+#         17 - the oral curve steps from 2 to 3 at 14 words and holds 3 to 25, so any weight releases an average seam at 14 or
+#         never (sec. 118 rejected 14: Mosiah 8:18). The weight is graded by the line's counted words n (_line_words, as
+#         split_line counts them): np_purpose_w(band, n) = w17 + NP_PURPOSE_SLOPE * max(0, 17 - n), where w17 = NP_AVG +
+#         pressure(band, 17) - THRESHOLD is the weight at which an average seam (NP_AVG, the measured median score 3; avg_seam.py:
+#         810 of 881 finite purpose seams) exactly meets THRESHOLD at FW-KEEP-CEIL's calibration point, m122's 17 - oral +1,
+#         silent -1 (the silent curve's 1 through 19 words is too flat for an average seam to win at 17 without it; past 17
+#         the weight holds at w17). Above 17 words the keep is heavier by NP_PURPOSE_SLOPE a word, so a seam stronger than
+#         average releases earlier (a D3 seam, score 4, at 15 in both bands) and a weaker one later; the slope is the
+#         smallest half-point that keeps Mosiah 8:18's 14-word D3 line joined in the oral band (it needs w(14) > 2, a slope
+#         over 1/3). The arithmetic is asserted in calibrate_noun_appos_followup.
 NOUN_APPOS_POSTPONE_ANY = NOUN_APPOS_DOUBT_JOIN
 NOUN_APPOS_POSTPONE_A32 = True  # (i)'s a32 exception (a that-series' first member is not reached); held off only by its knock-out
 NOUN_APPOS_BE_TEST = NOUN_APPOS_DOUBT_JOIN
+NP_PURPOSE_WEIGHT_ON = os.environ.get("SEAM_NP_PURPOSE_WEIGHT", "0") == "1"   # default off (sec. 118)
+NOUN_APPOS_PURPOSE_WEIGHT = NP_PURPOSE_WEIGHT_ON  # (iii)'s seam weighed by the graded weight; its knock-out holds it off
+NOUN_APPOS_PURPOSE = {}           # id() -> the "that" token of a (iii) purpose site (held, as NOUN_APPOS_LIFTED holds its token)
+NP_CAL_LEN, NP_AVG, NP_PURPOSE_SLOPE = 17, 3, 0.5   # FW-KEEP-CEIL's calibration point; the average seam; the keep's grade
+
+
+def np_purpose_w(band, n):
+    """SEAM_NP_PURPOSE_WEIGHT: the (iii) purpose seam's join weight on a line of n counted words in the band"""
+    w17 = NP_AVG + pressure(band, NP_CAL_LEN) - THRESHOLD
+    return w17 + NP_PURPOSE_SLOPE * max(0, NP_CAL_LEN - n)
+
+
+NP_PURPOSE_TAG = "[w285, (iii)] a purpose clause on a noun that fails the be test: w285's join weight"
+NOUN_APPOS_WEIGHT_LOG = set()     # (verse, band, "words / clause", "weight -W at n words"): a (iii) seam scored with the weight
 NOUN_APPOS_BE_CONTENT = frozenset({"desire", "commandment", "promise", "hope"})     # the wiki's (1): w93 / FW-THAT-CONTENT
 NOUN_APPOS_BE_PURPOSE = frozenset({"strength", "power", "means"})                 # the wiki's (2), less opportunity
 NOUN_APPOS_BE_REVIEW = frozenset({"time", "place", "sign", "opportunity"})        # the wiki's (3) and the two ambiguous
@@ -7309,10 +7345,12 @@ def noun_appos_open(k, by, kids, i, wts):
     if tag_:
         NOUN_APPOS_FU_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", tag_, by[int(by[k].head)].form or "", by[k].form or ""))
     if kind == "purpose":
-        # the follow-up (iii): w285 (c)'s finite purpose clause - the bar lifts and the seam is weighed as any trailing
-        # purpose that-clause's: a21's join-default where its modal carries one (JD_PURPOSE), released past m122's 17.
-        # Not in NOUN_APPOS_LIFTED, so score()'s w96 exemption (l.250: a21 does not reach an appositive) does not reach it
+        # the follow-up (iii): w285 (c)'s finite purpose clause - the bar lifts and the seam carries w285's join weight, an
+        # ordinary weight against the length cost (NOUN_APPOS_PURPOSE_WEIGHT; sec. 115). Not in NOUN_APPOS_LIFTED, so
+        # score()'s w96 exemption (l.250: a21 does not reach an appositive) does not reach it
         NOUN_APPOS_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", kind, by[int(by[k].head)].form or "", by[k].form or ""))
+        if NOUN_APPOS_PURPOSE_WEIGHT:
+            NOUN_APPOS_PURPOSE[id(by[i])] = by[i]
         if wts is not None and not any(str(w_[1]).startswith("[w285] a that-clause") for w_ in wts):
             wts.append((0, "[w285] a that-clause after a noun that fails the be test, no gap: a finite purpose clause, no bar"))
         return True
@@ -11425,6 +11463,19 @@ def score(v, a, o, b, tys, s, i):
         fin_that_ = True
         W285_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", " ".join(x.form or "" for x in w1[-4:]) + " / "
                       + " ".join(x.form or "" for x in w2[:4]), "jd: " + ",".join(sorted(aux & _W285_MODALS))))
+    # SEAM_NOUN_APPOS_DOUBT_JOIN's (iii), NOUN_APPOS_PURPOSE_WEIGHT (gates sec. 115, FW-KEEP-CEIL): a (iii) purpose site
+    # (noun_appos_open registered its "that" token) carries w285's join as an ordinary weight, whatever its six-modal - not
+    # a21's join-default gate (a may / might clause's fin_that_ is set aside here) and not R5's force: the band pressure
+    # against it decides, so the release point varies by verse
+    if NOUN_APPOS_BE_TEST and NOUN_APPOS_PURPOSE_WEIGHT and not w96_seam and not fj_a21_off and i in by \
+            and NOUN_APPOS_PURPOSE.get(id(by[i])) is by[i]:
+        fin_that_ = False
+        n_np_ = _line_words(v, a, b)
+        w_np_ = np_purpose_w(CURRENT_BAND or "oral", n_np_)
+        NOUN_APPOS_WEIGHT_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", " ".join(x.form or "" for x in w1[-4:]) + " / "
+                                   + " ".join(x.form or "" for x in w2[:4]), f"score {sc:g}, weight {w_np_:g} at {n_np_} words"))
+        sc -= w_np_
+        why.append(f"{NP_PURPOSE_TAG} (weight {w_np_:g} at {n_np_} words)")
     if not w96_seam and not fj_a21_off and (ow & join_openers or fin_that_ or r7inf):
         # SEAM_W135 (a): a same-subject infinitive of purpose (R7's site, or "for to" + infinitive, with no subject of its own)
         # carries the heavier infinitival keep weight; a finite purpose or a reason clause keeps -2
@@ -13677,6 +13728,9 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
     sa_take = sa_take and not any(w.startswith(W172_TAG) for w in why)
     # SEAM_W171 the same: the motion pair's weight (score) stands against the S-a default
     sa_take = sa_take and not any(w.startswith(W171_TAG) for w in why)
+    # NOUN_APPOS_PURPOSE_WEIGHT the same (sec. 115): (iii)'s w285 join weight stands against the S-a default, so the seam's
+    # score plus the band pressure decides it (FW-KEEP-CEIL)
+    sa_take = sa_take and not any(w.startswith(NP_PURPOSE_TAG) for w in why)
     if sa_take and (p == 0 or (p is not None and sc + p < THRESHOLD)):
         SA_LOG.add((CURRENT_VERSE, CURRENT_BAND, o))
     if d57 == "take" or sa_take:
@@ -28332,15 +28386,27 @@ def calibrate_noun_appos_followup(get):
           a32 governs them at any count (w289 (a))'): must-find Alma 30:40, both bands, a32's lines '…evidence have ye that
           there is no God, / or that Christ cometh not?' - the site not (i)'s (kind review, no class). ((ii), a pair join
           of the series, is withdrawn by the same ruling.)
-    (iii) must-find Alma 58:10 (oral): kind purpose, the break 'give us strength / that we might retain' taken where m122's
-          ceiling releases the purpose join (released:r5-ceiling), the joined line 24 words; must-nots: a content head
+    (iii) must-find Alma 58:10 'strength … that we might retain' and Ether 7:25 'power … that they should go': kind
+          purpose (the be test's purpose head, no gap, a six-modal); must-nots: a content head
           (3 Ne 18:12 'a commandment / that ye shall do') in doubt, joined; a head off every list (Alma 24:16 'testimony')
           unchanged by the class; a purpose head with no six-modal (3 Ne 11:21 'power / that ye shall baptize') in doubt,
           joined; a review head (Jacob 7:6 'opportunity') lifted and sent to the review hold (published lines kept).
+    (weight) SEAM_NP_PURPOSE_WEIGHT (default off; gates sec. 115 and 118; FW-KEEP-CEIL): w285's join weight, graded by
+          the line's counted words (np_purpose_w), against the band pressure; checked only with the switch on. The
+          arithmetic, on the engine's constants: an average finite purpose seam scores 3 before any keep (iii-weigh2's
+          avg_seam.py: 810 of 881 seams, median 3); it joins through 16 words and releases from 17 in BOTH bands
+          (FW-KEEP-CEIL's calibration point, m122's 17), and a D3 seam (score 4) releases from 15 in both. Must-finds, both
+          bands: (a) an average seam - Alma 58:10's 'give us strength / that we might retain' (score 3, on no list) on its
+          verse's own words, the last line planted at its commas: at 15 words ('…and our lands,') joined, the weight row
+          logged at score 3; at 18 words ('…and our possessions,') released; (a2) Mosiah 8:18's 14-word D3 line 'Thus God
+          has provided a means that man, through faith, might work mighty miracles;' stays joined (sec. 118 rejected its
+          oral release at 14; on held-lines, so engine lines); (b) Ether 7:25's 23-word line breaks before 'that they
+          should go' (on a hold; engine lines); (c) Alma 58:10 keeps its published break 'give us strength / that we might
+          retain…' (24 words).
     Knock-outs: each class's setting forced off must fail its own must-finds. Refuses on any failure."""
     who = "SEAM_NOUN_APPOS_DOUBT_JOIN follow-up"
     FU_ = ("NOUN_APPOS_POSTPONE_ANY", "NOUN_APPOS_BE_TEST")
-    st0_ = {f_: globals()[f_] for f_ in FU_ + ("NOUN_APPOS_DOUBT_JOIN", "NOUN_APPOS_POSTPONE_A32")}
+    st0_ = {f_: globals()[f_] for f_ in FU_ + ("NOUN_APPOS_DOUBT_JOIN", "NOUN_APPOS_POSTPONE_A32", "NOUN_APPOS_PURPOSE_WEIGHT")}
     band0, verse0 = CURRENT_BAND, CURRENT_VERSE
     sec57_ = {("alma 18:5", "tradition"), ("alma 19:33", "thing")}
     w96_0 = set(W96_NONRESTRICTIVE)
@@ -28349,19 +28415,24 @@ def calibrate_noun_appos_followup(get):
     one_ = lambda out, s: any(al(s) in al(x) for x in out)
 
     def state(**off):
-        """the switch on with its follow-up; a class named in off (i / iii, or a32 for (i)'s exception) held off"""
+        """the switch on with its follow-up; a class named in off (i / iii, a32 for (i)'s exception, weight for (iii)'s
+        weight) held off"""
         globals()["NOUN_APPOS_DOUBT_JOIN"] = True
         W96_NONRESTRICTIVE.update(sec57_)
         for f_, c_ in zip(FU_ + ("NOUN_APPOS_POSTPONE_A32",), ("i", "iii", "a32")):
             globals()[f_] = not off.get(c_, False)
+        globals()["NOUN_APPOS_PURPOSE_WEIGHT"] = NP_PURPOSE_WEIGHT_ON and not off.get("weight", False)
 
-    def lay(bk, cv, band):
-        """(lines, gaps, review-held, follow-up rows) of the verse's input lines, as the main loop lays them"""
+    def lay(bk, cv, band, plant=None):
+        """(lines, gaps, review-held, follow-up rows) of the verse's input lines (or the planted ones), as the main loop
+        lays them"""
         globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
         globals()["CURRENT_BAND"] = band
-        for s_ in (NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, NOUN_APPOS_DOUBT_LOG, NOUN_APPOS_FU_LOG):
+        for s_ in (NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, NOUN_APPOS_DOUBT_LOG, NOUN_APPOS_FU_LOG, NOUN_APPOS_WEIGHT_LOG):
             s_.clear()
         lines_, sents_ = get(bk, cv)
+        if plant:
+            lines_ = plant(list(lines_))
         out_ = simulate(list(lines_), sents_, band)[0]
         held_ = noun_appos_review(list(lines_), sents_, band, out_)
         return ([x.strip() for x in out_], list(getattr(out_, "gaps", [])), held_,
@@ -28400,13 +28471,45 @@ def calibrate_noun_appos_followup(get):
                     and brk_(out_, "that there is no God,", "or that Christ cometh not?") and not rows_):
                 bad_.append(f"(a32) alma 30:40 {band}: '…evidence have ye that there is no God, / or that Christ cometh "
                             f"not?' ({k_}, {sorted(rows_)}: {out_})")
-        # (iii) Alma 58:10
-        k_ = kind("alma", (58, 10), "strength", "retain")
-        out_, gaps_, _h, rows_ = lay("alma", (58, 10), "oral")
-        o_ = offset("alma", (58, 10), "give us strength", "that we might")
-        if not (k_ == ("purpose", "(iii) purpose") and brk_(out_, "give us strength", "that we might retain")
-                and any(g_[0] == o_ and g_[4] == "released:r5-ceiling" for g_ in gaps_)):
-            bad_.append(f"(iii) alma 58:10: purpose, break released past m122's 17 ({k_}, {sorted(rows_)}: {out_})")
+        # (iii) Alma 58:10 and Ether 7:25: the purpose class
+        for bk, cv, noun, head in (("alma", (58, 10), "strength", "retain"), ("ether", (7, 25), "power", "go")):
+            k_ = kind(bk, cv, noun, head)
+            if k_ != ("purpose", "(iii) purpose"):
+                bad_.append(f"(iii) {key_(bk, cv)}: kind purpose ({k_})")
+        # (weight) w285's join weight, graded by length, against the band pressure (sec. 115, 118); with the switch on only
+        if not NP_PURPOSE_WEIGHT_ON:
+            return bad_
+        if not off.get("weight"):
+            # the arithmetic, on the engine's constants: an average seam (NP_AVG, 3) releases from 17 words in both bands
+            # (FW-KEEP-CEIL's calibration point) and joins below it; the weight is no bar - a line within the proxy wins
+            rel_ = lambda b_, s_: next((n_ for n_ in range(1, OUTER + 1)
+                                        if s_ - np_purpose_w(b_, n_) + pressure(b_, n_) >= THRESHOLD), None)
+            if (rel_("oral", NP_AVG), rel_("silent", NP_AVG)) != (NP_CAL_LEN, NP_CAL_LEN):
+                bad_.append(f"(weight) the arithmetic: an average seam releases from {NP_CAL_LEN} words in both bands "
+                            f"({rel_('oral', NP_AVG)} / {rel_('silent', NP_AVG)})")
+        # (a) an average seam on its own words: Alma 58:10's last line planted at its commas (15 and 18 words)
+        last_ = lambda cut: (lambda ls: ls[:-1] + [ls[-1].strip()[:ls[-1].strip().index(cut) + len(cut)],
+                                                   ls[-1].strip()[ls[-1].strip().index(cut) + len(cut):].strip()])
+        for band in BANDS:
+            for cut, n_, want in (("lands,", 15, False), ("possessions,", 18, True)):
+                out_, _g, _h, _r = lay("alma", (58, 10), band, plant=last_(cut))
+                rows_ = {r[3] for r in NOUN_APPOS_WEIGHT_LOG if r[0] == "alma 58:10"}
+                if brk_(out_, "give us strength", "that we might retain") != want \
+                        or (not off.get("weight") and not any(r.startswith(f"score {NP_AVG}") and r.endswith(f"at {n_} words")
+                                                              for r in rows_)):
+                    bad_.append(f"(weight) (a) alma 58:10 planted at {n_} words {band}: 'give us strength / that we might "
+                                f"retain' {'released' if want else 'joined'}, a score-{NP_AVG} row at {n_} words "
+                                f"({sorted(rows_)}: {out_})")
+        for bk, cv, band, left, right, want in (
+                ("mosiah", (8, 18), "oral", "provided a means", "that man, through faith", False),     # (a2) D3, 14 joined
+                ("mosiah", (8, 18), "silent", "provided a means", "that man, through faith", False),
+                ("ether", (7, 25), "oral", "unto the prophets", "that they should go", True),          # (b) ~22 released
+                ("ether", (7, 25), "silent", "unto the prophets", "that they should go", True),
+                ("alma", (58, 10), "oral", "give us strength", "that we might retain", True),          # (c) published break
+                ("alma", (58, 10), "silent", "give us strength", "that we might retain", True)):
+            out_, _g, _h, _r = lay(bk, cv, band)
+            if brk_(out_, left, right) != want:
+                bad_.append(f"(weight) {key_(bk, cv)} {band}: '{left} / {right}' {'released' if want else 'joined'} ({out_})")
         return bad_
 
     def nots():
@@ -28438,12 +28541,16 @@ def calibrate_noun_appos_followup(get):
         res_ = []
         bad_ = finds()
         assert not bad_, f"calibration: {who} must-find - " + "; ".join(bad_)
-        res_.append("FIND 3nephi 23:1 (i), alma 30:40 (a32's lines, both bands), alma 58:10 (iii)")
+        res_.append("FIND 3nephi 23:1 (i), alma 30:40 (a32's lines, both bands), alma 58:10 and ether 7:25 (iii)"
+                    + ("; (weight, both bands) the arithmetic (an average seam releases from 17 words, a D3 seam from "
+                       f"{next(n_ for n_ in range(1, OUTER + 1) if NP_AVG + 1 - np_purpose_w('oral', n_) + pressure('oral', n_) >= THRESHOLD)}"
+                       " oral), (a) alma 58:10's average seam planted at 15 words joined and at 18 released, (a2) mosiah 8:18 "
+                       "joined, (b) ether 7:25 and (c) alma 58:10 released" if NP_PURPOSE_WEIGHT_ON else ""))
         bad_ = nots()
         assert not bad_, f"calibration: {who} must-not - " + "; ".join(bad_)
         res_.append("NOT alma 24:16 (i, iii; both bands), 3nephi 18:12 (content), 3nephi 11:21 (no modal), "
                     "jacob 7:6 (review head held)")
-        for c_ in ("i", "a32", "iii"):
+        for c_ in ("i", "a32", "iii") + (("weight",) if NP_PURPOSE_WEIGHT_ON else ()):
             ko_ = [b for b in finds(**{c_: True}) if b.startswith(f"({c_})")]
             assert ko_, f"calibration: {who} - knock-out ({c_} held off) must fail its must-finds; it passed - dead check"
             res_.append(f"KO-({c_}) {len(ko_)} refusals")
@@ -33811,7 +33918,7 @@ def main():
                  FRAME_TRAIL, FRAME_WHOLE, FRAME_BOUND, FRAME_INFRAME_INPUT, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W130_EXCL_LOG, W130_VETO, W146_REMNANT_SKIP, W143_LOG, W143_W159,
                  W190_ATTRIB_LOG, W176_LOG, PAIR_UNDER_SPLIT_LOG,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, W186_FLOOR_LOG, W174_AMEN_LOG, SHORT_QUOTE_LOG, W135_BELOW_LOG, A21_NEG_LOG, A32_LOG, W338_LOG, W338_PAST, SUBJ_TITLE_LOG, PURPOSE_TO_JOIN_LOG, PURPOSE_TO_REVIEW, W285_LOG, W285_PAST, W285_KEPT, DIRECT_SPEECH_LOG, FW_ACT_NAMED_LOG, AUX_BAR_TREE_LOG, PURPOSE_TO_BETWEEN_LOG, NOUN_APPOS_DOUBT_LOG, NOUN_APPOS_FU_LOG, GO_WHITHER_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, W186_FLOOR_LOG, W174_AMEN_LOG, SHORT_QUOTE_LOG, W135_BELOW_LOG, A21_NEG_LOG, A32_LOG, W338_LOG, W338_PAST, SUBJ_TITLE_LOG, PURPOSE_TO_JOIN_LOG, PURPOSE_TO_REVIEW, W285_LOG, W285_PAST, W285_KEPT, DIRECT_SPEECH_LOG, FW_ACT_NAMED_LOG, AUX_BAR_TREE_LOG, PURPOSE_TO_BETWEEN_LOG, NOUN_APPOS_DOUBT_LOG, NOUN_APPOS_FU_LOG, GO_WHITHER_LOG, NOUN_APPOS_WEIGHT_LOG):
         log_.clear()
     W339_LOG.clear()      # SEAM_W339: rows a calibration's layout left are not the run's
     for log_ in (OUTER_RULED_REVIEW, OUTER_RULED_HELD, OUTER_RULED_SHUT, OUTER_RULED_LOG):
@@ -34124,6 +34231,10 @@ def main():
                                      "(iii) be-test class"),
                                     (GO_WHITHER, GO_WHITHER_LOG, "go-whither.txt",
                                      "SEAM_GO_WHITHER: come / go goal clauses (whither / whithersoever) held to their verb"),
+                                    (NOUN_APPOS_DOUBT_JOIN and NP_PURPOSE_WEIGHT_ON, NOUN_APPOS_WEIGHT_LOG,
+                                     "noun-appos-purpose-weight.txt",
+                                     "SEAM_NP_PURPOSE_WEIGHT: (iii) purpose seams scored with w285's join weight, graded by "
+                                     "length (gates sec. 115, 118)"),
                                     (W319, W319_LOG, "w319.txt", "SEAM_W319: withdrawn frames, the seam break"),
                                     (W319, W329_LOG, "w329.txt", "SEAM_W319 (w329 (c2)): graded frames")):
         if on_:
