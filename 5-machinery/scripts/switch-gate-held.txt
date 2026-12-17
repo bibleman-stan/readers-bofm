@@ -682,8 +682,6 @@ alma 29:9
 3nephi 27:13
 moroni 2:2
 alma 56:43
-# SEAM_NOUN_APPOS_DOUBT_JOIN follow-up hold (atu-method gates sec. 114, e79f219): Ether 7:25 (iii) break before that-they-should-go rejected by the atomicity lens (w285 purpose joins, below the bound); pre-existing go/whithersoever cut (FW-COMPLETE) open
-ether 7:25
 # # SEAM_OUTER_RULED_PHRASE hold (atu-method gates sec. 117, f3a5e91): Alma 51:14 over-merge reject (engine own m107 pair join, ledger ENGINE_M107_PAIR_JOINED); Alma 42:28 held on doubt (in his days as m107 oblique, wiki asked)
 alma 51:14
 alma 42:28
