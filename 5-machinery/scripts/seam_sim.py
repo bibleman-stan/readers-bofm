@@ -31535,6 +31535,28 @@ def _v5_w319_step(key):
     return (set(st_[1]), set(st_[2])) if st_ and isinstance(st_[1], list) and isinstance(st_[2], list) else None
 
 
+def _site_in_v5(layout, picks, v5):
+    """the lines of `layout` that hold a calibration's site (each pick a predicate on a line) all stand verbatim in v5, and
+    every pick finds exactly one line. A calibration that protects a seam tests the seam's lines against v5, not the whole
+    verse: a later ship may move another seam of the verse by a step the calibration's layout does not run, and a
+    whole-verse test then refuses every publish after it (ledger CALIBRATION_V5_STALE_IN_DRY_RUN, 2026-12-17)"""
+    got = []
+    for p in picks:
+        hit = [x for x in layout if p(x)]
+        if len(hit) != 1:
+            return False
+        got.append(hit[0])
+    return all(x in v5 for x in got)
+
+
+# m23 for _site_in_v5: found when v5 moved another seam; refused when v5 splits the site, when the layout lost the site,
+# or when a pick is ambiguous
+assert _site_in_v5(["A b,", "c d."], [lambda x: x.startswith("c d")], ["A", "b,", "c d."])
+assert not _site_in_v5(["A b,", "c d."], [lambda x: x.startswith("c d")], ["A b,", "c", "d."])
+assert not _site_in_v5(["A b,", "c", "d."], [lambda x: "c d" in x], ["A b,", "c", "d."])
+assert not _site_in_v5(["c d,", "c d."], [lambda x: x.startswith("c d")], ["c d,", "c d."])
+
+
 def _v5_verse(bk, cv, pre_w319=True):
     """the published v5 lines of one verse (data/text-files/v5-pregold). pre_w319 (the default): with SEAM_W319's own
     step undone - the breaks it added joined back, any it removed restored - read from the committed oral record.
@@ -32116,8 +32138,8 @@ def calibrate_w186_floor(get):
     logged as such, released with no join-default on, the same score on and off); 1 Ne 14:9 'he said unto me: / Look, and
     behold' (a third-person frame, w188's class: no floor row, the same layout on and off); Alma 7:15 'Yea, I say unto you /
     come and fear not, and lay aside every sin' (atu-method, ledger 8d323d3: 'and fear not' is a bare tail, FW-TEST-FWD, so
-    the command is four words - logged as such before 'lay', released the same on and off, v5's lines on and off, both
-    bands). Refuses on any failure."""
+    the command is four words - logged as such before 'lay', released the same on and off, the frame and command lines as v5's on
+    and off, both bands - the site's lines, not the whole verse: _site_in_v5). Refuses on any failure."""
     who = "SEAM_W186_FLOOR_OVER_PRECEDENCE"
     on0, band0 = W186_FLOOR, CURRENT_BAND
     bound_ = lambda x: x[0] is None or (W121 and any("(w121 (b)" in w for w in x[2]))
@@ -32216,7 +32238,10 @@ def calibrate_w186_floor(get):
             f"calibration: {who} - Alma 7:15's v5 lines moved - re-derive ({v5_})"
         for band in BANDS:
             a_, b_ = lay("alma", (7, 15), band, True), lay("alma", (7, 15), band, False)
-            assert a_ == b_ and (_hand_set("alma", (7, 15)) or a_ == v5_), f"calibration: {who} must-not - Alma 7:15 ({band}) lays out as v5 on and off ({a_} / {b_})"
+            assert a_ == b_ and (_hand_set("alma", (7, 15)) or _site_in_v5(
+                a_, [lambda x: x == "Yea, I say unto you", lambda x: x == "come and fear not,"], v5_)), \
+                f"calibration: {who} must-not - Alma 7:15 ({band}) the same on and off, the frame and command lines as v5 " \
+                f"({a_} / {b_})"
         W186_FLOOR_LOG.clear()
         for band in BANDS:
             a_, b_ = lay("1nephi", (14, 9), band, True), lay("1nephi", (14, 9), band, False)
@@ -32243,8 +32268,9 @@ def calibrate_fj_walk_span(get):
     Mosiah 14:10 'when thou shalt make his soul an offering for sin / he shall see his seed' - the ';' after "grief" hangs on
     the conjunct 'prolong' (of 'see'), whose span then starts before 'when' while its own words start after 'see' (the shape
     is asserted, else the must-find tests nothing): a temporal frame site (w106 (f)) with the switch on, logged with
-    'prolong', and none with it off (the test is live); the verse lays out as v5 on and off, both bands (the line was
-    already whole: the switch finds the join, it moves no break). 2 Ne 1:7 'for if iniquity shall abound / cursed shall be
+    'prolong', and none with it off (the test is live); the same on and off, the frame's line whole as v5's, both bands
+    (the line was already whole: the switch finds the join, it moves no break; the site's line, not the whole verse:
+    _site_in_v5). 2 Ne 1:7 'for if iniquity shall abound / cursed shall be
     the land' - the ';' after "iniquity" hangs on the subject 'land': a conditional frame site (w101 (a)) on, none off; laid
     out with the switch on, 'for if iniquity shall abound cursed shall be the land for their sakes,' is one line in both
     bands, and the read-aloud band splits it with the switch off (live).
@@ -32299,8 +32325,10 @@ def calibrate_fj_walk_span(get):
             f"calibration: {who} - Mosiah 14:10's v5 line is no longer whole - re-derive ({v5_})"
         for band in BANDS:
             a_, b_ = lay(l_, s_, band, True), lay(l_, s_, band, False)
-            assert a_ == b_ and (_hand_set("mosiah", (14, 10)) or a_ == v5_), f"calibration: {who} must-find - Mosiah 14:10 ({band}) lays out as v5 on and " \
-                                            f"off ({a_} / {b_})"
+            assert a_ == b_ and (_hand_set("mosiah", (14, 10)) or _site_in_v5(
+                a_, [lambda x: x == "when thou shalt make his soul an offering for sin he shall see his seed,"], v5_)), \
+                f"calibration: {who} must-find - Mosiah 14:10 ({band}) the same on and off, the frame's line whole as in v5 " \
+                f"({a_} / {b_})"
         # planted: the ';' (head 'prolong') re-hung on 'grief'
         semi_ = next(k for k in sorted(by_) if by_[k].upos == "PUNCT" and by_[k].head and int(by_[k].head) == x_
                      and k < F_)
@@ -32856,7 +32884,8 @@ def calibrate_w187_this_much(get):
     switch off the read-aloud band keeps Alma 7:8, 18:3 and 45:19 joined (live).
     Hel 9:15 stays: "only this much we know, / we ran" is a site (row) but licensed with the switch off too - SLOT_FILLED (b)
     already releases it (the fronted object fills the slot; the parataxis has no "that", so SLOT_REOPEN does not reopen) -
-    and its layout is the same off and on, both bands, the read-aloud band equal to v5.
+    and its layout is the same off and on, both bands, the read-aloud band's two site lines ('… only this much we know,' /
+    'we ran and came') as v5's (the site's lines, not the whole verse: _site_in_v5).
     3 Ne 28:18: m104 still bars "But this much / I know" (a verb whose object is fronted stays on the object's line), and
     "given-- / they did go forth" is a site, licensed, a line opening there with the switch on, both bands; no line ends on
     "But this much".
@@ -32956,8 +32985,10 @@ def calibrate_w187_this_much(get):
             on_l, off_l = lay("helaman", (9, 15), band, True), lay("helaman", (9, 15), band, False)
             assert on_l == off_l and any(x.startswith("we ran and came") for x in on_l), \
                 f"calibration: {who} - Hel 9:15 ({band}) stays: the same off and on, '/ we ran and came' kept ({on_l} / {off_l})"
-            assert band != "oral" or _hand_set("helaman", (9, 15)) or on_l == _v5_verse("helaman", (9, 15)), \
-                f"calibration: {who} - Hel 9:15 (oral) equals v5 ({on_l} / {_v5_verse('helaman', (9, 15))})"
+            assert band != "oral" or _hand_set("helaman", (9, 15)) or _site_in_v5(
+                on_l, [lambda x: x.endswith("only this much we know,"), lambda x: x.startswith("we ran and came")],
+                _v5_verse("helaman", (9, 15))), \
+                f"calibration: {who} - Hel 9:15 (oral) the site's two lines as v5 ({on_l} / {_v5_verse('helaman', (9, 15))})"
             # 3 Ne 28:18: m104 keeps "But this much I know" whole; the content opens at "they did go forth"
             (on_, _w), _r, _n = ask("3nephi", (28, 18), "But this much", "I know, according to", band, True)
             assert on_ is not None and "m104" in on_, \
@@ -33098,7 +33129,7 @@ def calibrate_short_quote(get):
     planted …' (the same, the parse parting the frame's sentence from the quotation); 1 Ne 11:10 'And he said unto me: / What
     desirest thou?' (a whole quotation of three words keeps its own line, m33); Mosiah 26:32 'Now I say unto you, Go; / …' (a
     first-person frame, W186's class); 1 Ne 11:8 'the Spirit said unto me: Look! / And I looked' (already on its frame's line,
-    = v5 read-aloud). Refuses on any failure."""
+    its two lines as v5's, read-aloud - the site's lines, not the whole verse: _site_in_v5). Refuses on any failure."""
     who = "SEAM_SHORT_QUOTE_FRAME_JOIN"
     on0, band0 = SHORT_QUOTE, CURRENT_BAND
     key_ = lambda bk, cv: f"{bk} {cv[0]}:{cv[1]}"
@@ -33142,7 +33173,9 @@ def calibrate_short_quote(get):
                     f"calibration: {who} must-not - {key_(bk, cv)} ({band}): the same off and on, no row, '{line_}' opens a " \
                     f"line ({off_} / {on_}; {sorted(rows_on)})"
                 if (bk, cv) == ("1nephi", (11, 8)) and band == "oral":
-                    assert _hand_set(bk, cv) or on_ == _v5_verse(bk, cv), f"calibration: {who} - 1 Ne 11:8 (oral) equals v5 ({on_})"
+                    assert _hand_set(bk, cv) or _site_in_v5(
+                        on_, [lambda x: x.endswith("said unto me: Look!"), lambda x: x.startswith("And I looked")],
+                        _v5_verse(bk, cv)), f"calibration: {who} - 1 Ne 11:8 (oral) the quote's line and the next as v5 ({on_})"
     finally:
         globals()["SHORT_QUOTE"] = on0
         globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
