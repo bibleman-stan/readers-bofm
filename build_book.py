@@ -2814,6 +2814,22 @@ def _gold_verses():
     return _GOLD
 
 
+_SCAPS = None
+
+
+def _sentence_caps():
+    """5-machinery/scripts/sentence_caps.py, calibrated once per build (it refuses to build if a check fails)."""
+    global _SCAPS
+    if _SCAPS is None:
+        _scripts = str(Path(__file__).resolve().parent / '5-machinery' / 'scripts')
+        if _scripts not in sys.path:
+            sys.path.insert(0, _scripts)
+        import sentence_caps
+        print(sentence_caps.calibrate(), file=sys.stderr)
+        _SCAPS = sentence_caps
+    return _SCAPS
+
+
 def gen_verse(verse, swap_list, book_id=None, parallel_map=None, parry_lines=None, deep_structure_verses=None):
     ref = verse['ref']
     fixed_lines = _fix_double_that(verse['lines'])
@@ -2823,6 +2839,11 @@ def gen_verse(verse, swap_list, book_id=None, parallel_map=None, parry_lines=Non
         fixed_lines = mark_echo(mark_eth_plural(mark_compare_like(mark_did_chain(mark_suffer(fixed_lines, _skey), _skey)), _skey))
         fixed_lines = mark_confound(fixed_lines, _skey)
     processed = [process_line(l, swap_list, chapter_num=verse.get('chapter')) for l in fixed_lines]
+    # Sentence capitals (m206, Stan 2026-12-17): a capital that only opens a sentence is the old mark showing through;
+    # with punctuation hidden in the Lines view it is lowercased (class "cap", CSS in index.html). Display only.
+    if book_id:
+        processed = _sentence_caps().wrap_html(
+            processed, _sentence_caps().decide(verse['lines'], book_id, verse['chapter'], verse['verse']))
 
     # Check for intertext references on this verse
     entries = get_intertext(book_id, verse['chapter'], verse['verse']) if book_id else []

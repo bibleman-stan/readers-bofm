@@ -1014,6 +1014,12 @@
     font-size: 0;
     opacity: 0;
   }
+  /* Sentence capitals (m206, Stan 2026-12-17): a capital that is there only because the word opens a sentence is the
+     old mark showing through, so it goes lowercase with the marks; names, I, O and a verse's first word keep theirs
+     (build_book.py marks the words, 5-machinery/scripts/sentence_caps.py decides them). */
+  body.hide-punct.show-lines .cap {
+    text-transform: lowercase;
+  }
   /* Em-dashes: invisible spacer so adjacent words don't fuse */
   body.hide-punct.show-lines .punct-dash {
     font-size: 0;

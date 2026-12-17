@@ -925,6 +925,16 @@ The supporting evidence is held privately by the wiki; nothing from it is copied
 
 ## Owed after the 2026-12-17 ship stack (lever 2 de330e8; then W285, FJ_FREEZE, a100/a101, a85, FJ_NONVERBAL)
 
+Order agreed with atu-method (2026-12-17):
+1. The regeneration, paired with the m204 (b) UD-fold `--release-holds` dry run: one fresh dry publish on the regenerated input. The wave 2 fixes SUBJ_TITLE and PURPOSE_TO_JOIN are live, so lensing resumes, in batches of about 40.
+2. The a103 records.
+3. The reach of the four pair / shared-word classes (PAIR_JOIN_WHOLE_LINE_ONLY, PAIR_PREDICATE_POS, FW_SHARED_WORD_NOT_IN_ENGINE, REL_PAIR_SENT_THROUGH_M107).
+4. A scan-driven lever 2 sweep for today's misattachment shapes.
+5. The Omni / frozen-gold re-hosts and W285_CONTENT_BRANCH, interleaved as builders free up.
+6. TF 1.2: one build_tf.py run after the a103 ship. TF 1.1 (9096ce4) predates today's records.
+
+The lever 2 C5/C6/C7 trial stays parked behind the ships. Before any rerun, its packets get the FW-PUNCT m95 check: the punct-gold arm is a comparison only, never the scored condition.
+
 - **v4-assembled regeneration (LEVER2_INPUT_BREAKS_STALE; protocol I8).** In a worktree, with the `_seam` treatment for bofm_generate's leader-carry joins and its cross-verse merge (atu-method's ruling). line_cut_check.py is the refusal gate. A publish diff, with every mover sent to atu-method (2 Ne 10:3 tagged spacing only). Its own commit. Alma 8:10's static hold (lever 2) is released by it.
 - **a103 reader records (atu-method ledger 85271ea).** These ship as the first lever 2 ship after the regeneration, step ids `lever2-readers-a103-…`:
   - 2 Ne 28:3: 12, 28, 40, 47 (not 62);
