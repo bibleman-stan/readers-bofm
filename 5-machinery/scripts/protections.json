@@ -1,6 +1,6 @@
 {
  "about": "step provenance A5 / C4: every verse-keyed list in the publish chain's modules (rows), and every read of a protection file - pins, overrides, Stan's overrides, held-lines, every *held* file - by function (reads), classed by use (protections_scan.py). A new list or read stops the build until it has a row here.",
- "hash": "b0e90fd0b95d3e97201b3487db597e41078426d5ee92b890b5da59c9ea81974c",
+ "hash": "013d8043fe589327c5cba20206391b5186a04a9c946f9d6d39aecf60b97bbbe8",
  "reads": {
   "a79.apply_folder a79-held.txt": {
    "class": "writer",
@@ -807,6 +807,11 @@
    "class": "verdict literal",
    "use": "_listed_quote: direct-quotes-listed.txt's quote openings read as direct quotes. Inert today (2026-12-15, 8951333's identity run): every listed quote already opens a line of the engine's input, so direct_quote is never called there and the record holds no literal:_LISTED entry; kept as insurance against an input change (atu-method), which the record's count would show",
    "writer": "_literal"
+  },
+  "seam_sim._W285_EXCLUDED": {
+   "class": "protection",
+   "use": "_w285_shape: W285_DISC's jd shape is off for the verse - a ruled, temporary FW-THAT-CONTENT exclusion by name (Alma 8:10, Alma 58:10); exit: each verse's lever 2 fix",
+   "writer": "_held"
   },
   "w205.RULED_JOINED": {
    "class": "protection",
