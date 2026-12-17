@@ -6892,27 +6892,92 @@ if NOUN_APPOS_DOUBT_JOIN:
     W93_BOUND.add(("3nephi 15:2", "saying"))
     W93_BOUND.add(("3nephi 18:5", "power"))
     W93_BOUND.add(("ether 1:4", "power"))
+# The switch's follow-up (atu-method gates sec. 113, 2026-12-16: "Classes to build into the switch before these release"),
+# three classes, each on with the switch and each with its own module setting so its calibration can hold it off in-process:
+#   (i)   NOUN_APPOS_POSTPONE_ANY - w120 (framework l.142): "A noun's appositive clause postponed past the predicate opens S-a
+#         ... Once the predicate stands between the head noun and its clause, the break before the clause is a licensed
+#         clause seam, weighed like any S-a seam with no defining lean, whatever the head noun". The shipped 'postponed' kind
+#         reads only a SUBJECT noun before its predicate (or a copular predicate's subject); a fronted OBJECT before its verb
+#         with the clause after the verb is the same shape (3 Ne 23:1 "a commandment I give unto you / that ye search"), read
+#         from the tree: the noun's own predicate - the first verb up its heads - stands between the noun and the clause.
+#         Not the first member of a that-series (the clause has a conj of its own opened by "that"): FW-WT-PAIR, "Content-
+#         clause members of a that-series are not this pair's: a32 governs them at any count (w289 (a))", and a32 keeps the
+#         first member with the word it completes, later members each on a line - Alma 30:40 "…evidence have ye that there is
+#         no God, / or that Christ cometh not?" (atu-method f529fff, gates sec. 113 correction). Such a site stays in doubt.
+#   (ii)  withdrawn (atu-method f529fff): coordinated that-clauses on one noun are a32's that-series, not a pair.
+#   (iii) NOUN_APPOS_BE_TEST - FW-BAR-REL's be-test bullet (framework l.141, atu-method b475580; the wiki, atu-nlp-wiki
+#         78aeecf): "A head whose content the clause states ("the X was that …") takes w93's clause or FW-THAT-CONTENT's:
+#         desire, commandment, promise, hope, and sign where the clause says what it signifies. A head that fails the test,
+#         with no gap in the clause, takes a finite purpose clause under w285: strength, power, means, opportunity (Alma 58:10
+#         give us strength / that we might retain). The modal is not the test: putative should stays content after a mandative
+#         head. Heads of time, place or manner (time, place, a way), which may take a relative that with an adjunct gap, go to
+#         review (Claude's analysis), and so do ambiguous heads (sign, opportunity) unless the test is clear." The wiki's
+#         closed lists only, never extended (atu-method's brief); opportunity is on both, so it goes to review, as sign does.
+#         Read only at a site with no verdict on record (the 'review' kind): content heads and every head off the lists stay
+#         in doubt as the switch has them; a purpose head whose clause has no gap (_np_no_gap) and one of w196 (a)'s six
+#         modals ("that with a modal", w285 (c)'s own words) is w285 (c)'s finite purpose clause - the bar lifted and a21's join-default left to the seam (JD_PURPOSE, m122's 17 the calibration point,
+#         w114 (a)); a review head lifts the bar as the shipped 'review' kind does, so the verse goes to review and its
+#         published lines are kept (m41's reporting rule). The time heads never reach it: SEAM_NOUN_APPOS_V2 keeps them first
+NOUN_APPOS_POSTPONE_ANY = NOUN_APPOS_DOUBT_JOIN
+NOUN_APPOS_POSTPONE_A32 = True  # (i)'s a32 exception (a that-series' first member is not reached); held off only by its knock-out
+NOUN_APPOS_BE_TEST = NOUN_APPOS_DOUBT_JOIN
+NOUN_APPOS_BE_CONTENT = frozenset({"desire", "commandment", "promise", "hope"})     # the wiki's (1): w93 / FW-THAT-CONTENT
+NOUN_APPOS_BE_PURPOSE = frozenset({"strength", "power", "means"})                 # the wiki's (2), less opportunity
+NOUN_APPOS_BE_REVIEW = frozenset({"time", "place", "sign", "opportunity"})        # the wiki's (3) and the two ambiguous
+NOUN_APPOS_FU_LOG = set()       # (verse, band, class, noun, clause head): a site the follow-up decided
 NOUN_APPOS_LIFTED = {}          # id() -> the "that" token at a seam whose bar the class lifted (a21's join does not reach it);
 # the token is held so its id is never reused by a later verse's token (atu-method 2026-12-13: id()-keyed state never
 # cleared is run-order dependent) - a hit is the same object, not an equal number
 
 
+def noun_appos_be_class(n, by, kids):
+    """the switch's follow-up (iii): the be-test class of the head noun n - 'content', 'purpose', 'review' (the wiki's
+    closed lists, lemma or the form less a plural s; "a way" is way with the determiner a), else None (off every list)"""
+    lem = (n.lemma or n.form or "").lower()
+    ls_ = {lem, lem.rstrip("s")}
+    if ls_ & NOUN_APPOS_BE_CONTENT:
+        return "content"
+    if ls_ & NOUN_APPOS_BE_PURPOSE:
+        return "purpose"
+    if ls_ & NOUN_APPOS_BE_REVIEW or ("way" in ls_ and any(
+            (by[c].deprel or "") == "det" and (by[c].form or "").lower() == "a" for c in kids.get(int(n.id), []))):
+        return "review"
+    return None
+
+
+def _np_no_gap(k, by, kids):
+    """the switch's follow-up (iii): the clause headed k has no gap, read from the tree - its "that" is a subordinator
+    (mark), and no word of the clause is a relative pronoun filling one of its slots (that / which / who / whom / what as
+    a subject, object or oblique of the clause head). No gap: not a relative (the wiki, 78aeecf)"""
+    for c in kids.get(k, []):
+        r_ = (by[c].deprel or "").split(":")[0]
+        if (by[c].form or "").lower() in ("that", "which", "who", "whom", "what") and r_ in ("nsubj", "obj", "iobj", "obl"):
+            return False
+    return any((by[c].deprel or "") == "mark" and (by[c].form or "").lower() == "that" for c in kids.get(k, []))
+
+
 def noun_appos_kind(k, by, kids, i):
     """SEAM_NOUN_APPOS: the kind of the seam before token i when i is the "that" mark of the finite clause headed by k on a
-    NOUN ('postponed', 'bound', 'reviewed', 'review'), else None."""
+    NOUN ('postponed', 'bound', 'reviewed', 'review', 'time-relative'; under the switch's follow-up also 'purpose' and
+    'be-review'), else None."""
+    return _noun_appos_kind(k, by, kids, i)[0]
+
+
+def _noun_appos_kind(k, by, kids, i):
+    """noun_appos_kind's reading with the follow-up class that decided it: (kind, tag), tag "" or "(i)" / "(iii) ..." """
     if not NOUN_APPOS or k not in by or i not in by:
-        return None
+        return None, ""
     t = by[k]
     r_ = lambda j: (by[j].deprel or "").split(":")[0]
     if "relcl" in (t.deprel or "") or r_(k) not in ("acl", "ccomp", "advcl", "parataxis", "appos"):
-        return None
+        return None, ""
     m = by[i]
     if (m.form or "").lower() != "that" or (m.deprel or "") != "mark" or not m.head or int(m.head) != k:
-        return None
+        return None, ""
     if not any(r_(c) in ("nsubj", "expl", "csubj") for c in kids.get(k, [])):
-        return None                     # a finite clause: its own subject
+        return None, ""                 # a finite clause: its own subject
     if not t.head or int(t.head) not in by or by[int(t.head)].upos != "NOUN":
-        return None
+        return None, ""
     g_ = int(t.head)
     it_ = lambda j: any(r_(c) in ("nsubj", "expl") and (by[c].form or "").lower() == "it" for c in kids.get(j, []))
     # the noun's own predicate: the noun itself if it heads one (a copula or a subject), else up its heads to the first verb
@@ -6921,52 +6986,88 @@ def noun_appos_kind(k, by, kids, i):
             and by[j].head and int(by[j].head) in by:
         j = int(by[j].head)
     if it_(g_) or it_(j):
-        return None                     # anticipatory it: an extraposed subject or a cleft (w108 (b)), not an appositive
+        return None, ""                 # anticipatory it: an extraposed subject or a cleft (w108 (b)), not an appositive
     lo = min(x for x in _sub_ids(k, kids) if x in by and by[x].upos != "PUNCT")
     if lo != i:
-        return None
+        return None, ""
     head_ = by[g_].head and int(by[g_].head) in by and int(by[g_].head)
-    host_, post_ = g_, None             # the head noun the clause belongs to
+    host_, post_, tag_ = g_, None, ""   # the head noun the clause belongs to
     if r_(g_) == "nsubj" and head_ and g_ < head_ < i:
         post_ = "postponed"             # w120: "the voice of the Lord came unto my father, / that"
     else:
         subj_ = [c for c in kids.get(g_, []) if r_(c) == "nsubj" and by[c].upos in ("NOUN", "PROPN") and c < g_]
         if subj_ and any(r_(c) == "cop" for c in kids.get(g_, [])):
             post_, host_ = "postponed", subj_[0]    # w120: "the time is now at hand, / that" - the head is the subject
+        elif NOUN_APPOS_DOUBT_JOIN and NOUN_APPOS_POSTPONE_ANY and j != g_ and g_ < j < i \
+                and by[j].upos in ("VERB", "AUX") and not (NOUN_APPOS_POSTPONE_A32 and any(
+                    r_(c) == "conj" and any((by[d].deprel or "") == "mark" and (by[d].form or "").lower() == "that"
+                                            for d in kids.get(c, [])) for c in kids.get(k, []))):
+            # the follow-up (i): the noun's own predicate (its first verb up the heads) stands between the noun and its
+            # clause - a fronted object ("a commandment I give unto you, / that", 3 Ne 23:1), whatever the noun's role (w120);
+            # never the first member of a that-series, which a32 governs (FW-WT-PAIR l.229, w289 (a); Alma 30:40)
+            post_, tag_ = "postponed", "(i)"
     if NOUN_APPOS_V2 and noun_appos_time_head(by[host_]):
-        return "time-relative"          # atu-method gates sec. 32: a relative of time, not an appositive - its bar stands
+        return "time-relative", ""      # atu-method gates sec. 32: a relative of time, not an appositive - its bar stands
     if post_:
-        return post_
+        return post_, tag_
     lem = (by[g_].lemma or by[g_].form or "").lower()
     keys = {(CURRENT_VERSE, lem), (CURRENT_VERSE, lem.rstrip("s"))}
     if [k_ for k_ in sorted(keys) if _literal("W93_BOUND", k_)]:
-        return "bound"
+        return "bound", ""
     if W96 and [k_ for k_ in sorted(keys) if _literal("W96_NONRESTRICTIVE", k_)]:
-        return "reviewed"
-    return "review"
+        return "reviewed", ""
+    if NOUN_APPOS_DOUBT_JOIN and NOUN_APPOS_BE_TEST:
+        # the follow-up (iii): Quirk's be test by the wiki's closed head lists, at a site with no verdict on record
+        be_ = noun_appos_be_class(by[g_], by, kids)
+        if be_ == "purpose" and _np_no_gap(k, by, kids) and any(
+                (by[c].deprel or "").startswith("aux") and (by[c].form or "").lower() in _W285_MODALS for c in kids.get(k, [])):
+            # w285 (c)'s class by its own words, "that with a modal" (the wiki, 78aeecf): one of w196 (a)'s six; a "that …
+            # shall" clause on a purpose head is no finite purpose clause by form, and stays as the switch has it
+            return "purpose", "(iii) purpose"
+        if be_ == "review":
+            return "be-review", "(iii) review"
+        if be_ == "content":
+            return "review", "(iii) content"
+    return "review", ""
+
+
+def _np_sec57(n_):
+    """gates sec. 57 (NOUN_APPOS_REVIEW_SUBCLASSES, two readers, 11 of 11 agreed): "Complement of a verb phrase, not a noun
+    appositive: 1 Ne 10:10, 3 Ne 18:39 (bear record), 2 Ne 26:30 (commandment), Alma 57:24 (orders); the site leaves the
+    appositive review, and indirect-speech weighing (w121 (b), class W121_INDIRECT_SPEECH_WEIGHED) is the only rule that may
+    later take the seam". Not in doubt, so logged as "complement, sec. 57" under the bar it met, not in the doubt log. The
+    set only names the log row - the bar stands with or without it, so it sets no verdict (C4)"""
+    lem_ = (n_.lemma or n_.form or "").lower()
+    return bool({(CURRENT_VERSE, lem_), (CURRENT_VERSE, lem_.rstrip("s"))} & {
+        ("1nephi 10:10", "record"), ("3nephi 18:39", "record"), ("2nephi 26:30", "commandment"), ("alma 57:24", "order")})
 
 
 def noun_appos_open(k, by, kids, i, wts):
     """SEAM_NOUN_APPOS at a bar on the seam before token i: True where the class lifts the bar (logged; a review site is
     noted for the review check), False where the bar stands."""
-    kind = noun_appos_kind(k, by, kids, i)
+    kind, tag_ = _noun_appos_kind(k, by, kids, i)
+    if tag_:
+        NOUN_APPOS_FU_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", tag_, by[int(by[k].head)].form or "", by[k].form or ""))
+    if kind == "purpose":
+        # the follow-up (iii): w285 (c)'s finite purpose clause - the bar lifts and the seam is weighed as any trailing
+        # purpose that-clause's: a21's join-default where its modal carries one (JD_PURPOSE), released past m122's 17.
+        # Not in NOUN_APPOS_LIFTED, so score()'s w96 exemption (l.250: a21 does not reach an appositive) does not reach it
+        NOUN_APPOS_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", kind, by[int(by[k].head)].form or "", by[k].form or ""))
+        if wts is not None and not any(str(w_[1]).startswith("[w285] a that-clause") for w_ in wts):
+            wts.append((0, "[w285] a that-clause after a noun that fails the be test, no gap: a finite purpose clause, no bar"))
+        return True
+    be_rev_ = kind == "be-review"
+    if be_rev_:
+        kind = "review"                 # the follow-up (iii): lifted, to review, published lines kept - the shipped 'review'
     if kind in (None, "bound", "time-relative"):
         if kind is not None:
             NOUN_APPOS_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", kind, by[int(by[k].head)].form or "", by[k].form or ""))
         return False
-    if kind == "review" and NOUN_APPOS_DOUBT_JOIN:
+    if kind == "review" and NOUN_APPOS_DOUBT_JOIN and not be_rev_:
         # SEAM_NOUN_APPOS_DOUBT_JOIN: no verdict on record - in doubt the words stay together (FW-BAR-REL, w93); the bar
         # stands, and the site goes in the reach report (FW-UNSURE), not to a review hold
         n_ = by[int(by[k].head)]
-        lem_ = (n_.lemma or n_.form or "").lower()
-        # gates sec. 57 (NOUN_APPOS_REVIEW_SUBCLASSES, two readers, 11 of 11 agreed): "Complement of a verb phrase, not a noun
-        # appositive: 1 Ne 10:10, 3 Ne 18:39 (bear record), 2 Ne 26:30 (commandment), Alma 57:24 (orders); the site leaves
-        # the appositive review, and indirect-speech weighing (w121 (b), class W121_INDIRECT_SPEECH_WEIGHED) is the only rule
-        # that may later take the seam". Not in doubt, so logged as "complement, sec. 57" under the bar it met, not in the
-        # doubt log. The set only names the log row - the bar stands with or without it, so it sets no verdict (C4)
-        if {(CURRENT_VERSE, lem_), (CURRENT_VERSE, lem_.rstrip("s"))} & {
-                ("1nephi 10:10", "record"), ("3nephi 18:39", "record"), ("2nephi 26:30", "commandment"),
-                ("alma 57:24", "order")}:
+        if _np_sec57(n_):
             NOUN_APPOS_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "complement, sec. 57", n_.form or "", by[k].form or ""))
             return False
         NOUN_APPOS_DOUBT_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", n_.form or "", by[k].form or ""))
@@ -23106,6 +23207,7 @@ def _calibrate_new(get):
         calibrate_named_in_pp(get)
     if NOUN_APPOS_DOUBT_JOIN:
         calibrate_noun_appos_doubt_join(get)
+        calibrate_noun_appos_followup(get)      # the switch's follow-up (i)-(iii), gates sec. 113
     if W320_FJ:
         assert W320, "SEAM_W320_FJ acts only with SEAM_W320: turn both on"
         calibrate_w320_fj(get)
@@ -27091,11 +27193,16 @@ def calibrate_noun_appos_doubt_join(get):
     sec57_ = {("alma 18:5", "tradition"), ("alma 19:33", "thing")}      # the switch's module-level additions (gates sec. 57)
     w96_0 = set(W96_NONRESTRICTIVE)
     kind0_ = globals()["noun_appos_kind"]
+    ikind0_ = globals()["_noun_appos_kind"]      # the follow-up's reader (noun_appos_open reads the kind through it)
+    fu0_ = {f_: globals()[f_] for f_ in ("NOUN_APPOS_POSTPONE_ANY", "NOUN_APPOS_BE_TEST")}
     key_ = lambda bk, cv: f"{bk} {cv[0]}:{cv[1]}"
 
     def state(on):
-        """the switch, with its module-level verdict additions (off: the shipped list)"""
+        """the switch, with its module-level verdict additions (off: the shipped list); its follow-up (i)-(iii) held off
+        here - calibrate_noun_appos_followup calibrates it (Jacob 2:21's 'end' is a fronted noun, (i)'s shape)"""
         globals()["NOUN_APPOS_DOUBT_JOIN"] = on
+        for f_ in ("NOUN_APPOS_POSTPONE_ANY", "NOUN_APPOS_BE_TEST"):
+            globals()[f_] = False
         if on:
             W96_NONRESTRICTIVE.update(sec57_)
         else:
@@ -27220,10 +27327,12 @@ def calibrate_noun_appos_doubt_join(get):
         res_.append(f"KO-JOIN {len(ko_)} refusals")
         # knock-out 2: a recorded verdict read as no verdict ('reviewed' -> 'review') - the must-nots must fail
         globals()["noun_appos_kind"] = lambda *a_: {"reviewed": "review"}.get(kind0_(*a_), kind0_(*a_))
+        globals()["_noun_appos_kind"] = lambda *a_: (lambda r_: ({"reviewed": "review"}.get(r_[0], r_[0]), r_[1]))(ikind0_(*a_))
         try:
             ko_ = must_nots()
         finally:
             globals()["noun_appos_kind"] = kind0_
+            globals()["_noun_appos_kind"] = ikind0_
         assert ko_, f"calibration: {who} - knock-out (verdicts unread) must fail the must-nots; it passed - the checks are dead"
         res_.append(f"KO-VERDICT {len(ko_)} refusals")
         # atu-method's named verses: on a hold or pin list, so reported, not asserted (engine lines, read-aloud band)
@@ -27257,9 +27366,154 @@ def calibrate_noun_appos_doubt_join(get):
     finally:
         state(on0)
         W96_NONRESTRICTIVE.clear(); W96_NONRESTRICTIVE.update(w96_0)
+        globals().update(fu0_)
         globals()["noun_appos_kind"] = kind0_
+        globals()["_noun_appos_kind"] = ikind0_
         globals()["CURRENT_BAND"], globals()["CURRENT_VERSE"] = band0, verse0
         NOUN_APPOS_SEEN.clear(); NOUN_APPOS_REVIEW.clear(); NOUN_APPOS_DOUBT_LOG.clear(); NOUN_APPOS_LOG.clear()
+
+
+def calibrate_noun_appos_followup(get):
+    """m23 for SEAM_NOUN_APPOS_DOUBT_JOIN's follow-up (atu-method gates sec. 113's three classes, 2026-12-16), on engine
+    lines (simulate on the verse's input, before any publish writer, pin or hold). The must-finds are atu-method's named
+    verses; at da20a6a every verse these classes reach is on a hold, pin, release or override list (the build notes list
+    them), so the engine lines are asserted and no published line is read. Frozen gold chapters are not used (Ether 13:20,
+    canon's w120 anchor, is reported, not asserted).
+    (i)   must-find 3 Ne 23:1 'a commandment I give unto you / that ye search' (oral): kind postponed, class (i), the break
+          taken; must-not Alma 24:16 'as a testimony / that we have' (the noun after its verb): still in doubt, joined.
+    (a32) (i)'s exception (atu-method f529fff; FW-WT-PAIR, 'Content-clause members of a that-series are not this pair's:
+          a32 governs them at any count (w289 (a))'): must-find Alma 30:40, both bands, a32's lines '…evidence have ye that
+          there is no God, / or that Christ cometh not?' - the site not (i)'s (kind review, no class). ((ii), a pair join
+          of the series, is withdrawn by the same ruling.)
+    (iii) must-find Alma 58:10 (oral): kind purpose, the break 'give us strength / that we might retain' taken where m122's
+          ceiling releases the purpose join (released:r5-ceiling), the joined line 24 words; must-nots: a content head
+          (3 Ne 18:12 'a commandment / that ye shall do') in doubt, joined; a head off every list (Alma 24:16 'testimony')
+          unchanged by the class; a purpose head with no six-modal (3 Ne 11:21 'power / that ye shall baptize') in doubt,
+          joined; a review head (Jacob 7:6 'opportunity') lifted and sent to the review hold (published lines kept).
+    Knock-outs: each class's setting forced off must fail its own must-finds. Refuses on any failure."""
+    who = "SEAM_NOUN_APPOS_DOUBT_JOIN follow-up"
+    FU_ = ("NOUN_APPOS_POSTPONE_ANY", "NOUN_APPOS_BE_TEST")
+    st0_ = {f_: globals()[f_] for f_ in FU_ + ("NOUN_APPOS_DOUBT_JOIN", "NOUN_APPOS_POSTPONE_A32")}
+    band0, verse0 = CURRENT_BAND, CURRENT_VERSE
+    sec57_ = {("alma 18:5", "tradition"), ("alma 19:33", "thing")}
+    w96_0 = set(W96_NONRESTRICTIVE)
+    key_ = lambda bk, cv: f"{bk} {cv[0]}:{cv[1]}"
+    brk_ = lambda out, left, right: any(al(a).endswith(al(left)) and al(b).startswith(al(right)) for a, b in zip(out, out[1:]))
+    one_ = lambda out, s: any(al(s) in al(x) for x in out)
+
+    def state(**off):
+        """the switch on with its follow-up; a class named in off (i / iii, or a32 for (i)'s exception) held off"""
+        globals()["NOUN_APPOS_DOUBT_JOIN"] = True
+        W96_NONRESTRICTIVE.update(sec57_)
+        for f_, c_ in zip(FU_ + ("NOUN_APPOS_POSTPONE_A32",), ("i", "iii", "a32")):
+            globals()[f_] = not off.get(c_, False)
+
+    def lay(bk, cv, band):
+        """(lines, gaps, review-held, follow-up rows) of the verse's input lines, as the main loop lays them"""
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+        globals()["CURRENT_BAND"] = band
+        for s_ in (NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, NOUN_APPOS_DOUBT_LOG, NOUN_APPOS_FU_LOG):
+            s_.clear()
+        lines_, sents_ = get(bk, cv)
+        out_ = simulate(list(lines_), sents_, band)[0]
+        held_ = noun_appos_review(list(lines_), sents_, band, out_)
+        return ([x.strip() for x in out_], list(getattr(out_, "gaps", [])), held_,
+                {r[2] for r in NOUN_APPOS_FU_LOG if r[0] == key_(bk, cv)})
+
+    def kind(bk, cv, noun, head):
+        """(kind, class tag) of the site whose noun and clause head are given, read off the verse's parse"""
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+        for s_ in get(bk, cv)[1]:
+            by_, kids_, _sp = sp._tree(s_)
+            for i_, t_ in by_.items():
+                if (t_.form or "").lower() == "that" and (t_.deprel or "") == "mark" and t_.head and int(t_.head) in by_ \
+                        and (by_[int(t_.head)].form or "") == head and by_[int(t_.head)].head \
+                        and int(by_[int(t_.head)].head) in by_ and (by_[int(by_[int(t_.head)].head)].form or "") == noun:
+                    return _noun_appos_kind(int(t_.head), by_, kids_, i_)
+        raise AssertionError(f"calibration: {who} - no site '{noun} … that … {head}' in {key_(bk, cv)} - re-derive")
+
+    def offset(bk, cv, left, right):
+        j_ = " ".join(get(bk, cv)[0])
+        return len(al(j_[:j_.index(left + " " + right) + len(left)]))
+
+    def finds(**off):
+        """the failures of every must-find, the named classes held off"""
+        bad_ = []
+        state(**off)
+        # (i) 3 Ne 23:1
+        k_ = kind("3nephi", (23, 1), "commandment", "search")
+        out_, _g, _h, rows_ = lay("3nephi", (23, 1), "oral")
+        if not (k_ == ("postponed", "(i)") and brk_(out_, "I give unto you", "that ye search") and "(i)" in rows_):
+            bad_.append(f"(i) 3nephi 23:1: postponed (i), break taken ({k_}, {sorted(rows_)}: {out_})")
+        # (a32) Alma 30:40, both bands: a that-series' first member is not (i)'s; a32's lines
+        k_ = kind("alma", (30, 40), "evidence", "is")
+        for band in BANDS:
+            out_, _g, _h, rows_ = lay("alma", (30, 40), band)
+            if not (k_ == ("review", "") and one_(out_, "evidence have ye that there is no God,")
+                    and brk_(out_, "that there is no God,", "or that Christ cometh not?") and not rows_):
+                bad_.append(f"(a32) alma 30:40 {band}: '…evidence have ye that there is no God, / or that Christ cometh "
+                            f"not?' ({k_}, {sorted(rows_)}: {out_})")
+        # (iii) Alma 58:10
+        k_ = kind("alma", (58, 10), "strength", "retain")
+        out_, gaps_, _h, rows_ = lay("alma", (58, 10), "oral")
+        o_ = offset("alma", (58, 10), "give us strength", "that we might")
+        if not (k_ == ("purpose", "(iii) purpose") and brk_(out_, "give us strength", "that we might retain")
+                and any(g_[0] == o_ and g_[4] == "released:r5-ceiling" for g_ in gaps_)):
+            bad_.append(f"(iii) alma 58:10: purpose, break released past m122's 17 ({k_}, {sorted(rows_)}: {out_})")
+        return bad_
+
+    def nots():
+        """the failures of every must-not, the follow-up on"""
+        bad_ = []
+        state()
+        # (i) and (iii) off-list: Alma 24:16, the noun after its verb, a head off every list
+        k_ = kind("alma", (24, 16), "testimony", "used")
+        if k_ != ("review", ""):
+            bad_.append(f"(i)/(iii) alma 24:16: still 'review' with no class ({k_})")
+        for band in BANDS:
+            on_, _g, _h, rows_ = lay("alma", (24, 16), band)
+            if brk_(on_, "as a testimony", "that we have") or rows_:
+                bad_.append(f"(i)/(iii) alma 24:16 {band}: in doubt, joined, no follow-up row ({sorted(rows_)}: {on_})")
+        # (iii) content head, purpose head without a six-modal, review head
+        for bk, cv, noun, head, want, left, right in (
+                ("3nephi", (18, 12), "commandment", "do", ("review", "(iii) content"), "a commandment", "that ye shall"),
+                ("3nephi", (11, 21), "power", "baptize", ("review", ""), "unto you power", "that ye shall")):
+            k_ = kind(bk, cv, noun, head)
+            out_, _g, _h, _r = lay(bk, cv, "oral")
+            if k_ != want or brk_(out_, left, right):
+                bad_.append(f"(iii) {key_(bk, cv)}: {want}, joined ({k_}: {out_})")
+        k_ = kind("jacob", (7, 6), "opportunity", "speak")
+        _o, _g, held_, _r = lay("jacob", (7, 6), "oral")
+        if not (k_ == ("be-review", "(iii) review") and held_):
+            bad_.append(f"(iii) jacob 7:6: a review head goes to the review hold ({k_}, held {held_})")
+        return bad_
+    try:
+        res_ = []
+        bad_ = finds()
+        assert not bad_, f"calibration: {who} must-find - " + "; ".join(bad_)
+        res_.append("FIND 3nephi 23:1 (i), alma 30:40 (a32's lines, both bands), alma 58:10 (iii)")
+        bad_ = nots()
+        assert not bad_, f"calibration: {who} must-not - " + "; ".join(bad_)
+        res_.append("NOT alma 24:16 (i, iii; both bands), 3nephi 18:12 (content), 3nephi 11:21 (no modal), "
+                    "jacob 7:6 (review head held)")
+        for c_ in ("i", "a32", "iii"):
+            ko_ = [b for b in finds(**{c_: True}) if b.startswith(f"({c_})")]
+            assert ko_, f"calibration: {who} - knock-out ({c_} held off) must fail its must-finds; it passed - dead check"
+            res_.append(f"KO-({c_}) {len(ko_)} refusals")
+        # canon's w120 anchor in a frozen gold chapter: its kind only, no lines (reported)
+        state()
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = "ether 13:20"
+        ks_ = sorted({_noun_appos_kind(int(t_.head), by_, kids_, i_) for s_ in get("ether", (13, 20))[1]
+                      for by_, kids_, _sp in [sp._tree(s_)] for i_, t_ in by_.items()
+                      if (t_.form or "").lower() == "that" and (t_.deprel or "") == "mark" and t_.head} - {(None, "")})
+        print(f"calibration note: {who} - ether 13:20 (canon's w120 anchor; gold chapter, kind only): {ks_}")
+        print(f"calibration: {who} - {len(res_)} checks pass: " + "; ".join(res_))
+    finally:
+        globals().update(st0_)
+        W96_NONRESTRICTIVE.clear(); W96_NONRESTRICTIVE.update(w96_0)
+        globals()["CURRENT_BAND"], globals()["CURRENT_VERSE"] = band0, verse0
+        for s_ in (NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, NOUN_APPOS_DOUBT_LOG, NOUN_APPOS_FU_LOG, NOUN_APPOS_LOG):
+            s_.clear()
 
 
 def calibrate_named_in_pp(get):
@@ -32432,7 +32686,7 @@ def main():
                  FRAME_TRAIL, FRAME_WHOLE, FRAME_BOUND, FRAME_INFRAME_INPUT, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W130_EXCL_LOG, W130_VETO, W146_REMNANT_SKIP, W143_LOG, W143_W159,
                  W190_ATTRIB_LOG, W176_LOG, PAIR_UNDER_SPLIT_LOG,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, W186_FLOOR_LOG, W174_AMEN_LOG, SHORT_QUOTE_LOG, W135_BELOW_LOG, A21_NEG_LOG, A32_LOG, W338_LOG, W338_PAST, SUBJ_TITLE_LOG, PURPOSE_TO_JOIN_LOG, PURPOSE_TO_REVIEW, W285_LOG, W285_PAST, W285_KEPT, DIRECT_SPEECH_LOG, FW_ACT_NAMED_LOG, AUX_BAR_TREE_LOG, PURPOSE_TO_BETWEEN_LOG, NOUN_APPOS_DOUBT_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, W186_FLOOR_LOG, W174_AMEN_LOG, SHORT_QUOTE_LOG, W135_BELOW_LOG, A21_NEG_LOG, A32_LOG, W338_LOG, W338_PAST, SUBJ_TITLE_LOG, PURPOSE_TO_JOIN_LOG, PURPOSE_TO_REVIEW, W285_LOG, W285_PAST, W285_KEPT, DIRECT_SPEECH_LOG, FW_ACT_NAMED_LOG, AUX_BAR_TREE_LOG, PURPOSE_TO_BETWEEN_LOG, NOUN_APPOS_DOUBT_LOG, NOUN_APPOS_FU_LOG):
         log_.clear()
     W339_LOG.clear()      # SEAM_W339: rows a calibration's layout left are not the run's
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
@@ -32719,6 +32973,9 @@ def main():
                                     (NOUN_APPOS_DOUBT_JOIN, NOUN_APPOS_DOUBT_LOG, "noun-appos-doubt.txt",
                                      "SEAM_NOUN_APPOS_DOUBT_JOIN: unreviewed noun that-clause sites kept joined (FW-UNSURE's "
                                      "reach report)"),
+                                    (NOUN_APPOS_DOUBT_JOIN, NOUN_APPOS_FU_LOG, "noun-appos-followup.txt",
+                                     "SEAM_NOUN_APPOS_DOUBT_JOIN's follow-up (gates sec. 113): sites (i) postponed, "
+                                     "(iii) be-test class"),
                                     (W319, W319_LOG, "w319.txt", "SEAM_W319: withdrawn frames, the seam break"),
                                     (W319, W329_LOG, "w329.txt", "SEAM_W319 (w329 (c2)): graded frames")):
         if on_:

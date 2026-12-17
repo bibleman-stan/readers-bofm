@@ -7412,16 +7412,6 @@
     "therefore we could not decoy them away from their strongholds."
    ]
   },
-  "alma 58:10": {
-   "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
-   "lines": [
-    "Therefore we did pour out our souls in prayer to God,",
-    "that he would strengthen us",
-    "and deliver us out of the hands of our enemies,",
-    "yea, and also give us strength",
-    "that we might retain our cities, and our lands, and our possessions, for the support of our people."
-   ]
-  },
   "alma 58:11": {
    "reason": "UD fold: lines held until gated (atu-method staged fold)",
    "lines": [
@@ -8722,7 +8712,7 @@
    ]
   },
   "ether 7:25": {
-   "reason": "engine review (w102 (2))",
+   "reason": "switch gate: SEAM_NOUN_APPOS_DOUBT_JOIN follow-up (gates sec. 114)",
    "lines": [
     "And he did execute a law throughout all the land, which gave power unto the prophets that they should go",
     "whithersoever they would;",
@@ -13219,15 +13209,6 @@
     "to destroy the inhabitants of our land."
    ]
   },
-  "3nephi 23:1": {
-   "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
-   "lines": [
-    "And now, behold, I say unto you, that ye ought to search these things.",
-    "Yea, a commandment I give unto you",
-    "that ye search these things diligently;",
-    "for great are the words of Isaiah."
-   ]
-  },
   "3nephi 27:13": {
    "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
    "lines": [
@@ -13235,16 +13216,6 @@
     "and this is the gospel which I have given unto you--",
     "that I came into the world to do the will of my Father,",
     "because my Father sent me."
-   ]
-  },
-  "alma 30:40": {
-   "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
-   "lines": [
-    "And now what evidence have ye",
-    "that there is no God,",
-    "or that Christ cometh not?",
-    "I say unto you that ye have none,",
-    "save it be your word only."
    ]
   }
  }
