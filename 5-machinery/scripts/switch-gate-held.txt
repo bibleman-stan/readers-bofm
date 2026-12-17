@@ -687,3 +687,5 @@ ether 7:25
 # # SEAM_OUTER_RULED_PHRASE hold (atu-method gates sec. 117, f3a5e91): Alma 51:14 over-merge reject (engine own m107 pair join, ledger ENGINE_M107_PAIR_JOINED); Alma 42:28 held on doubt (in his days as m107 oblique, wiki asked)
 alma 51:14
 alma 42:28
+# lever 2 hold (atu-method gates sec. 124, 7e0fd26): Alma 8:10 held at published lines - both lenses reject the engine lines after the prayer reattachment (supplementive participle joined, a70 reader question; noun cut from its appositive content clause, ledger NOUN_CONTENT_CUT_WHERE_PARTICIPLE_JOINS)
+alma 8:10
