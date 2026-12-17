@@ -248,7 +248,6 @@ alma 24:11
 alma 24:15
 alma 24:18
 alma 24:30
-alma 24:5
 alma 25:15
 alma 25:17
 alma 25:6
@@ -282,7 +281,6 @@ alma 37:21
 alma 37:28
 alma 37:45
 alma 38:1
-alma 38:3
 alma 3:14
 alma 3:20
 alma 3:5
