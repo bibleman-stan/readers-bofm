@@ -2,7 +2,7 @@
 // Strategy: cache app shell eagerly, cache books lazily (on first open),
 // with option to pre-cache all books at once via message from page.
 
-const CACHE_NAME = 'bomreader-v575';
+const CACHE_NAME = 'bomreader-v576';
 
 // App shell â€” cached on install
 const SHELL_ASSETS = [
