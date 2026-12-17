@@ -1,7 +1,7 @@
 # Pending Decisions — readers-bofm
 
 Open decisions only, each Stan's to make; ruled ones are in [`bofm-decision-log.md`](bofm-decision-log.md), the convention in [`4-process/decisions-convention.md`](4-process/decisions-convention.md).
-Next ID: **a102**.
+Next ID: **a103**.
 
 ---
 
@@ -67,3 +67,28 @@ Ether 7:25 alone, to exactly these lines (private: `reviews/m204-holds-2026-12-1
 
 Hel 6:8 (same rule) stays held: releasing it would also ship a break before "to buy and to sell" whose reading is still
 open (one of 19 low-confidence sites in atu-method's sec. 103 review list).
+
+### a102 — Run the two independent readers on 10 questions no rule can settle? (about 150k tokens)
+
+Logged 2026-12-17. Under a70, a question the rules and the grammar can't settle goes to two "readers": two separate AI
+runs that each answer it on their own, without seeing our lines. Only where both agree does anything change, and even then
+it passes the usual checks (the grammar-tree validator, a test publish, atu-method's two lenses) before it reaches the
+page. Where they disagree, nothing changes: the line stays as it is, or stays long. Each run needs your OK and its cost.
+
+atu-method checked and trimmed the list (private: `reviews/m204-holds-2026-12-16/a70-reader-ask/draft-2026-12-17.md`,
+section "Final"). Two other grammar fixes (Alma 8:10, Alma 58:10) were settled by a ruling instead, so they need no readers.
+
+**Which word a clause belongs to** (a grammar-tree repair, if they agree):
+- 2 Ne 28:3: the sentence changes course midway. Whom does "churches" belong to?
+- Ether 15:5 and Ether 9:28: does the "that …" clause belong to the verb, or to the noun before it?
+- Alma 22:19: only if a builder's check confirms the problem; otherwise it is dropped.
+
+**Purpose or result**: does the "that …" clause say why something was done, or what came of it? It decides whether
+the line may break there.
+- Alma 24:11, Alma 50:5, Hel 11:25, 3 Ne 3:25, Hel 4:18, Mormon 1:18. The coming rebuild of the purpose/result rule
+  may settle some of these by itself, and those come off the list.
+
+**Cost:** at most 10 questions × 2 readers = 20 runs, about 150k tokens, roughly the size of one of today's builder agents.
+
+**Recommendation: yes.** If no, these stay as they are: the 6 purpose/result verses keep their long lines (when unsure,
+no break), and the 4 grammar questions stay unrepaired.
