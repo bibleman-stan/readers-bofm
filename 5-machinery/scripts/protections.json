@@ -1,6 +1,6 @@
 {
  "about": "step provenance A5 / C4: every verse-keyed list in the publish chain's modules (rows), and every read of a protection file - pins, overrides, Stan's overrides, held-lines, every *held* file - by function (reads), classed by use (protections_scan.py). A new list or read stops the build until it has a row here.",
- "hash": "ceaf1553e8f6d641dac664ce49db7ee5b11b83750163e773365d94b175b658c7",
+ "hash": "b0e90fd0b95d3e97201b3487db597e41078426d5ee92b890b5da59c9ea81974c",
  "reads": {
   "a79.apply_folder a79-held.txt": {
    "class": "writer",
@@ -613,6 +613,18 @@
    "use": "sp_split: no split at a dash for the verse; publish_steps._dash_held reads it too",
    "writer": "_held"
   },
+  "seam_sim.FJ_FMF": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "seam_sim.FJ_FMN_JOINED": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "seam_sim.FJ_FMN_PAIR": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
   "seam_sim.FRAME_FUTURE_HELD": {
    "class": "protection",
    "use": "_future_on: the future-frame reading is off for the verse-band",
@@ -762,6 +774,10 @@
    "use": "read by a calibration or an anchor report only"
   },
   "seam_sim.W319_CASE_KIND": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "seam_sim.W319_OWN_NOTS": {
    "class": "calibration fixture",
    "use": "read by a calibration or an anchor report only"
   },
