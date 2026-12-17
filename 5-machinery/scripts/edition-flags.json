@@ -1,6 +1,7 @@
 {
   "about": "The switches the published edition ships with (edition_flags.py). Every switch shipped through 2026-12-06 is retired (release train l.34): its shipped value is now a constant in the engine and its environment flag is deleted; 'retired' lists them. A new switch ships here until its retirement. Earlier history: git log of this file. ",
   "flags": {
+    "SEAM_NP_PURPOSE_WEIGHT": "1",
     "SEAM_W172": "1",
     "SEAM_W176_TWO_FRAMES": "1",
     "SEAM_W218_SINGLES": "1",
