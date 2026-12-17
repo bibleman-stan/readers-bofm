@@ -6866,6 +6866,32 @@ def noun_appos_time_head(n):
     return lem in NOUN_APPOS_TIME_HEADS or lem.rstrip("s") in NOUN_APPOS_TIME_HEADS
 
 
+# SEAM_NOUN_APPOS_DOUBT_JOIN (default off; atu-method's ruling, 2026-12-16): SEAM_NOUN_APPOS's 'review' kind was wrong as
+# built - it lifted the bar and weighed the unreviewed seam as S-a rank 3, but FW-BAR-REL's w93 bullet says "Which reading
+# holds is a review call on punctuation-stripped text with a second reader (m95); while in doubt the words stay together and
+# the case goes in the reach report (FW-UNSURE, w244; m41 survives only as that reporting rule, m158)". So under this switch
+# a 'review' site (no verdict on record) keeps the bar it met - the finite-clause-on-a-noun bar or the complement bar - and
+# the words join; it is logged for the reach report (noun-appos-doubt.txt) and sends the verse to no review hold, since
+# nothing was lifted. The seam opens only where a namely review recorded nonrestrictive (the 'reviewed' kind: the w93
+# review's verdicts in W96_NONRESTRICTIVE, read as before). 'postponed', 'bound' and 'time-relative' are untouched.
+# Must-finds (joined): Alma 44:11, 47:6, 30:41, 34:41, Mosiah 21:35 (framework.md:355)
+NOUN_APPOS_DOUBT_JOIN = NOUN_APPOS and os.environ.get("SEAM_NOUN_APPOS_DOUBT_JOIN", "0") == "1"
+NOUN_APPOS_DOUBT_LOG = set()    # (verse, band, noun, clause head): an unreviewed site whose bar stood - in doubt, joined
+# The other namely review on record: gates sec. 57 (2026-12-09, class NOUN_APPOS_REVIEW_SUBCLASSES; two readers on text
+# without punctuation, m95, 11 of 11 agreed) read Alma 18:5 "tradition" and 19:33 "selfsame thing" nonrestrictive, "break
+# licensed and taken by default (w93, w96)", and their pins were released (6387806) pending this. Without this switch they
+# are 'review' sites (lifted, then held at the published break); under it they would join, so the switch reads their recorded
+# verdicts as 'reviewed', as 1 Ne 11:7's R04 verdict was added above. The section's restrictive verdicts ("Restrictive noun
+# clause, barred, join stands: 3 Ne 15:2 (saying), 18:5 and Ether 1:4 (power)") go into W93_BOUND, so they read 'bound' and
+# log as barred, not as in doubt (atu-method 2026-12-16; no line changes - the bar stands either way). Its verb-phrase
+# complements are logged in noun_appos_open (below). Added with this switch only, so the switch-off build stays the shipped
+# one; at its release the entries move into the lists above
+if NOUN_APPOS_DOUBT_JOIN:
+    W96_NONRESTRICTIVE.add(("alma 18:5", "tradition"))
+    W96_NONRESTRICTIVE.add(("alma 19:33", "thing"))
+    W93_BOUND.add(("3nephi 15:2", "saying"))
+    W93_BOUND.add(("3nephi 18:5", "power"))
+    W93_BOUND.add(("ether 1:4", "power"))
 NOUN_APPOS_LIFTED = {}          # id() -> the "that" token at a seam whose bar the class lifted (a21's join does not reach it);
 # the token is held so its id is never reused by a later verse's token (atu-method 2026-12-13: id()-keyed state never
 # cleared is run-order dependent) - a hit is the same object, not an equal number
@@ -6927,6 +6953,23 @@ def noun_appos_open(k, by, kids, i, wts):
     if kind in (None, "bound", "time-relative"):
         if kind is not None:
             NOUN_APPOS_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", kind, by[int(by[k].head)].form or "", by[k].form or ""))
+        return False
+    if kind == "review" and NOUN_APPOS_DOUBT_JOIN:
+        # SEAM_NOUN_APPOS_DOUBT_JOIN: no verdict on record - in doubt the words stay together (FW-BAR-REL, w93); the bar
+        # stands, and the site goes in the reach report (FW-UNSURE), not to a review hold
+        n_ = by[int(by[k].head)]
+        lem_ = (n_.lemma or n_.form or "").lower()
+        # gates sec. 57 (NOUN_APPOS_REVIEW_SUBCLASSES, two readers, 11 of 11 agreed): "Complement of a verb phrase, not a noun
+        # appositive: 1 Ne 10:10, 3 Ne 18:39 (bear record), 2 Ne 26:30 (commandment), Alma 57:24 (orders); the site leaves
+        # the appositive review, and indirect-speech weighing (w121 (b), class W121_INDIRECT_SPEECH_WEIGHED) is the only rule
+        # that may later take the seam". Not in doubt, so logged as "complement, sec. 57" under the bar it met, not in the
+        # doubt log. The set only names the log row - the bar stands with or without it, so it sets no verdict (C4)
+        if {(CURRENT_VERSE, lem_), (CURRENT_VERSE, lem_.rstrip("s"))} & {
+                ("1nephi 10:10", "record"), ("3nephi 18:39", "record"), ("2nephi 26:30", "commandment"),
+                ("alma 57:24", "order")}:
+            NOUN_APPOS_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "complement, sec. 57", n_.form or "", by[k].form or ""))
+            return False
+        NOUN_APPOS_DOUBT_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", n_.form or "", by[k].form or ""))
         return False
     if kind == "review":
         NOUN_APPOS_SEEN.add((CURRENT_VERSE or "", CURRENT_BAND or ""))
@@ -20005,6 +20048,21 @@ def _calibrate_new(get):
         for bk_, cv_, phrase_, whole_ in w148_finds_:
             for band_ in BANDS:
                 on_ = w130_lines_(bk_, cv_, band_)
+                if NOUN_APPOS_DOUBT_JOIN and (bk_, cv_) == ("alma", (34, 41)) \
+                        and any(x.startswith(al(phrase_)) for x in on_):
+                    # SEAM_NOUN_APPOS_DOUBT_JOIN (atu-method 2026-12-16): the check is re-keyed to the noun-appos seam - "a
+                    # firm hope that ye shall" is joined (FW-KEEP-SCOPE's w148 (a) bullet names Alma 34:41 joined below the
+                    # bound). The break before the whole phrase, "bear with those afflictions, / with a firm hope", is the
+                    # D4 (i) repeated-opener sign reading the prepositional verb's own "with" as a parallel member
+                    # (D4_REPEATED_OPENER_MISFIRE), a known D4 leftover, not this switch's; the check passed before only
+                    # because the noun-appos break cut the phrase. When D4 is fixed the phrase no longer opens a line and
+                    # the original assertion below takes over again
+                    assert any(al("a firm hope that ye shall one day rest") in x for x in on_), \
+                        f"calibration: SEAM_NOUN_APPOS_DOUBT_JOIN / w148 - Alma 34:41 'a firm hope / that ye shall' must be " \
+                        f"joined ({band_}: {on_})"
+                    print(f"calibration note: SEAM_W130 / w148 - Alma 34:41 ({band_}): the noun-appos seam joined; the break "
+                          f"before '{phrase_}' is the known D4 leftover (D4_REPEATED_OPENER_MISFIRE, 'bear with')")
+                    continue
                 assert not any(x.startswith(al(phrase_)) for x in on_), \
                     f"calibration: SEAM_W130 / w148 - {bk_} {cv_} '/ {phrase_}' must join ({band_}: {on_})"
                 assert whole_ is None or any(al(whole_) in x for x in on_), \
@@ -23046,6 +23104,8 @@ def _calibrate_new(get):
         calibrate_speechframe_tree(get)
     if NAMED_IN_PP:
         calibrate_named_in_pp(get)
+    if NOUN_APPOS_DOUBT_JOIN:
+        calibrate_noun_appos_doubt_join(get)
     if W320_FJ:
         assert W320, "SEAM_W320_FJ acts only with SEAM_W320: turn both on"
         calibrate_w320_fj(get)
@@ -24045,9 +24105,16 @@ def _calibrate_new(get):
         # refuted bars (bar-comp packets): the complement-cut bar no longer fires at 2 Ne 31:18 (review) or Alma 60:29 (w120:
         # postponed past "is now at hand", S-a - the break is taken, and the verse is not held)
         sc_, why_, kind_ = na_seam("2nephi", (31, 18), "which he hath made,", "that if ye")
-        assert sc_ is not None and kind_ == "review" and not any("complement is cut" in w for w in why_), \
-            f"calibration: SEAM_NOUN_APPOS - 2 Ne 31:18 'made, / that if ye' must not be barred ({sc_}, {kind_}, {why_})"
-        res_.append("REFUTED-REVIEW 2nephi 31:18")
+        if NOUN_APPOS_DOUBT_JOIN:
+            # SEAM_NOUN_APPOS_DOUBT_JOIN (atu-method 2026-12-16): a 'review' site with no verdict keeps its bar - in doubt the
+            # words stay together (FW-BAR-REL, w93); the site is the same kind, its bar now stands
+            assert sc_ is None and kind_ == "review", \
+                f"calibration: SEAM_NOUN_APPOS_DOUBT_JOIN - 2 Ne 31:18 'made, / that if ye' is an unreviewed site: barred ({sc_}, {kind_}, {why_})"
+            res_.append("DOUBT-BARRED 2nephi 31:18")
+        else:
+            assert sc_ is not None and kind_ == "review" and not any("complement is cut" in w for w in why_), \
+                f"calibration: SEAM_NOUN_APPOS - 2 Ne 31:18 'made, / that if ye' must not be barred ({sc_}, {kind_}, {why_})"
+            res_.append("REFUTED-REVIEW 2nephi 31:18")
         for band in BANDS:
             sc_, why_, kind_ = na_seam("alma", (60, 29), "now at hand,", "that except", band)
             if NOUN_APPOS_V2:
@@ -24101,9 +24168,23 @@ def _calibrate_new(get):
         # its break in both bands
         for band in BANDS:
             _l, _s, out_ = na_lay("mosiah", (18, 10), band)
+            if NOUN_APPOS_DOUBT_JOIN:
+                # SEAM_NOUN_APPOS_DOUBT_JOIN (atu-method 2026-12-16, re-keyed): "covenant ..., that ye will" is an
+                # unreviewed site, so in doubt it joins. FW-BAR-REL's w93 bullet: "Mosiah 18:10 ... is a break Stan set
+                # before w254: a test case, no longer protected (m92 superseded for Stan's earlier breaks by w257;
+                # protection lifted by w262)". Asserted: the seam is joined. Reported, not asserted: "and keep his
+                # commandments," splitting off from "serve him"
+                assert any("a covenant with him, that ye will serve him" in x for x in out_), \
+                    f"calibration: SEAM_NOUN_APPOS_DOUBT_JOIN - Mosiah 18:10 'a covenant with him, / that ye will' must be " \
+                    f"joined ({band}: {out_})"
+                print(f"calibration note: SEAM_NOUN_APPOS_DOUBT_JOIN - Mosiah 18:10 ({band}) joined at 'covenant with him, that "
+                      f"ye will'; 'and keep his commandments,' "
+                      f"{'opens its own line' if any(x.strip().startswith('and keep his commandments') for x in out_) else 'stays with serve him'}")
+                continue
             assert "a covenant with him, / that ye will serve him" in " / ".join(out_), \
                 f"calibration: SEAM_NOUN_APPOS must-not - Mosiah 18:10 must keep Stan's 'covenant with him, / that ye will' ({band}: {out_})"
-        res_.append("KEEP mosiah 18:10")
+        res_.append("JOINED mosiah 18:10 (w93 test case, SEAM_NOUN_APPOS_DOUBT_JOIN)" if NOUN_APPOS_DOUBT_JOIN
+                    else "KEEP mosiah 18:10")
         # the bars that stand: an extraposed subject after anticipatory it (w108 (b)), a that-relative (acl:relcl), the complex
         # subordinator "to the intent that" (l.73), and a w93 review's agreed restrictive reading (1 Ne 16:5 "hopes")
         for bk, cv, left, right, what in (("1nephi", (3, 19), "wisdom in God", "that we should", "anticipatory it"),
@@ -26985,6 +27066,200 @@ def calibrate_w322(get):
           "1:19, Helaman 4:21, 2 Ne 9:10; the short join: Helaman 3:19; must-not: 1 Ne 3:28, 1 Ne 12:14, Mosiah 22:14 (short), "
           "2 Ne 27:11 (a clause), 1 Ne 1:19's ordinary pair; outside W322 - 2 Ne 4:10 (yea), 1 Ne 8:1 (correlative), Alma "
           "18:2, Ether 5:4, Alma 3:11 (frame), Hel 12:1 (no head noun); Alma 18:35 stays a site; the sister clause: Alma 20:27 a site, Alma 10:12 none")
+
+
+def calibrate_noun_appos_doubt_join(get):
+    """m23 for SEAM_NOUN_APPOS_DOUBT_JOIN (atu-method's ruling, 2026-12-16: an unreviewed noun that-clause site keeps its
+    bar - "while in doubt the words stay together", FW-BAR-REL's w93 bullet; the seam opens only where a namely review
+    recorded nonrestrictive). Every asserted verse is on no pin, hold or override list and outside the frozen gold chapters;
+    atu-method's named verses (framework.md:355's Alma 44:11, 47:6, 30:41, 34:41, Mosiah 21:35; gates sec. 57's Alma 18:5,
+    19:33) are all on a hold or pin list, so they are reported each run, not asserted. 1 Ne 4:17 (m132) is a gold chapter:
+    not used.
+    Must-find (seam): Alma 24:16 'as a testimony / that we have' (framework.md:355 names it joined) and Alma 54:11 'be the
+    case / that ye will' - unreviewed sites: open off ([w93] lift), barred on, and with the switch on no line breaks there.
+    Must-find (layout, planted): Alma 56:6, Jacob 2:21, 2 Ne 29:2 (the complement bar) with their recorded verdicts taken out
+    in-process: off the lifted break and a review hold; on joined, no hold, a doubt-log row.
+    Must-not: the same three with their recorded verdicts (the w93 review's): the break kept, the same lines off and on,
+    no hold, no doubt row - so each of the three sites joins without its verdict and breaks with it, the switch on.
+    Planted verdict (atu-method's addition): a nonrestrictive verdict injected in-process on a site with none (Alma 24:16,
+    54:11; the layout there keeps the words together whatever the seam, so the check is the seam's) opens it with the
+    switch on: a score, kind 'reviewed'. The verdict set is restored after every plant.
+    Knock-outs: the switch's join forced off must fail the must-finds; 'reviewed' read as 'review' must fail the must-nots.
+    Refuses on any failure."""
+    who = "SEAM_NOUN_APPOS_DOUBT_JOIN"
+    on0, band0, verse0 = NOUN_APPOS_DOUBT_JOIN, CURRENT_BAND, CURRENT_VERSE
+    sec57_ = {("alma 18:5", "tradition"), ("alma 19:33", "thing")}      # the switch's module-level additions (gates sec. 57)
+    w96_0 = set(W96_NONRESTRICTIVE)
+    kind0_ = globals()["noun_appos_kind"]
+    key_ = lambda bk, cv: f"{bk} {cv[0]}:{cv[1]}"
+
+    def state(on):
+        """the switch, with its module-level verdict additions (off: the shipped list)"""
+        globals()["NOUN_APPOS_DOUBT_JOIN"] = on
+        if on:
+            W96_NONRESTRICTIVE.update(sec57_)
+        else:
+            W96_NONRESTRICTIVE.difference_update(sec57_)
+
+    def seam(bk, cv, left, right, band):
+        """(score, kind, reasons) at 'left / right' on the verse joined as one line (SEAM_NOUN_APPOS's na_seam)"""
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+        globals()["CURRENT_BAND"] = band
+        lines_, sents_ = get(bk, cv)
+        j_ = " ".join(lines_)
+        o_ = len(al(j_[:j_.index(left + " " + right) + len(left)]))
+        vv_ = Verse([j_], sents_)
+        c_ = [(ty, s_, i_) for oo, ty, s_, i_ in vv_.cands if oo == o_]
+        assert c_, f"calibration: {who} - no seam at {key_(bk, cv)} '{left} / {right}' - re-derive"
+        r_ = score(vv_, 0, o_, len(al(j_)), *c_[0])
+        h_, by_, kids_, _sp = _unit_head(c_[0][1], c_[0][2])
+        m_ = by_.get(c_[0][2])
+        return r_[0], (noun_appos_kind(int(m_.head), by_, kids_, c_[0][2]) if m_ is not None and m_.head else None), r_[2]
+
+    def lay(bk, cv, band):
+        """(lines, review-held, doubt rows) of the verse's input lines, as the main loop lays them"""
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+        globals()["CURRENT_BAND"] = band
+        NOUN_APPOS_SEEN.clear(); NOUN_APPOS_REVIEW.clear(); NOUN_APPOS_DOUBT_LOG.clear()
+        lines_, sents_ = get(bk, cv)
+        out_ = simulate(list(lines_), sents_, band)[0]
+        held_ = noun_appos_review(list(lines_), sents_, band, out_)
+        return [x.strip() for x in out_], held_, {r for r in NOUN_APPOS_DOUBT_LOG if r[0] == key_(bk, cv)}
+
+    brk_ = lambda out, left, right: any(al(a).endswith(al(left)) and al(b).startswith(al(right)) for a, b in zip(out, out[1:]))
+    one_ = lambda out, left, right: any(al(left + " " + right) in al(x) for x in out)
+    SEAM_FIND = (("alma", (24, 16), "as a testimony", "that we have", "testimony"),
+                 ("alma", (54, 11), "be the case", "that ye will", "case"))
+    LAY = (("alma", (56, 6), "their fathers made,", "that they would", "covenant"),
+           ("jacob", (2, 21), "he created them,", "that they should", "end"),
+           ("2nephi", (29, 2), "unto thy father,", "that I would", "promise"))
+
+    def must_finds():
+        """the failures of every must-find (seam and planted layout), both bands"""
+        bad_ = []
+        for bk, cv, left, right, noun in SEAM_FIND:
+            for band in BANDS:
+                state(False)
+                sc0_, k0_, w0_ = seam(bk, cv, left, right, band)
+                state(True)
+                sc1_, k1_, w1_ = seam(bk, cv, left, right, band)
+                out1_, held1_, d1_ = lay(bk, cv, band)
+                if not (sc0_ is not None and k0_ == "review" and any(w.startswith("[w93]") for w in w0_)):
+                    bad_.append(f"{key_(bk, cv)} {band}: off must open the [w93] review lift ({sc0_}, {k0_})")
+                if not (sc1_ is None and k1_ == "review"):
+                    bad_.append(f"{key_(bk, cv)} {band}: on must keep the bar - in doubt, joined ({sc1_}, {k1_}, {w1_})")
+                if brk_(out1_, left, right) or held1_:
+                    bad_.append(f"{key_(bk, cv)} {band}: on must not break '{left} / {right}' or hold ({held1_}: {out1_})")
+        for bk, cv, left, right, noun in LAY:
+            k_ = (key_(bk, cv), noun)
+            W96_NONRESTRICTIVE.discard(k_)        # planted: the recorded verdict taken out, so the site is unreviewed
+            try:
+                for band in BANDS:
+                    state(False)
+                    out0_, held0_, _d = lay(bk, cv, band)
+                    state(True)
+                    out1_, held1_, d1_ = lay(bk, cv, band)
+                    if not (brk_(out0_, left, right) and held0_):
+                        bad_.append(f"{key_(bk, cv)} {band} (verdict out): off must take the lifted break, held ({held0_}: {out0_})")
+                    if not (one_(out1_, left, right) and not held1_ and d1_):
+                        bad_.append(f"{key_(bk, cv)} {band} (verdict out): on must join '{left} {right}', unheld, logged "
+                                    f"({held1_}, {sorted(d1_)}: {out1_})")
+            finally:
+                W96_NONRESTRICTIVE.add(k_)
+        return bad_
+
+    def must_nots():
+        """the failures of every must-not (recorded verdicts keep their break) and of the planted verdicts, both bands"""
+        bad_ = []
+        for bk, cv, left, right, noun in LAY:
+            assert (key_(bk, cv), noun) in W96_NONRESTRICTIVE, f"calibration: {who} - {key_(bk, cv)} '{noun}' left the record"
+            for band in BANDS:
+                state(False)
+                out0_, held0_, _d = lay(bk, cv, band)
+                state(True)
+                out1_, held1_, d1_ = lay(bk, cv, band)
+                sc1_, k1_, _w = seam(bk, cv, left, right, band)
+                if not (out0_ == out1_ and brk_(out1_, left, right) and not held1_ and not d1_ and k1_ == "reviewed"):
+                    bad_.append(f"{key_(bk, cv)} {band}: a recorded verdict keeps its break, the same off and on "
+                                f"({k1_}, {held1_}, {sorted(d1_)}: {out0_} / {out1_})")
+        state(True)
+        for bk, cv, left, right, noun in SEAM_FIND:
+            k_ = (key_(bk, cv), noun)
+            assert k_ not in W96_NONRESTRICTIVE, f"calibration: {who} - {k_} already has a verdict; pick another planted site"
+            W96_NONRESTRICTIVE.add(k_)            # planted: a nonrestrictive verdict on a site with none
+            try:
+                for band in BANDS:
+                    sc1_, k1_, w1_ = seam(bk, cv, left, right, band)
+                    if not (sc1_ is not None and k1_ == "reviewed"):
+                        bad_.append(f"{key_(bk, cv)} {band} (verdict planted): on must open the seam ({sc1_}, {k1_}, {w1_})")
+            finally:
+                W96_NONRESTRICTIVE.discard(k_)
+        return bad_
+    try:
+        res_ = []
+        bad_ = must_finds()
+        assert not bad_, f"calibration: {who} must-find - " + "; ".join(bad_)
+        res_.append("FIND " + ", ".join(key_(bk, cv) for bk, cv, *_r in SEAM_FIND) + " (seam, both bands); "
+                    + ", ".join(key_(bk, cv) for bk, cv, *_r in LAY) + " (layout, verdict taken out)")
+        bad_ = must_nots()
+        assert not bad_, f"calibration: {who} must-not - " + "; ".join(bad_)
+        res_.append("NOT " + ", ".join(key_(bk, cv) for bk, cv, *_r in LAY) + " (recorded verdicts keep the break); "
+                    "PLANTED-VERDICT opens " + ", ".join(key_(bk, cv) for bk, cv, *_r in SEAM_FIND))
+        # knock-out 1: the switch's join forced off (the 'on' runs read the switch off) - the must-finds must fail
+        state0_ = state
+
+        def state_ko(on):
+            state0_(on)
+            globals()["NOUN_APPOS_DOUBT_JOIN"] = False
+        state = state_ko
+        try:
+            ko_ = must_finds()
+        finally:
+            state = state0_
+        assert ko_, f"calibration: {who} - knock-out (join forced off) must fail the must-finds; it passed - the checks are dead"
+        res_.append(f"KO-JOIN {len(ko_)} refusals")
+        # knock-out 2: a recorded verdict read as no verdict ('reviewed' -> 'review') - the must-nots must fail
+        globals()["noun_appos_kind"] = lambda *a_: {"reviewed": "review"}.get(kind0_(*a_), kind0_(*a_))
+        try:
+            ko_ = must_nots()
+        finally:
+            globals()["noun_appos_kind"] = kind0_
+        assert ko_, f"calibration: {who} - knock-out (verdicts unread) must fail the must-nots; it passed - the checks are dead"
+        res_.append(f"KO-VERDICT {len(ko_)} refusals")
+        # atu-method's named verses: on a hold or pin list, so reported, not asserted (engine lines, read-aloud band)
+        for bk, cv, left, right, want in (("alma", (44, 11), "with an oath", "that ye will", "joined"),
+                                          ("alma", (47, 6), "a determined resolution", "that they would", "joined"),
+                                          ("mosiah", (21, 35), "a testimony", "that they were", "joined"),
+                                          ("alma", (30, 41), "as a testimony", "that these things", "joined"),
+                                          ("alma", (34, 41), "a firm hope", "that ye shall", "joined"),
+                                          ("alma", (18, 5), "from his father,", "that there was", "break"),
+                                          ("alma", (19, 33), "the selfsame thing--", "that their hearts", "break")):
+            st_ = []
+            for on_ in (False, True):
+                state(on_)
+                out_, held_, _d = lay(bk, cv, "oral")
+                st_.append(("break" if brk_(out_, left, right) else "joined") + (" (held)" if held_ else ""))
+            print(f"calibration note: {who} - {key_(bk, cv)} '{left} / {right}' (on a hold / pin list; atu-method's {want}): "
+                  f"off {st_[0]}, on {st_[1]}")
+        # gates sec. 57's restrictive (W93_BOUND, 'bound') and verb-phrase-complement ('complement, sec. 57') sites: all
+        # pinned (final-pins.json), Ether 1:4 in a gold chapter - so reported, not asserted: the kind each logs, switch on
+        state(True)
+        for ref_, want_ in (("3nephi 15:2", "bound"), ("3nephi 18:5", "bound"), ("ether 1:4", "bound"),
+                            ("1nephi 10:10", "complement, sec. 57"), ("3nephi 18:39", "complement, sec. 57"),
+                            ("2nephi 26:30", "complement, sec. 57"), ("alma 57:24", "complement, sec. 57")):
+            bk_, cv_ = ref_.rsplit(" ", 1)
+            NOUN_APPOS_LOG.clear()
+            _o, _h, d_ = lay(bk_, tuple(int(x) for x in cv_.split(":")), "oral")
+            got_ = sorted({r[2] for r in NOUN_APPOS_LOG if r[0] == ref_})
+            print(f"calibration note: {who} - {ref_} (gates sec. 57, pinned; want {want_}): logged {got_}, doubt rows {len(d_)}")
+        NOUN_APPOS_LOG.clear()
+        print(f"calibration: {who} - {len(res_)} checks pass: " + "; ".join(res_))
+    finally:
+        state(on0)
+        W96_NONRESTRICTIVE.clear(); W96_NONRESTRICTIVE.update(w96_0)
+        globals()["noun_appos_kind"] = kind0_
+        globals()["CURRENT_BAND"], globals()["CURRENT_VERSE"] = band0, verse0
+        NOUN_APPOS_SEEN.clear(); NOUN_APPOS_REVIEW.clear(); NOUN_APPOS_DOUBT_LOG.clear(); NOUN_APPOS_LOG.clear()
 
 
 def calibrate_named_in_pp(get):
@@ -30924,10 +31199,14 @@ def calibrate_slot_reopen(get):
                ("helaman", (9, 15), "and only this much we know,", "we ran and came")]
     finds_a = [("alma", (6, 5), "that none were deprived"), ("alma", (62, 50), "that he had delivered them from death"),
                ("3nephi", (15, 23), "that I should not manifest"), ("3nephi", (17, 2), "that ye cannot understand")]
-    was_, w121_was_ = SLOT_REOPEN, W121
+    was_, w121_was_, naj_was_ = SLOT_REOPEN, W121, NOUN_APPOS_DOUBT_JOIN
     # SEAM_W121 held off, as in calibrate_speechframe_purpose (the must-nots' "declare" / "commanded" frames are w313 (2)(b)
     # saying verbs; SEAM_W121's own calibration covers that class)
     globals()["W121"] = False
+    # SEAM_NOUN_APPOS_DOUBT_JOIN held off alike: it keeps the [undecided] noun-clause bar at 1 Ne 7:15's "the words ..., /
+    # that if ye go" (an unreviewed site), so the seam this calibration frees switch-off is barred before the speech frame is
+    # asked; SEAM_NOUN_APPOS_DOUBT_JOIN's own calibration covers that class
+    globals()["NOUN_APPOS_DOUBT_JOIN"] = False
 
     def lay(bk, cv, band, on):
         globals()["SLOT_REOPEN"] = on
@@ -30985,6 +31264,7 @@ def calibrate_slot_reopen(get):
     finally:
         globals()["SLOT_REOPEN"] = was_
         globals()["W121"] = w121_was_
+        globals()["NOUN_APPOS_DOUBT_JOIN"] = naj_was_
         globals()["CURRENT_BAND"] = None
         globals()["CURRENT_VERSE"] = None
     SLOT_REOPEN_LOG.clear()
@@ -32152,7 +32432,7 @@ def main():
                  FRAME_TRAIL, FRAME_WHOLE, FRAME_BOUND, FRAME_INFRAME_INPUT, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W130_EXCL_LOG, W130_VETO, W146_REMNANT_SKIP, W143_LOG, W143_W159,
                  W190_ATTRIB_LOG, W176_LOG, PAIR_UNDER_SPLIT_LOG,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, W186_FLOOR_LOG, W174_AMEN_LOG, SHORT_QUOTE_LOG, W135_BELOW_LOG, A21_NEG_LOG, A32_LOG, W338_LOG, W338_PAST, SUBJ_TITLE_LOG, PURPOSE_TO_JOIN_LOG, PURPOSE_TO_REVIEW, W285_LOG, W285_PAST, W285_KEPT, DIRECT_SPEECH_LOG, FW_ACT_NAMED_LOG, AUX_BAR_TREE_LOG, PURPOSE_TO_BETWEEN_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, W186_FLOOR_LOG, W174_AMEN_LOG, SHORT_QUOTE_LOG, W135_BELOW_LOG, A21_NEG_LOG, A32_LOG, W338_LOG, W338_PAST, SUBJ_TITLE_LOG, PURPOSE_TO_JOIN_LOG, PURPOSE_TO_REVIEW, W285_LOG, W285_PAST, W285_KEPT, DIRECT_SPEECH_LOG, FW_ACT_NAMED_LOG, AUX_BAR_TREE_LOG, PURPOSE_TO_BETWEEN_LOG, NOUN_APPOS_DOUBT_LOG):
         log_.clear()
     W339_LOG.clear()      # SEAM_W339: rows a calibration's layout left are not the run's
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
@@ -32282,7 +32562,8 @@ def main():
         (out_dir / "noun-appos.txt").write_text("".join("\t".join(r) + "\n" for r in rows)
                                                 + "".join(f"{v}\t{b}\treview-held\n" for v, b in rv_), encoding="utf-8")
         print("SEAM_NOUN_APPOS: " + ", ".join(f"{k} {len({(r[0], r[1]) for r in rows if r[2] == k})} verse-bands"
-                                              for k in ("postponed", "review", "reviewed", "bound", "time-relative"))
+                                              for k in ("postponed", "review", "reviewed", "bound", "time-relative")
+                                              + (("complement, sec. 57",) if NOUN_APPOS_DOUBT_JOIN else ()))
               + f"; {len({v for v, b in rv_})} verses to review, either band (review-held.txt; noun-appos.txt)")
     if W135:
         rows = sorted({r for r in W135_LOG if r[0]}, key=str)
@@ -32435,6 +32716,9 @@ def main():
                                      "SEAM_AUX_BAR_TREE: the adjacency aux bar's matches (kept | lifted)"),
                                     (PURPOSE_TO_BETWEEN, PURPOSE_TO_BETWEEN_LOG, "purpose-to-between.txt",
                                      "SEAM_PURPOSE_TO_BETWEEN: purpose sites FW-PURPOSE-TO's reading of between decides otherwise"),
+                                    (NOUN_APPOS_DOUBT_JOIN, NOUN_APPOS_DOUBT_LOG, "noun-appos-doubt.txt",
+                                     "SEAM_NOUN_APPOS_DOUBT_JOIN: unreviewed noun that-clause sites kept joined (FW-UNSURE's "
+                                     "reach report)"),
                                     (W319, W319_LOG, "w319.txt", "SEAM_W319: withdrawn frames, the seam break"),
                                     (W319, W329_LOG, "w329.txt", "SEAM_W319 (w329 (c2)): graded frames")):
         if on_:
