@@ -120,7 +120,8 @@ every man having his tent with the door thereof towards the temple,
 that thereby they might remain in their tents and hear the words which king Benjamin should speak unto them;
 
 2:7
-For the multitude being so great that king Benjamin could not teach them all within the walls of the temple,
+For the multitude being so great
+that king Benjamin could not teach them all within the walls of the temple,
 therefore he caused a tower to be erected,
 that thereby his people might hear the words which he should speak unto them.
 
@@ -1325,9 +1326,7 @@ and thus hath he commanded me.
 
 11:26
 Now it came to pass
-that when Abinadi had spoken these words unto them they were wroth with him,
-and sought to take away his life;
-but the Lord delivered him out of their hands.
+that when Abinadi had spoken these words unto them they were wroth with him, and sought to take away his life; but the Lord delivered him out of their hands.
 
 11:27
 Now when king Noah had heard of the words which Abinadi had spoken unto the people, he was also wroth;
@@ -1453,7 +1452,8 @@ and the king commanded that he should be brought before them.
 12:19
 And they began to question him, that they might cross him,
 that thereby they might have wherewith to accuse him;
-but he answered them boldly, and withstood all their questions,
+but he answered them boldly,
+and withstood all their questions,
 yea, to their astonishment;
 for he did withstand them in all their questions,
 and did confound them in all their words.
@@ -2266,7 +2266,8 @@ and there began to be a great contention among them.
 19:4
 And now there was a man among them whose name was Gideon,
 and he being a strong man and an enemy to the king,
-therefore he drew his sword, and swore in his wrath that he would slay the king.
+therefore he drew his sword,
+and swore in his wrath that he would slay the king.
 
 19:5
 And it came to pass
@@ -3080,8 +3081,8 @@ And they gave thanks to God,
 yea, all their men and all their women and all their children that could speak lifted their voices in the praises of their God.
 
 24:23
-And now the Lord said unto Alma:
-Haste thee and get thou and this people out of this land,
+And now the Lord said unto Alma: Haste thee
+and get thou and this people out of this land,
 for the Lamanites have awakened and do pursue thee;
 therefore get thee out of this land,
 and I will stop the Lamanites in this valley that they come no further in pursuit of this people.
@@ -3490,7 +3491,8 @@ that they might witness what the Lord had done for his son, and also for those t
 
 27:22
 And he caused that the priests should assemble themselves together;
-and they began to fast, and to pray to the Lord their God that he would open the mouth of Alma,
+and they began to fast, and to pray to the Lord their God
+that he would open the mouth of Alma,
 that he might speak,
 and also that his limbs might receive their strength--
 that the eyes of the people might be opened to see and know of the goodness and glory of God.

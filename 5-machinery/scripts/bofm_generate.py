@@ -1365,20 +1365,33 @@ def _verse_atu_lines_mech(verse_text, sentences, stage="v2"):
         words = [w for w in words if w]
         return bool(words) and all(w in _LEADERS for w in words)
 
+    # Each join below restores the verse's own spacing between the two pieces (bofm_decisions._seam), not an
+    # always-" ": atu-method 2026-12-17 (ledger LEVER2_INPUT_BREAKS_STALE, after cb0f39a): "Leader-carry joins
+    # (l.1371, 1375, 1381) and the cross-verse merge (l.1517): yes, give them the same _seam treatment, and do it
+    # now, inside the regeneration commit rather than later. line_cut_check gates every future regeneration, so a
+    # latent space-adder there would eventually refuse a regeneration instead of being fixed."
+    # seam(j) = what stands between fixed[j - 1] and fixed[j] in the text; a joined piece always starts at a fixed
+    # line (first / carry_first) and ends at the one before the next piece, so every join is at one such junction.
+    def seam(j):
+        return _decisions._seam_after(fixed, j - 1, verse_text) if j > 0 else " "
+
     out = []
-    carry = ""
-    for ln in fixed:
-        ln = (carry + " " + ln).strip() if carry else ln
-        carry = ""
+    carry, carry_first = "", None
+    for j, ln in enumerate(fixed):
+        first = j
+        if carry:
+            ln = (carry + seam(j) + ln).strip()
+            first = carry_first
+        carry, carry_first = "", None
         bare = ln.strip().lower().rstrip(",;:.!?")
         if bare in _SPEECH_FRAME and out:   # lone "saying"/"saith" binds backward to the speech verb
-            out[-1] = out[-1].rstrip() + " " + ln.strip()
+            out[-1] = out[-1].rstrip() + seam(first) + ln.strip()
         elif _all_leaders(ln):              # content-less launcher ("yea, and", "and behold") leads forward
-            carry = ln
+            carry, carry_first = ln, first
         else:
             out.append(ln)
     if carry:
-        (out.append(carry) if not out else out.__setitem__(-1, out[-1] + " " + carry))
+        (out.append(carry) if not out else out.__setitem__(-1, out[-1] + seam(carry_first) + carry))
     # A line with no alphanumeric content (a lone "--" / stray punctuation) is not
     # an idea-unit; the glyph rides backward onto the previous line (punctuation
     # has no force, so this is pure rendering, never an ATU boundary).
@@ -1514,7 +1527,16 @@ def generate(book, chap=None, stage="v2"):
                 if atu_lines and next_atu_lines and take_n <= len(next_atu_lines) and drop_n <= len(atu_lines):
                     head_to_merge = atu_lines[-drop_n:]
                     tail_to_merge = next_atu_lines[:take_n]
-                    merged_line = " ".join(head_to_merge) + " " + marker + " ".join(tail_to_merge)
+                    # inside each verse the lines join with the verse's own spacing (_seam_after; atu-method
+                    # 2026-12-17, quoted at the leader-carry joins in _verse_atu_lines_mech); across the verse
+                    # boundary a space and the marker, as line_cut_check reads a merge (the two verses joined by a space)
+                    def _own(L, lo, verse_text):
+                        s = L[lo]
+                        for i in range(lo, len(L) - 1):
+                            s = s + _decisions._seam_after(L, i, verse_text) + L[i + 1]
+                        return s
+                    merged_line = (_own(atu_lines, len(atu_lines) - drop_n, verses[(c, v)]) + " " + marker
+                                   + _own(next_atu_lines[:take_n], 0, verses[(next_c, next_v)]))
                     atu_lines = atu_lines[:-drop_n] + [merged_line]
                     skip_next_atu[(next_c, next_v)] = take_n
 

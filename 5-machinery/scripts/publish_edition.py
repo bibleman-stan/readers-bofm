@@ -267,6 +267,22 @@ def _plant_uncovered_write(oral):
     raise AssertionError("C1 fixture: no verse with two lines to join")
 
 
+V5_RECHECK_PASS = "v5 recheck: every calibration passed against "
+
+
+def v5_recheck(oral, record):
+    """CALIBRATION_V5_STALE_IN_DRY_RUN, the structural fix (atu-method ruled; Open-Work 2026-12-17): seam_sim's calibrations
+    that compare with v5 run again against the v5 this build is about to write (its oral folder) and that folder's own oral
+    step-provenance record (seam_sim.py --v5-recheck / --v5-record: _v5_dir(), _v5_record()). Before this, the comparison
+    read the committed (pre-ship) v5, so a ship that moved a compared verse passed its own dry run and blocked every later
+    publish (FJ_FREEZE's Alma 33:21). Returns (passed, the subprocess result); passed needs exit 0 AND the pass line"""
+    with tempfile.TemporaryDirectory() as td_:
+        r = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/seam_sim.py"), td_, "--v5-recheck", str(oral),
+                            "--v5-record", str(record)], cwd=REPO, env=os.environ.copy(), capture_output=True, text=True,
+                           encoding="utf-8")
+    return r.returncode == 0 and V5_RECHECK_PASS in (r.stdout or ""), r
+
+
 def _step(oral, shipped, retired, flag, script, label):
     """a ruled step gated on its switch: shipped in edition-flags, or retired (a retired switch is shipped for good)"""
     if shipped.get(flag) == "1" or flag in retired:
@@ -610,6 +626,17 @@ def main():
             kg.mkdir(parents=True, exist_ok=True)
             for f in sorted(gold_dir.glob("*-v5.txt")):
                 shutil.copyfile(f, kg / f.name)
+        # CALIBRATION_V5_STALE_IN_DRY_RUN: every v5-reading calibration re-run against the v5 about to be written (the oral
+        # folder, final since the chain closed) and its own oral record, before anything is written - dry runs too, after
+        # --keep has kept its files, so the ship's own dry run is the one refused, not the next publish
+        rec_oral_ = next(p for p in rec_paths if p.name == "step-provenance-oral.json")
+        ok_, rr_ = v5_recheck(oral, rec_oral_)
+        if not ok_:
+            print((rr_.stdout or "")[-2000:], (rr_.stderr or "")[-3000:])
+            sys.exit("publish refused (CALIBRATION_V5_STALE_IN_DRY_RUN): a seam_sim calibration that compares with v5 fails "
+                     "against the v5 this build would write - re-derive that calibration's v5 site in the same commit. "
+                     + ("Dry run: nothing written (--keep's files are kept)" if dry else "Nothing written"))
+        print(rr_.stdout.strip().splitlines()[-1])
         if dry:
             print("dry run: v5-pregold and v5-published not written"); return
         # L1: both editions staged beside their folders, then swapped in; on a failure before the swap neither changes
