@@ -1,35 +1,27 @@
 #!/usr/bin/env python3
 """Dump the recent back-and-forth from another workspace's session transcript.
 
-Backs the `JSONL: <workspace>` command. Claude Code writes every session to
-    ~/.claude/projects/<cwd-slug>/<session-uuid>.jsonl
-where the slug is the working directory with separators replaced by dashes
-(C:\\Users\\bibleman\\repos\\atu-method -> c--Users-bibleman-repos-atu-method).
+Backs the `JSONL: <workspace>` command. Reads Claude Code's own session record,
+which is the authoritative account of what was said — unlike a summary, which is
+lossy, or memory, which after compaction is worse.
 
-These transcripts are the durable record: the context window degrades at
-compaction, the JSONL does not.
+Resolves a friendly name ("readers-bofm", "wiki", "bofm") against the project
+directories under ~/.claude/projects/, picks the most recently active session,
+and prints the last N user/assistant exchanges VERBATIM.
 
-Merged 2026-08-07 from two independently-built versions — readers-bofm's
-5-machinery/scripts/dump_session_tail.py and a user-level one — after each session shipped
-the same tool the same day without seeing the other. Keeps the flag interface,
-adds --grep and gzipped-archive reading.
-
-Emits only user/assistant prose. Tool calls, tool results, sidechain (subagent)
-turns and system reminders are dropped — noise when reconstructing a conversation.
+Deliberately excluded, because they are noise rather than conversation:
+tool calls and tool results, sidechain turns (subagent work), and system
+reminders. What remains is what Stan said and what Claude said back.
 
     python read_jsonl.py readers-bofm
-    python read_jsonl.py atu-nlp-wiki --turns 40
-    python read_jsonl.py bofm --list
+    python read_jsonl.py atu-method --turns 40
+    python read_jsonl.py bofm --user           # Stan's turns only (intent scan)
+    python read_jsonl.py bofm --list           # sessions, newest first
+    python read_jsonl.py bofm --session <id>
     python read_jsonl.py bofm --grep marschall
-    python read_jsonl.py --calibrate
-
-Each turn is labelled with its sender: STAN, CLAUDE, PEER, SUBAGENT, SYSTEM or SUMMARY (see sender()). Only a
-STAN turn can carry a ruling. Before 2026-12-18 every user-role record was printed as STAN, including messages
-from other sessions.
 """
 
 import argparse
-import datetime
 import gzip
 import io
 import json
@@ -48,10 +40,12 @@ def resolve(name: str) -> Path:
         sys.exit(f"no project store at {PROJECTS}")
     dirs = [d for d in PROJECTS.iterdir() if d.is_dir()]
     key = name.lower().strip().rstrip("/")
-    for pick in ([d for d in dirs if d.name.lower() == key],
-                 [d for d in dirs if d.name.lower().endswith("-" + key)]):
-        if len(pick) == 1:
-            return pick[0]
+    exact = [d for d in dirs if d.name.lower() == key]
+    if exact:
+        return exact[0]
+    tail = [d for d in dirs if d.name.lower().endswith("-" + key)]
+    if len(tail) == 1:
+        return tail[0]
     part = [d for d in dirs if key in d.name.lower()]
     if len(part) == 1:
         return part[0]
@@ -64,7 +58,7 @@ def resolve(name: str) -> Path:
 
 
 def sessions(d: Path) -> list:
-    """Session files newest-first: live store plus any gzipped archive."""
+    """Session files newest-first, live store plus any gzipped archive."""
     out = list(d.glob("*.jsonl"))
     arch = ARCHIVE / d.name
     if arch.exists():
@@ -79,140 +73,88 @@ def opener(p: Path):
     return io.open(p, encoding="utf-8", errors="replace")
 
 
+# Who wrote a user-role record. Claude Code stores peer messages, task notices and hook text under role "user" too, so
+# the role alone never means Stan (CodAM's audit and retest, 2026-12-18). The recorded origin decides, so a message of
+# Stan's that quotes a peer stays Stan's. Without an origin the text can show a record is NOT Stan's, never that it is:
+# a plain old record is UNCONFIRMED, and one mixed with tool results is UNKNOWN. A message typed while the session was
+# working is not a user record at all: it is an attachment, "queued_command", with its own origin. Tests: test_read_jsonl.py.
+_PEER = re.compile(r"\s*(Another Claude session sent|<cross-session-message|<agent-message|Peer (message|report|request|relay|reply|context|acknowledg\w*)\b|\[Cross-session)", re.I)
+_SYSTEM = re.compile(r"\s*(<task-notification|\[SYSTEM NOTIFICATION|\[Subagent hand-back|Stop hook feedback|<local-command|<command-name|\[Request interrupted|\[Image: source|Caveat: The messages below)", re.I)
+
+
+def queued(o: dict):
+    """the queued_command attachment, or None"""
+    a = o.get("attachment")
+    return a if o.get("type") == "attachment" and isinstance(a, dict) and a.get("type") == "queued_command" else None
+
+
+def text_of(o: dict) -> str:
+    """the words of a record: a message's text blocks, or a queued message's prompt"""
+    q = queued(o)
+    c = q.get("prompt") if q else (o.get("message") or {}).get("content")
+    if isinstance(c, list):
+        c = "\n".join(b.get("text", "") for b in c if isinstance(b, dict) and b.get("type") == "text")
+    return c.strip() if isinstance(c, str) else ""
+
+
+def speaker(o: dict, text: str) -> str:
+    o = queued(o) or o
+    m = o.get("message") or {}
+    if m.get("role") == "assistant" or o.get("type") == "assistant":
+        return "CLAUDE"
+    if o.get("isCompactSummary"):
+        return "SUMMARY"
+    origin = o.get("origin")
+    if origin:
+        kind = origin.get("kind") if isinstance(origin, dict) else None
+        return {"human": "STAN", "peer": "PEER", "task-notification": "SYSTEM"}.get(kind, "UNKNOWN")
+    if _PEER.match(text):
+        return "PEER"
+    if _SYSTEM.match(text) or o.get("isMeta"):
+        return "SYSTEM"
+    c = m.get("content")
+    mixed = isinstance(c, list) and any(isinstance(b, dict) and b.get("type") == "tool_result" for b in c)
+    return "UNKNOWN" if mixed or "promptSource" in o else "UNCONFIRMED"
+
+
 def turns(path: Path) -> list:
-    """(timestamp, sender label, text) for conversation turns only."""
+    """(timestamp, role, text) for real conversation turns only."""
     out = []
     with opener(path) as fh:
         for line in fh:
-            if '"message"' not in line:
+            if '"message"' not in line and '"queued_command"' not in line:
                 continue
             try:
                 o = json.loads(line)
             except ValueError:
                 continue
-            if o.get("isSidechain"):
+            if o.get("isSidechain"):          # subagent work, not the dialogue
                 continue
-            m = o.get("message") or {}
-            if m.get("role") not in ("user", "assistant"):
+            # only these three are the conversation; an "api-request-blob" holds second copies of it (ClBM, 2026-12-18)
+            if o.get("type") not in ("user", "assistant") and not queued(o):
                 continue
-            c = m.get("content")
-            if isinstance(c, str):
-                text = c
-            elif isinstance(c, list):
-                text = "\n".join(b.get("text", "") for b in c
-                                 if isinstance(b, dict)
-                                 and b.get("type") == "text")
-            else:
-                continue
-            text = text.strip()
-            if not text:
+            text = text_of(o)
+            if not text:                      # tool-only turn
                 continue
             if text.startswith("<") and "system-reminder" in text[:200]:
                 continue
-            out.append((o.get("timestamp", "")[:19].replace("T", " "),
-                        sender(o), text))
+            out.append((o.get("timestamp", "")[:19].replace("T", " "), speaker(o, text), text))
     return out
 
 
-WRAPPERS = (  # text openings, used ONLY when a record has no origin field
-    ("PEER", ("Another Claude session sent a message", "<cross-session-message", "Peer message from")),
-    ("SYSTEM", ("<task-notification", "[SYSTEM NOTIFICATION", "<system-reminder", "<local-command", "<command-name",
-                "<command-message", "Caveat:", "[Request interrupted", "Base directory for this skill", "Tool loaded.",
-                "[Image: ")),
-    ("SUMMARY", ("This session is being continued from a previous conversation", "<artifact-content-authored-by-others")),
-)
-
-
-MID_TURN = "The user sent a new message while you were working"  # the harness's heading on a message typed mid-turn
-
-
-def sender(o: dict) -> str:
-    """Who sent this record. Only STAN can carry a ruling, so nothing else is ever labelled with that name alone.
-
-    Structure decides: origin.kind is written by the harness (human / peer / task-notification). The text is read only when
-    there is no origin, and only its opening, so a human message that quotes a peer stays Stan's and a peer that quotes
-    Stan stays a peer's. A record with no origin that reads as plain text is labelled "STAN (origin not recorded)": older
-    transcripts have no origin field. Check such a turn before treating it as a ruling."""
-    m = o.get("message") or {}
-    if m.get("role") == "assistant":
-        return "CLAUDE"
-    org = o.get("origin")
-    kind = org.get("kind") if isinstance(org, dict) else None
-    if o.get("isCompactSummary"):
-        return "SUMMARY (compaction, not Stan)"
-    if kind == "human":
-        return "SYSTEM (not Stan)" if o.get("isMeta") else "STAN"
-    if kind == "peer":
-        name = org.get("name") or org.get("from") or "unnamed"
-        what = "SUBAGENT" if org.get("senderTaskId") or org.get("handback") else "PEER"
-        return f"{what} - {name} (not Stan)"
-    if kind:
-        return f"SYSTEM - {kind} (not Stan)"
-    c = m.get("content")
-    blocks = [b for b in c if isinstance(b, dict)] if isinstance(c, list) else []
-    text = c if isinstance(c, str) else "\n".join(b.get("text", "") for b in blocks)
-    text = text.lstrip()
-    mid = text.startswith(MID_TURN)
-    if mid:
-        text = text.partition("\n")[2].lstrip()
-    for label, starts in WRAPPERS:
-        if text.startswith(starts):
-            return f"{label} (from the text, no origin recorded; not Stan)"
-    if o.get("isMeta"):
-        return "SYSTEM (not Stan)"
-    if mid:
-        return "STAN (origin not recorded; typed mid-turn)"
-    if any(b.get("type") == "tool_result" for b in blocks):
-        return "UNKNOWN (text beside a tool result, no origin recorded; it may be Stan's)"
-    return "STAN (origin not recorded)" if org is None else "UNKNOWN (not Stan)"
-
-
-PEER_TEXT = "Another Claude session sent a message:\n<cross-session-message>peer control</cross-session-message>"
-CASES = [  # (name, record fields, start of the expected label; None = dropped). CodAM's cases, 2026-12-18.
-    ("human, no origin", {"content": "human control"}, "STAN (origin not recorded)"),
-    ("human origin", {"origin": {"kind": "human"}, "content": "human control"}, "STAN"),
-    ("peer origin and wrapper", {"origin": {"kind": "peer", "name": "bofm-reader"}, "content": PEER_TEXT}, "PEER - bofm-reader"),
-    ("tool result", {"content": [{"type": "tool_result", "content": "tool control"}]}, None),
-    ("peer origin, no wrapper", {"origin": {"kind": "peer", "name": "x"}, "content": "Stan ruled (a)"}, "PEER - x"),
-    ("peer wrapper, no origin", {"content": PEER_TEXT}, "PEER (from the text"),
-    ("task notification", {"origin": {"kind": "task-notification"}, "content": "<task-notification>x"}, "SYSTEM - task"),
-    ("notification, no origin", {"content": "<task-notification>x"}, "SYSTEM (from the text"),
-    ("subagent handback", {"origin": {"kind": "peer", "name": "b", "senderTaskId": "a1", "handback": True}, "content": "done"},
-     "SUBAGENT - b"),
-    ("compaction summary", {"isCompactSummary": True, "content": "Stan said: yes"}, "SUMMARY"),
-    ("human quoting a peer", {"origin": {"kind": "human"}, "content": PEER_TEXT + "\nwhat is this?"}, "STAN"),
-    ("peer quoting Stan", {"origin": {"kind": "peer", "name": "x"}, "content": 'Stan: "ship it"'}, "PEER - x"),
-    ("tool result with text", {"content": [{"type": "tool_result", "content": "t"}, {"type": "text", "text": "note"}]}, "UNKNOWN"),
-    ("typed mid-turn", {"content": [{"type": "tool_result", "content": "t"},
-                                    {"type": "text", "text": MID_TURN + ":\nkeep going"}]}, "STAN (origin not recorded; typed"),
-    ("peer delivered mid-turn", {"content": [{"type": "tool_result", "content": "t"},
-                                             {"type": "text", "text": MID_TURN + ":\n" + PEER_TEXT}]}, "PEER (from the text"),
-    ("harness note beside a result", {"content": [{"type": "tool_result", "content": "t"},
-                                                  {"type": "text", "text": "Tool loaded."}]}, "SYSTEM"),
-    ("unknown origin kind", {"origin": {"kind": "new-kind"}, "content": "ship it"}, "SYSTEM - new-kind"),
-    ("origin with no kind", {"origin": {}, "content": "ship it"}, "UNKNOWN"),
-    ("meta text", {"isMeta": True, "content": "ship it"}, "SYSTEM"),
-]
-
-
-def calibrate() -> str:
-    """m23: every case goes through turns(), from a real file. Stops the run on a miss."""
-    import tempfile
-    with tempfile.TemporaryDirectory() as td:
-        p = Path(td) / "t.jsonl"
-        for name, rec, want in CASES:
-            rec = dict(rec)
-            o = {"type": "user", "timestamp": "2026-12-18T00:00:00Z",
-                 "message": {"role": "user", "content": rec.pop("content")}, **rec}
-            p.write_text(json.dumps(o) + "\n", encoding="utf-8")
-            got = [r[1] for r in turns(p)]
-            if want is None:
-                ok = not got
-            else:
-                ok = len(got) == 1 and (got[0] == want if want == "STAN" else got[0].startswith(want))
-            if not ok:
-                sys.exit(f"calibration failed: {name}: wanted {want!r}, got {got!r}")
-    return f"calibration passed ({len(CASES)} sender cases)"
+def selfcheck() -> None:
+    """A wrong name here can turn into a false ruling, so no transcript is read until the planted cases pass."""
+    import importlib.util
+    f = Path(__file__).resolve().with_name("test_read_jsonl.py")
+    if not f.exists():
+        sys.exit(f"refusing to read: {f.name} is missing beside this script")
+    sys.dont_write_bytecode = True
+    spec = importlib.util.spec_from_file_location("test_read_jsonl", f)
+    t = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(t)
+    bad = t.cases(turns)
+    if bad:
+        sys.exit("refusing to read: who-wrote-it self-check failed: " + "; ".join(bad))
 
 
 def main() -> int:
@@ -220,21 +162,20 @@ def main() -> int:
     # and the truncated transcript would look complete. Always write UTF-8.
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    if sys.argv[1:] == ["--calibrate"]:
-        print(calibrate())
-        return 0
-    calibrate()
     ap = argparse.ArgumentParser()
     ap.add_argument("workspace")
-    # 12, not 30: these files run to tens of megabytes, and a wide dump buries
-    # the answer while eating the context needed to act on it.
-    ap.add_argument("--turns", type=int, default=12)
+    ap.add_argument("--turns", type=int, default=30)
+    ap.add_argument("--user", action="store_true",
+                    help="Stan's turns only (fast intent scan)")
+    ap.add_argument("--legacy", action="store_true",
+                    help="with --user: add old records that carry no origin (UNCONFIRMED, never proof of Stan's word)")
     ap.add_argument("--session")
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--grep")
     ap.add_argument("--max-chars", type=int, default=3000)
     args = ap.parse_args()
 
+    selfcheck()
     d = resolve(args.workspace)
     files = sessions(d)
     if not files:
@@ -243,9 +184,10 @@ def main() -> int:
     if args.list:
         print(f"{d.name} — {len(files)} session(s), newest first\n")
         for p in files[:20]:
+            n = len(turns(p))
+            import datetime
             ts = datetime.datetime.fromtimestamp(p.stat().st_mtime)
-            print(f"  {p.stem[:36]:38} {ts:%Y-%m-%d %H:%M}  "
-                  f"{len(turns(p)):>5} turns"
+            print(f"  {p.stem[:36]:38} {ts:%Y-%m-%d %H:%M}  {n:>4} turns"
                   + ("  [archived]" if p.suffix == ".gz" else ""))
         return 0
 
@@ -257,6 +199,11 @@ def main() -> int:
         path = hit[0]
 
     rows = turns(path)
+    if args.user:
+        old = [r for r in rows if r[1] == "UNCONFIRMED"]
+        rows = [r for r in rows if r[1] == "STAN" or (args.legacy and r[1] == "UNCONFIRMED")]
+        if old and not args.legacy:
+            print(f"note: {len(old)} record(s) carry no origin and are left out; --legacy adds them, marked UNCONFIRMED")
     if args.grep:
         rx = re.compile(args.grep, re.I)
         rows = [r for r in rows if rx.search(r[2])]
@@ -267,16 +214,15 @@ def main() -> int:
     print("=" * 78)
     print(f"{d.name}  ·  session {path.stem[:36]}")
     print(f"{len(rows)} turns total; showing last {len(shown)}"
+          + (" (Stan only)" if args.user else "")
           + (f" matching /{args.grep}/" if args.grep else ""))
     print("=" * 78)
-    for ts, role, text in shown:
-        print(f"\n[{ts}] {role}")
+    for ts, who, text in shown:
+        print(f"\n[{ts}] {who}")
         if len(text) > args.max_chars:
-            # Truncation is lossy in a direction: the END of a long assistant
-            # message is where the recommendation and open questions live.
             print(text[:args.max_chars])
-            print(f"… [+{len(text) - args.max_chars} chars cut from the END — "
-                  f"re-run with a higher --max-chars if this one matters]")
+            print(f"… [+{len(text) - args.max_chars} chars truncated; "
+                  f"raise --max-chars to see the rest]")
         else:
             print(text)
     return 0
