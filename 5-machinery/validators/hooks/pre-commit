@@ -15,6 +15,16 @@ if ! PYTHONIOENCODING=utf-8 py -3 5-machinery/scripts/gold_wall.py; then
     exit 1
 fi
 
+# The Stan-only gate (wiki workflow fix 2026-12-18, row wf-bofm-gate): a new entry in bofm-pending-decisions.md must carry
+# "**Stan-only:** <category> - <reason>" (amends-his-ruling, his-gold, his-text-choice, scope-or-priority, publish-approval,
+# acquisition); engineering, process and tooling choices are decided here, not sent to Stan. `py -3`, not `python` (see below).
+if git diff --cached --name-only | grep -qx "bofm-pending-decisions.md"; then
+    if ! py -3 -I -X utf8 C:/Users/bibleman/work/atu-nlp-wiki/admin/stan_only_gate.py --staged bofm-pending-decisions.md; then
+        echo "pre-commit: a pending entry has no Stan-only reason - commit refused (atu-nlp-wiki admin/stan_only_gate.py)"
+        exit 1
+    fi
+fi
+
 # Step provenance's tag table (design v5 A3, v5.1 C8): every seam-bar tag seam_sim's source can give score()'s bars has a
 # row in provenance_tags.json - checked on a commit that touches seam_sim, a script it takes bar reasons from, or the table
 if git diff --cached --name-only | grep -qE "^5-machinery/scripts/(seam_sim\.py|w71_anchors\.py|provenance_tags\.(py|json))$"; then
