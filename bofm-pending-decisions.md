@@ -1,11 +1,27 @@
 # Pending Decisions — readers-bofm
 
 Open decisions only, each Stan's to make; ruled ones are in [`bofm-decision-log.md`](bofm-decision-log.md), the convention in [`4-process/decisions-convention.md`](4-process/decisions-convention.md).
-Next ID: **a106** (a104 was spent as a run label, the m205 content-noun sweep; a105 is below).
+Next ID: **a107** (a104 was spent as a run label, the m205 content-noun sweep; a105 and a106 are below).
 
 ---
 
 ## Open — Stan's to make
+
+### a106 — Keep VS Code from indexing the agent worktrees?
+
+**The ask.** Memory, not cores, now limits how many workers a publish can use (m209; about 2.4 GB was free on
+2026-12-18). The biggest single process is a Pylance language server at about 1.48 GB. This repo's
+`.vscode/settings.json` already keeps VS Code from scanning `.venv`, `audio` and `data/parses`, but not
+`.claude/worktrees/`, where agent worktrees (each a full copy of the repo, with a 36,854-line seam_sim.py) are made.
+16 such copies stood there until 2026-12-18. They were pruned that day (their unsaved work went to
+bom-reader-private `builds/worktree-prune-2026-12-18/`), so none stands there now, but new agents make new ones.
+The change: add `"**/.claude/worktrees/**": true` to `files.watcherExclude` and `search.exclude`, and the same path to
+`python.analysis.exclude`. It is your editor's config, so it is yours to OK (raised by atu-method).
+
+**Options.** (1) Yes: add the three excludes; Pylance's memory is compared after your next window reload. (2) No: leave
+the settings as they are.
+
+**Recommendation: (1).** It changes nothing in the edition, and it keeps future agent worktrees from costing memory.
 
 ### a105 — Mosiah 18:13: take your pin off?
 
