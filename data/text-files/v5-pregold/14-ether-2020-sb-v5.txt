@@ -573,8 +573,7 @@ according to the commandment of the Lord.
 
 4:6
 For the Lord said unto me:
-They shall not go forth unto the Gentiles until the day that they shall repent of their iniquity,
-and become clean before the Lord.
+They shall not go forth unto the Gentiles until the day that they shall repent of their iniquity, and become clean before the Lord.
 
 4:7
 And in that day that they shall exercise faith in me, saith the Lord,
@@ -868,7 +867,8 @@ wherefore Corihor drew away many people after him.
 7:5
 And when he had gathered together an army
 he came up unto the land of Moron where the king dwelt,
-and took him captive, which brought to pass the saying of the brother of Jared that they would be brought into captivity.
+and took him captive,
+which brought to pass the saying of the brother of Jared that they would be brought into captivity.
 
 7:6
 Now the land of Moron, where the king dwelt, was near the land which is called Desolation by the Nephites.
@@ -1349,8 +1349,7 @@ And it came to pass that the people did follow the course of the beasts,
 and did devour the carcasses of them which fell by the way,
 until they had devoured them all.
 Now when the people saw that they must perish
-they began to repent of their iniquities
-and cry unto the Lord.
+they began to repent of their iniquities and cry unto the Lord.
 
 9:35
 And it came to pass that when they had humbled themselves sufficiently before the Lord he did send rain upon the face of the earth;
@@ -1673,7 +1672,8 @@ and except they should repent
 the Lord God would execute judgment against them to their utter destruction;
 
 11:21
-And that the Lord God would send or bring forth another people to possess the land, by his power, after the manner by which he brought their fathers.
+And that the Lord God would send or bring forth another people to possess the land, by his power, after the manner
+by which he brought their fathers.
 
 11:22
 And they did reject all the words of the prophets, because of their secret society and wicked abominations.
@@ -2025,8 +2025,8 @@ neither the fair sons and daughters of Corihor;
 and in fine, there were none of the fair sons and daughters upon the face of the whole earth who repented of their sins.
 
 13:18
-Wherefore, it came to pass that in the first year that Ether dwelt in the cavity of a rock,
-there were many people who were slain by the sword of those secret combinations, fighting against Coriantumr
+Wherefore, it came to pass that in the first year that Ether dwelt in the cavity of a rock, there were many people
+who were slain by the sword of those secret combinations, fighting against Coriantumr
 that they might obtain the kingdom.
 
 13:19
@@ -2176,8 +2176,7 @@ And when he had come to the plains of Agosh he gave battle unto Lib,
 and he smote upon him
 until he died;
 nevertheless, the brother of Lib did come against Coriantumr in the stead thereof,
-and the battle became exceedingly sore,
-in the which Coriantumr fled again before the army of the brother of Lib.
+and the battle became exceedingly sore, in the which Coriantumr fled again before the army of the brother of Lib.
 
 14:17
 Now the name of the brother of Lib was called Shiz.
