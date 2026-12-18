@@ -159,7 +159,8 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
      relative is not reached by these rules alone.
   3. w343 (w91): the participle series, one line per member, as w91 specified (FW-SEAM-SA-SERIES). Its join direction
      stays calibrated and held open.
-  Not cleared: W108 / W108B wait on Stan's w308 (a bar, or a very strong join).
+  W108 / W108B: w308 ruled (a) 2026-12-18 (every bar a very strong join, never absolute; it yields only to a named,
+  grounded exception, never to length). They are built as very strong join weights, with ship_hold_check on their movers.
 - **The engine's whole-verse lines** (2026-12-16): 19 unheld verses are one line past 25 words (Alma 3:11 at 63). Canon
   {FW-SIZE-OUTER} rules the case: no least-bad cut; the line stays long and goes to review. Review has had no consumer
   since b578936. Reviewed by atu-method under FW-REVIEW; its file is reviews/whole-verse-review-2026-12-15/.
@@ -296,8 +297,10 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
   calibrate_fthat passes 10 checks with the switch off and on. The first line reach on top of W319 moved Mosiah 1:9
   (w332 (a), right) and joined Alma 24:17's frame onto one line. That join is an over-merge: w176 (a) leaves a second
   clause with its own subject but no subordinator unscoped. That question is now w334 (atu-nlp-wiki a3bb892; the parse
-  count is 29 sites in 26 verses, in `reach-fthat/`). So Alma 24:17 is held at its published lines, "pending w334", and
-  the reach is re-running (expected: Mosiah 1:9 only, 0 removals). Then atu-method's read, then its own ask.
+  count is 29 sites in 26 verses, in `reach-fthat/`). w334 was ruled (a) on 2026-12-15, and live Alma 24:17 already
+  breaks as ruled (atu-method rulings-execution, 2026-12-18). Still owed: the w176 detector change, and releasing the
+  Alma 24:17 hold, whose reason still says "pending w334". The release rides the next bundle as a line-neutral part, once
+  the engine is shown to give the published lines without the hold.
   - Not this misparse (atu-method agrees): 1 Ne 14:1, W of M 1:15 and Alma 30:1 (main clause in a later verse); Ether
     6:4 (the formula restarts); 4 Ne 1:47 (sentence split; it was under atu-method's PARSE_SENTENCE_FUSION, f3cbf20,
     which atu-method dropped on 2026-12-15 (option c): its structural signature reached 1535 sites, 7 of them real
@@ -978,9 +981,16 @@ The lever 2 C5/C6/C7 trial stays parked behind the ships. Before any rerun, its 
 
 ### Added 2026-12-18
 
-- **Frozen gold chapters now: 1 Ne 1-8, 1 Ne 11, Ether 1, Mosiah 2-5, Omni 1** (gold publish c0b148c, Stan's cue). Movers in them are counted, never printed.
+- **Frozen gold chapters now: 1 Ne 1-11, Ether 1, Mosiah 2-5, Omni 1** (gold publish c0b148c, Stan's cue). Movers in them are counted, never printed.
 - **CALIBRATION_ON_FROZEN_GOLD: 1 Ne 11:8** (SEAM_SHORT_QUOTE_FRAME_JOIN's v5-reading calibration; atu-method f1290cb, owner readers-bofm). Re-anchor it on a non-frozen verse with a knock-out, in its own small commit, before any ship that touches SEAM_SHORT_QUOTE_FRAME_JOIN; it moves no line, so a dry run is the gate.
 - **Queue after Mosiah 18:13's publish** (atu-method 2026-12-18): TF 1.2 (it also clears the gold publish's "tf_gold_feature: LABELS NONE (BASE TF STALE ...)"), then the W300_RELATIVE_THAT_NOT_APPLIED lever 2 batch, then ACL_CLAUSE_MISLABEL (a calibrated detector first, folding in the reach report on published participle-class breaks: SEAM_W320/W324, FW_ACT_NAMED, PURPOSE_TO_JOIN/BETWEEN, SUBJ_TITLE), then PARSE_CACHE_PROVENANCE (restore lda-wave3 through ledger.jsonl), then the m115 C2 overlay re-simulation for Stan. Being wired now (builder): PARSE_REPAIRS_OVERWRITE_AUDIT and PARSE_WORDS_BEHIND_TEXT, each its own commit.
 - **The fast path is first in the engineering queue** (Stan 2026-12-18: "why on earth would it take 80 minutes to publish a commit for a single verse?"). Pins, holds and gold apply after the engine, so a change that touches none of the engine's inputs reuses the last publish's engine output and runs only the post-steps. Builder: parallel-publish worktree.
 
 - **PUBLISH_RUNTIME (Stan asked 2026-12-18 whether the runs need optimizing).** The regeneration dry run took about 2 hours (bom-reader-private builds/regen-2026-12-17/dry-ship.log timestamps): about 90 minutes in seam_sim's simulation of 13,208 verse-bands, about 2 minutes in the steps after it, and about 23 minutes in the v5 recheck (patch B). seam_sim.py and publish_edition.py have no multiprocessing, and the machine has 8 cores. Owed, in a worktree after the regeneration lands: (1) simulate the books in parallel processes. The gate is a full-corpus run, serial against parallel, with every output file (both stages, the band files and the provenance records) identical to the byte, and calibrations run in both modes. (2) Let the v5 recheck reuse the main run's work where it can. Measure each change's wall time before and after. **Ruled m208 (a)** (Stan 2026-12-18, atu-method 1c81d31: "using idle cores is absolutely the only sane decision"): first item after the m207 bundle, ahead of flag retirement; record publish wall time before (about 2 hours) and after for the 2026-12-25 re-review (atu-method 2-evidence/reviews-due.json). The real regeneration publish ran from about 01:12 to about 03:16 on one core. Sizing (atu-method 2026-12-18): split into even verse chunks, not books, because Alma is about 30% of the verses. Default to 4 workers; check free memory first (2.7 GB of 31.5 GB was free at 10:00, and a seam_sim process is about 1.1-1.2 GB) and use fewer workers rather than swap. Measure whether a worker that loads only its own chunk's parse is lighter. Machine load is counted in engine worker processes: at most 4 at once across all sessions (m207 (5), release-train §6, atu-method 8e9e73b), replacing the old chat-only "at most 3 heavy runs". A 4-worker publish uses the whole allowance. **m209** (Stan 2026-12-18, atu-method 299169c): the efficiency that counts is the time from Stan's flag to a live fix. So parallel publishing is written now, in a worktree alongside the bundle (builder started 2026-12-18), and its byte-identical full-corpus gate runs as soon as the bundle's publish frees the machine, ahead of TF 1.2. A per-book fast path for changes whose verses are known in advance (Stan's lines, pins) follows; it requires changed_vs_head to equal exactly the named verses. For every Stan-flagged fix, record the time from his flag to the fix being live, for the 12-25 review.
+- **2 Ne 12:5 goes back to its earlier lines in the next bundle** (atu-method, 2026-12-18). c7cd5c7 released it joined
+  ("come ye and let us walk ..."), a join both lenses had rejected (gates sec. 15: the postposed "ye" makes "come" not
+  bare). Hold it at: O house of Jacob, come ye / and let us walk in the light of the Lord; / yea, come, for ye have all gone
+  astray, every one to his wicked ways. The engine fix stays owed as PAIR_WALK_POSTPOSED_SUBJ.
+- **The engine-output reuse patch (m214) is CodBM's to repair** (w353 (a) as amended, 2026-12-18; handed over about 23:01Z).
+  readers-bofm reviews it and runs the tests that go through the publisher. It stays out of use until atu-method's four terms
+  (344a62d) pass.
