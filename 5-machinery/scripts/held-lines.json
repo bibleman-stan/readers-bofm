@@ -136,19 +136,6 @@
     "and reviled against Moses and against the true and living God."
    ]
   },
-  "1nephi 17:45": {
-   "reason": "UD fold: lines held until gated (atu-method staged fold)",
-   "lines": [
-    "Ye are swift to do iniquity but slow to remember the Lord your God.",
-    "Ye have seen an angel,",
-    "and he spake unto you;",
-    "yea, ye have heard his voice from time to time;",
-    "and he hath spoken unto you in a still small voice,",
-    "but ye were past feeling, that ye could not feel his words;",
-    "wherefore, he has spoken unto you like unto the voice of thunder, which did cause the earth to shake",
-    "as if it were to divide asunder."
-   ]
-  },
   "1nephi 17:6": {
    "reason": "engine review (w102 (2))",
    "lines": [
@@ -11128,21 +11115,6 @@
     "that he, through his infinite goodness and grace, will keep you through the endurance of faith on his name to the end."
    ]
   },
-  "moroni 8:8": {
-   "reason": "regeneration 2026-12",
-   "lines": [
-    "Listen to the words of Christ,",
-    "your Redeemer, your Lord and your God.",
-    "Behold, I came into the world not to call the righteous but sinners to repentance;",
-    "the whole need no physician,",
-    "but they that are sick;",
-    "wherefore, little children are whole,",
-    "for they are not capable of committing sin;",
-    "wherefore the curse of Adam is taken from them in me,",
-    "that it hath no power over them;",
-    "and the law of circumcision is done away in me."
-   ]
-  },
   "moroni 9:24": {
    "reason": "w254 / w258: held at the released lines",
    "lines": [
@@ -13018,15 +12990,6 @@
     "every one of them in his own house."
    ]
   },
-  "3nephi 19:29": {
-   "reason": "framework 2.1 single-remnant reading unruled (same as 3 Ne 19:23). Held at published lines. Exit: framework 2.1 single-remnant reading ruled (m166). [atu-method 2026-12-12 lenses (over-merge, atomicity; line-blind, framework 2.1/2.2)]",
-   "lines": [
-    "Father, I pray not for the world, but for those whom thou hast given me out of the world, because of their faith, that they may be purified in me,",
-    "that I may be in them as thou, Father, art in me,",
-    "that we may be one,",
-    "that I may be glorified in them."
-   ]
-  },
   "3nephi 5:20": {
    "reason": "a32 (a) collision (atu-method 2026-12-12): the fold tree gives the first member of the that-series ('that he brought ...') its own line, and a32 (a) keeps the first member with the word it completes ('bless'); two lenses passed it without checking a32. Held at published lines. Exit: a32 series rule read by structure (ledger A32_SERIES_KEYED_ON_DEPREL_LABEL; the break comes from seam_sim.py:2944, a bar keyed on the deprel label ccomp/csubj/xcomp that an advcl first member escapes). [atu-method 2026-12-12 lenses (over-merge, atomicity; line-blind, framework 2.1/2.2)]",
    "lines": [
@@ -13424,6 +13387,84 @@
     "ye would know that ye must pray;",
     "for the evil spirit teacheth not a man to pray,",
     "but teacheth him that he must not pray."
+   ]
+  },
+  "2nephi 33:13": {
+   "reason": "drift hold: v4-assembled regeneration (atu-method 2026-12-17, ledger W115C_NEEDS_INPUT_BREAK): the ruled split 'my beloved brethren, / all those' (w115 (c2)) came from a stale input break; held at the published lines until the engine takes it",
+   "lines": [
+    "And now, my beloved brethren,",
+    "all those who are of the house of Israel,",
+    "and all ye ends of the earth,",
+    "I speak unto you as the voice of one crying from the dust:",
+    "Farewell until that great day shall come."
+   ]
+  },
+  "ether 4:10": {
+   "reason": "drift hold: v4-assembled regeneration (atu-method 2026-12-17, ledger LEVER2_INPUT_BREAKS_STALE): the published 'judge ye; / for ye shall know' came from a stale input break the regenerated input removes (FW-RBAR-FLOOR open question); held at the published lines",
+   "lines": [
+    "And he that believeth not my words believeth not my disciples;",
+    "and if it so be that I do not speak, judge ye;",
+    "for ye shall know that it is I that speaketh, at the last day."
+   ]
+  },
+  "mosiah 24:23": {
+   "reason": "drift hold: regeneration mover rejected by the lens, gates 2026-12-17",
+   "lines": [
+    "And now the Lord said unto Alma:",
+    "Haste thee and get thou and this people out of this land,",
+    "for the Lamanites have awakened and do pursue thee;",
+    "therefore get thee out of this land,",
+    "and I will stop the Lamanites in this valley",
+    "that they come no further in pursuit of this people."
+   ]
+  },
+  "mosiah 27:22": {
+   "reason": "drift hold: regeneration mover rejected by the lens, gates 2026-12-17",
+   "lines": [
+    "And he caused that the priests should assemble themselves together;",
+    "and they began to fast,",
+    "and to pray to the Lord their God that he would open the mouth of Alma,",
+    "that he might speak,",
+    "and also that his limbs might receive their strength--",
+    "that the eyes of the people might be opened to see",
+    "and know of the goodness and glory of God."
+   ]
+  },
+  "3nephi 5:3": {
+   "reason": "drift hold: regeneration mover rejected by the lens, gates 2026-12-17",
+   "lines": [
+    "Therefore they did forsake all their sins,",
+    "and their abominations, and their whoredoms,",
+    "and did serve God with all diligence day and night."
+   ]
+  },
+  "ether 13:12": {
+   "reason": "drift hold: regeneration mover rejected by the lens, gates 2026-12-17",
+   "lines": [
+    "And when these things come, bringeth to pass the scripture which saith,",
+    "there are they who were first, who shall be last;",
+    "and there are they who were last,",
+    "who shall be first."
+   ]
+  },
+  "ether 15:10": {
+   "reason": "drift hold: regeneration mover rejected by the lens, gates 2026-12-17",
+   "lines": [
+    "And it came to pass that the armies of Coriantumr did press upon the armies of Shiz",
+    "that they beat them,",
+    "that they caused them to flee before them;",
+    "and they did flee southward,",
+    "and did pitch their tents in a place which was called Ogath."
+   ]
+  },
+  "ether 15:19": {
+   "reason": "drift hold: regeneration mover rejected by the lens, gates 2026-12-17",
+   "lines": [
+    "But behold, the Spirit of the Lord had ceased striving with them,",
+    "and Satan had full power over the hearts of the people;",
+    "for they were given up unto the hardness of their hearts,",
+    "and the blindness of their minds that they might be destroyed;",
+    "wherefore they went again to battle."
    ]
   }
  }

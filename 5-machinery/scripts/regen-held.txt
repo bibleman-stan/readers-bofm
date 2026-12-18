@@ -110,4 +110,3 @@ ether 2:23
 ether 8:18
 ether 9:20
 ether 10:32
-moroni 8:8

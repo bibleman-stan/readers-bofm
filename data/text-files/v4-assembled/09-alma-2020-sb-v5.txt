@@ -162,8 +162,7 @@ For those who did not belong to their church did indulge themselves in sorceries
 nevertheless, the law was put in force upon all those who did transgress it, inasmuch as it was possible.
 
 1:33
-And it came to pass
-that by thus exercising the law upon them,
+And it came to pass that by thus exercising the law upon them,
 every man suffering according to that which he had done,
 they became more still, and durst not commit any wickedness if it were known;
 therefore, there was much peace among the people of Nephi until the fifth year of the reign of the judges.
@@ -357,7 +356,8 @@ Now many women and children had been slain with the sword, and also many of thei
 and also many of their fields of grain were destroyed, for they were trodden down by the hosts of men.
 
 3:3
-And now as many of the Lamanites and the Amlicites who had been slain upon the bank of the river Sidon were cast into the waters of Sidon; and behold their bones are in the depths of the sea,
+And now as many of the Lamanites and the Amlicites who had been slain upon the bank of the river Sidon were cast into the waters of Sidon;
+and behold their bones are in the depths of the sea,
 and they are many.
 
 3:4
@@ -1102,8 +1102,7 @@ Now Satan had gotten great hold upon the hearts of the people of the city of Amm
 therefore they would not hearken unto the words of Alma.
 
 8:10
-Nevertheless Alma labored much in the spirit, wrestling with God in mighty prayer,
-that he would pour out his Spirit upon the people who were in the city;
+Nevertheless Alma labored much in the spirit, wrestling with God in mighty prayer, that he would pour out his Spirit upon the people who were in the city;
 that he would also grant that he might baptize them unto repentance.
 
 8:11
@@ -1139,7 +1138,8 @@ yea, preach unto them.
 Yea, say unto them, except they repent the Lord God will destroy them.
 
 8:17
-For behold, they do study at this time that they may destroy the liberty of thy people, (for thus saith the Lord) which is contrary to the statutes, and judgments, and commandments which he has given unto his people.
+For behold, they do study at this time that they may destroy the liberty of thy people,
+(for thus saith the Lord) which is contrary to the statutes, and judgments, and commandments which he has given unto his people.
 
 8:18
 Now it came to pass
@@ -3258,7 +3258,8 @@ for it is thou that hast sought to destroy him.
 
 20:20
 And he stretched forth his hand to slay Ammon.
-But Ammon withstood his blows, and also smote his arm that he could not use it.
+But Ammon withstood his blows,
+and also smote his arm that he could not use it.
 
 20:21
 Now when the king saw that Ammon could slay him, he began to plead with Ammon that he would spare his life.
@@ -3376,10 +3377,7 @@ and that there could be no redemption for mankind save it were through the death
 
 21:10
 And it came to pass
-as he began to expound these things unto them
-they were angry with him,
-and began to mock him;
-and they would not hear the words which he spake.
+as he began to expound these things unto them they were angry with him, and began to mock him; and they would not hear the words which he spake.
 
 21:11
 Therefore, when he saw that they would not hear his words, he departed out of their synagogue,
@@ -6993,8 +6991,7 @@ that after Alma had said these things to Helaman, he blessed him, and also his o
 and he also blessed the earth for the righteous' sake.
 
 45:16
-And he said: Thus saith
-the Lord God--Cursed shall be the land,
+And he said: Thus saith the Lord God--Cursed shall be the land,
 yea, this land,
 unto every nation, kindred, tongue, and people, unto destruction, which do wickedly, when they are fully ripe;
 and as I have said so shall it be;
@@ -7171,7 +7168,9 @@ Yea, and even it shall be ourselves if we do not stand fast in the faith of Chri
 
 46:28
 And now it came to pass
-that when Moroni had said these words he went forth, and also sent forth in all the parts of the land where there were dissensions, and gathered together all the people who were desirous to maintain their liberty, to stand against Amalickiah and those who had dissented, who were called Amalickiahites.
+that when Moroni had said these words he went forth,
+and also sent forth in all the parts of the land where there were dissensions,
+and gathered together all the people who were desirous to maintain their liberty, to stand against Amalickiah and those who had dissented, who were called Amalickiahites.
 
 46:29
 And it came to pass
@@ -8038,7 +8037,8 @@ and he did cause the death of the king immediately that he did not awake his ser
 51:35
 And he returned again privily to his own camp,
 and behold, his men were asleep,
-and he awoke them and told them all the things that he had done.
+and he awoke them
+and told them all the things that he had done.
 
 51:36
 And he caused that his armies should stand in readiness, lest the Lamanites had awakened and should come upon them.
@@ -9706,7 +9706,8 @@ that Moroni and Pahoran, leaving a large body of men in the land of Zarahemla, t
 
 62:15
 And it came to pass
-that as they were marching towards the land, they took a large body of men of the Lamanites, and slew many of them,
+that as they were marching towards the land, they took a large body of men of the Lamanites,
+and slew many of them,
 and took their provisions and their weapons of war.
 
 62:16

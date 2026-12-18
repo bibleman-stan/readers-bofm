@@ -473,6 +473,19 @@ def hold_drift(folder, release=False):
             continue
         _restore(folder, key, holds[key])
         done.append(key)
+    if release:
+        # --release-holds lifts the released lists only: every DRIFT_HELD verse (an engine gap held until its fix passes,
+        # the v4-assembled regeneration's W115C_NEEDS_INPUT_BREAK and removed-input-break holds among them, atu-method
+        # 2026-12-17) still stands at its stored lines after the release, unless a pin, m140 or a review release outranks
+        # it as above
+        if _STORING is None:
+            for key in sorted(set(DRIFT_HELD) - pinned - m140_rel - rr_rel - set(rr_stale)):
+                book, cv = key.rsplit(" ", 1)
+                name = next(f.name for f in PREGOLD.glob("*-v5.txt") if _norm(re.sub(r"^\d+-|-2020.*$", "", f.stem)) == _norm(book))
+                got = (Path(folder) / name).read_text(encoding="utf-8").splitlines()
+                i, j = _verse_span(got, cv)
+                assert key in done and got[i:j] == _HELD[key]["lines"], \
+                    f"--release-holds: DRIFT_HELD verse {key} is not at its stored lines after the release ({got[i:j]})"
     _protect("DRIFT_HELD", sorted(srcs.pop("DRIFT_HELD", ())))    # the protection list by name (the scan's writer check)
     for src_, ks_ in sorted(srcs.items()):
         _protect(src_, sorted(ks_))

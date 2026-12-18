@@ -1,6 +1,6 @@
 {
  "about": "step provenance A5 / C4: every verse-keyed list in the publish chain's modules (rows), and every read of a protection file - pins, overrides, Stan's overrides, held-lines, every *held* file - by function (reads), classed by use (protections_scan.py). A new list or read stops the build until it has a row here.",
- "hash": "013d8043fe589327c5cba20206391b5186a04a9c946f9d6d39aecf60b97bbbe8",
+ "hash": "76c6a88bdffc7d774d26e7786fc9d1dde69641e0cf6b7c8571f66886596f2875",
  "reads": {
   "a79.apply_folder a79-held.txt": {
    "class": "writer",
@@ -769,11 +769,19 @@
    "class": "calibration fixture",
    "use": "read by a calibration or an anchor report only"
   },
+  "seam_sim.W285_DISC_INPUT_RESTATED": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
   "seam_sim.W319_CASES": {
    "class": "calibration fixture",
    "use": "read by a calibration or an anchor report only"
   },
   "seam_sim.W319_CASE_KIND": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "seam_sim.W319_HELD_PAGE": {
    "class": "calibration fixture",
    "use": "read by a calibration or an anchor report only"
   },

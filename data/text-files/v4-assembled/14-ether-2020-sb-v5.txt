@@ -518,8 +518,8 @@ and at my command the inhabitants thereof shall pass away, even so as by fire.
 
 4:10
 And he that believeth not my words believeth not my disciples;
-and if it so be that I do not speak, judge ye;
-for ye shall know that it is I that speaketh, at the last day.
+and if it so be that I do not speak,
+judge ye; for ye shall know that it is I that speaketh, at the last day.
 
 4:11
 But he that believeth these things which I have spoken, him will I visit with the manifestations of my Spirit,
@@ -598,8 +598,8 @@ Amen.
 And now I, Moroni, proceed to give the record of Jared and his brother.
 
 6:2
-For it came to pass after the Lord had prepared the stones which the brother of Jared had carried up into the mount,
-the brother of Jared came down out of the mount, and he did put forth the stones into the vessels which were prepared, one in each end thereof;
+For it came to pass after the Lord had prepared the stones which the brother of Jared had carried up into the mount, the brother of Jared came down out of the mount,
+and he did put forth the stones into the vessels which were prepared, one in each end thereof;
 and behold, they did give light unto the vessels.
 
 6:3
@@ -839,7 +839,8 @@ and carried him away captive into Moron.
 
 7:18
 And it came to pass
-as he was about to put him to death, the sons of Shule crept into the house of Noah by night and slew him,
+as he was about to put him to death, the sons of Shule crept into the house of Noah by night
+and slew him,
 and broke down the door of the prison
 and brought out their father,
 and placed him upon his throne in his own kingdom.
@@ -941,7 +942,8 @@ Behold, is there not an account concerning them of old, that they by their secre
 And now, therefore, let my father send for Akish, the son of Kimnor;
 and behold, I am fair,
 and I will dance before him,
-and I will please him, that he will desire me to wife;
+and I will please him,
+that he will desire me to wife;
 wherefore if he shall desire of thee that ye shall give unto him me to wife,
 then shall ye say:
 I will give her if ye will bring unto me the head of my father, the king.
@@ -1638,7 +1640,8 @@ And thou hast made us that we could write but little, because of the awkwardness
 Behold, thou hast not made us mighty in writing like unto the brother of Jared, for thou madest him that the things which he wrote were mighty even as thou art, unto the overpowering of man to read them.
 
 12:25
-Thou hast also made our words powerful and great, even that we cannot write them;
+Thou hast also made our words powerful and great,
+even that we cannot write them;
 wherefore, when we write we behold our weakness, and stumble because of the placing of our words;
 and I fear lest the Gentiles shall mock at our words.
 
@@ -1741,19 +1744,19 @@ Behold, Ether saw the days of Christ,
 and he spake concerning a New Jerusalem upon this land.
 
 13:5
-And he spake also concerning the house of Israel,
-and the Jerusalem from whence Lehi should come--after it should be destroyed it should be built up again, a holy city unto the Lord;
-wherefore, it could not be a new Jerusalem
-for it had been in a time of old;
+And he spake also concerning the house of Israel, and the Jerusalem from whence Lehi should come--after it should be destroyed it should be built up again, a holy city unto the Lord;
+wherefore, it could not be a new Jerusalem for it had been in a time of old;
 but it should be built up again, and become a holy city of the Lord;
 and it should be built unto the house of Israel--
 
 13:6
-And that a New Jerusalem should be built up upon this land, unto the remnant of the seed of Joseph, for which things there has been a type.
+And that a New Jerusalem should be built up upon this land, unto the remnant of the seed of Joseph,
+for which things there has been a type.
 
 13:7
 For as Joseph brought his father down into the land of Egypt, even so he died there;
-wherefore, the Lord brought a remnant of the seed of Joseph out of the land of Jerusalem, that he might be merciful unto the seed of Joseph that they should perish not, even as he was merciful unto the father of Joseph that he should perish not.
+wherefore, the Lord brought a remnant of the seed of Joseph out of the land of Jerusalem, that he might be merciful unto the seed of Joseph that they should perish not,
+even as he was merciful unto the father of Joseph that he should perish not.
 
 13:8
 Wherefore, the remnant of the house of Joseph shall be built upon this land;
@@ -1766,8 +1769,7 @@ And there shall be a new heaven and a new earth; and they shall be like unto the
 and all things have become new.
 
 13:10
-And then cometh the New Jerusalem; and blessed
-are they who dwell therein,
+And then cometh the New Jerusalem; and blessed are they who dwell therein,
 for it is they whose garments are white through the blood of the Lamb;
 and they are they who are numbered among the remnant of the seed of Joseph, who were of the house of Israel.
 
@@ -1776,10 +1778,8 @@ And then also cometh the Jerusalem of old; and the inhabitants thereof, blessed 
 and they are they who were scattered and gathered in from the four quarters of the earth, and from the north countries, and are partakers of the fulfilling of the covenant which God made with their father, Abraham.
 
 13:12
-And when these things come, bringeth to pass the scripture which saith,
-there are they who were first, who shall be last;
-and there are they who were last,
-who shall be first.
+And when these things come, bringeth to pass the scripture which saith, there are they who were first, who shall be last;
+and there are they who were last, who shall be first.
 
 13:13
 And I was about to write more,
@@ -1815,8 +1815,7 @@ that the sons of Coriantumr fought much and bled much.
 And in the second year the word of the Lord came to Ether, that he should go and prophesy unto Coriantumr that, if he would repent, and all his household, the Lord would give unto him his kingdom and spare the people--
 
 13:21
-Otherwise they should be destroyed,
-and all his household save it were himself.
+Otherwise they should be destroyed, and all his household save it were himself.
 And he should only live to see the fulfilling of the prophecies which had been spoken concerning another people receiving the land for their inheritance;
 and Coriantumr should receive a burial by them;
 and every soul should be destroyed save it were Coriantumr.
@@ -1839,7 +1838,8 @@ And the sons of Coriantumr, in the fourth year, did beat Shared,
 and did obtain the kingdom again unto their father.
 
 13:25
-Now there began to be a war upon all the face of the land, every man with his band fighting for that which he desired.
+Now there began to be a war upon all the face of the land,
+every man with his band fighting for that which he desired.
 
 13:26
 And there were robbers, and in fine, all manner of wickedness upon all the face of the land.
@@ -2073,8 +2073,7 @@ and he fainted with the loss of blood.
 
 15:10
 And it came to pass
-that the armies of Coriantumr did press upon the armies of Shiz
-that they beat them,
+that the armies of Coriantumr did press upon the armies of Shiz that they beat them,
 that they caused them to flee before them;
 and they did flee southward, and did pitch their tents in a place which was called Ogath.
 
@@ -2125,7 +2124,8 @@ but that he would take the kingdom, and spare the lives of the people.
 15:19
 But behold, the Spirit of the Lord had ceased striving with them,
 and Satan had full power over the hearts of the people;
-for they were given up unto the hardness of their hearts, and the blindness of their minds that they might be destroyed;
+for they were given up unto the hardness of their hearts, and the blindness of their minds
+that they might be destroyed;
 wherefore they went again to battle.
 
 15:20

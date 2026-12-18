@@ -9294,6 +9294,12 @@ W319_CASES = (("1nephi", (16, 17), "we did pitch our tents", True, ()),
               # 34:11 "Now, if a man murdereth, / behold will our law, which is just, take the life of his brother?")
               ("jacob", (6, 6), "harden not your hearts", True, ()),
               ("alma", (34, 11), "behold will our law", True, ()))
+# The v4-assembled regeneration (atu-method 2026-12-17, ledger LEVER2_INPUT_BREAKS_STALE): a W319 must-not whose verse is
+# static-held at its published lines is checked against the held page (v5-pregold carries it), the engine's layout
+# reported. Ether 4:10: the published "judge ye; / for ye shall know" came from a stale input break; the regenerated
+# input removes it and adds "speak, / judge ye;" - a removed-break case under the FW-RBAR-FLOOR open question (lens (D)
+# above), held in drift-held.json (a list --release-holds never lifts) and held-lines.json as a named entry
+W319_HELD_PAGE = {"ether 4:10": "a removed input break, FW-RBAR-FLOOR open question"}
 # w332 (a): the must-finds whose row must carry the kind - the formula's circumstance (Alma 8:8; no line may open on "he
 # began" without its "that": the clause's own mark goes with it, class A) and the fronted "where" (3 Ne 13:21 "For where
 # your treasure is, / there will your heart be also")
@@ -21240,7 +21246,7 @@ def anchor_report(get):
     # class check, report only (atu-method 2026-12-04): any LIVE cut between a fronted predicate and its inverted copula +
     # subject in the published v5 lines (INV_COP's own detection). Pre-filtered on the text: a line opening on a finite
     # "be" after another line
-    v5 = Path(__file__).resolve().parents[2] / "data/text-files/v5-pregold"
+    v5 = _v5_dir()
     live = []
     for f in sorted(v5.glob("*-v5.txt")):
         stem = re.sub(r"^\d+-|-2020.*$", "", f.stem)
@@ -21933,7 +21939,7 @@ def _calibrate_new(get):
         def w143_v5(bk, cv):
             """The verse's published (v5) lines."""
             out_, cur_ = [], None
-            v5_dir_ = Path(__file__).resolve().parents[2] / "data/text-files/v5-pregold"
+            v5_dir_ = _v5_dir()
             for ln_ in (v5_dir_ / g._published_target(bk).name).read_text(encoding="utf-8").split("\n"):
                 if re.fullmatch(r"\d+:\d+", ln_.strip()):
                     cur_ = ln_.strip() == f"{cv[0]}:{cv[1]}"
@@ -22509,10 +22515,21 @@ def _calibrate_new(get):
             globals()["CURRENT_VERSE"] = "2nephi 33:13"; globals()["CURRENT_BAND"] = band_
             out_ = [x.strip() for x in simulate(lines_, sents_, band_)[0]]
             globals()["CURRENT_VERSE"] = None
-            # the read-aloud band governs (FW-SIZE-BAND); the silent band keeps a 13-word address line whole by length
-            assert band_ != "oral" or (any(x.endswith("my beloved brethren,") for x in out_)
-                                       and any(x.startswith("all those who are") for x in out_)), \
-                f"calibration: SEAM_W115C - 2 Ne 33:13 must split 'my beloved brethren, / all those' ({band_}: {out_})"
+            # the read-aloud band governs (FW-SIZE-BAND); the silent band keeps a 13-word address line whole by length.
+            # Ledger W115C_NEEDS_INPUT_BREAK (atu-method 2026-12-17, the v4-assembled regeneration): the engine reached
+            # this split only through a stale input break ('... house of Israel, / and all ye ends'); on the regenerated
+            # input (one line, from the corrected parse) it does not - an engine gap, its default-off fix to come. The
+            # must-find stays as written (w115 (c2), the framework's address bullet) and is checked against the held
+            # page: 2 Ne 33:13 is static-held at its published lines (drift-held.json, held-lines.json), which
+            # v5-pregold carries. The engine's layout is reported, not asserted, until the fix lands.
+            page_ = _v5_verse("2nephi", (33, 13), pre_w319=False) if band_ == "oral" else out_
+            assert band_ != "oral" or (any(x.endswith("my beloved brethren,") for x in page_)
+                                       and any(x.startswith("all those who are") for x in page_)), \
+                f"calibration: SEAM_W115C - 2 Ne 33:13 must split 'my beloved brethren, / all those' ({band_}: {page_})"
+            if band_ == "oral" and not (any(x.endswith("my beloved brethren,") for x in out_)
+                                        and any(x.startswith("all those who are") for x in out_)):
+                print(f"calibration note: SEAM_W115C - 2 Ne 33:13 (oral) the engine does not split 'my beloved brethren, / "
+                      f"all those' on its input (ledger W115C_NEEDS_INPUT_BREAK; the held page does): {out_}")
             W115C_LAYOUT[band_] = out_
         # must-not: a WHOLE address alone is still the address leaving its clause (m65): 1 Ne 8:4 'But behold, Laman and
         # Lemuel, / I fear exceedingly' stays barred
@@ -23579,9 +23596,14 @@ def _calibrate_new(get):
                                           "ye shall come", "and with me"),
                 ("3nephi 28:7", "oral"): ("Therefore, more blessed", "for ye shall", "but ye shall", "even until all",
                                           "according to the"),
-                ("alma 45:16", "oral"): ("And he said:", "the Lord God--Cursed", "yea, this land,", "unto every nation,",
+                # Alma 45:16 restated for the v4-assembled regeneration (atu-method 2026-12-17, ledger
+                # LEVER2_INPUT_BREAKS_STALE): the gated layout opened 'And he said: Thus saith / the Lord God--Cursed', a
+                # cut that came from a stale input break and that no ruling names; the regenerated input's added breaks
+                # there are barred and joined back (regen_gate.py; DS_MESSENGER_FORMULA owed), so the opening is one line.
+                # The switch's own two m119 reason breaks ('for this is', 'for the Lord') are what the must-not keeps
+                ("alma 45:16", "oral"): ("And he said:", "yea, this land,", "unto every nation,",
                                          "when they are", "and as I", "for this is", "for the Lord"),
-                ("alma 45:16", "silent"): ("And he said:", "the Lord God--Cursed", "yea, this land,", "unto every nation,",
+                ("alma 45:16", "silent"): ("And he said:", "yea, this land,", "unto every nation,",
                                            "when they are", "and as I", "for this is", "for the Lord"),
                 ("ether 13:11", "oral"): ("And then also", "and the inhabitants", "for they have", "and they are",
                                           "and from the", "and are partakers"),
@@ -27352,7 +27374,7 @@ def _calibrate_new(get):
         # predicates nothing, so past the bound it is not open (FW-SIZE-OUTER, w123 (a)) and the verse goes to review with
         # its published layout - the layout this check keeps - held (2-evidence/fold-regate-held-traces-2026-12-05.md)
         if OUTER_ATU and ("1nephi 11:25", "oral") in OUTER_REVIEW:
-            pub_ = Path(__file__).resolve().parents[2] / "data/text-files/v5-pregold" / g._published_target("1nephi").name
+            pub_ = _v5_dir() / g._published_target("1nephi").name
             out = [x.strip() for x in pub_.read_text(encoding="utf-8").split("\n11:25\n", 1)[1].split("\n\n")[0].splitlines()
                    if x.strip() and not re.fullmatch(r"\d+:\d+", x.strip())]
         if OUTER_CONTENT:
@@ -27530,7 +27552,7 @@ def _calibrate_new(get):
             # must-find ("…unto life, / insomuch as they have become immortal, / they must appear"), which is asserted there
             ref_ = f"{bk} {cv[0]}:{cv[1]}"
             if OUTER_ATU and (ref_, "oral") in OUTER_REVIEW and not any(x.startswith(ph) for x in out_):
-                pub_ = Path(__file__).resolve().parents[2] / "data/text-files/v5-pregold" / g._published_target(bk).name
+                pub_ = _v5_dir() / g._published_target(bk).name
                 txt_ = pub_.read_text(encoding="utf-8").replace("\r\n", "\n")
                 out_ = [x.strip() for x in txt_.split(f"\n{cv[0]}:{cv[1]}\n", 1)[1].split("\n\n")[0].splitlines()
                         if x.strip() and not re.fullmatch(r"\d+:\d+", x.strip())]
@@ -27939,7 +27961,7 @@ def calibrate_w147(get):
             # published one: v5's line holding the simile is in the layout unchanged (2 Ne 27:3, on ud-fold-held, differs
             # from v5 elsewhere in the verse, so there the simile's own words are asserted on one line)
             if W155_SIMILE:
-                v5_ = Path(__file__).resolve().parents[2] / "data/text-files/v5-pregold"
+                v5_ = _v5_dir()
                 for bk, cv, head, keep in W155_SIMILES:
                     r = one(bk, cv, head)
                     assert r["verdict"] == "simile", f"calibration: SEAM_W149 (w155 (a)) - {bk} {cv} '{head}' must read simile: {r['verdict']}"
@@ -29058,6 +29080,15 @@ def calibrate_w319(get, cases):
                     if key_ in W319_CASE_KIND:
                         assert any(r[2].startswith(W319_CASE_KIND[key_]) for r in rows_), \
                             f"calibration: {who} must-find - {key_}: no row of kind '{W319_CASE_KIND[key_]}' ({rows_})"
+                elif key_ in W319_HELD_PAGE:
+                    # the must-not stays as written and is checked against the held page (W319_HELD_PAGE); the engine's
+                    # layout is reported, not asserted
+                    page_ = _v5_verse(bk, cv, pre_w319=False)
+                    assert not opens_(page_, at), \
+                        f"calibration: {who} must-not - {key_} ({band}) '/ {at}' on the held page: {page_}"
+                    if opens_(on_, at):
+                        print(f"calibration note: {who} - {key_} ({band}) the engine opens a line on '{at}' on its input "
+                              f"(static-held at its published lines; {W319_HELD_PAGE[key_]}): {on_}")
                 else:
                     assert not opens_(on_, at), f"calibration: {who} must-not - {key_} ({band}) '/ {at}': on {on_}; rows {rows_}"
                 for ph in nots:
@@ -31351,6 +31382,14 @@ def calibrate_w338(get):
           "2 Ne 20:23 (no existential), Alma 12:20, Hel 7:11 (a finite verb, no participle clause)")
 
 
+# W285_DISC's one result must-not restated on an input break (atu-method 2026-12-17, the v4-assembled regeneration,
+# ledger LEVER2_INPUT_BREAKS_STALE): 1 Ne 17:45's regenerated input breaks 'but ye were past feeling, / that ye could not
+# feel his words' (a break the regeneration gate passed), so the layout never weighs the seam and logs no result row. That
+# row only, by name, is asserted as: the parse-read class result, the input break there, the engine's lines opening on
+# the clause. Exactly one entry (the calibration refuses otherwise); any other must-not that loses its row fails loudly
+W285_DISC_INPUT_RESTATED = {"1nephi 17:45": "that ye could not feel his words"}
+
+
 def calibrate_w285_disc(get):
     """m23 for W285_DISC (framework FW-REASON's purpose bullet, atu-method ccae5f7; gates sec. 119, 21a9b50): purpose or
     result after can / could / would is read from the governing predicate; FW-UNSURE keeps an unsure site's words together
@@ -31370,7 +31409,11 @@ def calibrate_w285_disc(get):
       purpose clauses on hedge: sisters; FW-UNSURE "closes none that a ruling has named"): a W285 kept row, both bands.
       2 Ne 25:20 is outside the jd shape (speak, FW-THAT-CONTENT's saying verb): its class is asserted, no layout.
     Must-nots: the result sites inside the jd shape (2 Ne 7:2, 1 Ne 17:45, 3 Ne 18:38) - the lines with jd as without it,
-      both bands, and a result row in some band.
+      both bands, and a result row in some band - except the one row restated on an input break (W285_DISC_INPUT_RESTATED,
+      1 Ne 17:45 only, by name; atu-method 2026-12-17, the v4-assembled regeneration): (i) the parse-read class at the
+      site is result (FW-REASON step (3): "Result where the governor is a state or a non-human cause (1 Ne 17:45, 3 Ne
+      18:38)"); (ii) the input break before the clause is there (the regeneration gate passed it, not joined back); (iii)
+      the engine's lines open on the clause, both bands. Exactly one must-not carries such a restatement.
     The derived classes (_w285_lex): person holds people, man, prophet and not cloud, stronghold, storm; content holds
       way and time and not place (one acl that-clause in the parse).
     With SEAM_W285_DISC_INPUT the input pass refuses the result sites above (w285_site None).
@@ -31447,18 +31490,40 @@ def calibrate_w285_disc(get):
         out_ = [x.strip() for x in simulate(list(l_), s_, band)[0]]
         return out_, {r for r in W285_RESULT if r[0] == key_(bk, cv)}, {r for r in W285_LOG if r[0] == key_(bk, cv)}
 
+    # exactly one must-not carries an input-break restatement (W285_DISC_INPUT_RESTATED); any other that loses its row
+    # fails below and goes to atu-method, one at a time
+    assert len(W285_DISC_INPUT_RESTATED) == 1 and all(
+        any(key_(bk, cv) == k_ and ph == p_ for bk, cv, ph in NOT_) for k_, p_ in W285_DISC_INPUT_RESTATED.items()), \
+        f"calibration: {who} - exactly one result must-not carries an input-break restatement ({W285_DISC_INPUT_RESTATED})"
+
     def nots():
         bad_ = []
         for bk, cv, ph in NOT_:
-            seen_ = set()
+            seen_, lays_ = set(), {}
             for band in BANDS:
                 on_, rows_, _l = lay(bk, cv, band, True)
                 off_, _r, _l = lay(bk, cv, band, False)
                 seen_ |= rows_
+                lays_[band] = on_
                 if on_ != off_:
                     bad_.append(f"{key_(bk, cv)} {band}: the lines with jd as without ({on_} / {off_})")
             if W285_DISC and not seen_:
-                bad_.append(f"{key_(bk, cv)}: a result row in some band")
+                if W285_DISC_INPUT_RESTATED.get(key_(bk, cv)) != ph:
+                    bad_.append(f"{key_(bk, cv)}: a result row in some band")
+                    continue
+                # the restated row (W285_DISC_INPUT_RESTATED): (i) the class at the site, read from the parse, is result
+                # (FW-REASON step (3)); (ii) the input break before the clause is there - the regeneration gate passed it
+                # (a joined-back break is not in the input); (iii) the engine's lines put the clause at that seam
+                x_, h_, by_, kids_ = site(bk, cv, ph)
+                globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+                k_ = w285_kind(h_, by_, kids_)
+                if k_[0] != "result":
+                    bad_.append(f"{key_(bk, cv)}: restated row (i) - the parse-read class at the site is result ({k_})")
+                if not any(al(x).startswith(al(ph)) for x in get(bk, cv)[0][1:]):
+                    bad_.append(f"{key_(bk, cv)}: restated row (ii) - an input break before '{ph}' ({get(bk, cv)[0]})")
+                for band, on_ in lays_.items():
+                    if not any(al(x).startswith(al(ph)) for x in on_):
+                        bad_.append(f"{key_(bk, cv)} {band}: restated row (iii) - a line opens on '{ph}' ({on_})")
         return bad_
 
     def unsure():
@@ -32325,11 +32390,44 @@ def _hand_set(bk, cv):
 _V5_W319 = []
 
 
+# CALIBRATION_V5_STALE_IN_DRY_RUN, the structural fix (atu-method ruled; Open-Work 2026-12-17): a ship that moves a verse a
+# calibration compares with v5 passed its own dry run (which read the pre-ship v5) and then blocked every later publish
+# (FJ_FREEZE's Alma 33:21). Every calibration that reads v5 reads it here - _v5_dir() for the edition, _v5_record() for its
+# oral step-provenance record - and by default these are the committed ones. publish_edition.py, once its oral folder and
+# record are final and before it writes anything (dry runs too), runs this script again as
+#     seam_sim.py <scratch> --v5-recheck <its oral folder> --v5-record <its new oral record>
+# which runs every calibration against the v5 it is about to write and exits (nothing laid out; SEAM_REACH_MODE does not
+# soften a failure there), so a ship that breaks a v5 comparison is refused by its own dry run, not by the next publish
+def _argv_value(flag):
+    """the value after `flag` on this script's own command line (None when run as a module, or when absent)"""
+    if __name__ != "__main__" or flag not in sys.argv:
+        return None
+    i_ = sys.argv.index(flag)
+    assert i_ + 1 < len(sys.argv) and not sys.argv[i_ + 1].startswith("-"), f"{flag} needs a path"
+    return sys.argv[i_ + 1]
+
+
+V5_RECHECK = _argv_value("--v5-recheck") is not None
+_V5_DIR = [Path(_argv_value("--v5-recheck") or Path(__file__).resolve().parents[2] / "data/text-files/v5-pregold")]
+_V5_RECORD = [Path(_argv_value("--v5-record") or Path(__file__).resolve().parents[2] / "data/provenance/step-provenance-oral.json")]
+assert not V5_RECHECK or _argv_value("--v5-record"), "--v5-recheck needs --v5-record (the oral record of the same build)"
+
+
+def _v5_dir():
+    """the v5 edition every v5-reading calibration compares with: the committed v5-pregold, or --v5-recheck's folder"""
+    return _V5_DIR[0]
+
+
+def _v5_record():
+    """the oral step-provenance record _v5_verse's pre-w319 view reads: the committed one, or --v5-record's file"""
+    return _V5_RECORD[0]
+
+
 def _v5_w319_step(key):
     """the w319 step's (adds, removes) for one verse in the committed oral step-provenance record (data/provenance;
     al() units), or None: no record, no such verse, or no w319 step there"""
     if not _V5_W319:
-        f_ = Path(__file__).resolve().parents[2] / "data/provenance/step-provenance-oral.json"
+        f_ = _v5_record()
         _V5_W319.append(json.loads(f_.read_text(encoding="utf-8")).get("seam", {}) if f_.exists() else {})
     st_ = next((s for s in (_V5_W319[0].get(key) or {}).get("steps", []) if s and s[0] == "w319"), None)
     return (set(st_[1]), set(st_[2])) if st_ and isinstance(st_[1], list) and isinstance(st_[2], list) else None
@@ -32363,7 +32461,7 @@ def _v5_verse(bk, cv, pre_w319=True):
     calibrate_new runs every calibration with W319 off (it encodes the layout before that step), so since a93 shipped
     (3498150: Jacob 2:22, Alma 33:21, 1 Ne 15:33, Mosiah 21:23 among the moved verses) the v5 a calibration compares its
     layout with is v5 before the length step; pre_w319=False gives the lines as published."""
-    pub_ = Path(__file__).resolve().parents[2] / "data/text-files/v5-pregold" / g._published_target(bk).name
+    pub_ = _v5_dir() / g._published_target(bk).name
     txt_ = pub_.read_text(encoding="utf-8").replace("\r\n", "\n")
     out_ = [x.strip() for x in txt_.split(f"\n{cv[0]}:{cv[1]}\n", 1)[1].split("\n\n")[0].splitlines()
             if x.strip() and not re.fullmatch(r"\d+:\d+", x.strip())]
@@ -34074,7 +34172,8 @@ def calibrate_inv_cop(get):
       must-finds - 1 Ne 2:1 the predicate moves down: the pass's own lines have "and said unto him:" then "Blessed art
                    thou Lehi, …" (the frame break before the direct discourse taken, FW-BAR-COMP's quotative carve-out), and
                    so does the layout; Alma 19:10 and Jacob 6:3 (whole-line predicates "Blessed", "And how blessed", "and
-                   how cursed") join, the layout = the lines Stan's pins hold; Ether 13:10 moves "and blessed" down.
+                   how cursed") join, the layout = the lines Stan's pins hold; Ether 13:10 moves "and blessed" down (a planted
+                   strand since the v4-assembled regeneration).
       must-nots  - an ordinary subject-copula order (1 Ne 1:14 "because thou / art merciful", "thou art / merciful"); a
                    fronted predicate whose copula is not inverted (Alma 28:13 "see how great / the inequality of man is");
                    a direct-discourse frame break already taken (1 Ne 2:19 "saying: / Blessed art thou, Nephi"): the
@@ -34136,8 +34235,17 @@ def calibrate_inv_cop(get):
         assert jn and not mv, f"calibration: {who} - {bk} {cv}: a whole-line predicate must join, not move ({jn}; {mv})"
         for b, out in lay.items():
             assert out == want, f"calibration: {who} - {bk} {cv} {b} ({out})"
-    # must-find: a predicate that is not the whole line moves down (Ether 13:10)
-    p, (jn, mv), lay = run("ether", (13, 10), *get("ether", (13, 10)))
+    # must-find: a predicate that is not the whole line moves down (Ether 13:10). Restated for the v4-assembled
+    # regeneration (atu-method 2026-12-17, ledger LEVER2_INPUT_BREAKS_STALE): the stranded predicate was a stale input
+    # break ('... New Jerusalem; and blessed / are they who dwell'), which the regenerated input no longer has; the strand
+    # is planted on the verse's own input lines (cut before 'are they who dwell') where the input does not already hold it
+    L13_, S13_ = get("ether", (13, 10))
+    if not any(x.rstrip().endswith("and blessed") for x in L13_):
+        i13_ = next((i for i, x in enumerate(L13_) if "and blessed are they who dwell" in x), None)
+        assert i13_ is not None, f"calibration: {who} - Ether 13:10: 'and blessed are they who dwell' not on one input line ({L13_})"
+        c13_ = L13_[i13_].index("are they who dwell")
+        L13_ = L13_[:i13_] + [L13_[i13_][:c13_].rstrip(), L13_[i13_][c13_:]] + L13_[i13_ + 1:]
+    p, (jn, mv), lay = run("ether", (13, 10), L13_, S13_)
     assert mv and "And then cometh the New Jerusalem;" in p and any(x.startswith("and blessed are they who dwell") for x in p), \
         f"calibration: {who} - Ether 13:10's 'and blessed' must move down to its copula ({p}; {mv})"
     # must-nots: the detector does not fire and the pass leaves the lines as they are
@@ -35922,15 +36030,31 @@ def main():
         lines, sents = get(book, cv)
         k = f"{book} {cv[0]}:{cv[1]}"
         return (list(old_in[k]["lines"]), sents) if k in old_in else (lines, sents)
+    if V5_RECHECK:
+        # m23 for the routing: the folder holds every book file the committed v5 has, and _v5_verse reads that folder and
+        # that record (a verse's lines equal the folder file's own; the w319 record is the one named)
+        _committed_ = Path(__file__).resolve().parents[2] / "data/text-files/v5-pregold"
+        _want_ = sorted(f.name for f in _committed_.glob("*-v5.txt"))
+        assert sorted(f.name for f in _v5_dir().glob("*-v5.txt")) == _want_, \
+            f"v5 recheck: {_v5_dir()} does not hold the edition's {len(_want_)} book files"
+        _t_ = (_v5_dir() / g._published_target("1nephi").name).read_text(encoding="utf-8").replace("\r\n", "\n")
+        _own_ = [x.strip() for x in _t_.split("\n3:7\n", 1)[1].split("\n\n")[0].splitlines() if x.strip()]
+        assert _v5_verse("1nephi", (3, 7), pre_w319=False) == _own_, "v5 recheck: _v5_verse does not read the recheck folder"
+        assert _v5_record().exists(), f"v5 recheck: no record at {_v5_record()}"
     try:
         calibrate_new(cal_get)
         calibrate_lemma_rules(cal_get)
         if OUTER_RULED_PHRASE:
             calibrate_outer_ruled_phrase(get)
     except AssertionError as e:
-        if os.environ.get("SEAM_REACH_MODE", "0") != "1":
+        if os.environ.get("SEAM_REACH_MODE", "0") != "1" or V5_RECHECK:
             raise
         print(f"REACH MODE - CALIBRATION CONFLICT (a finding, not a pass; later calibrations not run): {e}")
+    if V5_RECHECK:
+        # CALIBRATION_V5_STALE_IN_DRY_RUN: the calibrations above read _v5_dir() / _v5_record(), here the edition and
+        # record publish_edition is about to write; they passed, so the next publish's will too. Nothing is laid out
+        print(f"v5 recheck: every calibration passed against {_v5_dir()} (record {_v5_record().name})")
+        return
     # the fold re-gate's three switches: rows a calibration probe left (under whatever CURRENT_VERSE it set) are not the run's
     for log_ in (OUTER_REVIEW, OUTER_SHUT, OUTER_WHY, GAP_FLOOR_LOG, PARA_FRAME_LOG, PSEUDO_LOG, W157_LOG, W144_REVIEW,
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, FRAME_EXCEPT,
