@@ -41,15 +41,16 @@ Revalidates parity against the v0 master (text-identical, breaks moved only), wr
 PYTHONPATH=../atu-method .venv/Scripts/python.exe 5-machinery/scripts/bofm_generate.py <book> <chapter>
 ```
 
-Live parse is `data/parses/v0-cache-conllu/<book>.conllu` (lever-2 LLM-corrected) — **never** `data/parses/ensemble/stanza/`, which is superseded reference only.
+Live parse is `data/parses/v0-cache/<book>.json` (lever-2 LLM-corrected; `bofm_generate.py` CACHE_DIR). `data/parses/v0-cache-conllu/` is its export and can drift from it. **Never** `data/parses/ensemble/stanza/`, which is superseded reference only.
 
 ### 5. The gate that actually decides — quality_meter
 
 ```
 # the baseline must be a FOLDER: quality_meter does not read git:HEAD. Export the commit first:
-mkdir -p <scratch>/v5-head
-for f in data/text-files/v5-published/*.txt; do git show HEAD:$f > <scratch>/v5-head/$(basename $f); done
-py -3 5-machinery/scripts/quality_meter.py --candidate data/text-files/v5-published --baseline <scratch>/v5-head --out package.json
+# measure v5-pregold, never v5-published: the published edition carries Stan's frozen gold lines, which hide engine changes
+mkdir -p <scratch>/pregold-head
+for f in data/text-files/v5-pregold/*.txt; do git show HEAD:$f > <scratch>/pregold-head/$(basename $f); done
+py -3 5-machinery/scripts/quality_meter.py --candidate data/text-files/v5-pregold --baseline <scratch>/pregold-head --out package.json
 ```
 
 **Trap already paid for (2026-12-02):** this step used to say `--baseline git:HEAD`. The meter took that as an empty folder and reported "changed verses: 0" on a 17-verse change — a blind gate reporting clean. It now refuses an empty corpus; if it ever reports 0 on a change you know is real, the baseline is wrong.
