@@ -31,6 +31,9 @@ from pathlib import Path
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / ".claude/skills/jsonl"))
+from read_jsonl import calibrate, sender  # one sender rule for both readers
+
 PROJECTS = Path.home() / ".claude" / "projects"
 SKIP_PREFIXES = ("<local-command", "<command-name>", "<command-message>",
                  "Caveat:", "<system-reminder>", "<task-notification>")
@@ -75,7 +78,7 @@ def messages(path: Path):
             txt = "\n".join(p for p in parts if p and p.strip())
             if not txt.strip() or txt.lstrip().startswith(SKIP_PREFIXES):
                 continue
-            out.append((d["type"], d.get("timestamp", ""), txt))
+            out.append((sender(d), d.get("timestamp", ""), txt))
     return out
 
 
@@ -84,6 +87,7 @@ def main() -> int:
     if not args or args[0] in ("-h", "--help"):
         print(__doc__)
         return 0
+    calibrate()
     if args[0] == "--list":
         for d in sorted(PROJECTS.iterdir()):
             n = len(list(d.glob("*.jsonl"))) if d.is_dir() else 0
@@ -103,7 +107,7 @@ def main() -> int:
     for kind, ts, txt in msgs[-n:]:
         if len(txt) > cap:
             txt = txt[:cap] + f"\n[... truncated, {len(txt)} chars total ...]"
-        print(f"\n{'=' * 78}\n[{kind.upper()}] {ts}\n{'=' * 78}\n{txt}")
+        print(f"\n{'=' * 78}\n[{kind}] {ts}\n{'=' * 78}\n{txt}")
     return 0
 
 
