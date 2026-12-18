@@ -13,11 +13,19 @@
     ".venv": true,
     "audio": true,
     "books": true,
-    "data/parses": true
+    "data/parses": true,
+    ".claude/worktrees": true
   },
   "files.watcherExclude": {
     "**/.venv/**": true,
     "**/audio/**": true,
-    "**/data/parses/**": true
-  }
+    "**/data/parses/**": true,
+    "**/.claude/worktrees/**": true
+  },
+  "python.analysis.exclude": [
+    "**/node_modules",
+    "**/__pycache__",
+    "**/.*",
+    "**/.claude/worktrees/**"
+  ]
 }
