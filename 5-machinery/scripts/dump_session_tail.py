@@ -25,18 +25,15 @@ Only `user` and `assistant` text is emitted — tool calls and tool results are
 skipped, as are local-command echoes and system reminders, which are noise when
 you are reconstructing a conversation.
 """
-import json
 import sys
 from pathlib import Path
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / ".claude/skills/jsonl"))
-from read_jsonl import calibrate, sender  # one sender rule for both readers
+from read_jsonl import selfcheck, turns  # the shared reader (atu-nlp-wiki eefa31d): it alone decides who wrote a turn
 
 PROJECTS = Path.home() / ".claude" / "projects"
-SKIP_PREFIXES = ("<local-command", "<command-name>", "<command-message>",
-                 "Caveat:", "<system-reminder>", "<task-notification>")
 
 
 def find_transcript(workspace: str) -> Path:
@@ -54,40 +51,12 @@ def find_transcript(workspace: str) -> Path:
     return max(files, key=lambda f: f.stat().st_mtime)
 
 
-def messages(path: Path):
-    out = []
-    with open(path, encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if not line:
-                continue
-            try:
-                d = json.loads(line)
-            except json.JSONDecodeError:
-                continue
-            if d.get("type") not in ("user", "assistant"):
-                continue
-            content = (d.get("message") or {}).get("content")
-            parts = []
-            if isinstance(content, str):
-                parts.append(content)
-            elif isinstance(content, list):
-                for b in content:
-                    if isinstance(b, dict) and b.get("type") == "text":
-                        parts.append(b.get("text", ""))
-            txt = "\n".join(p for p in parts if p and p.strip())
-            if not txt.strip() or txt.lstrip().startswith(SKIP_PREFIXES):
-                continue
-            out.append((sender(d), d.get("timestamp", ""), txt))
-    return out
-
-
 def main() -> int:
     args = sys.argv[1:]
     if not args or args[0] in ("-h", "--help"):
         print(__doc__)
         return 0
-    calibrate()
+    selfcheck()
     if args[0] == "--list":
         for d in sorted(PROJECTS.iterdir()):
             n = len(list(d.glob("*.jsonl"))) if d.is_dir() else 0
@@ -101,10 +70,10 @@ def main() -> int:
     n = int(args[0]) if args else 12
     cap = int(args[1]) if len(args) > 1 else 4000
 
-    msgs = messages(path)
+    msgs = turns(path)
     print(f"### {path}")
     print(f"### {len(msgs)} text messages; showing last {n}\n")
-    for kind, ts, txt in msgs[-n:]:
+    for ts, kind, txt in msgs[-n:]:
         if len(txt) > cap:
             txt = txt[:cap] + f"\n[... truncated, {len(txt)} chars total ...]"
         print(f"\n{'=' * 78}\n[{kind}] {ts}\n{'=' * 78}\n{txt}")
