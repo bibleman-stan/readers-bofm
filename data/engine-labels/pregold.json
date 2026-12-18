@@ -1,7 +1,7 @@
 {
 "about": "TF 1.1 engine-side line labels (pre-gold); the gold overlay in tf_gold_feature.py writes the public features from this table. Offsets: letters and digits before the line start.",
 "describes": "v5-pregold line starts, not the reader's edition; use the gold module's break_source",
-"pregold_sha256": "e8f6400689291445e5624cec301fad891e1a566cf6be0eb8be83a92c0aa36af1",
+"pregold_sha256": "6abc3b88fdfb388d3167688f63237f63fe1524a13c10a5234b443895164b1302",
 "under_label_m140": 6,
 "labels": {
 "1nephi 10:1": [[85,"other",""],[118,"other",""]],
@@ -5513,7 +5513,7 @@
 "mosiah 18:10": [[14,"other",""],[43,"other",""],[92,"other",""],[148,"other",""],[188,"other",""]],
 "mosiah 18:11": [[37,"other",""],[76,"other",""]],
 "mosiah 18:12": [[35,"other",""],[55,"other",""],[85,"other",""],[99,"other",""],[134,"other",""]],
-"mosiah 18:13": [[26,"other",""],[54,"other",""],[63,"other",""],[80,"other",""],[113,"other",""],[165,"other",""],[197,"other",""],[239,"other",""],[270,"other",""],[298,"other",""]],
+"mosiah 18:13": [[54,"other",""],[63,"other",""],[80,"engine","S-a"],[165,"engine","S-a"],[197,"other",""],[239,"other",""],[298,"engine","M88+S-c"]],
 "mosiah 18:14": [[29,"other",""],[65,"other",""],[102,"engine","S-a"]],
 "mosiah 18:15": [[23,"other",""],[58,"other",""],[91,"other",""]],
 "mosiah 18:16": [[69,"other",""],[115,"other",""],[156,"engine","S-b"]],
