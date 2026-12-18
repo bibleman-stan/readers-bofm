@@ -13,13 +13,27 @@ Condition 3 is never mechanically determinable — all instances flagged REQUIRE
 for that condition regardless. Conditions 1 and 2 drive the primary categorization.
 
 Categories:
-  STRONG-MERGE-CANDIDATE  — currently split,  cond 1+2 hold  → should probably merge
+  SPLIT-DEFAULT-CORRECT   — currently split,  cond 1+2 hold  → the split default, merge weights weighed (w67 (a))
   STRONG-SPLIT-CORRECT    — currently split,  cond 1 or 2 fails → split is defensible
   STRONG-SPLIT-CANDIDATE  — currently merged, cond 1 or 2 fails → should probably split
   STRONG-MERGE-CORRECT    — currently merged, cond 1+2 hold   → merge is defensible
   REVIEW-REQUIRED         — condition 2 is ambiguous
 
-Exit code: 0 if no STRONG-*-CANDIDATE instances, 1 otherwise.
+Retargeted to atu-nlp-wiki w67 (a) (Stan 2026-12-03; atu-method Rulings.md row 263, ledger
+VALIDATOR_RULE27_AGAINST_W67). w67 (a), verbatim (atu-nlp-wiki wiki-decision-log.md): "Defaults:
+BOFM-R27, EP-3, EP-5, the "that"-cluster order, the verbum-dicendi deixis test, Authorial
+Asymmetry, a27's forward-frame join."; the canon's BOFM-R27 Force line, verbatim:
+"a split default; its three merge conditions (≤ 8 words, subject continuity, no camera shift)
+become weights, not an all-three gate (atu-nlp-wiki w67 (a), Stan 2026-12-03)"; atu-method
+framework.md l.261, verbatim: "*insomuch that* is a split default under w67 (a)". So a split
+before "insomuch that" is the ruled default and is conformant whatever the merge weights say:
+the old STRONG-MERGE-CANDIDATE bucket (split, cond 1+2 hold -> "should merge") read the
+pre-w67 all-three gate as a join demand and is now SPLIT-DEFAULT-CORRECT, counted as no
+violation. A merge where the merge weights fail (STRONG-SPLIT-CANDIDATE) leaves the default
+without its weights and is still a violation. calibrate() runs first (m23): must-pass 1 Ne 18:12
+as SEAM_FJ_FREEZE_ON_BOUND shipped it (5655d3b), must-find Hel 3:8 (merged, 18-word result).
+
+Exit code: 0 if no STRONG-SPLIT-CANDIDATE instances, 1 otherwise.
 
 Usage:
     python3 validate_rule_27_insomuch_that.py
@@ -181,8 +195,19 @@ def scan_file(path: Path, verbose: bool = False) -> list[dict]:
     Scan one v2-mine file for all 'insomuch that' instances.
     Returns a list of record dicts, one per instance.
     """
+    return scan_lines(path.read_text(encoding="utf-8").splitlines(), path.name, verbose)
+
+
+# w67 (a): a split before "insomuch that" is the ruled default (see the module docstring). False is the
+# calibration's knock-out only: the pre-w67 reading, under which a split whose merge conditions hold is a violation.
+W67A_SPLIT_DEFAULT = True
+
+
+def scan_lines(lines: list[str], name: str = "<lines>", verbose: bool = False,
+               w67a: bool | None = None) -> list[dict]:
+    """scan_file's body over a list of published lines (verse markers included)."""
+    w67a = W67A_SPLIT_DEFAULT if w67a is None else w67a
     results = []
-    lines = path.read_text(encoding="utf-8").splitlines()
 
     for i, line in enumerate(lines):
         # Skip blank lines and verse headers
@@ -239,7 +264,9 @@ def scan_file(path: Path, verbose: bool = False) -> list[dict]:
             category = "REVIEW-REQUIRED"
         elif state == "SPLIT":
             if cond1 and cond2_holds:
-                category = "STRONG-MERGE-CANDIDATE"
+                # w67 (a): the split default; the merge conditions are weights, so a split they would
+                # let merge is still the default's line (conformant)
+                category = "SPLIT-DEFAULT-CORRECT" if w67a else "STRONG-MERGE-CANDIDATE"
             else:
                 category = "STRONG-SPLIT-CORRECT"
         else:  # MERGED
@@ -249,7 +276,7 @@ def scan_file(path: Path, verbose: bool = False) -> list[dict]:
                 category = "STRONG-SPLIT-CANDIDATE"
 
         results.append({
-            "file": path.name,
+            "file": name,
             "line_num": i + 1,
             "state": state,
             "category": category,
@@ -265,7 +292,7 @@ def scan_file(path: Path, verbose: bool = False) -> list[dict]:
 
         if verbose:
             print(
-                f"  {category:30s}  {path.name}:{i+1}  "
+                f"  {category:30s}  {name}:{i+1}  "
                 f"words={rc_words}  subj={subj}  "
                 f"{line.strip()[:80]!r}"
             )
@@ -291,6 +318,50 @@ def print_category_block(label: str, records: list[dict], max_show: int = 20):
         print()
 
 
+# ──────────────────────────────────────────────────────────────────────────────
+# Calibration (house rule m23: a checker reports only after its calibration passes)
+# ──────────────────────────────────────────────────────────────────────────────
+# must-pass: the ship's verse - 1 Ne 18:12 as SEAM_FJ_FREEZE_ON_BOUND published it (5655d3b): the split before
+# "insomuch that" is w67 (a)'s default. must-find: Hel 3:8 as published, a merge whose result clause (18 words) fails
+# the length weight - the default left without its weight, the violation the retarget must keep finding.
+CALIB_MUST_PASS = [
+    ("1 Ne 18:12 (FJ_FREEZE, 5655d3b)", ["18:12", "And it came to pass that after they had bound me",
+     "insomuch that I could not move,",
+     "the compass, which had been prepared of the Lord, did cease to work.", ""]),
+]
+CALIB_MUST_FIND = [
+    ("Hel 3:8 as published 2026-12-17", ["3:8", "And it came to pass that they did multiply and spread,",
+     "and did go forth from the land southward to the land northward,",
+     "and did spread insomuch that they began to cover the face of the whole earth, from the sea south to the sea north,",
+     "from the sea west to the sea east.", ""]),
+]
+VIOLATION_CATS = ("STRONG-MERGE-CANDIDATE", "STRONG-SPLIT-CANDIDATE")
+
+
+def calibrate() -> list[str]:
+    """Print each check; return the failures (empty = pass). A must-pass must be flagged by the pre-w67
+    reading (the knock-out, w67a=False) and cleared by the retarget, so the check proves it reaches."""
+    fails = []
+    for label, lines in CALIB_MUST_PASS:
+        before = [r for r in scan_lines(lines, w67a=False) if r["category"] in VIOLATION_CATS]
+        after = [r for r in scan_lines(lines) if r["category"] in VIOLATION_CATS]
+        ok = bool(before) and not after
+        detail = ("cleared by w67 (a) (flagged without it)" if ok else
+                  "still flagged" if after else "never flagged: the check proves nothing")
+        print(f"calibration: must-pass {label} -> {detail} -> {'OK' if ok else 'FAIL'}")
+        if not ok:
+            fails.append(f"must-pass {label}: {detail}")
+    for label, lines in CALIB_MUST_FIND:
+        got = [r for r in scan_lines(lines) if r["category"] in VIOLATION_CATS]
+        ok = bool(got)
+        print(f"calibration: must-find {label} -> "
+              f"{got[0]['category'] + ' (' + str(got[0]['rc_words']) + ' words)' if got else 'NOT flagged'} -> "
+              f"{'OK' if ok else 'FAIL'}")
+        if not ok:
+            fails.append(f"must-find {label} not flagged")
+    return fails
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verbose", "-v", action="store_true",
@@ -301,6 +372,12 @@ def main():
         help="Directory containing v2-mine canonical files",
     )
     args = parser.parse_args()
+
+    # m23: no count is printed unless the calibration passes
+    fails = calibrate()
+    print("calibration:", "PASS" if not fails else "FAIL: " + "; ".join(fails))
+    if fails:
+        sys.exit(1)
 
     v2_dir = Path(args.v2_dir)
     if not v2_dir.exists():
@@ -323,7 +400,8 @@ def main():
     total = len(all_records)
 
     cats = {
-        "STRONG-MERGE-CANDIDATE": [],
+        "STRONG-MERGE-CANDIDATE": [],   # stays empty under w67 (a); kept for the knock-out reading
+        "SPLIT-DEFAULT-CORRECT":  [],
         "STRONG-SPLIT-CORRECT":   [],
         "STRONG-SPLIT-CANDIDATE": [],
         "STRONG-MERGE-CORRECT":   [],
@@ -344,7 +422,9 @@ def main():
     print()
     print("Categorization:")
     print(f"  STRONG-MERGE-CANDIDATE: {len(cats['STRONG-MERGE-CANDIDATE']):3d}"
-          "   [currently split but 3-condition test suggests MERGE]")
+          "   [pre-w67 reading only; empty under w67 (a)]")
+    print(f"  SPLIT-DEFAULT-CORRECT:  {len(cats['SPLIT-DEFAULT-CORRECT']):3d}"
+          "   [split, the merge weights hold: w67 (a)'s split default, weighed - conformant]")
     print(f"  STRONG-SPLIT-CORRECT:   {len(cats['STRONG-SPLIT-CORRECT']):3d}")
     print(f"  STRONG-SPLIT-CANDIDATE: {len(cats['STRONG-SPLIT-CANDIDATE']):3d}"
           "   [currently merged but conditions fail — suggests SPLIT]")
@@ -354,6 +434,7 @@ def main():
     # ── Per-category detail blocks ────────────────────────────────────────────
     print_category_block("STRONG-MERGE-CANDIDATE", cats["STRONG-MERGE-CANDIDATE"])
     print_category_block("STRONG-SPLIT-CANDIDATE", cats["STRONG-SPLIT-CANDIDATE"])
+    print_category_block("SPLIT-DEFAULT-CORRECT",  cats["SPLIT-DEFAULT-CORRECT"])
     print_category_block("STRONG-SPLIT-CORRECT",   cats["STRONG-SPLIT-CORRECT"])
     print_category_block("STRONG-MERGE-CORRECT",   cats["STRONG-MERGE-CORRECT"])
     print_category_block("REVIEW-REQUIRED",        cats["REVIEW-REQUIRED"])

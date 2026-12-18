@@ -189,14 +189,16 @@ def _extract_rule_27():
     from validators.colometry.validate_rule_27_ud import scan_book as ud_scan
 
     # Regex: line_num is the line where "insomuch that" appears.
-    # Only STRONG-MERGE-CANDIDATE instances have actionable merge advice.
+    # The split instances whose merge weights hold: STRONG-MERGE-CANDIDATE before w67 (a), now
+    # SPLIT-DEFAULT-CORRECT (both detectors retargeted; the two detectors still compared on the same set).
+    _W27 = ("STRONG-MERGE-CANDIDATE", "SPLIT-DEFAULT-CORRECT")
     regex_raw_all = _scan_all_regex_files(regex_scan)
-    regex_raw = [r for r in regex_raw_all if r.get("category") == "STRONG-MERGE-CANDIDATE"]
+    regex_raw = [r for r in regex_raw_all if r.get("category") in _W27]
     regex_review_raw = [r for r in regex_raw_all if r.get("category") == "REVIEW-REQUIRED"]
     regex_set = {(r["_book"], int(r["line_num"])) for r in regex_raw}
 
     ud_raw = _scan_all_ud_books(ud_scan)
-    ud_strong = [v for v in ud_raw if v.get("bucket") == "STRONG-MERGE-CANDIDATE"]
+    ud_strong = [v for v in ud_raw if v.get("bucket") in _W27]
     ud_review = [v for v in ud_raw if v.get("bucket") == "REVIEW-REQUIRED"]
     # mark_line = where the "insomuch" token sits
     ud_strong_set = normalize_findings(ud_strong, line_key="mark_line")
