@@ -5299,6 +5299,7 @@ def _w285_shape(h, ow, aux, by):
 # Read from the tree, never punctuation; in order:
 #   u1     - the governor is an interrogative pronoun with a copula ("Who is Abinadi, that I … should be judged", Mosiah 11:27):
 #            FW-UNSURE, any modal (sec. 119: it stays FW-UNSURE and keeps its words together, as purpose joins).
+#            Under SEAM_W285_INTERROG_RESULT a should clause of Quirk's interrogative type is result (3d4d5dc; below).
 #   may / might / should - purpose, as built.
 #   can / could / would:
 #   (1) result - "Result where the governing clause has a so / such / insomuch licensor (w156 (b)), or is a negative or
@@ -5346,7 +5347,24 @@ def _w285_shape(h, ow, aux, by):
 W285_DISC = True          # held off only by its knock-out
 W285_UNSURE_JOIN = True   # FW-UNSURE's bar (sec. 119); held off only by its knock-out
 W285_DISC_INPUT = os.environ.get("SEAM_W285_DISC_INPUT", "0") == "1"
-W285_RESULT = set()       # (verse, band, part, "governor … that … head", the reason): a result clause w285 refuses
+# SEAM_W285_INTERROG_RESULT (default off; atu-method gates sec. 125's question, answered by the wiki atu-nlp-wiki 3d4d5dc,
+# strong; framework FW-REASON's sub-bullet at atu-method 4635572): "The interrogative result reaches should ... Quirk
+# p.1109, 'That may introduce a final clause with resultative meaning in interrogative sentences: What have I done, that
+# you should insult me?' ... In the type: a wh-question complete before that (who / what + be + X, or what have I done),
+# then a that clause with its own subject and should or no modal. It is result under w196 (a), not FW-UNSURE: 2 Ne 8:12
+# ..., Mosiah 11:27 ..., Jacob 7:14 What am I that I should tempt God. Not the type (the edge is Claude's analysis,
+# moderate): a question asking what to do, with may (Alma 22:15 ...: purpose); why / how is it that (extraposed content);
+# what will ye that I should (a complement); who is he that shall come (Alma 11:32 ...: a relative with a subject gap).
+# Mormon 8:33 ... is undecided (result or ironic purpose): it stays where the build has it". Built at u1 only
+# (_w285_interrog_type): a u1 site (who / what + copula governor) whose copula subject stands before that, whose clause has
+# its own subject and carries should / shouldst as its only six-modal is result at step (1). "No modal" is outside the jd
+# shape (six modals). Perfect arm: no jd-shape site in the corpus, unbuilt (atu-method ledger def8934; probe receipt,
+# private w285-interrogative/probe-before.txt). Jacob 7:14 is in the class but the parse offers no seam at its that (the
+# colon hangs on tempt): it goes to the lever 2 sweep, and its published line stands (def8934). The edge's other
+# cases never reach u1 (do / transfigured are verbs; will ye that is a complement, shall no six-modal).
+W285_INTERROG = os.environ.get("SEAM_W285_INTERROG_RESULT", "0") == "1"
+_W285_SHOULD = frozenset({"should", "shouldst"})
+W285_RESULT = set()      # (verse, band, part, "governor … that … head", the reason): a result clause w285 refuses
 W285_UNSURE = set()       # (verse, band, part, "governor … that … head", the reason; joined / past the bound): FW-UNSURE
 W285_DOUBT = set()        # (verse, band, part, "governor … that … head", the doubt): a parse doubt behind the class
 _W285_CCW = frozenset({"can", "could", "would", "canst", "couldst", "wouldst"})
@@ -5543,6 +5561,10 @@ def _w285_kind3(h, by, kids):
     G = by.get(gv) if gv is not None else None
     if G is not None and G.upos == "PRON" and (G.lemma or "").lower() in ("who", "what") \
             and any((by[k].deprel or "") == "cop" for k in kids.get(gv, []) if k in by):
+        if W285_INTERROG:
+            ty_ = _w285_interrog_type(h, gv, by, kids, aux)
+            if ty_:
+                return "result", f"(1) an interrogative matrix, should (Quirk p.1109): {ty_}", ""
         return "unsure", f"(u1) an interrogative governor, {G.form} + copula", ""
     if G is None or not aux & _W285_CCW:
         return "purpose", "", ""
@@ -5600,6 +5622,24 @@ def _w285_kind3(h, by, kids):
     if s.upos == "NOUN" and lem_ in _W285_PERSON_DOUBT:
         return "unsure", f"(2)/(3) undecided: {G.lemma}, subject {who_} (person doubt: {lem_}, gates sec. 123)", ""
     return "result", f"(3) a non-human cause: {G.lemma}, subject {who_}" + (f" (lemma {lem_})" if s.upos == "NOUN" else ""), ""
+
+
+def _w285_interrog_type(h, gv, by, kids, aux):
+    """SEAM_W285_INTERROG_RESULT: the u1 site's that-clause h is Quirk p.1109's interrogative result, with why, or "".
+    Read from the tree (never the question mark): the governor gv is who / what with a copula (u1's own test, at the call
+    site); the copula's subject X stands before the that-mark, so the question is complete before that (who / what + be +
+    X); the that-clause has its own subject (nsubj, nsubj:pass: a subject-gap relative, "who is the Lord, that shall
+    bring", has none); and of w196 (a)'s six modals it carries should / shouldst only (a may / might / can / could / would
+    clause stays u1)"""
+    mk = min((k for k in kids.get(h, []) if (by[k].deprel or "") == "mark" and (by[k].form or "").lower() == "that"),
+             default=None)
+    if mk is None or not (aux & _W285_MODALS) or not (aux & _W285_MODALS) <= _W285_SHOULD:
+        return ""
+    x_ = [k for k in kids.get(gv, []) if (by[k].deprel or "").split(":")[0] == "nsubj" and k < mk]
+    s_ = [k for k in kids.get(h, []) if (by[k].deprel or "").split(":")[0] == "nsubj" and k > mk]
+    if not x_ or not s_:
+        return ""
+    return f"{by[gv].form} … {by[x_[0]].form}, that {by[s_[0]].form} … {'/'.join(sorted(aux & _W285_MODALS))}"
 
 
 def w285_kind(h, by, kids):
@@ -25335,10 +25375,15 @@ def _calibrate_new(get):
         calibrate_pair_under_split(get)
     if W338:
         calibrate_w338(get)
+    if W285_INTERROG:
+        assert W285_FINITE and W285_DISC and "jd" in W285_PARTS, \
+            "SEAM_W285_INTERROG_RESULT is a step of W285_DISC's jd part: turn on SEAM_W285_FINITE with SEAM_W285_PARTS holding jd"
     if W285_FINITE:
         calibrate_w285_finite(get)
         if W285_DISC and ("jd" in W285_PARTS or W285_DISC_INPUT):
             calibrate_w285_disc(get)
+            if W285_INTERROG:
+                calibrate_w285_interrog(get)
     # SEAM_W96 (atu-method 2026-12-04): 1 Ne 4:17 breaks before "that I might obtain" (Stan's v4 layout is protected at
     # publish, m132); 1 Ne 4:36's "/ that the Jews" takes no purpose join-default; a restrictive or unreviewed that-clause
     # keeps its bar (outside the set by construction)
@@ -31344,6 +31389,10 @@ def calibrate_w285_disc(get):
     failure."""
     who = "W285_DISC"
     parts0, disc0, fin0, band0, uj0 = W285_PARTS, W285_DISC, W285_FINITE, CURRENT_BAND, W285_UNSURE_JOIN
+    # SEAM_W285_INTERROG_RESULT re-classes this calibration's u1 fixtures (2 Ne 8:12, Mosiah 11:27) as result; here the
+    # discriminator and FW-UNSURE's bar are tested as built (the switch held off), and calibrate_w285_interrog asserts the
+    # switch's own sites and that it changes no other fixture's class here
+    iq0 = W285_INTERROG
     key_ = lambda bk, cv: f"{bk} {cv[0]}:{cv[1]}"
     PURPOSE_ = (("mosiah", (23, 2), "that the people of king Noah could not overtake"),
                 ("alma", (50, 4), "that the stones and the arrows of the Lamanites could not hurt them"),
@@ -31426,6 +31475,7 @@ def calibrate_w285_disc(get):
         lay(bk, cv, band, True)
         return {r for r in W285_KEPT if r[0] == key_(bk, cv) and "sisters" in r[3]}
     try:
+        globals()["W285_INTERROG"] = False
         globals()["W285_FINITE"] = True
         globals()["W285_PARTS"] = parts0 | {"jd"}
         lex_ = _w285_lex()
@@ -31558,6 +31608,7 @@ def calibrate_w285_disc(get):
     finally:
         globals()["W285_PARTS"], globals()["W285_DISC"], globals()["W285_FINITE"] = parts0, disc0, fin0
         globals()["W285_UNSURE_JOIN"] = uj0
+        globals()["W285_INTERROG"] = iq0
         globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
         globals()["CURRENT_BAND"] = band0
         W285_RESULT.clear(); W285_UNSURE.clear(); W285_DOUBT.clear(); W285_LOG.clear(); W285_KEPT.clear(); W285_EXCLUDED.clear()
@@ -31573,6 +31624,179 @@ def calibrate_w285_disc(get):
           f"KO (1 c) + end state {len(STEP_)} sites off their step; unsure Ether 9:33 (a21 (ii) sisters keep its input break), 2 Ne 8:12, Mosiah 11:27 "
           f"(words together, both bands); KO unsure {len(ko_u_)}, KO disc {sum('as without' in b for b in ko_)} refusals"
           + ("; the input pass refuses the result sites" if W285_DISC_INPUT else ""))
+
+
+def calibrate_w285_interrog(get):
+    """m23 for SEAM_W285_INTERROG_RESULT (the wiki, atu-nlp-wiki 3d4d5dc, strong; FW-REASON at atu-method 4635572: "The
+    interrogative result reaches should"). Layouts are simulate()'s on the verse's input lines, both bands, the jd part on,
+    the switch off and on. Every fixture is held, pinned or listed, so each is asserted on its class and ENGINE lines, never
+    published lines; none is in a frozen gold chapter.
+    Must-finds: 2 Ne 8:12 "who art thou, that thou shouldst be afraid" and Mosiah 11:27 "Who is Abinadi, that I and my
+      people should be judged" - result at step (1) on, unsure (u1) off (live); on, the oral band breaks before the clause
+      at the published lines ("Behold, who art thou," / "that thou shouldst be afraid of man, who shall die,"; "Who is
+      Abinadi," / "that I and my people should be judged of him,"), 2 Ne 8:12 in both bands; off, no line opens on either
+      clause (FW-UNSURE). Jacob 7:14 "What am I that I should tempt God": result on (its class); its lines are reported, not
+      asserted (the parse hangs the colon before What on tempt, so no seam is offered at that).
+    Must-nots, the class at every that-clause and the lines in both bands the same off and on: Alma 22:15 (a question asking
+      what to do, may: purpose), Alma 11:32 (who is he that shall come: a relative with a subject gap), Mormon 8:33 (why …
+      that ye might: undecided, stays where the build has it - purpose). The switch changes the class at no other
+      calibrate_w285_disc fixture.
+    The type's edges, planted on 2 Ne 8:12's tree: mayest for shouldst stays u1; the clause's subject relabelled (a subject
+      gap) stays u1; the copula's subject relabelled (the question not complete before that) stays u1.
+    Knock-out: _w285_interrog_type returning nothing, no must-find site comes out result (dead check). Refuses on any
+    failure."""
+    import copy as _copy_iq
+    who = "SEAM_W285_INTERROG_RESULT"
+    parts0, disc0, fin0, band0, iq0 = W285_PARTS, W285_DISC, W285_FINITE, CURRENT_BAND, W285_INTERROG
+    key_ = lambda bk, cv: f"{bk} {cv[0]}:{cv[1]}"
+    FIND_ = (("2nephi", (8, 12), "that thou shouldst be afraid", ("Behold, who art thou,",
+                                                                  "that thou shouldst be afraid of man, who shall die,")),
+             ("mosiah", (11, 27), "that I and my people should be judged", ("Who is Abinadi,",
+                                                                            "that I and my people should be judged of him,")),
+             ("jacob", (7, 14), "that I should tempt God", None))
+    NOT_ = (("alma", (22, 15)), ("alma", (11, 32)), ("mormon", (8, 33)))
+    # calibrate_w285_disc's other fixtures (its PURPOSE_, RESULT_, Ether 9:33, STEP_, MUSTNOT_ but the two excluded by name)
+    DISC_ = (("mosiah", (23, 2), "that the people of king Noah could not overtake"),
+             ("alma", (50, 4), "that the stones and the arrows of the Lamanites could not hurt them"),
+             ("2nephi", (25, 20), "that ye cannot err"), ("alma", (26, 6), "that the storm cannot penetrate"),
+             ("ether", (4, 1), "that they should not come"), ("alma", (43, 40), "that they should not cross"),
+             ("alma", (2, 35), "that they could not be numbered"), ("2nephi", (7, 2), "that it cannot redeem"),
+             ("1nephi", (17, 45), "that ye could not feel his words"), ("3nephi", (18, 38), "that they could not see Jesus"),
+             ("alma", (7, 1), "that I could not come unto you"), ("ether", (9, 33), "that the people could not pass"),
+             ("ether", (12, 25), "that we cannot write them"), ("2nephi", (1, 8), "that there would be no place"),
+             ("alma", (30, 50), "that he could not have utterance"), ("alma", (12, 20), "that the soul can never die"),
+             ("3nephi", (28, 15), "that they could behold"), ("2nephi", (25, 28), "that ye cannot misunderstand"),
+             ("alma", (5, 43), "that ye cannot err"), ("helaman", (6, 21), "that they would protect"))
+
+    def site(bk, cv, ph, sents=None):
+        """(its that-mark's head id, by, kids) for the that-clause opening at ph; sents replaces the verse's parse"""
+        l_, s_ = get(bk, cv)
+        j_ = " ".join(l_)
+        assert ph in j_, f"calibration: {who} - {key_(bk, cv)}: '{ph}' not in the verse - re-derive"
+        s_ = sents if sents is not None else s_
+        v_ = Verse([j_], s_)
+        o_ = len(al(j_[:j_.index(ph)]))
+        for s in s_:
+            by_, kids_, _sp = sp._tree(s)
+            for k, x in by_.items():
+                if v_.off.get(id(x)) == o_ and (x.form or "").lower() == "that" and (x.deprel or "") == "mark":
+                    return int(x.head), by_, kids_
+        raise AssertionError(f"calibration: {who} - {key_(bk, cv)}: no that-mark opens '{ph}' - re-derive")
+
+    def kind(bk, cv, ph, on, sents=None):
+        globals()["W285_INTERROG"] = on
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+        h_, by_, kids_ = site(bk, cv, ph, sents)
+        return _w285_kind3(h_, by_, kids_)[:2]
+
+    def kinds(bk, cv, on):
+        """the class at every that-mark of the verse, in order"""
+        globals()["W285_INTERROG"] = on
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+        out_ = []
+        for s in get(bk, cv)[1]:
+            by_, kids_, _sp = sp._tree(s)
+            for k, x in sorted(by_.items()):
+                if (x.form or "").lower() == "that" and (x.deprel or "") == "mark" and x.head and int(x.head) in by_:
+                    out_.append((k, _w285_kind3(int(x.head), by_, kids_)[:2]))
+        return out_
+
+    def lay(bk, cv, band, on):
+        globals()["W285_INTERROG"] = on
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+        globals()["CURRENT_BAND"] = band
+        l_, s_ = get(bk, cv)
+        return [x.strip() for x in simulate(list(l_), s_, band)[0]]
+
+    def planted(bk, cv, ph, edit):
+        """the verse's parse with each sentence's tokens copied, edit(by, h) applied to the site's tree"""
+        l_, s_ = get(bk, cv)
+        pl_ = [[_copy_iq.copy(t_) for t_ in s] for s in s_]
+        h_, by_, kids_ = site(bk, cv, ph, pl_)
+        edit(by_, kids_, h_)
+        return pl_
+    report_ = []
+    try:
+        globals()["W285_FINITE"], globals()["W285_DISC"] = True, True
+        globals()["W285_PARTS"] = parts0 | {"jd"}
+        for bk, cv, ph, want_ in FIND_:
+            off_, on_ = kind(bk, cv, ph, False), kind(bk, cv, ph, True)
+            assert off_[0] == "unsure" and off_[1].startswith("(u1)"), \
+                f"calibration: {who} must-find - {key_(bk, cv)} '{ph}': u1 unsure with the switch off (live): {off_}"
+            assert on_[0] == "result" and on_[1].startswith("(1) an interrogative matrix, should"), \
+                f"calibration: {who} must-find - {key_(bk, cv)} '{ph}': result at step (1) with the switch on: {on_}"
+            if want_ is None:
+                for band in BANDS:
+                    a_, b_ = lay(bk, cv, band, False), lay(bk, cv, band, True)
+                    report_.append(f"{key_(bk, cv)} {band}: {'lines the same' if a_ == b_ else 'MOVES'}")
+                continue
+            for band in BANDS:
+                off_l = lay(bk, cv, band, False)
+                assert not any(x.startswith(ph) for x in off_l), \
+                    f"calibration: {who} - {key_(bk, cv)} ({band}): off, FW-UNSURE keeps the clause joined ({off_l})"
+            on_l = lay(bk, cv, "oral", True)
+            assert all(w_ in on_l for w_ in want_), \
+                f"calibration: {who} must-find - {key_(bk, cv)} (oral): on, the published break {want_} ({on_l})"
+            if bk == "2nephi":
+                on_s = lay(bk, cv, "silent", True)
+                assert any(x.startswith(ph) for x in on_s), \
+                    f"calibration: {who} must-find - 2 Ne 8:12 (silent): on, a line opens on the clause ({on_s})"
+            else:
+                report_.append(f"{key_(bk, cv)} silent: {'joined' if not any(x.startswith(ph) for x in lay(bk, cv, 'silent', True)) else 'split'} on")
+        for bk, cv in NOT_:
+            a_, b_ = kinds(bk, cv, False), kinds(bk, cv, True)
+            assert a_ == b_, f"calibration: {who} must-not - {key_(bk, cv)}: every that-clause's class the same off and on ({a_} / {b_})"
+            for band in BANDS:
+                a_l, b_l = lay(bk, cv, band, False), lay(bk, cv, band, True)
+                assert a_l == b_l, f"calibration: {who} must-not - {key_(bk, cv)} ({band}): the lines the same off and on ({a_l} / {b_l})"
+        assert kind("mormon", (8, 33), "that ye might bring damnation", True)[0] == "purpose", \
+            f"calibration: {who} - Mormon 8:33 stays where the build has it (purpose)"
+        assert kind("alma", (22, 15), "that I may have this eternal life", True)[0] == "purpose", \
+            f"calibration: {who} must-not - Alma 22:15 (what shall I do, may) stays purpose"
+        for bk, cv, ph in DISC_:
+            a_, b_ = kind(bk, cv, ph, False), kind(bk, cv, ph, True)
+            assert a_ == b_, f"calibration: {who} must-not - {key_(bk, cv)} '{ph}': W285_DISC's class unchanged ({a_} / {b_})"
+        # the type's edges, planted on 2 Ne 8:12's tree
+        ph_ = "that thou shouldst be afraid"
+
+        def _modal(by_, kids_, h_):
+            for c in kids_.get(h_, []):
+                if (by_[c].form or "").lower() == "shouldst":
+                    by_[c].form = "mayest"
+
+        def _gap(by_, kids_, h_):
+            for c in kids_.get(h_, []):
+                if (by_[c].deprel or "").startswith("nsubj"):
+                    by_[c].deprel = "obj"
+
+        def _incomplete(by_, kids_, h_):
+            for c in kids_.get(int(by_[h_].head), []):
+                if (by_[c].deprel or "").startswith("nsubj"):
+                    by_[c].deprel = "obl"
+        for nm_, ed_ in (("mayest for shouldst", _modal), ("a subject gap", _gap), ("no copula subject before that", _incomplete)):
+            pl_ = planted("2nephi", (8, 12), ph_, ed_)
+            k_ = kind("2nephi", (8, 12), ph_, True, pl_)
+            assert k_[0] == "unsure" and k_[1].startswith("(u1)"), \
+                f"calibration: {who} - edge planted on 2 Ne 8:12 ({nm_}): stays u1 unsure ({k_})"
+        # knock-out: the type test returning nothing - no must-find site comes out result
+        ty0_ = _w285_interrog_type
+        try:
+            globals()["_w285_interrog_type"] = lambda *a: ""
+            ko_ = [key_(bk, cv) for bk, cv, ph, _w in FIND_ if kind(bk, cv, ph, True)[0] == "result"]
+        finally:
+            globals()["_w285_interrog_type"] = ty0_
+        assert not ko_, f"calibration: {who} - knock-out (the type test off) still classes result: {ko_} - dead check"
+    finally:
+        globals()["W285_PARTS"], globals()["W285_DISC"], globals()["W285_FINITE"] = parts0, disc0, fin0
+        globals()["W285_INTERROG"] = iq0
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
+        globals()["CURRENT_BAND"] = band0
+        W285_RESULT.clear(); W285_UNSURE.clear(); W285_DOUBT.clear(); W285_LOG.clear(); W285_KEPT.clear(); W285_EXCLUDED.clear()
+    print(f"calibration: {who} passed - must-find 2 Ne 8:12, Mosiah 11:27 (result on, u1 off; on, the published break in "
+          f"the oral band, 2 Ne 8:12 in both; off, joined), Jacob 7:14 result (class); must-not Alma 22:15, Alma 11:32, "
+          f"Mormon 8:33 (classes and both bands' lines the same off and on; Mormon 8:33 purpose as built); {len(DISC_)} "
+          "W285_DISC fixtures' classes unchanged; 3 planted edges stay u1; KO type test off: 0 result. Reported: "
+          + "; ".join(report_))
 
 
 def calibrate_w285_finite(get):
