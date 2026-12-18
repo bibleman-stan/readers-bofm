@@ -54,8 +54,8 @@
       "what": "A hold is a key in a hold list AND its lines in held-lines.json, two files that must change together. Keys with no stored lines publish only while the engine leaves them where they are; the day it moves one, publish stops ('no stored lines'). Counts of keys missing from held-lines.json per list, and of held-lines entries in no static list (review-held and DRIFT_HELD / DASH_HELD cover some).",
       "check": "hold_storage",
       "params": {},
-      "expect": {"switch-gate-held.txt": 81, "ud-fold-held.txt": 66, "motref-held.txt": 2, "chain3-held.txt": 0, "undo-held.txt": 0,
-                 "fold-held.txt": 0, "w254-held.txt": 15, "regen-held.txt": 5, "edition-flags holds": 8, "held-lines not in a static list": 255}
+      "expect": {"switch-gate-held.txt": 80, "ud-fold-held.txt": 65, "motref-held.txt": 2, "chain3-held.txt": 0, "undo-held.txt": 0,
+                 "fold-held.txt": 0, "w254-held.txt": 15, "regen-held.txt": 5, "edition-flags holds": 8, "held-lines not in a static list": 257}
     },
     {
       "id": "C7-register-classifier-punctuation",

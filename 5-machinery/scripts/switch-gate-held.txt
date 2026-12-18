@@ -166,7 +166,6 @@
 3nephi 27:17
 3nephi 27:19
 3nephi 28:29
-3nephi 2:18
 3nephi 2:2
 3nephi 2:4
 3nephi 30:2
@@ -227,7 +226,6 @@ alma 19:11
 alma 19:14
 alma 19:17
 alma 19:2
-alma 19:31
 alma 19:6
 alma 1:1
 alma 1:29
@@ -249,7 +247,6 @@ alma 24:15
 alma 24:18
 alma 24:30
 alma 25:15
-alma 25:17
 alma 25:6
 alma 26:24
 alma 26:26
@@ -264,13 +261,11 @@ alma 2:5
 alma 30:12
 alma 30:16
 alma 30:28
-alma 31:38
 alma 32:14
 alma 32:19
 alma 34:30
 alma 34:33
 alma 34:34
-alma 35:15
 alma 35:3
 alma 35:6
 alma 36:11
@@ -285,7 +280,6 @@ alma 3:14
 alma 3:20
 alma 3:5
 alma 40:11
-alma 40:14
 alma 40:15
 alma 41:13
 alma 41:4
@@ -297,13 +291,11 @@ alma 43:25
 alma 43:27
 alma 43:35
 alma 43:46
-alma 44:15
 alma 44:5
 alma 45:13
 alma 46:10
 alma 46:21
 alma 46:28
-alma 46:36
 alma 46:40
 alma 47:27
 alma 47:32
@@ -318,7 +310,6 @@ alma 49:27
 alma 49:28
 alma 49:3
 alma 49:30
-alma 49:5
 alma 4:15
 alma 4:19
 alma 4:2
@@ -346,7 +337,6 @@ alma 52:21
 alma 52:33
 alma 52:5
 alma 53:15
-alma 53:16
 alma 53:19
 alma 53:8
 alma 54:20
@@ -377,7 +367,6 @@ alma 60:1
 alma 60:29
 alma 61:1
 alma 62:35
-alma 62:41
 alma 62:42
 alma 62:51
 alma 63:15
@@ -405,7 +394,6 @@ ether 12:38
 ether 12:41
 ether 13:16
 ether 13:17
-ether 13:18
 ether 13:2
 ether 13:20
 ether 14:24
@@ -436,15 +424,12 @@ helaman 10:3
 helaman 10:7
 helaman 11:20
 helaman 11:24
-helaman 11:31
 helaman 12:2
 helaman 13:16
 helaman 13:3
 helaman 14:26
 helaman 15:10
 helaman 15:11
-helaman 15:13
-helaman 15:17
 helaman 16:15
 helaman 16:20
 helaman 16:23
@@ -459,7 +444,6 @@ helaman 3:30
 helaman 3:33
 helaman 3:5
 helaman 4:12
-helaman 4:13
 helaman 5:12
 helaman 5:16
 helaman 5:26
@@ -472,7 +456,6 @@ helaman 6:9
 helaman 7:26
 helaman 8:15
 helaman 8:25
-helaman 9:10
 jacob 1:7
 jacob 2:12
 jacob 2:20
@@ -494,7 +477,6 @@ mormon 3:17
 mormon 3:18
 mormon 3:21
 mormon 3:4
-mormon 4:11
 mormon 5:10
 mormon 5:15
 mormon 5:24
@@ -526,7 +508,6 @@ moroni 7:27
 moroni 7:41
 moroni 7:48
 moroni 8:14
-moroni 8:26
 moroni 8:29
 moroni 8:3
 mosiah 10:19
@@ -595,10 +576,8 @@ mosiah 8:14
 mosiah 8:2
 mosiah 9:14
 mosiah 9:16
-mosiah 9:2
 omni 1:25
 words-of-mormon 1:10
-words-of-mormon 1:11
 words-of-mormon 1:16
 words-of-mormon 1:18
 words-of-mormon 1:3
@@ -639,12 +618,10 @@ alma 30:29
 alma 32:13
 alma 37:43
 alma 42:6
-alma 44:11
 alma 56:46
 ether 3:16
 jacob 7:14
 moroni 7:6
-mosiah 15:6
 mosiah 17:15
 1nephi 13:37
 2nephi 20:26
@@ -666,13 +643,11 @@ alma 18:34
 jacob 1:11
 alma 34:7
 alma 40:5
-3nephi 14:1
 mosiah 3:4
 helaman 10:9
 helaman 12:14
 helaman 12:16
 # helaman 12:17: closing dash would open a line (the 1 Ne 21:5 closing-dash class); held until that build ships (atu-method 2026-12-16, SEAM_DIRECT_SPEECH reach)
-helaman 12:17
 helaman 12:20
 helaman 12:21
 2nephi 26:15
@@ -681,9 +656,7 @@ helaman 12:21
 alma 29:9
 3nephi 27:13
 moroni 2:2
-alma 56:43
 # SEAM_OUTER_RULED_PHRASE hold (atu-method gates sec. 117, f3a5e91): Alma 51:14 over-merge reject (engine own m107 pair join, ledger ENGINE_M107_PAIR_JOINED); Alma 42:28 held on doubt (in his days as m107 oblique, wiki asked)
-alma 51:14
 alma 42:28
 # lever 2 hold (atu-method gates sec. 124, 7e0fd26): Alma 8:10 held at published lines - both lenses reject the engine lines after the prayer reattachment (supplementive participle joined, a70 reader question; noun cut from its appositive content clause, ledger NOUN_CONTENT_CUT_WHERE_PARTICIPLE_JOINS)
 alma 8:10
@@ -691,9 +664,7 @@ alma 8:10
 alma 29:10
 alma 55:15
 3nephi 13:30
-3nephi 12:40
 alma 14:8
 2nephi 17:16
 mosiah 29:7
 2nephi 27:34
-2nephi 32:8

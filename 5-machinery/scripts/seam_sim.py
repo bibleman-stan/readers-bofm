@@ -4777,6 +4777,130 @@ def _m107_compl(m, by, kids):
     return any((by[c].deprel or "").split(":")[0] in _COMPL for c in kids.get(m, []))
 
 
+# SEAM_FW_SHARED_WORD (default off; ledger FW_SHARED_WORD_NOT_IN_ENGINE, atu-method 2026-12-17, candidate accepted). Framework
+# FW-SHARED-WORD (w263): "Two verbs sharing a word written only once (a helping verb, to, began to) stay on one line when each
+# verb phrase is six words or fewer (Alma 1:5 they began to support him and give him money). A lean, not a bar. Longer pairs, a
+# repeated opener, and verbs sharing only a subject keep m107's split. Narrows m107; w141, w240 and w261 stand." The rule lived
+# only in the read-only reach tool w261_w263.py, and the engine decided such pairs by m107's split (pair_site's V2 refusal and
+# m107_split's cut) or by FW-WT-PAIR's whole-member count. With the switch the pair is kept: the first verb carries a helping
+# verb (aux, aux:pass) or the mark "to" before it ("began to" is the to on the xcomp under began); the second carries no
+# helping verb, mark or copula of its own (a repeated opener) and no subject of its own; each verb phrase is six words or
+# fewer. Scope (atu-method's rulings, ledger ef3560d): (4) FW-SHARED-WORD governs every two-verb pair sharing a word written
+# once, whether or not m107 would force the split, and its six-word count governs instead of FW-WT-PAIR's whole-member count
+# (pair_site reads it before m107 and the size rule; _m107_site before its cut); (2) the six words count each verb phrase
+# without the words written once - its subject, helping verbs and subordinators (the canon's recorded wiki analysis under
+# FW-SHARED-WORD, confirmed); otherwise as w131 (3) counts a member; (1) the second verb shares the word only in the first
+# verb's own non-finite form (same VerbForm and Tense), read from the v0-feats side cache where its disagree flag is false;
+# without reliable morphology, no action; (3) a copular first member waits
+# for PAIR_PREDICATE_POS. Structural tests replace the tool's word lists; a second negative (a nor / neither coordinator, or a
+# not of its own) opens the break, as w240 has it. w141 (a)'s frame keeps its own size rule (read first; w141 stands);
+# FW-WT-SHAREDAUX's back-reference pair is m107's existing exemption.
+FW_SHARED_WORD = os.environ.get("SEAM_FW_SHARED_WORD", "0") == "1"
+FW_SHARED_WORD_N = 6
+FW_SHARED_WORD_LOG = set()     # (verse, band, "first n1 / second n2", the shared words, where): the sites the switch keeps
+# the v0-feats side cache (ledger PARSE_CACHE_DROPS_FEATURES; 5-machinery/parse/build_feats.py, ce4b624): per verse, per
+# sentence, in the live cache's order, [id, xpos, feats, tagger_upos, disagree]. Read lazily per book and matched to a live
+# token by the verse (CURRENT_VERSE) and the cache's own (start, end, id) - so a token the load-time repairs re-made, or a
+# planted copy, finds its row only through _FEATS_PLANT (calibration). A consumer reads xpos / feats only where disagree is
+# false (build_feats.py: "never a silent override of the live parse").
+FEATS_DIR = g.CACHE_DIR.parent / "v0-feats"
+_FEATS = {}            # book -> {"c:v": {(start, end, id): (xpos, feats, disagree)}}
+_FEATS_PLANT = {}      # id(token) -> (token, (xpos, feats, disagree)): calibration plants only
+
+
+def _feats_book(book):
+    if book not in _FEATS:
+        out = {}
+        fp, cp = FEATS_DIR / f"{book}.json", g.CACHE_DIR / f"{book}.json"
+        if fp.exists() and cp.exists():
+            feats = json.loads(fp.read_text(encoding="utf-8"))
+            raw = json.loads(cp.read_text(encoding="utf-8"))
+            for k, sents in raw.items():
+                fs, m = feats.get(k) or [], {}
+                if len(fs) == len(sents):
+                    for s_, f_ in zip(sents, fs):
+                        if len(s_) == len(f_):
+                            for row, fr in zip(s_, f_):
+                                if row[0] == fr[0]:
+                                    m[(row[6], row[7], row[0])] = (fr[1], fr[2], bool(fr[4]))
+                out[k] = m
+        _FEATS[book] = out
+    return _FEATS[book]
+
+
+def _tok_feats(t):
+    """(xpos, feats, disagree) for the live token t of the verse being laid out, or None (no verse, no row)."""
+    p_ = _FEATS_PLANT.get(id(t))
+    if p_ is not None and p_[0] is t:
+        return p_[1]
+    if not CURRENT_VERSE or getattr(t, "start", None) is None:
+        return None
+    book, cv = CURRENT_VERSE.rsplit(" ", 1)
+    return _feats_book(book).get(cv, {}).get((t.start, t.end, int(t.id)))
+
+
+def _feat_map(f):
+    return dict(x.split("=", 1) for x in (f or "").split("|") if "=" in x)
+
+
+def _shared_word(r, h, by, kids):
+    """FW-SHARED-WORD (w263) on the pair r / h (h a conj of r): (n1, n2, shared words) when the two verbs share a word written
+    once and each verb phrase is six words or fewer; else None. Switch-free - the callers read FW_SHARED_WORD. Two verbs only:
+    a copular first member ("shall be obedient to the commandments, and endure", 1 Ne 22:31) is a predicate pair, which
+    pair_site's same-part-of-speech test refuses before m107 (ledger PAIR_PREDICATE_POS), so it is left out here."""
+    if r not in by or h not in by or by[r].upos != "VERB" or by[h].upos != "VERB":
+        return None
+    rel = lambda c: (by[c].deprel or "").split(":")[0]
+    kr, kh = kids.get(r, []), kids.get(h, [])
+    shared = [c for c in kr if c < r and (rel(c) == "aux" or (rel(c) == "mark" and (by[c].form or "").lower() == "to"))]
+    if not shared:
+        return None                                   # verbs sharing only a subject keep m107's split
+    if _subj_of(h, by, kids):
+        return None                                   # a subject of its own: a clause, nothing shared
+    if any(rel(c) in ("aux", "mark", "cop") for c in kh) or (by[h].lemma or "").lower() in {
+            (by[c].lemma or "").lower() for c in shared}:
+        return None                                   # a repeated opener keeps m107's split (also as the second's own verb:
+        #                                               "hath withdrawn from you, and hath no place in you", Alma 34:35)
+    # w240 stands: a second negative (nor, neither, a not of its own) opens the break - read as _w141_frame reads a negation
+    if any((by[c].deprel or "") == "cc" and (by[c].form or "").lower() in ("nor", "neither") for c in kh) or any(
+            (by[c].form or "").lower() in ("not", "never") or (rel(c) == "advmod" and by[c].upos == "PART") for c in kh):
+        return None
+    # the second verb shares the helper only in the first verb's own non-finite form: the same VerbForm (Inf after a modal,
+    # do or to; Part after a perfect or passive helper) and the same Tense, read from the v0-feats side cache (ledger
+    # PARSE_CACHE_DROPS_FEATURES, ce4b624) and only where its disagree flag is false. A finite second verb ("had gone forth,
+    # and came near", Alma 56:33: gone Part, came Fin / Past) carries its own tense; no reliable morphology (no row, or the
+    # tagger's part of speech is not the live parse's) takes no action, and m107 stands (atu-method, ledger ef3560d (1))
+    f1, f2 = _tok_feats(by[r]), _tok_feats(by[h])
+    if f1 is None or f2 is None or f1[2] or f2[2]:
+        return None                                   # no reliable morphology: no action
+    m1, m2 = _feat_map(f1[1]), _feat_map(f2[1])
+    if m1.get("VerbForm") in (None, "Fin") or m1.get("VerbForm") != m2.get("VerbForm") or m1.get("Tense") != m2.get("Tense"):
+        return None                                   # the second verb keeps a form of its own: it shares no helping word
+    once = ("nsubj", "csubj", "expl", "aux", "mark")
+
+    def vp(m, first):
+        ids = _own_word_ids(m, by, kids, first, h if first else None)
+        for c in kids.get(m, []):
+            if rel(c) in once:
+                ids -= _sub_ids(c, kids)
+        return ids
+    n1, n2 = len(vp(r, True)), len(vp(h, False))
+    if n1 > FW_SHARED_WORD_N or n2 > FW_SHARED_WORD_N:
+        return None                                   # a longer pair keeps m107's split
+    return n1, n2, " ".join((by[c].form or "") for c in sorted(shared))
+
+
+def _shared_word_keep(r, h, by, kids, where):
+    """SEAM_FW_SHARED_WORD at an m107 decision: the pair's (n1, n2, shared) when the switch keeps it, logged; else None."""
+    if not FW_SHARED_WORD:
+        return None
+    sw_ = _shared_word(r, h, by, kids)
+    if sw_:
+        FW_SHARED_WORD_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", f"{by[r].form} {sw_[0]} / {by[h].form} {sw_[1]}",
+                                sw_[2], where))
+    return sw_
+
+
 def pair_site(by, kids, span, i):
     """atu-method m106 as audited (eae275f): '<first> n1 / <second> n2' when a break before token i is
     the seam before the second member of a real pair; else None.
@@ -4871,6 +4995,14 @@ def pair_site(by, kids, span, i):
             return f"{by[r].form} / {by[h].form} (closed class)"
         # SEAM_W141 (w141 (a), FW-WT-PAIR): m107 does not act inside a purpose / lest / except frame - the size rule decides
         w141_ = W141 and both_compl and _w141_frame(r, h, by, kids)
+        # SEAM_FW_SHARED_WORD (w263; ledger ef3560d (4)): a pair sharing a word written once stays a pair on its own six-word
+        # count (each verb phrase without the words written once), whether or not m107 would force the split, and instead of
+        # the whole-member count below. Not inside a w141 (a) frame, where w141's size rule decides (w141 stands; its anchors
+        # Alma 58:15 and Mormon 5:24 split on size, W141_ANCHORS)
+        sw_ = PAIR_VARIANT == "V2" and FW_SHARED_WORD and not (W141 and _w141_frame(r, h, by, kids)) \
+            and _shared_word_keep(r, h, by, kids, "pair_site m107" if both_compl else "pair_site")
+        if sw_:
+            return f"{by[r].form} {sw_[0]} / {by[h].form} {sw_[1]} (FW-SHARED-WORD: {sw_[2]})"
         if PAIR_VARIANT == "V2" and both_compl and not w141_:
             return None                                 # m107's forced split, no motion exemption
     elif PAIR_A67 and both_compl and not motion and not (W141 and _w141_frame(r, h, by, kids)):
@@ -5335,7 +5467,8 @@ def _w285_shape(h, ow, aux, by):
 #       2 Ne 1:27 "opened his mouth to utterance / that he could not shut it" ("it reads as result, the test gives purpose,
 #       and one site does not earn a step").
 #   otherwise result - a non-human cause (a subject that is none of the above).
-# Excluded by name (_W285_EXCLUDED, ruled and temporary): Alma 8:10, Alma 58:10 (FW-THAT-CONTENT; both exit on W285_CONTENT_BRANCH).
+# Excluded by name (_W285_EXCLUDED, ruled and temporary): Alma 8:10, Alma 58:10, Hel 6:21 (FW-THAT-CONTENT; all exit on
+# W285_CONTENT_BRANCH).
 # Doubts the parse leaves are NAMED, not patched (W285_DOUBT; lever-2 candidates for atu-method): no subject to read (the
 # site is FW-UNSURE - it is unsure whether the governor is a deliberate act); "they" (animate by the closed class, its
 # antecedent not in the parse); a be + participle passive with no by-agent (passive or adjectival).
@@ -5401,6 +5534,9 @@ _W285_QUANTITY = frozenset({"much", "many", "great"})
 _W285_EXCLUDED = {
     "alma 8:10": "the prayer's content clause (FW-THAT-CONTENT); exit: W285_CONTENT_BRANCH (ledger 78e5954)",
     "alma 58:10": "the prayer's content clause (FW-THAT-CONTENT); exit: W285_CONTENT_BRANCH (ledger 78e5954)",
+    # the m207 bundle (2026-12-18, atu-method's ruling): the a104 lever 2 record hangs 'that they would protect' on
+    # 'covenants' (acl), the same class - a noun governor the test reads at step (3); restated by name like the two above
+    "helaman 6:21": "the covenants' content clause (FW-THAT-CONTENT; a104 record, m207); exit: W285_CONTENT_BRANCH",
 }
 W285_EXCLUDED = set()     # (verse, band, part, "governor … that … head", the exclusion): sites left outside by name
 _W285_CLAUSE_RELS = frozenset({"advcl", "ccomp", "csubj", "acl", "parataxis", "conj", "xcomp"})
@@ -20593,6 +20729,9 @@ def _m107_site(by, kids, span, i, tys):
         n1 = len(_own_word_ids(r, by, kids, True, h))
         n2 = len(_own_word_ids(h, by, kids, False))
         return n1 > (PAIR_N or 6) or n2 > (PAIR_N or 6)
+    # SEAM_FW_SHARED_WORD (w263, narrows m107): two verbs sharing a word written once, each verb phrase six words or fewer
+    if _shared_word_keep(r, h, by, kids, "m107_split"):
+        return False
     # FW-WT-SHAREDAUX's pair keeps its join (Stan's Mosiah 18:10), its member count read with clause conjuncts out (the
     # w83 count; Mosiah 27:7 "did visit them and prosper them, and they became")
     if pair_modal(by[h], tys, by, kids, clause_out=True):
@@ -22975,14 +23114,27 @@ def _calibrate_new(get):
             return [x.strip() for x in (out_[0] if isinstance(out_, tuple) else out_)]
         # must-finds (atu-method's CONJ_CLAUSE gate, class (b)): reported-event pairs, each verb with its own complement,
         # split before the second verb, in the switch's bands (oral by default), with or without CONJ_CLAUSE
-        for bk_, cv_, start_ in (("2nephi", (15, 14), "and opened her mouth without measure"),
-                                 ("2nephi", (28, 22), "and telleth them there is no hell"),
-                                 ("mosiah", (19, 6), "and was about to get upon the tower"),
-                                 ("alma", (33, 10), "and wast angry with mine enemies"),
-                                 ("jacob", (3, 6), "but will be merciful unto them")):
+        # Each row: (book, (c, v), the second member's opening, split with SEAM_FW_SHARED_WORD on). The expectation is written
+        # into the row, never read from the switch under test (atu-method 2026-12-17). 2 Ne 15:14 is restated by w263 (Stan
+        # 2026-12-11 "yes, publish them"; its published lines are joined): with SEAM_FW_SHARED_WORD off the engine splits it
+        # (m107, as at this gate); on, it joins ("hath" written once, enlarged and opened both Part, 2 + 4 words). The other
+        # four still split with the switch on - the knock-out against over-keeping
+        M107_MUST_SPLIT = (("2nephi", (15, 14), "and opened her mouth without measure", False),
+                           ("2nephi", (28, 22), "and telleth them there is no hell", True),
+                           ("mosiah", (19, 6), "and was about to get upon the tower", True),
+                           ("alma", (33, 10), "and wast angry with mine enemies", True),
+                           ("jacob", (3, 6), "but will be merciful unto them", True))
+        assert sum(1 for r_ in M107_MUST_SPLIT if not r_[3]) == 1, \
+            "calibration: SEAM_M107_SPLIT - exactly one must-find row carries a SEAM_FW_SHARED_WORD-dependent expectation"
+        for bk_, cv_, start_, split_on_ in M107_MUST_SPLIT:
             for band_ in sorted(M107_BANDS):
                 L_ = sim3_(bk_, cv_, band_)
-                assert any(x.startswith(start_) for x in L_), f"calibration: SEAM_M107_SPLIT must split {bk_} {cv_} '/ {start_}' ({band_}: {L_})"
+                if FW_SHARED_WORD and not split_on_:
+                    assert not any(x.startswith(start_) for x in L_), \
+                        f"calibration: SEAM_M107_SPLIT (FW_SHARED_WORD on, w263) - {bk_} {cv_} '/ {start_}' joins ({band_}: {L_})"
+                    continue
+                assert any(x.startswith(start_) for x in L_), f"calibration: SEAM_M107_SPLIT must split {bk_} {cv_} '/ {start_}' " \
+                    f"({band_}{', FW_SHARED_WORD on' if FW_SHARED_WORD else ''}: {L_})"
         # w141 (a) (m131 ruled): inside a purpose / lest / except frame m107 does not act and the size rule decides - in-frame
         # pairs within the bound are no m107 site; those past it are (on size); outside the frame m107 acts
         for bk_, cv_, second_, frame_, site_ in W141_ANCHORS:
@@ -27812,18 +27964,27 @@ def _calibrate_new(get):
         globals()["CURRENT_VERSE"] = None
         FRAME_WHETHER.clear()
         # the frame types (frame_kind) on their anchors: inverted conditional, free-choice, purpose, a participle not reached
-        def kind_at(bk, cv, head_form):
+        def kind_at(bk, cv, head_form, as_rel=None):
+            # as_rel: read the head token under another deprel (the knock-out below); None reads the parse as it stands
             for s_ in get(bk, cv)[1]:
                 by_, kids_, span_ = sp._tree(s_)
                 for k_, x_ in by_.items():
-                    if (x_.form or "") == head_form and (x_.deprel or "").split(":")[0] in ("advcl", "dislocated"):
+                    if (x_.form or "") != head_form:
+                        continue
+                    if (as_rel or (x_.deprel or "").split(":")[0]) in ("advcl", "dislocated"):
                         return frame_kind(k_, by_, kids_, span_)
             return None
+        # the purpose anchor is Mosiah 17:9's fronted "that ye may know of their surety" (advcl of 'suffered'); it was Alma
+        # 9:25 until the m207 bundle's a104 record made that verse's 'destroyed' an acl of 'cause' (atu-method's ruling,
+        # 2026-12-18; Alma 9:25 is held, exit FRAME_KIND_NOUN_CONTENT_FRONTED), chosen by a scan of the final cache
         for bk, cv, hf, want in (("2nephi", (1, 4), "remained", ("conditional", True)), ("3nephi", (27, 7), "do", ("free-choice", True)),
-                                 ("alma", (9, 25), "destroyed", ("purpose", True)), ("2nephi", (9, 15), "become", ("causal", True)),
+                                 ("mosiah", (17, 9), "know", ("purpose", True)), ("2nephi", (9, 15), "become", ("causal", True)),
                                  ("mosiah", (27, 26), "do", ("conditional", True))):
             got_ = kind_at(bk, cv, hf)
             assert got_ == want, f"calibration: SEAM_FRAME_JOIN frame_kind {bk} {cv} '{hf}' = {got_}, not {want}"
+        # knock-out: the same head read as an acl (Alma 9:25's case) is no frame, so the purpose anchor's assert would fail
+        got_ = kind_at("mosiah", (17, 9), "know", as_rel="acl")
+        assert got_ != ("purpose", True), f"calibration: SEAM_FRAME_JOIN frame_kind knock-out - Mosiah 17:9 'know' as an acl still reads {got_}"
         calibrate_frame_join_v2(get, fj_lines, site_at)
     # SEAM_SYLLABLE_BOUND (OUTER_BOUND_WORD_PROXY; FW-SIZE-OUTER): no forced split within 35 syllables. Must-finds: 1 Ne 7:12's
     # 27-word / 33-syllable line keeps "for the children of men" (a forced S-h at the proxy); 1 Ne 6:6 (35 syllables, exactly
@@ -28844,23 +29005,32 @@ def calibrate_pair_under_split(get):
                     return by_, kids_, span_, b_
         raise AssertionError(f"calibration: {who} - '{before} {word}' not found in {key_(bk, cv)} - re-derive")
 
+    # isolation (SEAM_FW_SHARED_WORD, w263): Mormon 9:32 "being handed down, and altered" is also a shared-word pair
+    # ("being" written once), which that switch keeps in both arms; this calibration tests PAIR_UNDER_SPLIT's own reading, so
+    # every arm holds SEAM_FW_SHARED_WORD off (a fixed setting, restored after; FW-SHARED-WORD is calibrated on its own)
+    sw0_ = FW_SHARED_WORD
+
     def pair_(bk, cv, before, word, on, sents=None):
         globals()["PAIR_UNDER_SPLIT"] = on
+        globals()["FW_SHARED_WORD"] = False
         globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
         PAIR_UNDER_SPLIT_LOG.clear()
         try:
             return pair_site(*site_(bk, cv, before, word, sents)), {r for r in PAIR_UNDER_SPLIT_LOG if r[0] == key_(bk, cv)}
         finally:
             globals()["PAIR_UNDER_SPLIT"] = on0
+            globals()["FW_SHARED_WORD"] = sw0_
 
     def lay_(bk, cv, lines, band, on):
         globals()["PAIR_UNDER_SPLIT"] = on
+        globals()["FW_SHARED_WORD"] = False
         globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
         globals()["CURRENT_BAND"] = band
         try:
             return [x.strip() for x in simulate(list(lines), get(bk, cv)[1], band)[0]]
         finally:
             globals()["PAIR_UNDER_SPLIT"] = on0
+            globals()["FW_SHARED_WORD"] = sw0_
     try:
         for bk, cv, before, word, shared in (("mormon", (9, 32), "down", "and", "according to our manner of speech"),
                                              ("1nephi", (16, 29), "written", "and", "according to the faith"),
@@ -31422,10 +31592,12 @@ def calibrate_w285_disc(get):
     Gradability: the degree form "greater" (lemma great) counts, a capital (Holy / holy, Great / great) does not; powerful
     and great are gradable, dumb, mortal, immortal are not. Must-finds: (1 c) Ether 12:25 on powerful, 2 Ne 1:8 on many
     nations; (3) an end state - Alma 30:50 struck dumb, Alma 12:20 and 3 Ne 28:15 an immortal state. Must-nots: 2 Ne 25:28
-    and Alma 5:43 (manner adverbs) stay purpose; Hel 6:21 (into their covenants) stays unsure; none at (1 c) or an end
-    state. Alma 8:10 and Alma 58:10 (restated, atu-method ledger 78e5954): lever 2 hangs each prayer clause on 'prayer', so
-    only their exclusion by name is asserted here, until W285_CONTENT_BRANCH. Lines with jd as without, both bands: Ether 12:25, 2 Ne 1:8,
-    Alma 12:20, and Alma 8:10 and Alma 58:10, which are excluded by name from the jd shape and logged (W285_EXCLUDED).
+    and Alma 5:43 (manner adverbs) stay purpose; none at (1 c) or an end state. Alma 8:10 and Alma 58:10 (restated,
+    atu-method ledger 78e5954): lever 2 hangs each prayer clause on 'prayer', so only their exclusion by name is asserted
+    here, until W285_CONTENT_BRANCH; Hel 6:21 (was: stays unsure, into their covenants) the same since the m207 bundle
+    (2026-12-18: the a104 record hangs 'that they would protect' on 'covenants'). Lines with jd as without, both bands:
+    Ether 12:25, 2 Ne 1:8, Alma 12:20, and Alma 8:10, Alma 58:10 and Hel 6:21, which are excluded by name from the jd shape
+    and logged (W285_EXCLUDED).
     (4)'s gap check: with (1 c) knocked out 2 Ne 1:8 does not come out (4).
     Knock-outs: W285_DISC off, some result site's lines with jd differ from jd-off; W285_UNSURE_JOIN off, some unsure site
     has a line opening on its clause; (1 c) and the end state off, no STEP_ site is decided at its step. Refuses on any
@@ -31458,14 +31630,18 @@ def calibrate_w285_disc(get):
              ("(3) an end state", "alma", (12, 20), "that the soul can never die", "immortal state"),
              ("(3) an end state", "3nephi", (28, 15), "that they could behold", "immortal state"))
     # must-nots: (class, verse, the clause, why). Manner adverbs and a degree adverb on a verb are no degree word; a goal of
-    # address is no state goal; Hel 6:21 stays FW-UNSURE (into their covenants is no state goal). Alma 8:10 and Alma 58:10
-    # are excluded by name from the jd shape; their class is still read here.
+    # address is no state goal. Alma 8:10, Alma 58:10 and (since the m207 bundle's a104 record) Hel 6:21 are excluded by
+    # name from the jd shape (EXCL_ below), their rows kept for the clause each is read at.
     MUSTNOT_ = (("purpose", "alma", (8, 10), "that he would pour out his Spirit", "labored much: a degree adverb on a verb"),
                 ("purpose", "2nephi", (25, 28), "that ye cannot misunderstand", "a manner adverb"),
                 ("purpose", "alma", (5, 43), "that ye cannot err", "plainly: a manner adverb"),
                 ("purpose", "alma", (58, 10), "that he would strengthen us", "to God: a goal of address"),
                 ("unsure", "helaman", (6, 21), "that they would protect", "into their covenants: no state goal"))
-    LINES_ = (("ether", (12, 25)), ("2nephi", (1, 8)), ("alma", (12, 20)), ("alma", (8, 10)), ("alma", (58, 10)))
+    LINES_ = (("ether", (12, 25)), ("2nephi", (1, 8)), ("alma", (12, 20)), ("alma", (8, 10)), ("alma", (58, 10)),
+              ("helaman", (6, 21)))
+    # the must-nots excluded by name (_W285_EXCLUDED) and the clause each is read at; Hel 6:21 joined them in the m207
+    # bundle (the a104 record: 'protect' acl of 'covenants'; atu-method 2026-12-18)
+    EXCL_ = {("alma", (8, 10)): MUSTNOT_[0][3], ("alma", (58, 10)): MUSTNOT_[3][3], ("helaman", (6, 21)): MUSTNOT_[4][3]}
 
     def site(bk, cv, ph):
         """(the clause's that-mark token, its head id, by, kids) for the that-clause opening at ph"""
@@ -31594,10 +31770,11 @@ def calibrate_w285_disc(get):
             assert k_[0] == "result" and k_[1].startswith(st_) and word_ in k_[1], \
                 f"calibration: {who} must-find - {key_(bk, cv)} '{ph}': result at {st_} on '{word_}' ({k_})"
         for want, bk, cv, ph, why_ in MUSTNOT_:
-            if (bk, cv) in (("alma", (8, 10)), ("alma", (58, 10))):
+            if (bk, cv) in EXCL_:
                 # restated (atu-method ledger 78e5954): lever 2 (de330e8) hangs each prayer clause on 'prayer' (acl), so
                 # the test reads a noun governor and its class is no longer the verb's; both stay excluded by name until
-                # W285_CONTENT_BRANCH (the be test on the head) is built, and LINES_ below asserts no line moves there
+                # W285_CONTENT_BRANCH (the be test on the head) is built, and LINES_ below asserts no line moves there.
+                # Hel 6:21 likewise since the m207 bundle (the a104 record: 'protect' acl of 'covenants')
                 assert key_(bk, cv) in _W285_EXCLUDED, \
                     f"calibration: {who} must-not - {key_(bk, cv)} is excluded by name (FW-THAT-CONTENT) until W285_CONTENT_BRANCH"
                 continue
@@ -31612,10 +31789,10 @@ def calibrate_w285_disc(get):
                 on_, _r, _l = lay(bk, cv, band, True)
                 off_, _r, _l = lay(bk, cv, band, False)
                 assert on_ == off_, f"calibration: {who} - {key_(bk, cv)} {band}: no line moves (jd as without: {on_} / {off_})"
-                if (bk, cv) in (("alma", (8, 10)), ("alma", (58, 10))):
+                if (bk, cv) in EXCL_:
                     globals()["W285_PARTS"] = parts0 | {"jd"}
                     globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
-                    x_, h_, by_, kids_ = site(bk, cv, MUSTNOT_[0][3] if cv == (8, 10) else MUSTNOT_[3][3])
+                    x_, h_, by_, kids_ = site(bk, cv, EXCL_[(bk, cv)])
                     ow_ = {(by_[k].form or "").lower() for k in kids_.get(h_, []) if k < h_
                            and (by_[k].deprel or "").split(":")[0] in ("mark", "advmod", "cc")}
                     aux_ = {(by_[k].form or "").lower() for k in kids_.get(h_, []) if (by_[k].deprel or "").startswith("aux")}
@@ -31684,8 +31861,8 @@ def calibrate_w285_disc(get):
           "17:45, 3 Ne 18:38 (the last three: lines with jd as without, both bands), Alma 7:1 (class only: held); "
           f"gradable {len(lex_['gradable'])} lemmas (greater counts, Holy / Great do not; powerful, great in; dumb, mortal, "
           "immortal out); (1 c) Ether 12:25 powerful, 2 Ne 1:8 many nations; (3) end state Alma 30:50, Alma 12:20, 3 Ne 28:15; "
-          "must-not 2 Ne 25:28, Alma 5:43 purpose, Hel 6:21 unsure, Alma 8:10 and Alma 58:10 excluded by name; no line moves at Ether 12:25, "
-          "2 Ne 1:8, Alma 12:20, Alma 8:10, Alma 58:10 (the last two excluded by name, logged); (4) gap check 2 Ne 1:8; "
+          "must-not 2 Ne 25:28, Alma 5:43 purpose, Alma 8:10, Alma 58:10 and Hel 6:21 excluded by name; no line moves at "
+          "Ether 12:25, 2 Ne 1:8, Alma 12:20, Alma 8:10, Alma 58:10, Hel 6:21 (the last three excluded by name, logged); (4) gap check 2 Ne 1:8; "
           f"KO (1 c) + end state {len(STEP_)} sites off their step; unsure Ether 9:33 (a21 (ii) sisters keep its input break), 2 Ne 8:12, Mosiah 11:27 "
           f"(words together, both bands); KO unsure {len(ko_u_)}, KO disc {sum('as without' in b for b in ko_)} refusals"
           + ("; the input pass refuses the result sites" if W285_DISC_INPUT else ""))
@@ -32454,6 +32631,29 @@ assert not _site_in_v5(["A b,", "c d."], [lambda x: x.startswith("c d")], ["A b,
 assert not _site_in_v5(["A b,", "c", "d."], [lambda x: "c d" in x], ["A b,", "c", "d."])
 assert not _site_in_v5(["c d,", "c d."], [lambda x: x.startswith("c d")], ["c d,", "c d."])
 
+# 3 Ne 3:8's protected seam in v5 (calibrate_fj_nonclausal_piece; the m207 bundle, 2026-12-18, ledger
+# CALIBRATION_V5_STALE_IN_DRY_RUN): the m204 release joins 'And behold, I swear unto you,' onto the protasis line, so the
+# whole-line test went stale while the protasis and apodosis stay joined. The site is tested, not the line: exactly one v5
+# line holds the joined span, with no break between 'if ye will do this, with an oath,' and 'ye shall not be destroyed;'.
+_FJNCP_3NE38 = "if ye will do this, with an oath, ye shall not be destroyed;"
+
+
+def _fjncp_pick(x):
+    return _FJNCP_3NE38 in x
+
+
+# m23: found in the release's v5 and in the pre-release v5; refused (the knock-out) when a break stands between the two
+# pieces, and when one stands anywhere else inside the span
+def _fjncp_site_in_v5(v5):
+    """3 Ne 3:8's seam as v5 holds it: exactly one v5 line holds the joined span (the v5 lines are their own layout)"""
+    return _site_in_v5(v5, [_fjncp_pick], v5)
+
+
+assert _fjncp_site_in_v5(["And behold, I swear unto you, " + _FJNCP_3NE38, "but if ye will not do this,"])
+assert _fjncp_site_in_v5(["And behold, I swear unto you,", _FJNCP_3NE38, "but if ye will not do this,"])
+assert not _fjncp_site_in_v5(["And behold, I swear unto you, if ye will do this, with an oath,", "ye shall not be destroyed;"])
+assert not _fjncp_site_in_v5(["And behold, I swear unto you, if ye will do this,", "with an oath, ye shall not be destroyed;"])
+
 
 def _v5_verse(bk, cv, pre_w319=True):
     """the published v5 lines of one verse (data/text-files/v5-pregold). pre_w319 (the default): with SEAM_W319's own
@@ -32500,9 +32700,10 @@ def calibrate_fj_nonclausal_piece(get):
     'with an oath, / ye shall not be destroyed' - the parse hangs 'with an oath' on 'swear', a non-clausal piece between the
     if-frame and its predicate: a conditional frame site with the switch on, none with it off (the test is live); laid out,
     'if ye will do this, with an oath, ye shall not be destroyed;' is one line with the switch on, both bands, and split
-    with it off in the read-aloud band (the silent band keeps it whole either way); the whole verse with the switch on
-    equals its published v5 lines, both bands (atu-method's addition: nothing else
-    in the verse moves). Must-nots: an interposed CLAUSE still takes the site away - 1 Ne 21:18 'as I live, saith the Lord,
+    with it off in the read-aloud band (the silent band keeps it whole either way); nothing else in the verse moves with
+    the switch (read-aloud: on equals off with only that seam joined; silent: the same), and one published v5 line holds
+    the joined span (the site, not the whole verse: _fjncp_site_in_v5, the m207 bundle 2026-12-18, after the m204 release
+    moved the verse's other seams). Must-nots: an interposed CLAUSE still takes the site away - 1 Ne 21:18 'as I live, saith the Lord,
     / thou shalt' (the speech tag) and Alma 45:12 'because …, yea, I say unto you that / from that day' (logged 'kept
     away'; no site; the layout the same on and off, both bands); 2 Ne 9:16, the canon's interposed for-clause, lays out the
     same on and off (its parse reads the for-clause as the main clause, so the switch's test is never asked there); planted:
@@ -32536,8 +32737,10 @@ def calibrate_fj_nonclausal_piece(get):
         assert site(s_, "with an oath", "ye shall", False) is None, \
             f"calibration: {who} - 3 Ne 3:8 is no frame site with the switch off (the test is live)"
         v5_ = _v5_verse(bk, cv)
-        assert _hand_set(bk, cv) or "if ye will do this, with an oath, ye shall not be destroyed;" in v5_, \
-            f"calibration: {who} - 3 Ne 3:8's published lines no longer hold the joined protasis and apodosis ({v5_})"
+        # the site, not the line (a34fd48's form; the m207 bundle): one v5 line holds the protasis and apodosis joined
+        assert _hand_set(bk, cv) or _fjncp_site_in_v5(v5_), \
+            f"calibration: {who} - 3 Ne 3:8's published lines no longer hold the joined protasis and apodosis on one " \
+            f"line, with no break between 'if ye will do this, with an oath,' and 'ye shall not be destroyed;' ({v5_})"
         for band in BANDS:
             globals()["CURRENT_BAND"] = band
             on_, off_ = lay(l_, s_, band, True), lay(l_, s_, band, False)
@@ -32546,21 +32749,18 @@ def calibrate_fj_nonclausal_piece(get):
             # (the silent band's lower pressure keeps the line whole either way; the read-aloud band is the live layout test)
             assert band != "oral" or any(x.endswith("with an oath,") for x in off_), \
                 f"calibration: {who} - 3 Ne 3:8 ({band}) splits at 'with an oath, /' with the switch off (the test is live) ({off_})"
-            if W121 and on_ != v5_:
-                # SEAM_W121 (w313 (2)(b)): "swear" is a verb of saying, so its long content clause may release at its own
-                # "that" - the v5 lines are engine lines (m191 / w314); the only change allowed is that one split
-                sp_ = "but if ye will not do this, I swear unto you with an oath,"
-                rj_ = [x for x in on_]
-                k_ = next((n for n, x in enumerate(rj_) if x == sp_), None)
-                assert k_ is not None and k_ + 1 < len(rj_) and rj_[k_ + 1].startswith("that on the morrow") \
-                    and rj_[:k_] + [rj_[k_] + " " + rj_[k_ + 1]] + rj_[k_ + 2:] == v5_, \
-                    f"calibration: {who} must-find - 3 Ne 3:8 ({band}) under SEAM_W121 differs from v5 only at '/ that on the " \
-                    f"morrow' ({on_} / v5 {v5_})"
-                print(f"calibration note: SEAM_W121 - 3 Ne 3:8 ({band}) releases 'swear … with an oath, / that on the morrow' "
-                      f"(w313 (2)(b), the class effect, for the two-lens audit)")
-                continue
-            assert on_ == v5_, \
-                f"calibration: {who} must-find - 3 Ne 3:8 ({band}): the whole verse equals its v5 lines ({on_} / v5 {v5_})"
+            # nothing else in the verse moves with the switch: the engine's own lines, on against off (read-aloud: only the
+            # protected seam joins; silent: the same). This replaces the whole-verse v5 equality, which went stale when the
+            # m204 release moved the verse's other seams ('And behold, I swear unto you,' joined; '/ that on the morrow'
+            # split, SEAM_W121) - v5 is tested at the site, above (the m207 bundle, 2026-12-18)
+            if band == "oral":
+                k_ = next((n for n, x in enumerate(off_) if x.endswith("if ye will do this, with an oath,")), None)
+                assert k_ is not None and k_ + 1 < len(off_) and off_[k_ + 1].startswith("ye shall not be destroyed") \
+                    and on_ == off_[:k_] + [off_[k_] + " " + off_[k_ + 1]] + off_[k_ + 2:], \
+                    f"calibration: {who} must-find - 3 Ne 3:8 ({band}): the switch joins only 'with an oath, / ye shall' " \
+                    f"({off_} -> {on_})"
+            else:
+                assert on_ == off_, f"calibration: {who} - 3 Ne 3:8 ({band}) lays out the same on and off ({off_} / {on_})"
         for bk, cv, end, start, why in (
                 ("1nephi", (21, 18), "saith the Lord", "thou shalt", "the speech tag 'saith the Lord'"),
                 ("alma", (45, 12), "unto you that", "from that day", "'yea, I say unto you'")):
@@ -32605,7 +32805,7 @@ def calibrate_fj_nonclausal_piece(get):
     FJ_NONCLAUSAL_PIECE_LOG.clear()
     print(f"calibration: {who} passed - must-find 3 Ne 3:8 'with an oath, / ye shall not be destroyed' (a conditional "
           "frame site past a non-clausal piece; none with the switch off; one line with it on, both bands, split with it off "
-          "read-aloud; the whole verse equals v5, both bands); must-not 1 Ne 21:18 'saith the Lord / thou shalt' and Alma 45:12 '… that / "
+          "read-aloud, nothing else moved on against off; one v5 line holds the joined span); must-not 1 Ne 21:18 'saith the Lord / thou shalt' and Alma 45:12 '… that / "
           "from that day' (an interposed clause keeps the site away; same on and off), 2 Ne 9:16 same on and off, planted "
           "temporal frame no site")
 
@@ -35605,7 +35805,13 @@ def calibrate_lemma_rules(get):
     assert toks_, "calibration: lemma rules - Alma 55:19 has no 'Lamanites' token"
     laid_ = {}
     keep_ = [x_.lemma for x_ in toks_]
+    # isolation (SEAM_FW_SHARED_WORD, w263; atu-method's standing rule 2026-12-17): "would not fall upon the Lamanites and
+    # destroy them" is also a shared-word pair ("would" written once), which that switch joins under either lemma; this test
+    # records the lemma dependency, so its layouts hold SEAM_FW_SHARED_WORD off (fixed, restored after; the both-on row is in
+    # calibrate_fw_shared_word)
+    sw0_ = FW_SHARED_WORD
     try:
+        globals()["FW_SHARED_WORD"] = False
         for lem_ in ("Lamanites", "Lamanite"):
             for x_ in toks_:
                 x_.lemma = lem_
@@ -35615,6 +35821,7 @@ def calibrate_lemma_rules(get):
         for x_, k_ in zip(toks_, keep_):
             x_.lemma = k_
         globals()["CURRENT_VERSE"] = None
+        globals()["FW_SHARED_WORD"] = sw0_
     _joined = lambda out_: any("fall upon the Lamanites and destroy them" in l_ for l_ in out_)
     assert _joined(laid_["Lamanite"]), f"calibration: lemma rules - Alma 55:19 (oral) must lay out joined under the corrected lemma 'Lamanite' ({laid_['Lamanite']})"
     assert not _joined(laid_["Lamanites"]), \
@@ -35982,6 +36189,250 @@ def calibrate_outer_ruled_phrase(get):
           "cleft; planted only be_pred, no_end, host_on_line, lone_complement; the Alma 17:17 fixture; bands independent")
 
 
+def calibrate_fw_shared_word(get):
+    """m23 for SEAM_FW_SHARED_WORD (ledger FW_SHARED_WORD_NOT_IN_ENGINE; framework FW-SHARED-WORD, w263). Run whatever the
+    switch says: each arm sets it, and it is restored after. Asserted on ENGINE lines (Alma 1:5 is pinned; 3 Ne 12:40 goes on a
+    static hold in a ship not yet in main), no frozen gold chapter. Must-finds: Alma 1:5 (the rule's anchor) - the oral band's
+    m107 cut "/ and give him money" is gone with the switch, and both bands keep the line; 3 Ne 12:40 - pair_site reads "sue
+    thee at the law / and take away thy coat" (will written once) as m107's forced split without the switch and as a pair with
+    it; the engine keeps it one line; and where SEAM_FJ_FREEZE_ON_BOUND is in the engine and on (the lift that cut it, gates
+    sec. 126), the oral band splits it without this switch and joins it with it. Widened scope (ledger ef3560d (4)): Alma 1:4
+    "might lift up their heads / and rejoice" - no m107 site, refused by the whole-member count, a pair with the switch, and
+    on input broken there (planted; the live input already keeps it) split off, joined on. Form ruling (ef3560d (1)): Alma
+    56:33 "had gone forth ... / and came near" takes no action (held: engine lines unchanged); Mormon 2:20 "were hunted, and
+    driven" shows the -ed / -en path acting, and a planted "drove" refuses it.
+    Must-nots, each split in the oral band with the switch on as off and refused by the test for its own reason: a phrase past
+    6 words (3 Ne 21:15 "will cut off the cities of thy land" 7, refused only by the size), a repeated opener (2 Ne 12:4 "shall
+    judge ... / and shall rebuke"), a subject-only pair (2 Ne 13:15 "Ye beat my people to pieces, / and grind"). Knock-outs:
+    with the switch off the must-find assertion fails (Alma 1:5 keeps the cut); planted on Alma 1:5's own pair, a repeated
+    opener, an own subject, a six-word limit of 2 and a finite second verb each refuse it. Refuses on any failure."""
+    import copy as _cp
+    who = "SEAM_FW_SHARED_WORD"
+    sw0, n0, v0_, b0_, tag0 = FW_SHARED_WORD, FW_SHARED_WORD_N, CURRENT_VERSE, CURRENT_BAND, sp.VERSE_TAG
+    frozen_ = {("1nephi", c) for c in range(1, 9)} | {("ether", 1)} | {("mosiah", c) for c in range(2, 6)} | {("omni", 1)}
+    n_ = [0]
+
+    def ok(cond, what):
+        assert cond, f"calibration: {who} - {what}"
+        n_[0] += 1
+
+    def ref_(bk, cv):
+        assert (bk, cv[0]) not in frozen_, f"calibration: {who} - {bk} {cv} is in a frozen gold chapter"
+        return f"{bk} {cv[0]}:{cv[1]}"
+
+    def lay(bk, cv, band, on, lines=None):
+        globals()["FW_SHARED_WORD"] = on
+        l_, s_ = get(bk, cv)
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = ref_(bk, cv)
+        try:
+            return [x.strip() for x in simulate(list(lines or l_), s_, band)[0]]
+        finally:
+            globals()["CURRENT_VERSE"], sp.VERSE_TAG = v0_, tag0
+
+    opens = lambda L, ph: any(al(x).startswith(al(ph)) for x in L)
+    holds = lambda L, ph: any(al(ph) in al(x) for x in L)
+
+    def pair_at(bk, cv, second, sents=None):
+        """(by, kids, span, cc id, first id, second id) for the pair whose second member is the verb `second`. Sets
+        CURRENT_VERSE to the verse, as _tok_feats reads the v0-feats rows by it (lay() and the finally restore it)"""
+        globals()["CURRENT_VERSE"] = ref_(bk, cv)
+        for s_ in (sents if sents is not None else get(bk, cv)[1]):
+            by_, kids_, span_ = sp._tree(s_)
+            for k_, t_ in sorted(by_.items()):
+                if (t_.form or "") == second and (t_.deprel or "").startswith("conj"):
+                    cc_ = min(c for c in kids_.get(k_, []) if (by_[c].deprel or "") == "cc")
+                    return by_, kids_, span_, cc_, _chain(k_, by_, kids_)[0], k_
+        raise AssertionError(f"calibration: {who} - {bk} {cv}: no pair onto '{second}'")
+
+    try:
+        # must-find Alma 1:5 (the rule's anchor; pinned, so engine lines)
+        for band in BANDS:
+            L_ = lay("alma", (1, 5), band, True)
+            ok(holds(L_, "they began to support him and give him money") and not opens(L_, "and give him money"),
+               f"must-find Alma 1:5 ({band}): 'began to support him and give him money' one line with the switch ({L_})")
+        by_, kids_, span_, cc_, r_, h_ = pair_at("alma", (1, 5), "give")
+        ok(_shared_word(r_, h_, by_, kids_) == (2, 3, "to"), f"must-find Alma 1:5: the shared word is 'to', phrases 2 + 3 "
+           f"({_shared_word(r_, h_, by_, kids_)})")
+        # knock-out: the switch off, the same assertion fails (the oral band's m107 cut stands)
+        L_ = lay("alma", (1, 5), "oral", False)
+        ok(opens(L_, "and give him money"), f"knock-out Alma 1:5 (oral): with the switch off the m107 cut stands ({L_})")
+        # knock-outs planted on Alma 1:5's own pair: each must-not condition refuses it
+        s_ = get("alma", (1, 5))[1]
+        for what, plant in (("a repeated opener (a helping verb of its own on 'give')", lambda t: t.form == "him" and t.deprel == "iobj" and ("aux", None)),
+                            ("a subject of its own on 'give'", lambda t: t.form == "him" and t.deprel == "iobj" and ("nsubj", None)),
+                            ("a finite second verb ('gave')", lambda t: t.form == "give" and (None, "gave")),
+                            ("a second negative ('not' on 'give')", lambda t: t.form == "him" and t.deprel == "iobj" and ("advmod", "not"))):
+            pl_ = [[_cp.copy(t) for t in x] for x in s_]
+            hit = 0
+            for t in (t for x in pl_ for t in x):
+                p_ = plant(t)
+                if p_:
+                    if p_[0]:
+                        t.deprel = p_[0]
+                    if p_[1]:
+                        t.form = p_[1]
+                    if p_[1] == "gave":           # its morphology planted with it: finite, past
+                        _FEATS_PLANT[id(t)] = (t, ("VBD", "Mood=Ind|Tense=Past|VerbForm=Fin", False))
+                    hit += 1
+            ok(hit == 1, f"knock-out Alma 1:5: the plant '{what}' must touch one token ({hit})")
+            b2, k2, _s2, _c2, r2, h2 = pair_at("alma", (1, 5), "gave" if "finite" in what else "give", pl_)
+            ok(_shared_word(r2, h2, b2, k2) is None, f"knock-out Alma 1:5 planted {what}: the pair is refused")
+            _FEATS_PLANT.clear()
+        # knock-out, the disagree flag: the same pair with its second verb's row marked disagree takes no action, and with
+        # the row restored it is found again (the feats are read only where the tagger agrees with the live parse)
+        b2, k2, _s2, _c2, r2, h2 = pair_at("alma", (1, 5), "give")
+        row_ = _tok_feats(b2[h2])
+        ok(row_ is not None and _feat_map(row_[1]).get("VerbForm") == "Inf" and not row_[2],
+           f"Alma 1:5: 'give' reads VerbForm=Inf from v0-feats, disagree false ({row_})")
+        _FEATS_PLANT[id(b2[h2])] = (b2[h2], (row_[0], row_[1], True))
+        ok(_shared_word(r2, h2, b2, k2) is None, "knock-out Alma 1:5: 'give' marked disagree - no reliable morphology, no action")
+        _FEATS_PLANT.clear()
+        ok(bool(_shared_word(r2, h2, b2, k2)), "Alma 1:5: the row restored, the pair is found again")
+        globals()["FW_SHARED_WORD_N"] = 2
+        ok(_shared_word(r_, h_, by_, kids_) is None, "knock-out Alma 1:5: with a six-word limit of 2 the 3-word phrase refuses it")
+        globals()["FW_SHARED_WORD_N"] = n0
+        # must-find 3 Ne 12:40 (static-held in a ship not yet in main: engine only)
+        by_, kids_, span_, cc_, r_, h_ = pair_at("3nephi", (12, 40), "take")
+        globals()["CURRENT_VERSE"] = ref_("3nephi", (12, 40))
+        globals()["FW_SHARED_WORD"] = False
+        off_ = pair_site(by_, kids_, span_, cc_)
+        globals()["FW_SHARED_WORD"] = True
+        on_ = pair_site(by_, kids_, span_, cc_)
+        globals()["CURRENT_VERSE"] = v0_
+        ok(off_ is None and on_ is not None and "FW-SHARED-WORD: will" in on_,
+           f"must-find 3 Ne 12:40: pair_site at '/ and take away thy coat' - m107's forced split off ({off_}), a pair on ({on_})")
+        for band in BANDS:
+            L_ = lay("3nephi", (12, 40), band, True)
+            ok(holds(L_, "sue thee at the law and take away thy coat"), f"3 Ne 12:40 ({band}): the engine keeps the pair on one line ({L_})")
+        # where the frame lift is in the engine (SEAM_FJ_FREEZE_ON_BOUND, gates sec. 126), its oral cut of this pair is the
+        # class's own case: split with this switch off, one line with it on
+        if globals().get("FJ_FREEZE_ON_BOUND"):
+            Lf_ = lay("3nephi", (12, 40), "oral", False)
+            Ln_ = lay("3nephi", (12, 40), "oral", True)
+            ok(opens(Lf_, "and take away thy coat") and holds(Ln_, "sue thee at the law and take away thy coat"),
+               f"must-find 3 Ne 12:40 (oral, frame lift on): split off ({Lf_}), joined on ({Ln_})")
+        # must-find, the widened scope (ledger ef3560d (4)): Alma 1:4 "but that they might lift up their heads / and rejoice" -
+        # no m107 site (rejoice carries no complement), refused by FW-WT-PAIR's whole-member count (7 words: that they might
+        # lift up their heads), a pair on FW-SHARED-WORD's count (4 + 1). The live input keeps it on one line either way, so the
+        # engine arm is planted: the input broken at the pair stays split off and is joined on
+        by_, kids_, span_, cc_, r_, h_ = pair_at("alma", (1, 4), "rejoice")
+        globals()["CURRENT_VERSE"] = ref_("alma", (1, 4))
+        globals()["FW_SHARED_WORD"] = False
+        off_, m107_ = pair_site(by_, kids_, span_, cc_), _m107_site(by_, kids_, span_, cc_, {"S-b"})
+        globals()["FW_SHARED_WORD"] = True
+        on_ = pair_site(by_, kids_, span_, cc_)
+        globals()["CURRENT_VERSE"] = v0_
+        ok(off_ is None and not m107_ and on_ is not None and "FW-SHARED-WORD: might" in on_,
+           f"must-find Alma 1:4 (widened): no m107 site ({m107_}), whole count refuses ({off_}), a pair on ({on_})")
+        l4_ = list(get("alma", (1, 4))[0])
+        j4_ = next(k for k, x in enumerate(l4_) if al(x).startswith(al("but that they might lift up their heads and rejoice")))
+        cut4_ = l4_[:j4_] + ["but that they might lift up their heads", l4_[j4_][len("but that they might lift up their heads "):]] \
+            + l4_[j4_ + 1:]
+        ok(al(" ".join(cut4_)) == al(" ".join(l4_)), "must-find Alma 1:4: the planted break keeps every word")
+        for band in BANDS:
+            Lf_ = lay("alma", (1, 4), band, False, cut4_)
+            Ln_ = lay("alma", (1, 4), band, True, cut4_)
+            ok(opens(Lf_, "and rejoice") and holds(Ln_, "they might lift up their heads and rejoice"),
+               f"must-find Alma 1:4 ({band}, input broken at the pair): split off ({Lf_}), joined on ({Ln_})")
+        # must-not, the form ruling (ledger ef3560d (1), atu-method's restatement on ce4b624): Alma 56:33 "until I had gone forth
+        # with my little army, / and came near the city Antiparah" - "gone" Part, "came" Fin / Past (v0-feats): a finite
+        # second verb carries its own tense, no action, m107 stands (held: engine lines)
+        by_, kids_, span_, cc_, r_, h_ = pair_at("alma", (56, 33), "came")
+        fg_, fc_ = _tok_feats(by_[r_]), _tok_feats(by_[h_])
+        ok(fg_ is not None and fc_ is not None and not fg_[2] and not fc_[2] and _feat_map(fg_[1]).get("VerbForm") == "Part"
+           and _feat_map(fc_[1]).get("VerbForm") == "Fin" and _feat_map(fc_[1]).get("Tense") == "Past",
+           f"Alma 56:33: v0-feats reads 'gone' Part and 'came' Fin / Past, both agreeing ({fg_}, {fc_})")
+        ok(_shared_word(r_, h_, by_, kids_) is None, "must-not Alma 56:33: 'had gone ... and came' - a finite second verb, no action")
+        # the participle path is live: Mormon 2:20 "were hunted, and driven" (a passive helper, both Part / Past) is a pair; a
+        # planted simple past ('drove', Fin / Past) takes no action
+        s_ = get("mormon", (2, 20))[1]
+        b2, k2, _s2, _c2, r2, h2 = pair_at("mormon", (2, 20), "driven")
+        ok(bool(_shared_word(r2, h2, b2, k2)), f"Mormon 2:20: 'were hunted, and driven' shares 'were' ({_shared_word(r2, h2, b2, k2)})")
+        pl_ = [[_cp.copy(t) for t in x] for x in s_]
+        for t in (t for x in pl_ for t in x if t.form == "driven"):
+            t.form = "drove"
+            _FEATS_PLANT[id(t)] = (t, ("VBD", "Mood=Ind|Tense=Past|VerbForm=Fin", False))
+        b2, k2, _s2, _c2, r2, h2 = pair_at("mormon", (2, 20), "drove", pl_)
+        ok(_shared_word(r2, h2, b2, k2) is None, "knock-out Mormon 2:20: a planted simple past 'drove' takes no action")
+        _FEATS_PLANT.clear()
+        for band in BANDS:
+            Lf_ = lay("alma", (56, 33), band, False)
+            Ln_ = lay("alma", (56, 33), band, True)
+            # the silent band already keeps the pair on one line with the switch off; the oral band splits it (m107)
+            ok(Lf_ == Ln_ and (band != "oral" or opens(Ln_, "and came near the city Antiparah")),
+               f"must-not Alma 56:33 ({band}): the verse unchanged{', / and came near stays split' if band == 'oral' else ''} ({Ln_})")
+        # both-on row (atu-method 2026-12-17, with the PAIR_UNDER_SPLIT isolation): with SEAM_PAIR_UNDER_SPLIT and this switch
+        # both on, Mormon 9:32 "being handed down and altered by us" is joined - FW-SHARED-WORD decides ("being" is a helping
+        # verb written once; 2 + 3 words). Asserted on pair_site, on the live input (both bands) and on the input broken
+        # between the two verbs (PAIR_UNDER_SPLIT's own planted shape: closed)
+        pu0_ = PAIR_UNDER_SPLIT
+        globals()["PAIR_UNDER_SPLIT"] = True
+        try:
+            by_, kids_, span_, cc_, r_, h_ = pair_at("mormon", (9, 32), "altered")
+            globals()["FW_SHARED_WORD"] = True
+            p_ = pair_site(by_, kids_, span_, cc_)
+            ok(p_ is not None and "FW-SHARED-WORD: being" in p_ and p_.startswith("handed 2 / altered 3"),
+               f"both-on Mormon 9:32: pair_site reads the FW-SHARED-WORD pair 'handed 2 / altered 3' ({p_})")
+            L32_ = list(get("mormon", (9, 32))[0])
+            j32_ = " ".join(L32_)
+            a_, b_, c_ = (j32_.index("being handed down"), j32_.index("and altered by us"),
+                          j32_.index("according to our manner of speech"))
+            cut32_ = [j32_[:a_].strip(), j32_[a_:b_].strip(), j32_[b_:c_].strip(), j32_[c_:].strip()]
+            for band in BANDS:
+                ok(holds(lay("mormon", (9, 32), band, True), "being handed down and altered by us"),
+                   f"both-on Mormon 9:32 ({band}): 'being handed down and altered by us' on one line")
+                Lp_ = lay("mormon", (9, 32), band, True, cut32_)
+                ok(holds(Lp_, "being handed down and altered by us") and not opens(Lp_, "and altered by us"),
+                   f"both-on Mormon 9:32 ({band}, input broken between the verbs): joined ({Lp_})")
+        finally:
+            globals()["PAIR_UNDER_SPLIT"] = pu0_
+        # both-on row (the lemma-rules isolation): with this switch on, Alma 55:19 (oral) "he would not fall upon the Lamanites
+        # and destroy them in their drunkenness" is joined by the engine under the live lemma - FW-SHARED-WORD decides ("would"
+        # written once, the "not" shared too - w240 stands; 4 + 4 words)
+        by_, kids_, span_, cc_, r_, h_ = pair_at("alma", (55, 19), "destroy")
+        ok(bool(_shared_word(r_, h_, by_, kids_)), f"both-on Alma 55:19: 'fall / destroy' shares 'would' ({_shared_word(r_, h_, by_, kids_)})")
+        ok(holds(lay("alma", (55, 19), "oral", True), "fall upon the Lamanites and destroy them"),
+           "both-on Alma 55:19 (oral): 'fall upon the Lamanites and destroy them' joined by the engine")
+        # must-nots: split in the oral band with the switch on as off; refused for their own reasons
+        for bk, cv, second, opener, why in (("3nephi", (21, 15), "throw", "and throw down all thy strongholds", "past 6"),
+                                            ("2nephi", (12, 4), "rebuke", "and shall rebuke many people", "repeated opener"),
+                                            ("2nephi", (13, 15), "grind", "and grind the faces of the poor", "subject only")):
+            Lf_ = lay(bk, cv, "oral", False)
+            Ln_ = lay(bk, cv, "oral", True)
+            ok(opens(Lf_, opener) and opens(Ln_, opener), f"must-not {bk} {cv} ({why}): '/ {opener}' stays split ({Ln_})")
+            by_, kids_, span_, cc_, r_, h_ = pair_at(bk, cv, second)
+            ok(_shared_word(r_, h_, by_, kids_) is None, f"must-not {bk} {cv} ({why}): the test refuses the pair")
+            globals()["CURRENT_VERSE"] = ref_(bk, cv)
+            ok(_m107_site(by_, kids_, span_, cc_, {"S-b"}), f"must-not {bk} {cv} ({why}): still an m107 site with the switch on")
+            shared_ = [c for c in kids_.get(r_, []) if c < r_ and ((by_[c].deprel or "").split(":")[0] == "aux" or (
+                (by_[c].deprel or "") == "mark" and (by_[c].form or "").lower() == "to"))]
+            if why == "past 6":
+                globals()["FW_SHARED_WORD_N"] = 7
+                ok(_shared_word(r_, h_, by_, kids_) == (7, 5, "will"), f"must-not {bk} {cv}: refused by the size alone (7 + 5)")
+                globals()["FW_SHARED_WORD_N"] = n0
+            elif why == "repeated opener":
+                ok(bool(shared_) and any((by_[c].deprel or "") == "aux" for c in kids_.get(h_, [])),
+                   f"must-not {bk} {cv}: a shared word on the first and a helping verb of its own on the second")
+            else:
+                ok(not shared_, f"must-not {bk} {cv}: no word written once - the two share only a subject")
+    finally:
+        globals()["FW_SHARED_WORD"], globals()["FW_SHARED_WORD_N"] = sw0, n0
+        globals()["CURRENT_VERSE"], globals()["CURRENT_BAND"], sp.VERSE_TAG = v0_, b0_, tag0
+        PAIR_UNDER_SPLIT_LOG.clear()      # rows the both-on Mormon 9:32 row left are not the run's
+        FW_SHARED_WORD_LOG.clear()
+        _FEATS_PLANT.clear()
+    print(f"calibration: {who} passed - {n_[0]} checks: must-finds Alma 1:5 (both bands, engine lines), 3 Ne 12:40 (pair_site "
+          "off / on; engine lines one line in both bands" + ("; under the frame lift split off, joined on" if globals().get(
+              "FJ_FREEZE_ON_BOUND") else "; the frame-lift arm not run: SEAM_FJ_FREEZE_ON_BOUND not on in this engine") + "); must-nots 3 Ne 21:15 (past 6, by size "
+          "alone), 2 Ne 12:4 (repeated opener), 2 Ne 13:15 (subject only), each still split and still an m107 site with the switch "
+          "on; widened must-find Alma 1:4 (no m107 site, whole count refuses, a pair on; planted input break split off, joined "
+          "on, both bands); form must-not Alma 56:33 (v0-feats 'gone' Part, 'came' Fin / Past: no action, verse unchanged, oral "
+          "split); participle path Mormon 2:20 with a planted 'drove' knock-out; both-on row Mormon 9:32 (PAIR_UNDER_SPLIT and this "
+          "switch on: joined, live and planted input, both bands); both-on row Alma 55:19 (oral, joined); knock-outs: switch off keeps Alma 1:5's cut, a "
+          "disagree row on 'give' takes no action, and planted repeated opener / own subject / finite second / second negative / "
+          "limit 2 each refuse Alma 1:5's pair", flush=True)
+
+
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -36044,6 +36495,7 @@ def main():
     try:
         calibrate_new(cal_get)
         calibrate_lemma_rules(cal_get)
+        calibrate_fw_shared_word(get)     # SEAM_FW_SHARED_WORD: each arm sets the switch; run on or off
         if OUTER_RULED_PHRASE:
             calibrate_outer_ruled_phrase(get)
     except AssertionError as e:
@@ -36224,6 +36676,11 @@ def main():
         (out_dir / "pair-under-split.txt").write_text("".join("\t".join(r) + "\n" for r in rows), encoding="utf-8")
         print(f"SEAM_PAIR_UNDER_SPLIT: {len(rows)} pair sites where a shared dependent no longer reads as the first verb's own "
               f"complement (m107), in {len({r[0] for r in rows})} verses (pair-under-split.txt; the run diff is the count of record)")
+    if FW_SHARED_WORD:
+        rows = sorted({r for r in FW_SHARED_WORD_LOG if r[0]}, key=str)
+        (out_dir / "fw-shared-word.txt").write_text("".join("\t".join(r) + "\n" for r in rows), encoding="utf-8")
+        print(f"SEAM_FW_SHARED_WORD: {len(rows)} m107 decisions kept as a pair sharing a word written once, in "
+              f"{len({r[0] for r in rows})} verses (fw-shared-word.txt; the run diff is the count of record)")
     if W142:
         rows = sorted({r for r in W142_REACH if r[0]}, key=str)
         (out_dir / "w142-reach.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")

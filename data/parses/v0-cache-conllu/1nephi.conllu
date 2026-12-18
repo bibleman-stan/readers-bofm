@@ -26592,7 +26592,7 @@
 46	as	as	SCONJ	_	_	48	mark	_	_
 47	he	he	PRON	_	_	48	nsubj	_	_
 48	had	have	AUX	_	_	39	advcl	_	_
-49	prophets	prophet	NOUN	_	_	48	obj	_	_
+49	prophets	prophet	NOUN	_	_	48	orphan	_	_
 50	of	of	ADP	_	_	51	case	_	_
 51	old	old	ADJ	_	_	49	nmod	_	_
 52	,	,	PUNCT	_	_	48	punct	_	_

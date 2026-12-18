@@ -14576,7 +14576,7 @@
 9	covenants	covenant	NOUN	_	_	12	nsubj:pass	_	_
 10	may	may	AUX	_	_	12	aux	_	_
 11	be	be	AUX	_	_	12	aux:pass	_	_
-12	fulfilled	fulfill	VERB	_	_	39	advcl	_	_
+12	fulfilled	fulfill	VERB	_	_	5	acl	_	_
 13	which	which	PRON	_	_	16	obj	_	_
 14	I	I	PRON	_	_	16	nsubj	_	_
 15	have	have	AUX	_	_	16	aux	_	_
@@ -35249,7 +35249,7 @@
 70	if	if	SCONJ	_	_	72	mark	_	_
 71	ye	ye	PRON	_	_	72	nsubj	_	_
 72	entered	enter	VERB	_	_	79	advcl	_	_
-73	in	in	ADV	_	_	72	advmod	_	_
+73	in	in	ADP	_	_	72	compound:prt	_	_
 74	by	by	ADP	_	_	76	case	_	_
 75	the	the	DET	_	_	76	det	_	_
 76	way	way	NOUN	_	_	72	obl	_	_

@@ -4041,7 +4041,7 @@
 59	that	that	SCONJ	_	_	62	mark	_	_
 60	he	he	PRON	_	_	62	nsubj	_	_
 61	would	would	AUX	_	_	62	aux	_	_
-62	deliver	deliver	VERB	_	_	49	advcl	_	_
+62	deliver	deliver	VERB	_	_	52	acl	_	_
 63	them	they	PRON	_	_	62	obj	_	_
 64	in	in	ADP	_	_	66	case	_	_
 65	the	the	DET	_	_	66	det	_	_
@@ -4508,7 +4508,7 @@
 41	year	year	NOUN	_	_	44	obl	_	_
 42	they	they	PRON	_	_	44	nsubj	_	_
 43	should	should	AUX	_	_	44	aux	_	_
-44	go	go	VERB	_	_	33	ccomp	_	_
+44	go	go	VERB	_	_	34	acl	_	_
 45	up	up	ADP	_	_	44	compound:prt	_	_
 46	to	to	ADP	_	_	47	case	_	_
 47	battle	battle	NOUN	_	_	44	obl	_	_
@@ -5388,7 +5388,7 @@
 14	that	that	SCONJ	_	_	17	mark	_	_
 15	they	they	PRON	_	_	17	nsubj	_	_
 16	should	should	AUX	_	_	17	aux	_	_
-17	withdraw	withdraw	VERB	_	_	9	ccomp	_	_
+17	withdraw	withdraw	VERB	_	_	10	acl	_	_
 18	themselves	themselves	PRON	_	_	17	obj	_	_
 19	from	from	ADP	_	_	21	case	_	_
 20	the	the	DET	_	_	21	det	_	_

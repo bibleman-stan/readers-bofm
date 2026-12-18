@@ -18,10 +18,7 @@ alma 22:15  # w214 break, held as live
 alma 22:7  # w211 break, held as live
 alma 2:1  # w214 break, held as live
 alma 32:38  # w211 break, held as live
-alma 33:1  # w211 break, held as live
-alma 33:7  # w211 break, held as live
 alma 34:35  # w211 break, held as live
-alma 43:48  # w214 break, held as live
 alma 46:17  # w214 break, held as live
 alma 47:13  # w214 break, held as live
 alma 47:33  # w211 break, held as live
@@ -32,7 +29,6 @@ alma 53:13  # w214 break, held as live
 alma 56:1  # w214 break, held as live
 alma 57:28  # w214 break, held as live
 alma 59:1  # w214 break, held as live
-ether 14:16  # w211 break, held as live
 ether 2:20  # w211 break, held as live
 ether 5:6  # w211 break, held as live
 helaman 6:20  # w214 break, held as live
@@ -96,7 +92,6 @@ alma 27:29  # w259 release
 alma 27:4  # w259 release
 alma 29:8  # w259 release
 alma 2:27  # w259 release
-alma 30:18  # w259 release
 alma 30:23  # w259 release
 alma 31:22  # w259 release
 alma 31:7  # w259 release
@@ -113,13 +108,11 @@ alma 43:13  # w259 release
 alma 48:8  # w259 release
 alma 49:2  # w259 release
 alma 49:21  # w259 release
-alma 49:8  # w259 release
 alma 4:19  # w259 release
 alma 50:33  # w259 release
 alma 52:17  # w259 release
 alma 52:7  # w259 release
 alma 53:1  # w259 release
-alma 53:16  # w259 release
 alma 53:18  # w259 release
 alma 56:22  # w259 release
 alma 58:4  # w259 release
@@ -133,7 +126,6 @@ alma 63:2  # w259 release
 alma 8:1  # w259 release
 alma 9:7  # w259 release
 ether 10:23  # w259 release
-ether 11:21  # w259 release
 ether 12:33  # w259 release
 ether 14:22  # w259 release
 ether 14:28  # w259 release
@@ -155,7 +147,6 @@ helaman 6:28  # w259 release
 helaman 6:29  # w259 release
 helaman 6:5  # w259 release
 helaman 6:8  # w259 release
-helaman 9:10  # w259 release
 helaman 9:13  # w259 release
 jacob 4:3  # w259 release
 jacob 5:46  # w259 release
@@ -175,7 +166,6 @@ mosiah 1:18  # w259 release
 mosiah 21:31  # w259 release
 mosiah 23:2  # w259 release
 mosiah 24:11  # w259 release
-mosiah 28:6  # w259 release
 mosiah 29:14  # w259 release
 mosiah 2:11  # w259 release
 mosiah 3:13  # w259 release
