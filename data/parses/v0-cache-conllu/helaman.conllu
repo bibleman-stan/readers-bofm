@@ -4667,7 +4667,7 @@
 13	of	of	ADP	_	_	15	case	_	_
 14	the	the	DET	_	_	15	det	_	_
 15	judges	judge	NOUN	_	_	12	nmod	_	_
-16	,	,	PUNCT	_	_	3	punct	_	_
+16	,	,	PUNCT	_	_	19	punct	_	_
 17	Moronihah	Moronihah	PROPN	_	_	19	nsubj	_	_
 18	did	do	AUX	_	_	19	aux	_	_
 19	succeed	succeed	VERB	_	_	5	ccomp	_	_
@@ -9212,7 +9212,7 @@
 39	that	that	SCONJ	_	_	42	mark	_	_
 40	they	they	PRON	_	_	42	nsubj	_	_
 41	would	would	AUX	_	_	42	aux	_	_
-42	protect	protect	VERB	_	_	31	advcl	_	_
+42	protect	protect	VERB	_	_	34	acl	_	_
 43	and	and	CCONJ	_	_	44	cc	_	_
 44	preserve	preserve	VERB	_	_	42	conj	_	_
 45	one	one	NUM	_	_	42	obj	_	_
@@ -18720,7 +18720,7 @@
 37	men	man	NOUN	_	_	40	nsubj:pass	_	_
 38	might	might	AUX	_	_	40	aux	_	_
 39	be	be	AUX	_	_	40	aux:pass	_	_
-40	saved	save	VERB	_	_	45	advcl	_	_
+40	saved	save	VERB	_	_	34	acl	_	_
 41	,	,	PUNCT	_	_	45	punct	_	_
 42	hath	have	AUX	_	_	45	aux	_	_
 43	repentance	repentance	NOUN	_	_	45	nsubj:pass	_	_

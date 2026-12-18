@@ -63,6 +63,8 @@
  ],
  "corrections": [
   [ "alma", "16:1", 0, 9, "year", 71, "obl", "atu-method gates sec. 85: the time frame opens 'there was a cry of war heard', not the absolute participle"],
-  [ "alma", "16:1", 0, 25, "day", 71, "obl", "atu-method gates sec. 85: the time frame opens 'there was a cry of war heard', not the absolute participle"]
+  [ "alma", "16:1", 0, 25, "day", 71, "obl", "atu-method gates sec. 85: the time frame opens 'there was a cry of war heard', not the absolute participle"],
+  [ "2nephi", "10:15", 0, 12, "fulfilled", 5, "acl", "lever2-readers-a104-m206-2nephi-10-15-2026-12-17: a104 readers (m205; the m206 lowercased rerun agrees, 4 of 4): the that-clause gives the content of 'this cause', so it attaches to the noun"],
+  [ "helaman", "12:22", 0, 40, "saved", 34, "acl", "lever2-readers-a104-m206-helaman-12-22-2026-12-17: a104 readers (m205; the m206 lowercased rerun agrees, 4 of 4): the that-clause gives the content of 'this cause', so it attaches to the noun"]
  ]
 }

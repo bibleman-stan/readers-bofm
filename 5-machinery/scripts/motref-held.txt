@@ -11,7 +11,6 @@ alma 37:12  # defect: preferred new by both lenses, but the new layout keeps a b
 alma 31:3  # defect: rulebook joins the trailing phrase (w130, w163); over-merge lens indifferent
 alma 42:15  # defect: rulebook joins the trailing phrase (w130, w163); over-merge lens indifferent
 ether 1:42  # defect: rulebook joins the trailing phrase (w130, w163); over-merge lens prefers the published break
-alma 28:6  # defect: rulebook lens prefers the published break; over-merge lens indifferent
 1nephi 21:21  # defect: rulebook lens prefers the published break; over-merge lens indifferent
 ether 8:15  # defect: rulebook lens prefers the published break; over-merge lens indifferent
 3nephi 19:27  # defect: rulebook lens prefers the published break; over-merge lens indifferent
