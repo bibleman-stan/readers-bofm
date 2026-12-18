@@ -14,9 +14,22 @@ MERGE only when ALL THREE conditions hold:
 Bucket logic (parallel to existing regex validator):
   STRONG-SPLIT-CANDIDATE  — currently MERGED, cond 1 or 2 fails → should split.
   STRONG-SPLIT-CORRECT    — currently split, cond 1 or 2 fails → split is right.
-  STRONG-MERGE-CANDIDATE  — currently split, cond 1+2 hold → review for merge.
+  SPLIT-DEFAULT-CORRECT   — currently split, cond 1+2 hold → w67 (a)'s split default, weighed.
   STRONG-MERGE-CORRECT    — currently merged, cond 1+2 hold → merge is defensible.
   REVIEW-REQUIRED         — subject-continuity is ambiguous.
+
+Retargeted to atu-nlp-wiki w67 (a) (Stan 2026-12-03; atu-method Rulings.md row 263, ledger
+VALIDATOR_RULE27_AGAINST_W67), as validate_rule_27_insomuch_that.py is. w67 (a), verbatim
+(atu-nlp-wiki wiki-decision-log.md): "Defaults: BOFM-R27, EP-3, EP-5, the "that"-cluster order,
+the verbum-dicendi deixis test, Authorial Asymmetry, a27's forward-frame join."; the canon's
+BOFM-R27 Force line, verbatim: "a split default; its three merge conditions (≤ 8 words, subject
+continuity, no camera shift) become weights, not an all-three gate (atu-nlp-wiki w67 (a), Stan
+2026-12-03)"; atu-method framework.md l.261, verbatim: "*insomuch that* is a split default under
+w67 (a)". A split before the insomuch-that mark is the ruled default and is conformant whatever
+the merge weights say: the old STRONG-MERGE-CANDIDATE bucket is now SPLIT-DEFAULT-CORRECT and
+counts as no violation. A merge the weights do not carry (STRONG-SPLIT-CANDIDATE) still counts.
+calibrate() runs first on the live parse (m23): must-pass 1 Ne 18:12 (SEAM_FJ_FREEZE_ON_BOUND,
+5655d3b), must-find Hel 3:8 (merged, 18-word result).
 
 The UD version replaces the regex 'before_insomuch' heuristic with proper
 deprel/lemma detection of the compound subordinator.
@@ -248,7 +261,13 @@ def _subject_continuity(sent, advcl_tok, matrix_tok,
     return "ambiguous"
 
 
-def scan_book(book_id: str) -> list[dict]:
+# w67 (a): a split before "insomuch that" is the ruled default (module docstring). False is the calibration's
+# knock-out only: the pre-w67 reading, under which a split whose merge conditions hold is a violation.
+W67A_SPLIT_DEFAULT = True
+
+
+def scan_book(book_id: str, w67a: bool | None = None) -> list[dict]:
+    w67a = W67A_SPLIT_DEFAULT if w67a is None else w67a
     v2_path, conllu_path = book_paths(book_id)
     sentences = load_conllu(conllu_path)
     line_map = build_line_map(v2_path, conllu_path)
@@ -311,7 +330,9 @@ def scan_book(book_id: str) -> list[dict]:
                 bucket = "REVIEW-REQUIRED"
             elif state == "SPLIT":
                 if cond1 and cond2_holds:
-                    bucket = "STRONG-MERGE-CANDIDATE"
+                    # w67 (a): the split default; the merge conditions are weights, so a split they
+                    # would let merge is still the default's line (conformant)
+                    bucket = "SPLIT-DEFAULT-CORRECT" if w67a else "STRONG-MERGE-CANDIDATE"
                 else:
                     bucket = "STRONG-SPLIT-CORRECT"
             else:  # MERGED
@@ -337,11 +358,56 @@ def scan_book(book_id: str) -> list[dict]:
     return results
 
 
+# Calibration (house rule m23), on the live parse and the published lines: each case is (book, the opening words of
+# the parse sentence, the record's expected verdict). must-pass: 1 Ne 18:12 as SEAM_FJ_FREEZE_ON_BOUND published it
+# (5655d3b), the split before "insomuch that" - w67 (a)'s default. must-find: Hel 3:8, merged with an 18-word result -
+# the default left without its length weight, the violation the retarget must keep finding.
+VIOLATION_BUCKETS = ("STRONG-SPLIT-CANDIDATE", "STRONG-MERGE-CANDIDATE")
+CALIB_MUST_PASS = [("1 Ne 18:12 (FJ_FREEZE, 5655d3b)", "1nephi", "And it came to pass that after they had bound me")]
+CALIB_MUST_FIND = [("Hel 3:8 as published 2026-12-17", "helaman", "And it came to pass that they did multiply and spread")]
+
+
+def _calib_recs(book, opening, w67a):
+    return [r for r in scan_book(book, w67a=w67a) if r["sent_text"].startswith(opening)]
+
+
+def calibrate() -> list[str]:
+    """Print each check; return the failures (empty = pass). A must-pass must be met (a record exists), flagged
+    by the pre-w67 reading (the knock-out) and cleared by the retarget, so the check proves it reaches."""
+    fails = []
+    for label, book, opening in CALIB_MUST_PASS:
+        before = [r for r in _calib_recs(book, opening, False) if r["bucket"] in VIOLATION_BUCKETS]
+        now = _calib_recs(book, opening, None)
+        after = [r for r in now if r["bucket"] in VIOLATION_BUCKETS]
+        ok = bool(now) and bool(before) and not after
+        detail = ("not met on the live parse" if not now else
+                  "cleared by w67 (a) (flagged without it: " + before[0]["bucket"] + ")" if ok else
+                  "still flagged" if after else "never flagged: the check proves nothing")
+        print(f"calibration: must-pass {label} -> {detail} -> {'OK' if ok else 'FAIL'}")
+        if not ok:
+            fails.append(f"must-pass {label}: {detail}")
+    for label, book, opening in CALIB_MUST_FIND:
+        got = [r for r in _calib_recs(book, opening, None) if r["bucket"] in VIOLATION_BUCKETS]
+        ok = bool(got)
+        print(f"calibration: must-find {label} -> "
+              f"{got[0]['bucket'] + ' (' + str(got[0]['rc_words']) + ' words)' if got else 'NOT flagged'} -> "
+              f"{'OK' if ok else 'FAIL'}")
+        if not ok:
+            fails.append(f"must-find {label} not flagged")
+    return fails
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--book", help="single book id (default: all)")
     ap.add_argument("--verbose", "-v", action="store_true")
     args = ap.parse_args()
+
+    # m23: no count is printed unless the calibration passes
+    fails = calibrate()
+    print("calibration:", "PASS" if not fails else "FAIL: " + "; ".join(fails))
+    if fails:
+        sys.exit(1)
 
     book_ids = [args.book] if args.book else BOOKS
 
@@ -359,7 +425,8 @@ def main():
     cats: dict[str, list] = {
         "STRONG-SPLIT-CANDIDATE": [],
         "STRONG-SPLIT-CORRECT": [],
-        "STRONG-MERGE-CANDIDATE": [],
+        "STRONG-MERGE-CANDIDATE": [],   # stays empty under w67 (a); kept for the knock-out reading
+        "SPLIT-DEFAULT-CORRECT": [],
         "STRONG-MERGE-CORRECT": [],
         "REVIEW-REQUIRED": [],
     }
@@ -398,6 +465,7 @@ def main():
 
     show_samples("STRONG-SPLIT-CANDIDATE", cats["STRONG-SPLIT-CANDIDATE"])
     show_samples("STRONG-MERGE-CANDIDATE", cats["STRONG-MERGE-CANDIDATE"])
+    show_samples("SPLIT-DEFAULT-CORRECT",  cats["SPLIT-DEFAULT-CORRECT"])
     show_samples("STRONG-SPLIT-CORRECT",   cats["STRONG-SPLIT-CORRECT"])
     show_samples("STRONG-MERGE-CORRECT",   cats["STRONG-MERGE-CORRECT"])
     show_samples("REVIEW-REQUIRED",        cats["REVIEW-REQUIRED"])

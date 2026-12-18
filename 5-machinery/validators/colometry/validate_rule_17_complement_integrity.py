@@ -22,6 +22,8 @@ with comma on line N, and line N+1 begins with "that " — flag as Rule 17
 merge candidates. Exception filters applied to reduce false positives.
 A cognition verb whose first content clause is on its own line is not flagged: the "that"
 line is a later coordinated member, FW-BAR-COMP's S-b seam (atu-method 2026-12-07; Exception 7).
+A verb of saying (seam_sim's W121_SAYING class) whose "that" line makes a joined line past about
+20 words is not flagged: w313 (2) (b) / a95, weighed, never forced (SEAM_W121; Exception 8).
 calibrate() runs first and refuses to report on failure (m23).
 
 Exit code: 0 if zero violations, 1 if violations found.
@@ -232,6 +234,63 @@ def content_clause_on_verb_line(line: str) -> bool:
     return re.sub(r"[^\w]", "", words[i + 1].lower()) in CONTENT_OPENERS
 
 
+# -------------------------------------------------------------------------
+# Indirect speech after a verb of saying: weighed by length, never forced (Exception 8). atu-nlp-wiki w313 (2) (b)
+# (Stan 2026-12-13), as readers-bofm a95 (Stan 2026-12-15) calibrates it; atu-method 1-method/framework.md l.125,
+# verbatim: "*Verbs of saying*, the frame of indirect speech ("I say unto you [that] …", an indirect question or
+# request): a short content clause joins; a long one may release at its *that* or *whether*, under a heavy
+# join-default weighed by length (w121 (b), restored for this class only by w313 (2) (b)). **How long is long**
+# (readers-bofm a95, Stan 2026-12-15: "this seems like a good 'rule of thumb'", "line only"): the content clause
+# stays with its verb of saying while the whole joined line is about 20 words or fewer; past about 20 the break is
+# weighed, never forced." w313's own row (atu-nlp-wiki wiki-decision-log.md), verbatim: "(2)(b) after a verb of
+# saying, a long content clause may break before its *that* / *whether*: w121 (b)'s weighted release is restored for
+# verbs of saying only, amending w282 (a) and making an exception to FW-COMPLETE (w254) for this class." and, from its
+# a95 calibration: "(2)(b)'s release is weighed around a joined line of about 20 words: a weighed default, never a
+# forced cut". Shipped as SEAM_W121 (c7273f8). So a split at a verb of saying's "that" whose joined line
+# passes 20 words is a split the weight may take: conformant. A joined line of 20 or fewer stays a violation (the
+# clause stays), and so does every verb outside the class: the class is the engine's own, seam_sim.py W121_SAYING
+# (speak and read are out: Halliday's "talking" type, and the reader is not the Sayer), checked against seam_sim.py
+# in calibrate(). Below, the validator's own verb forms whose lemma is in that class. The joined line is the verb's
+# line and the "that" line joined, counted as seam_sim's _w17x_words counts (words with their end punctuation
+# stripped; an opening "And it came to pass" frame not counted).
+# -------------------------------------------------------------------------
+W313_SAYING_FORMS = {
+    "say": {"say", "said", "saith", "sayest", "saying"},
+    "cry": {"cry", "cried", "crieth"},
+    "answer": {"answer", "answered", "answereth"},
+    "declare": {"declare", "declared", "declareth"},
+    "testify": {"testify", "testified", "testifieth"},
+    "tell": {"tell", "told", "telleth"},
+    "command": {"command", "commanded", "commandeth"},
+    "swear": {"swear", "swore", "sware"},
+    "pray": {"pray", "prayed", "prayeth", "prayest"},
+    "preach": {"preach", "preached", "preacheth"},
+    "proclaim": {"proclaim", "proclaimed"},
+}
+W313_FORM_LEMMA = {f: lem for lem, fs in W313_SAYING_FORMS.items() for f in fs}
+PP_SAY_WORDS = 20      # seam_sim.py PP_SAY_WORDS (a95: "about 20 words or fewer"; passing it is more than 20)
+_FRAME_LEAD = {"and", "but", "now", "for", "yea", "o"}
+
+
+def joined_words(line: str, next_line: str) -> int:
+    """The joined line's words, as seam_sim's _w17x_words counts them."""
+    ws = [x for x in (re.sub(r"^[^A-Za-z]+|[^A-Za-z]+$", "", w) for w in (line + " " + next_line).split()) if x]
+    k = 0
+    while k < len(ws) and ws[k].lower() in _FRAME_LEAD:
+        k += 1
+    low = [w.lower() for w in ws[k:k + 5]]
+    if low[:4] == ["it", "came", "to", "pass"]:
+        return len(ws) - (k + 4)
+    if low[:5] == ["it", "shall", "come", "to", "pass"]:
+        return len(ws) - (k + 5)
+    return len(ws)
+
+
+def is_w313_weighed_release(verb: str, line: str, next_line: str) -> bool:
+    """Exception 8: a verb of saying's content clause on its own "that" line, the joined line past 20 words."""
+    return verb in W313_FORM_LEMMA and joined_words(line, next_line) > PP_SAY_WORDS
+
+
 def is_purpose_clause(line: str) -> bool:
     """Detect purpose clauses ('that they might', 'that ye may', 'that the
     curse might be taken', etc.). Also catches result clauses ('so great...
@@ -300,9 +359,10 @@ def scan_file(path: Path, verbose: bool = False) -> list[dict]:
 
 
 def scan_lines(lines: list[str], name: str = "<lines>", verbose: bool = False,
-               sb_release: bool = True) -> list[dict]:
+               sb_release: bool = True, w313_release: bool = True) -> list[dict]:
     """Rule 17 violations in a list of published lines (verse markers included).
-    sb_release=False turns off Exception 7 (calibration uses it to show a must-not is reached)."""
+    sb_release=False turns off Exception 7, w313_release=False Exception 8 (calibration uses them to show a
+    must-not is reached)."""
     violations = []
 
     for i in range(len(lines) - 1):
@@ -392,6 +452,12 @@ def scan_lines(lines: list[str], name: str = "<lines>", verbose: bool = False,
         elif sb_release and cls == "cognition" and content_clause_on_verb_line(line):
             reason_to_skip = "S-b-coordinated-content-clause-FW-BAR-COMP"
 
+        # Exception 8 (w313 (2) (b), a95; shipped as SEAM_W121, c7273f8): a verb of saying's content clause
+        # released at its "that" where the joined line passes about 20 words - weighed, never forced, so the
+        # split the weight takes is conformant
+        elif w313_release and is_w313_weighed_release(verb, line, next_line):
+            reason_to_skip = "w313-2b-saying-verb-joined-line-past-20"
+
         if reason_to_skip:
             if verbose:
                 print(
@@ -444,10 +510,70 @@ CALIB_MUST_NOT = [
 ]
 CALIB_NOT_REACHED = {"3 Ne 15:23"}
 
+# Exception 8 (w313 (2) (b), a95). must-pass: SEAM_W121's three splits as it published them (c7273f8), each flagged
+# without Exception 8 and cleared by it. must-find: a verb of saying split from a "that" clause on a joined line of 20
+# or fewer (planted), and Jacob 7:18 as published, where the verb is *spake* - outside the class (speak is Halliday's
+# "talking" type), so the release never reaches it at any length.
+CALIB_W313_MUST_PASS = [
+    ("Hel 10:11 (W121, c7273f8)", ["10:11", "And now behold, I command you, that ye shall go and declare unto this people,",
+     "that thus saith the Lord God, who is the Almighty:",
+     "Except ye repent ye shall be smitten, even unto destruction."]),
+    ("Hel 8:18 (W121, c7273f8)", ["8:18", "Yea, and behold I say unto you,",
+     "that Abraham not only knew of these things, but there were many before the days of Abraham",
+     "who were called by the order of God;"]),
+    ("Mormon 8:23 (W121, c7273f8)", ["8:23", "Yea, behold I say unto you,",
+     "that those saints who have gone before me, who have possessed this land, shall cry,",
+     "yea, even from the dust will they cry unto the Lord;"]),
+]
+CALIB_W313_MUST_FIND = [
+    ("planted: 'I say unto you, / that ...' (joined 13 words)", ["1:1", "Behold, I say unto you,",
+     "that the Lord is able to do all things."]),
+    ("Jacob 7:18 as published 2026-12-17 (spake: outside the class)", ["7:18", "And he spake plainly unto them,",
+     "that he had been deceived by the power of the devil."]),
+]
+
+
+def _engine_saying_class() -> set[str] | None:
+    """seam_sim.py's W121_SAYING, read from its source (the engine's own class; None where it cannot be read)."""
+    import ast
+    src = Path(__file__).resolve().parents[2] / "scripts" / "seam_sim.py"
+    try:
+        text = src.read_text(encoding="utf-8")
+    except OSError:
+        return None
+    sp = re.search(r"^SPEECH_VERBS = (\{[^}]*\})", text, re.M)
+    ws = re.search(r"^W121_SAYING = (\(SPEECH_VERBS - (\{[^}]*\})\) \| (\{[^}]*\}))", text, re.M)
+    if not sp or not ws:
+        return None
+    return (ast.literal_eval(sp.group(1)) - ast.literal_eval(ws.group(2))) | ast.literal_eval(ws.group(3))
+
 
 def calibrate() -> list[str]:
     """Print each check; return the failures (empty = pass)."""
     fails = []
+    engine_ = _engine_saying_class()
+    ok = engine_ is not None and set(W313_SAYING_FORMS) <= engine_ and "speak" not in W313_SAYING_FORMS
+    print(f"calibration: Exception 8's lemmas {sorted(W313_SAYING_FORMS)} inside seam_sim W121_SAYING "
+          f"({'unreadable' if engine_ is None else len(engine_)} lemmas), speak out -> {'OK' if ok else 'FAIL'}")
+    if not ok:
+        fails.append("Exception 8's lemmas are not inside seam_sim's W121_SAYING")
+    for label, lines in CALIB_W313_MUST_PASS:
+        before = scan_lines(lines, w313_release=False)
+        after = scan_lines(lines)
+        ok = bool(before) and not after
+        detail = (f"cleared by Exception 8 (flagged without it [{before[0]['verb']}], joined "
+                  f"{joined_words(lines[1], lines[2])} words)" if ok else
+                  "still flagged" if after else "never flagged: the check proves nothing")
+        print(f"calibration: must-pass {label} -> {detail} -> {'OK' if ok else 'FAIL'}")
+        if not ok:
+            fails.append(f"must-pass {label}: {detail}")
+    for label, lines in CALIB_W313_MUST_FIND:
+        got = scan_lines(lines)
+        ok = bool(got)
+        print(f"calibration: must-find {label} -> "
+              f"{'flagged [' + got[0]['verb'] + ']' if got else 'NOT flagged'} -> {'OK' if ok else 'FAIL'}")
+        if not ok:
+            fails.append(f"must-find {label} not flagged")
     for label, lines in CALIB_MUST_FIND:
         got = [v for v in scan_lines(lines) if v["verb_class"] == "cognition"]
         ok = bool(got)
