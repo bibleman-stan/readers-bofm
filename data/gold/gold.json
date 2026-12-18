@@ -2988,6 +2988,359 @@
     ]
    },
    "version": 1
+  },
+  {
+   "chapter": "1 Ne 11",
+   "frozen_file": "1ne11-v1.json",
+   "frozen_sha256": "6a5e33abc31071ceae32be90ba281f2b71879f973cafe39cced7e393fadd9643",
+   "held": {
+    "1 Ne 11:13": "retest draw, not done",
+    "1 Ne 11:16": "retest draw, not done"
+   },
+   "imported": "2026-12-18T17:49:26Z",
+   "opened": "2026-12-18T17:15:15Z",
+   "pass": 1,
+   "prev_sha256": "270e73594d944f4bc5992785aa7158f60c6a75389926e79361018d708c133d71",
+   "released": [],
+   "retest_lines": {},
+   "split": "dev",
+   "unsure_resolved": 10,
+   "verses": {
+    "1 Ne 11:1": [
+     "For it came to pass after I had desired to know the things that my father had seen,",
+     "and believing that the Lord was able to make them known unto me,",
+     "as I sat pondering in mine heart",
+     "I was caught away in the Spirit of the Lord,",
+     "yea, into an exceedingly high mountain,",
+     "which I never had before seen,",
+     "and upon which I never had before set my foot."
+    ],
+    "1 Ne 11:10": [
+     "And he said unto me:",
+     "What desirest thou?"
+    ],
+    "1 Ne 11:11": [
+     "And I said unto him:",
+     "To know the interpretation thereof",
+     "--for I spake unto him as a man speaketh;",
+     "for I beheld that he was in the form of a man;",
+     "yet nevertheless, I knew that it was the Spirit of the Lord;",
+     "and he spake unto me as a man speaketh with another."
+    ],
+    "1 Ne 11:12": [
+     "And it came to pass that he said unto me: Look!",
+     "And I looked as if to look upon him,",
+     "and I saw him not;",
+     "for he had gone from before my presence."
+    ],
+    "1 Ne 11:14": [
+     "And it came to pass that I saw the heavens open;",
+     "and an angel came down and stood before me;",
+     "and he said unto me:",
+     "Nephi, what beholdest thou?"
+    ],
+    "1 Ne 11:15": [
+     "And I said unto him:",
+     "A virgin, most beautiful and fair above all other virgins."
+    ],
+    "1 Ne 11:17": [
+     "And I said unto him:",
+     "I know that he loveth his children;",
+     "nevertheless, I do not know the meaning of all things."
+    ],
+    "1 Ne 11:18": [
+     "And he said unto me:",
+     "Behold, the virgin whom thou seest",
+     "is the mother of the Son of God, after the manner of the flesh."
+    ],
+    "1 Ne 11:19": [
+     "And it came to pass that I beheld that she was carried away in the Spirit;",
+     "and after she had been carried away in the Spirit for the space of a time",
+     "the angel spake unto me, saying: Look!"
+    ],
+    "1 Ne 11:2": [
+     "And the Spirit said unto me:",
+     "Behold, what desirest thou?"
+    ],
+    "1 Ne 11:20": [
+     "And I looked and beheld the virgin again,",
+     "bearing a child in her arms."
+    ],
+    "1 Ne 11:21": [
+     "And the angel said unto me:",
+     "Behold the Lamb of God,",
+     "yea, even the Son of the Eternal Father!",
+     "Knowest thou the meaning of the tree which thy father saw?"
+    ],
+    "1 Ne 11:22": [
+     "And I answered him, saying:",
+     "Yea, it is the love of God,",
+     "which sheddeth itself abroad in the hearts of the children of men;",
+     "wherefore, it is the most desirable above all things."
+    ],
+    "1 Ne 11:23": [
+     "And he spake unto me, saying:",
+     "Yea, and the most joyous to the soul."
+    ],
+    "1 Ne 11:24": [
+     "And after he had said these words, he said unto me: Look!",
+     "And I looked,",
+     "and I beheld the Son of God going forth among the children of men;",
+     "and I saw many fall down at his feet",
+     "and worship him."
+    ],
+    "1 Ne 11:25": [
+     "And it came to pass that I beheld that the rod of iron,",
+     "which my father had seen,",
+     "was the word of God,",
+     "which led to the fountain of living waters,",
+     "or to the tree of life;",
+     "which waters are a representation of the love of God;",
+     "and I also beheld that the tree of life was a representation of the love of God."
+    ],
+    "1 Ne 11:26": [
+     "And the angel said unto me again:",
+     "Look and behold the condescension of God!"
+    ],
+    "1 Ne 11:27": [
+     "And I looked",
+     "and beheld the Redeemer of the world,",
+     "of whom my father had spoken;",
+     "and I also beheld the prophet who should prepare the way before him.",
+     "And the Lamb of God went forth and was baptized of him;",
+     "and after he was baptized,",
+     "I beheld the heavens open,",
+     "and the Holy Ghost come down out of heaven",
+     "and abide upon him in the form of a dove."
+    ],
+    "1 Ne 11:28": [
+     "And I beheld that he went forth",
+     "ministering unto the people, in power and great glory;",
+     "and the multitudes were gathered together to hear him;",
+     "and I beheld that they cast him out from among them."
+    ],
+    "1 Ne 11:29": [
+     "And I also beheld twelve others following him.",
+     "And it came to pass that they were carried away in the Spirit from before my face,",
+     "and I saw them not."
+    ],
+    "1 Ne 11:3": [
+     "And I said:",
+     "I desire to behold the things which my father saw."
+    ],
+    "1 Ne 11:30": [
+     "And it came to pass that the angel spake unto me again, saying: Look!",
+     "And I looked,",
+     "and I beheld the heavens open again,",
+     "and I saw angels descending upon the children of men;",
+     "and they did minister unto them."
+    ],
+    "1 Ne 11:31": [
+     "And he spake unto me again, saying: Look!",
+     "And I looked, and I beheld the Lamb of God going forth among the children of men.",
+     "And I beheld multitudes of people who were sick,",
+     "and who were afflicted with all manner of diseases, and with devils",
+     "and unclean spirits;",
+     "and the angel spake and showed all these things unto me.",
+     "And they were healed by the power of the Lamb of God;",
+     "and the devils and the unclean spirits were cast out."
+    ],
+    "1 Ne 11:32": [
+     "And it came to pass that the angel spake unto me again, saying: Look!",
+     "And I looked",
+     "and beheld the Lamb of God,",
+     "that he was taken by the people;",
+     "yea, the Son of the everlasting God was judged of the world;",
+     "and I saw and bear record."
+    ],
+    "1 Ne 11:33": [
+     "And I, Nephi, saw that he was lifted up upon the cross",
+     "and slain for the sins of the world."
+    ],
+    "1 Ne 11:34": [
+     "And after he was slain",
+     "I saw the multitudes of the earth,",
+     "that they were gathered together to fight against the apostles of the Lamb;",
+     "for thus were the twelve called by the angel of the Lord."
+    ],
+    "1 Ne 11:35": [
+     "And the multitude of the earth was gathered together;",
+     "and I beheld that they were in a large and spacious building,",
+     "like unto the building which my father saw.",
+     "And the angel of the Lord spake unto me again, saying:",
+     "Behold the world and the wisdom thereof;",
+     "yea, behold the house of Israel hath gathered together to fight against the twelve apostles of the Lamb."
+    ],
+    "1 Ne 11:36": [
+     "And it came to pass that I saw and bear record,",
+     "that the great and spacious building was the pride of the world;",
+     "and it fell,",
+     "and the fall thereof was exceedingly great.",
+     "And the angel of the Lord spake unto me again, saying:",
+     "Thus shall be the destruction of all nations, kindreds, tongues, and people, that shall fight against the twelve apostles of the Lamb."
+    ],
+    "1 Ne 11:4": [
+     "And the Spirit said unto me:",
+     "Believest thou that thy father saw the tree of which he hath spoken?"
+    ],
+    "1 Ne 11:5": [
+     "And I said:",
+     "Yea, thou knowest that I believe all the words of my father."
+    ],
+    "1 Ne 11:6": [
+     "And when I had spoken these words, the Spirit cried with a loud voice, saying:",
+     "Hosanna to the Lord, the most high God;",
+     "for he is God over all the earth,",
+     "yea, even above all.",
+     "And blessed art thou, Nephi,",
+     "because thou believest in the Son of the most high God;",
+     "wherefore, thou shalt behold the things which thou hast desired."
+    ],
+    "1 Ne 11:7": [
+     "And behold this thing shall be given unto thee for a sign,",
+     "that after thou hast beheld the tree",
+     "which bore the fruit which thy father tasted,",
+     "thou shalt also behold a man descending out of heaven,",
+     "and him shall ye witness;",
+     "and after ye have witnessed him",
+     "ye shall bear record that it is the Son of God."
+    ],
+    "1 Ne 11:8": [
+     "And it came to pass that the Spirit said unto me: Look!",
+     "And I looked and beheld a tree;",
+     "and it was like unto the tree which my father had seen;",
+     "and the beauty thereof was far beyond,",
+     "yea, exceeding of all beauty;",
+     "and the whiteness thereof did exceed the whiteness of the driven snow."
+    ],
+    "1 Ne 11:9": [
+     "And it came to pass after I had seen the tree,",
+     "I said unto the Spirit:",
+     "I behold thou hast shown unto me the tree",
+     "which is precious above all."
+    ]
+   },
+   "version": 1
+  },
+  {
+   "chapter": "Mosiah 5",
+   "frozen_file": "mosiah5-v1.json",
+   "frozen_sha256": "d2d065acfda10ad5a21d2a65c76151d8ca73df609f835c4855ce9ce4f7aedb58",
+   "held": {
+    "Mosiah 5:11": "retest draw, not done"
+   },
+   "imported": "2026-12-18T17:49:26Z",
+   "opened": "2026-12-16T02:08:38Z",
+   "pass": 1,
+   "prev_sha256": "fd2bc533ef97b5517c4a867cb6788d62b449f8308a3fd23add6afb82b5f23a48",
+   "released": [],
+   "retest_lines": {},
+   "split": "test",
+   "unsure_resolved": 3,
+   "verses": {
+    "Mosiah 5:1": [
+     "And now, it came to pass that when king Benjamin had thus spoken to his people, he sent among them,",
+     "desiring to know of his people if they believed the words which he had spoken unto them."
+    ],
+    "Mosiah 5:10": [
+     "And now it shall come to pass, that whosoever shall not take upon him the name of Christ",
+     "must be called by some other name;",
+     "therefore, he findeth himself on the left hand of God."
+    ],
+    "Mosiah 5:12": [
+     "I say unto you, I would that ye should remember to retain the name written always in your hearts,",
+     "that ye are not found on the left hand of God,",
+     "but that ye hear and know the voice by which ye shall be called,",
+     "and also, the name by which he shall call you."
+    ],
+    "Mosiah 5:13": [
+     "For how knoweth a man the master whom he has not served,",
+     "and who is a stranger unto him,",
+     "and is far from the thoughts and intents of his heart?"
+    ],
+    "Mosiah 5:14": [
+     "And again, doth a man take an ass which belongeth to his neighbor, and keep him?",
+     "I say unto you, Nay;",
+     "he will not even suffer that he shall feed among his flocks,",
+     "but will drive him away, and cast him out.",
+     "I say unto you, that even so shall it be among you",
+     "if ye know not the name by which ye are called."
+    ],
+    "Mosiah 5:15": [
+     "Therefore, I would that ye should be steadfast and immovable,",
+     "always abounding in good works,",
+     "that Christ, the Lord God Omnipotent, may seal you his,",
+     "that you may be brought to heaven,",
+     "that ye may have everlasting salvation and eternal life,",
+     "through the wisdom,",
+     "and power,",
+     "and justice,",
+     "and mercy",
+     "of him who created all things,",
+     "in heaven and in earth,",
+     "who is God above all. Amen."
+    ],
+    "Mosiah 5:2": [
+     "And they all cried with one voice, saying:",
+     "Yea, we believe all the words which thou hast spoken unto us;",
+     "and also, we know of their surety and truth,",
+     "because of the Spirit of the Lord Omnipotent,",
+     "which has wrought a mighty change in us,",
+     "or in our hearts,",
+     "that we have no more disposition to do evil,",
+     "but to do good continually."
+    ],
+    "Mosiah 5:3": [
+     "And we, ourselves,",
+     "also, through the infinite goodness of God, and the manifestations of his Spirit,",
+     "have great views of that which is to come;",
+     "and were it expedient, we could prophesy of all things."
+    ],
+    "Mosiah 5:4": [
+     "And it is the faith which we have had on the things which our king has spoken unto us",
+     "that has brought us to this great knowledge,",
+     "whereby we do rejoice with such exceedingly great joy."
+    ],
+    "Mosiah 5:5": [
+     "And we are willing to enter into a covenant with our God",
+     "to do his will,",
+     "and to be obedient to his commandments",
+     "in all things that he shall command us,",
+     "all the remainder of our days,",
+     "that we may not bring upon ourselves a never-ending torment,",
+     "as has been spoken by the angel,",
+     "that we may not drink out of the cup of the wrath of God."
+    ],
+    "Mosiah 5:6": [
+     "And now, these are the words which king Benjamin desired of them;",
+     "and therefore he said unto them:",
+     "Ye have spoken the words that I desired;",
+     "and the covenant which ye have made is a righteous covenant."
+    ],
+    "Mosiah 5:7": [
+     "And now, because of the covenant which ye have made ye shall be called the children of Christ,",
+     "his sons, and his daughters;",
+     "for behold, this day he hath spiritually begotten you;",
+     "for ye say that your hearts are changed through faith on his name;",
+     "therefore, ye are born of him",
+     "and have become his sons and his daughters."
+    ],
+    "Mosiah 5:8": [
+     "And under this head ye are made free,",
+     "and there is no other head whereby ye can be made free.",
+     "There is no other name given whereby salvation cometh;",
+     "therefore, I would that ye should take upon you the name of Christ,",
+     "all you that have entered into the covenant with God",
+     "that ye should be obedient unto the end of your lives."
+    ],
+    "Mosiah 5:9": [
+     "And it shall come to pass that whosoever doeth this",
+     "shall be found at the right hand of God,",
+     "for he shall know the name by which he is called;",
+     "for he shall be called by the name of Christ."
+    ]
+   },
+   "version": 1
   }
  ]
 }
