@@ -2790,7 +2790,7 @@ def mark_resumptive_that(texts, key):
     return out
 
 
-_RESUMPTIVE = json.loads((Path(__file__).resolve().parent / "5-machinery/scripts/resumptive-that.json").read_text(encoding="utf-8"))
+_RESUMPTIVE = json.loads((Path(__file__).resolve().parent / "editions/resumptive-that.json").read_text(encoding="utf-8"))
 
 
 def mark_confound(texts, key):
@@ -2802,7 +2802,7 @@ def mark_confound(texts, key):
     return texts
 
 
-_CONFOUND = json.loads((Path(__file__).resolve().parent / "5-machinery/scripts/confound-senses.json").read_text(encoding="utf-8"))
+_CONFOUND = json.loads((Path(__file__).resolve().parent / "editions/confound-senses.json").read_text(encoding="utf-8"))
 
 
 _GOLD = None
@@ -2836,10 +2836,10 @@ _SCAPS = None
 
 
 def _sentence_caps():
-    """5-machinery/scripts/sentence_caps.py, calibrated once per build (it refuses to build if a check fails)."""
+    """editions/sentence_caps.py, calibrated once per build (it refuses to build if a check fails)."""
     global _SCAPS
     if _SCAPS is None:
-        _scripts = str(Path(__file__).resolve().parent / '5-machinery' / 'scripts')
+        _scripts = str(Path(__file__).resolve().parent / 'editions')
         if _scripts not in sys.path:
             sys.path.insert(0, _scripts)
         import sentence_caps

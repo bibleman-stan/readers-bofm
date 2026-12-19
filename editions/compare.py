@@ -177,7 +177,7 @@ def write(m, books, headings, layers, notes, words):
                 f"<noscript><p>This page needs JavaScript. <a href=\"../{name}\">Read {b} by verse</a>.</p></noscript>",
                 f"<div id=\"out\"></div><p class=\"label\">{m.esc(m.GUIDED)} {m.esc(m.MADE)} <a href=\"../about.html\">About</a></p>",
                 f"<script type=\"application/json\" id=\"verses\">{safe(data)}</script>",
-                m.INFO_SCRIPT.replace("__ABOUT__", "../about.html"), script.replace("__BOOK__", m.slug(b))]
+                m.INFO_SCRIPT.replace("__ABOUT__", "../about.html"), script.replace("__BOOK__", m.slug(b)), m.HOLD_SCRIPT]
         (out / name).write_text(m.page(f"{b} (1830, Compare)", "\n".join(body), known, KEY, name, bar(m, layers, chapters)),
                                 encoding="utf-8", newline="\n")
         # read back
