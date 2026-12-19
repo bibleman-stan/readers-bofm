@@ -69,7 +69,7 @@ Turn the commit check on once in each clone with `git config core.hooksPath chec
 
 | Repo | Purpose |
 |------|---------|
-| [`atu-method`](https://github.com/bibleman-stan/atu-method) | method and sources shared across the reader editions |
+| `atu-method` (private) | method and sources shared across the reader editions |
 | [`readers-gnt`](https://github.com/bibleman-stan/readers-gnt) | Greek New Testament reader |
 | [`readers-tanakh`](https://github.com/bibleman-stan/readers-tanakh) | Hebrew Bible reader |
 
