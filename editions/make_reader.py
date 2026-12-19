@@ -12,11 +12,11 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-sys.path[:0] = [str(HERE), str(ROOT)]
+sys.path[:0] = [str(HERE)]
 import make_1830 as m
-import build_book
+from modern_words import wrap_punctuation
 import sentence_caps
-from build_stem_index import build_stem_map
+from stem_index import build_stem_map
 
 OUT = m.DATA / "reader"
 LINES = "cola"    # the version the Lines button shows: its line length is closest to the reader's
@@ -33,21 +33,16 @@ def setup():
         m.CHOSEN[int(r["word"])] = r["modern"]
     for r in m.table_rows(HERE / "which-who-1830.tsv"):
         m.WHO[int(r["word"])] = r["modern"]
-    m.fit_tables(books)
     layers = json.loads(m.REGISTRY.read_text(encoding="utf-8"))
     cuts = m.breaks_of(m.DATA / "layers" / layers[LINES]["table"], words)
-    m.load_parse(m.DATA / "parse", words)    # checks the pin
-    for b in books:    # sentence_caps reads its parse from this cache; give it the 1830 one
-        name = b.replace(" ", "_")
-        sentence_caps._cache[m.book_id(b)] = json.loads((m.DATA / "parse" / f"{name}.json").read_text(encoding="utf-8"))
-    build_book.load_intertext()    # section headings
+    m.load_parse(m.DATA / "parse", words)    # checks the pin; the parse decides which capitals only open a sentence
     return books, headings, cuts
 
 
 def shown(text):
     """text as the reader prints it: punctuation in the reader's spans"""
     safe = text.replace("&", "\x00").replace("<", "\x01").replace(">", "\x02")
-    out = build_book.wrap_punctuation(safe)
+    out = wrap_punctuation(safe)
     # an apostrophe after a letter is spelling ("Nephi's"), not punctuation: it stays when punctuation is hidden
     out = re.sub("(?<=[A-Za-z])<span class=\"punct\">([\u2019'])</span>", r"\1", out)
     return out.replace("\x00", "&amp;").replace("\x01", "&lt;").replace("\x02", "&gt;")
@@ -70,6 +65,67 @@ def line_html(piece, swaps):
 
 def plain(markup):
     return html.unescape(re.sub(r"<[^>]*>", "", markup))
+
+
+SECTIONS = json.loads((HERE / "section-headings.json").read_text(encoding="utf-8"))    # book, chapter, verse: title
+
+
+def section_heading(title):
+    """Format a pericope title into a two-tier HTML header.
+
+    Splits on colon to create a main title and subtitle line.
+    Extracts parenthetical scripture references (Isaiah X:Y, Malachi X:Y)
+    into a separate styled span.
+
+    Examples:
+      "The Song of the Vineyard: God's People Fail to Bear Fruit (Isaiah 5:1–7)"
+      → main: "The Song of the Vineyard"
+      → sub:  "God's People Fail to Bear Fruit"  ref: "Isaiah 5:1–7"
+
+      "Nephi Explains Isaiah's Difficult Prophecies"
+      → main: "Nephi Explains Isaiah's Difficult Prophecies"  (no subtitle)
+    """
+    # Extract parenthetical scripture reference if present (Isaiah, Malachi, etc.)
+    # Also extract verse-range references like (vv. 1–8) or (v. 3)
+    ref_match = re.search(r'\s*\(([^)]*(?:Isaiah|Malachi|Genesis|Exodus|Psalm|Isa|Mal|Gen|Exo|Psa|Mic|Deut|Lev)[^)]*)\)\s*$', title)
+    ref_html = ''
+    if ref_match:
+        ref_text = ref_match.group(1)
+        ref_html = f'<span class="pericope-ref">{ref_text}</span>'
+        title = title[:ref_match.start()]
+
+    # Extract verse-range references like (vv. 1–8) or (v. 3)
+    vv_match = re.search(r'\s*\((vv?\.\s*\d+(?:\s*\u2013\s*\d+)?)\)\s*$', title)
+    vv_html = ''
+    if vv_match:
+        vv_text = vv_match.group(1)
+        vv_html = f'<span class="pericope-vv">{vv_text}</span>'
+        title = title[:vv_match.start()]
+
+    # Split on colon for two-tier display (but not if colon is inside quotes)
+    if ': ' in title and "'" not in title.split(': ')[0][-5:]:
+        parts = title.split(': ', 1)
+        main_title = parts[0].strip()
+        subtitle = parts[1].strip()
+        inner = f'<span class="pericope-main">{main_title}</span>'
+        inner += f'<span class="pericope-sub">{subtitle}</span>'
+        if ref_html:
+            inner += ref_html
+        if vv_html:
+            inner += vv_html
+        return f'<div class="pericope-header pericope-two-tier">{inner}</div>'
+    else:
+        # Single-tier: no colon split
+        inner = f'<span class="pericope-main">{title}</span>'
+        if ref_html:
+            inner += ref_html
+            if vv_html:
+                inner += vv_html
+            # Use pericope-with-ref class so ref gets its own line via flex
+            return f'<div class="pericope-header pericope-with-ref">{inner}</div>'
+        if vv_html:
+            inner += vv_html
+        return f'<div class="pericope-header">{inner}</div>'
 
 
 def heading(text):
@@ -109,16 +165,16 @@ def book_html(book, verses, headings, cuts):
                  f"Ch {ch + 1} &rarr;</a>" if ch < len(chapters) else "  <span class=\"chapter-nav-disabled\">End</span>")
         p.append("</div>")
         for ref, text in rows:
-            title = build_book.get_pericope(bid, ch, int(ref.split(":")[1]))
+            title = SECTIONS.get(bid, {}).get(str(ch), {}).get(ref.split(":")[1])
             if title:
-                p.append(build_book.format_pericope_header(title))
+                p.append(section_heading(title))
             if (book, ref) in headings:
                 p.append(heading(headings[book, ref]))
             p.append(verse(book, ref, text, cuts))
         if ch == max(chapters) and (book, "end") in headings:
             p.append(heading(headings[book, "end"]))
         p.append("</div>")
-        out.append(build_book.inject_line_indices("\n".join(p)))
+        out.append("\n".join(p))
     out.append("</div>")
     return "\n".join(out) + "\n"
 

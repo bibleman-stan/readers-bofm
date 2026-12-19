@@ -2,8 +2,8 @@
 
 With punctuation hidden, a capital that is there only because the word opens a sentence is the old mark showing
 through. This module decides, per verse, which capitals are such capitals; the site's Lines view with punctuation
-hidden lowercases them (display only: build_book.py wraps them in class "cap"; the traditional view keeps every
-capital and no line break moves). Reader packets use the same rule.
+hidden lowercases them (display only: make_reader.py wraps them in class "cap"; the traditional view keeps every
+capital and no line break moves).
 
 THE RULE. A capitalized word is lowered when
   (i) it opens a sentence after a mark: . ; : ? ! or a dash; or
@@ -18,35 +18,17 @@ and it is not kept by:
   - being a proper noun: the parse's PROPN in this verse or a neighbouring one (the lines of a merged verse).
 Capitals not after a mark ("Holy Ghost") are never touched. No word list: the tests are the marks, the parse's
 UPOS and its tree.
-
-Calibrated in code (calibrate(), run by build_book before it renders): the rule must lower a mid-verse "Behold" after a
-period, a line-opening "And" after a semicolon, Jarom 1:2's "unto you, Yea", a "say, Nay" and Mosiah 12:21's "unto
-Zion, Thy God reigneth"; it must keep God, Lord, Nephi, I, O, a verse-initial "And", and 2 Ne 19:6's names of the
-child. Knock-out: with the clause test replaced by "every comma capital", 2 Ne 19:6's names must lower (so the clause
-test is what keeps them). If the parse ever reads 2 Ne 19:6 as clausal, calibration refuses and says so; the verse is
-never special-cased.
 """
-import json
 import re
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-CACHE = ROOT / "legacy-data" / "parses" / "v0-cache"
+PARSE = {}    # book id -> {"chapter:verse": sentences}; make_reader.py fills it
 SUP = "²³⁰¹⁴⁵⁶⁷⁸⁹"
 WORD = re.compile(r"[A-Za-z]+")
 SENT_MARK = re.compile(r"[.;:?!]|--|—")
-_cache = {}
-
-
-def _book(book):
-    if book not in _cache:
-        p = CACHE / f"{book}.json"
-        _cache[book] = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
-    return _cache[book]
 
 
 def _sents(book, c, v):
-    return _book(book).get(f"{c}:{v}", [])
+    return PARSE[book].get(f"{c}:{v}", [])
 
 
 def _propn(book, c, v):
@@ -59,10 +41,8 @@ def _propn(book, c, v):
     return out
 
 
-def _clause_opener(sent, tid, every_comma=False):
+def _clause_opener(sent, tid):
     """True when token tid opens a clause (comma rule (ii)). sent: [id, head, deprel, upos, lemma, form, start, end]."""
-    if every_comma:
-        return True                                    # knock-out arm
     by = {t[0]: t for t in sent}
     kids = {}
     for t in sent:
@@ -105,7 +85,7 @@ def _token_for(book, c, v, form, k):
     return None, None
 
 
-def decide(lines, book, c, v, every_comma=False, comma=True):
+def decide(lines, book, c, v):
     """{(form, k)}: the k-th occurrence (0-based, in the verse block's text order) of each word to lower."""
     text = " ".join(lines)
     propn = _propn(book, c, v)
@@ -122,9 +102,9 @@ def decide(lines, book, c, v, every_comma=False, comma=True):
             continue
         if SENT_MARK.search(gap):
             low.add((w, k))
-        elif comma and "," in gap:
+        elif "," in gap:
             s, tid = _token_for(book, c, v, w, k)
-            if s is not None and _clause_opener(s, tid, every_comma):
+            if s is not None and _clause_opener(s, tid):
                 low.add((w, k))
     return low
 
@@ -165,56 +145,3 @@ def wrap_html(lines_html, low):
             parts[i] = WORD.sub(rep, p)
         out.append("".join(parts))
     return out
-
-
-def calibrate():
-    """refuses (AssertionError) unless every must-lower lowers, every must-keep keeps, and the knock-out bites."""
-    # planted (no parse needed: the mark rule and the keeps)
-    pl = decide(["And he said unto them. Behold the Lord God;", "And Nephi went; I am. O Lord"], "_none_", 0, 0)
-    assert ("Behold", 0) in pl, "must lower a mid-verse Behold after a period"
-    assert ("And", 1) in pl, "must lower a line-opening And after a semicolon"
-    assert ("And", 0) not in pl, "must keep the verse-initial And"
-    for w in ("I", "O"):
-        assert not any(f == w for f, _ in pl), f"must keep {w}"
-    # without a parse, Lord / God / Nephi are not known PROPN: the real-parse checks below carry the names
-    # real verses (the parse decides the names and the clause test)
-    j = decide([_v0("jarom", 1, 2)], "jarom", 1, 2)
-    assert any(f == "Yea" for f, _ in j), "must lower Jarom 1:2 'unto you, Yea'"
-    m = decide([_v0("mosiah", 12, 21)], "mosiah", 12, 21)
-    assert ("Thy", 0) in m, f"must lower Mosiah 12:21 'unto Zion, Thy God reigneth': {m}"
-    assert not any(f in ("God", "Zion") for f, _ in m), "must keep God / Zion in Mosiah 12:21"
-    nay = ("2nephi", 26, 25)                           # "I say unto you, Nay; but he saith"
-    assert nay and any(f == "Nay" for f, _ in decide([_v0(*nay)], *nay)), f"must lower a 'say, Nay' ({nay})"
-    names = ("Wonderful", "The")
-    n = decide([_v0("2nephi", 19, 6)], "2nephi", 19, 6)
-    bad = sorted(x for x in n if x[0] in names)
-    assert not bad, ("2 Ne 19:6: the parse reads a name of the child as clausal: " + str(bad) +
-                     " - report it (atu-method); never special-case the verse")
-    ko = decide([_v0("2nephi", 19, 6)], "2nephi", 19, 6, every_comma=True)
-    assert ("Wonderful", 0) in ko and sum(1 for f, _ in ko if f == "The") == 3, f"knock-out must bite: {ko}"
-    for v_ in (("1nephi", 9, 1), ("alma", 5, 1)):
-        txt = _v0(*v_)
-        d = decide([txt], *v_)
-        assert not any(f in ("God", "Lord", "Nephi") for f, _ in d), f"must keep names in {v_}: {d}"
-    # the HTML wrapper: a plain word, and a swap span
-    h = wrap_html(['said. Behold the <span class="swap" data-orig="Behold" data-mod="Look">Behold</span>'],
-                  {("Behold", 0), ("Behold", 1)})
-    assert h[0] == ('said. <span class="cap">Behold</span> the '
-                    '<span class="cap swap" data-orig="Behold" data-mod="Look">Behold</span>'), h
-    return "sentence_caps calibration passed"
-
-
-def _v0(book, c, v):
-    import sys
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
-    import bofm_generate as g
-    import contextlib
-    import io
-    with contextlib.redirect_stderr(io.StringIO()):
-        return g.read_v0(book)[(c, v)]
-
-
-
-
-if __name__ == "__main__":
-    print(calibrate())

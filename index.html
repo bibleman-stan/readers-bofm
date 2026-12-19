@@ -2771,6 +2771,13 @@
     keepReadingPlace(applyAidToggle);
     try { localStorage.setItem('bomreader-modern', aidOn ? '1' : '0'); } catch(e) {}
   };
+  // a swapped phrase's own punctuation is marked like the rest, so Lines hides it too
+  function showModern(el) {
+    el.innerHTML = el.getAttribute('data-mod').replace(/(\u2014)|([,;:.!?()])|[&<>]/g, function(c, dash, mark) {
+      return dash ? '<span class="punct punct-dash">' + dash + '</span>' : mark ? '<span class="punct">' + mark + '</span>' :
+        '&#' + c.charCodeAt(0) + ';';
+    });
+  }
   function applyAidToggle() {
     aidOn = !aidOn;
     document.querySelectorAll('.swap').forEach(function(el) {
@@ -2779,7 +2786,7 @@
         if (!el.hasAttribute('data-orig-html')) {
           el.setAttribute('data-orig-html', el.innerHTML);
         }
-        el.textContent = el.getAttribute('data-mod');
+        showModern(el);
       } else {
         // Restore cached innerHTML with punct spans intact
         var cached = el.getAttribute('data-orig-html');
@@ -3042,7 +3049,7 @@
         if (aidOn && bookDiv) {
           bookDiv.querySelectorAll('.swap').forEach(function(el) {
             el.setAttribute('data-orig-html', el.innerHTML);
-            el.textContent = el.getAttribute('data-mod');
+            showModern(el);
           });
         }
         if (callback) callback(bookDiv);

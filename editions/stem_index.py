@@ -1,22 +1,4 @@
-#!/usr/bin/env python3
-"""
-Build a stem index for smart search in the Book of Mormon reader.
-
-Extracts every unique word from all 15 book HTML files, stems each one
-using a Porter stemmer implementation, and produces a JSON map:
-  { stem: [word1, word2, ...] }
-
-Only groups with 2+ word forms are included (single-form stems are
-handled by direct match at search time). The output is loaded client-side
-so the search can expand "live" → ["live","lived","lives","living","lively"].
-
-If the user wraps their query in "quotes", the frontend skips stem expansion
-and does exact substring matching (current behavior preserved).
-"""
-
-import json
-import os
-import re
+"""Word forms that share a stem, for the reader's search: a search for "live" also finds "lived", "liveth" and "living"."""
 from collections import defaultdict
 
 # ============================================================================
@@ -295,29 +277,6 @@ MANUAL_GROUPS = {
 }
 
 
-def extract_words_from_html(html_dir):
-    """Extract all unique lowercase words from book HTML files."""
-    words = set()
-    word_re = re.compile(r"[a-zA-Z']+")
-
-    for fname in sorted(os.listdir(html_dir)):
-        if not fname.endswith('.html'):
-            continue
-        path = os.path.join(html_dir, fname)
-        with open(path) as f:
-            html = f.read()
-
-        # Strip HTML tags
-        text = re.sub(r'<[^>]+>', ' ', html)
-        # Extract words (at least 2 chars, allow apostrophes inside)
-        for m in word_re.finditer(text):
-            w = m.group().lower().strip("'")
-            if len(w) >= 2:
-                words.add(w)
-
-    return words
-
-
 def build_stem_map(words):
     """
     Build stem → [word forms] map.
@@ -415,38 +374,3 @@ def build_stem_map(words):
             stem_groups[key] = existing
 
     return stem_groups
-
-
-def main():
-    base = os.path.dirname(os.path.abspath(__file__))
-    html_dir = os.path.join(base, 'books')
-    out_path = os.path.join(base, 'data', 'stem_index.json')
-
-    print("Extracting vocabulary from book HTML files...")
-    words = extract_words_from_html(html_dir)
-    print(f"  {len(words)} unique words found")
-
-    print("Building stem index...")
-    stem_map = build_stem_map(words)
-
-    # Only keep groups with 2+ members (single-word stems are identity lookups)
-    multi = {stem: sorted(forms) for stem, forms in stem_map.items() if len(forms) >= 2}
-    singles = len(stem_map) - len(multi)
-    print(f"  {len(multi)} stem groups (2+ forms), {singles} single-form stems skipped")
-
-    # Show some example groups
-    examples = ['live', 'die', 'know', 'fight', 'come', 'say', 'begin']
-    for ex in examples:
-        if ex in multi:
-            print(f"    {ex}: {multi[ex]}")
-
-    # Write JSON
-    with open(out_path, 'w') as f:
-        json.dump(multi, f, separators=(',', ':'))
-
-    size_kb = os.path.getsize(out_path) / 1024
-    print(f"\n  Output: {out_path} ({size_kb:.0f} KB)")
-
-
-if __name__ == '__main__':
-    main()
