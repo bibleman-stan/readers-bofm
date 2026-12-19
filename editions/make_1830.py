@@ -85,12 +85,32 @@ def load(src):
 
 WORDS = {}      # (book, ref) -> [(start, end, word number)]
 CHOSEN = {}     # word number -> modern word
+WHO = {}        # word number -> "who" / "whom" where "which" means a person (w276; which-who-1830.tsv)
+OVERLAID = set()    # words of WHO inside another swap that keeps "which"
 
 
 def modern_at(pieces, book, ref, text):
     """each line's swaps. They are chosen once on the whole verse and then laid over the lines, so every version reads
     the same however it divides the verse"""
     swaps = mend(modern(book, ref, text), text, 0, WORDS[book, ref], CHOSEN, f"{book_id(book)} {ref}")
+    for start, end, n in WORDS[book, ref]:    # "which" of people
+        if n not in WHO:
+            continue
+        new = WHO[n].capitalize() if text[start].isupper() else WHO[n]
+        i = next((i for i, s in enumerate(swaps) if s[0] < end and s[1] > start), None)
+        if i is None:
+            swaps.append((start, end, new, True))
+        else:    # already inside a phrase's swap: change the "which" it carries over
+            x, y, phrase, quiet = swaps[i]
+            changed, k = re.subn(r"(?i)\bwhich\b", new, phrase, count=1)
+            if k:
+                swaps[i] = (x, y, changed, quiet)
+            else:
+                OVERLAID.add(n)
+    for start, end, n in WORDS[book, ref]:    # "art" / "hast" read one by one, where no other swap holds the word
+        if n in CHOSEN and text[start:end].lower() in ("art", "hast") and not any(s[0] < end and s[1] > start for s in swaps):
+            swaps.append((start, end, CHOSEN[n].capitalize() if text[start].isupper() else CHOSEN[n], True))
+    swaps.sort()
     spans, at = [], 0
     for piece in pieces:
         at = text.index(piece, at)
@@ -415,6 +435,8 @@ def mend(swaps, line, at, where, chosen, key):
             new = re.sub(r"(?i)^has\b", lambda m: "Have" if m[0][0] == "H" else "have", new)
         elif pick == "do" and first == "doth":
             new = "do" if orig.lower() == "doth" else orig.split(" ", 1)[1]
+        elif pick and first == "art":
+            new = pick
         elif pick and first.endswith(("eth", "ith")) and first != "hath":    # a plural subject: the verb read one by one
             new = " ".join([pick.capitalize() if orig[0].isupper() else pick, *new.split()[1:]])
         new = new.replace("moultened", "melted").replace("harrass", "harass")
@@ -655,6 +677,10 @@ def main():
         w = forms[int(r["word"])]
         assert (f"{w['book']} {w['verse']}", w["form"].lower()) == (r["verse"], r["form"]), f"modern-1830.tsv: {r['word']}"
         CHOSEN[int(r["word"])] = r["modern"]
+    for r in table_rows(Path(__file__).resolve().parent / "which-who-1830.tsv"):
+        w = forms[int(r["word"])]
+        assert (f"{w['book']} {w['verse']}", w["form"].lower()) == (r["verse"], "which"), f"which-who-1830.tsv: {r['word']}"
+        WHO[int(r["word"])] = r["modern"]
     fit_tables(books)
     write(books, headings, layers, notes, "", {})
     about(layers)
@@ -670,6 +696,8 @@ def main():
 
 if __name__ == "__main__":
     main()
+    if OVERLAID:
+        print(f"which/who: {len(OVERLAID)} word(s) inside another swap, left as it reads: {sorted(OVERLAID)}")
     for name, keys in sorted(SKIPPED.items()):
         print(f"{name} table: not applied in {len(keys)} verse(s) of other wording: {', '.join(sorted(keys))}")
     assert not EMPTIED, f"Modern leaves a line empty: {sorted(EMPTIED)[:10]}"

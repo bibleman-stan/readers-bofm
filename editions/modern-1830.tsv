@@ -34,8 +34,11 @@ word	verse	form	modern
 32003	2 Nephi 6:2	exceeding	exceedingly
 33202	2 Nephi 7:11	kindleth	kindle
 33739	2 Nephi 8:16	hath	have
+33777	2 Nephi 8:17	hast	have
+33791	2 Nephi 8:17	hast	have
 34929	2 Nephi 9:16	ascendeth	ascend
 35277	2 Nephi 9:25	hath	have
+45262	2 Nephi 24:31	art	are
 45544	2 Nephi 25:5	hath	have
 45645	2 Nephi 25:6	hath	have
 47306	2 Nephi 26:7	hath	have
@@ -66,6 +69,7 @@ word	verse	form	modern
 66617	Omni 1:17	exceeding	exceedingly
 70011	Mosiah 2:19	doth	do
 70047	Mosiah 2:20	hath	have
+70101	Mosiah 2:21	art	is
 70606	Mosiah 2:31	hath	have
 70821	Mosiah 2:34	hath	have
 71003	Mosiah 2:38	doth	do
@@ -103,11 +107,13 @@ word	verse	form	modern
 100636	Alma 1:29	exceeding	exceedingly
 103639	Alma 4:6	exceeding	great
 105055	Alma 5:15	hath	have
+105895	Alma 5:37	art	is
 107786	Alma 7:4	exceeding	exceedingly
 108980	Alma 7:26	exceeding	great
 110399	Alma 9:4	sayeth	say
 110444	Alma 9:6	sayeth	say
 110896	Alma 9:16	causeth	cause
+112129	Alma 10:7	art	is
 115607	Alma 12:17	ascendeth	ascend
 116715	Alma 13:3	exceeding	great
 116738	Alma 13:3	exceeding	exceedingly
@@ -126,6 +132,7 @@ word	verse	form	modern
 133607	Alma 26:1	sayeth	say
 134569	Alma 26:24	delighteth	delight
 135318	Alma 27:2	exceeding	exceedingly
+135710	Alma 27:12	art	is
 135932	Alma 27:18	exceeding	great
 137297	Alma 29:5	hath	have
 138986	Alma 30:28	hath	have
@@ -135,11 +142,14 @@ word	verse	form	modern
 141678	Alma 31:31	exceeding	exceedingly
 142226	Alma 32:5	exceeding	great
 142446	Alma 32:12	exceeding	great
+142576	Alma 32:15	art	are
 142584	Alma 32:15	exceeding	great
 142863	Alma 32:23	doth	do
 142872	Alma 32:23	doth	do
 146228	Alma 34:40	exceeding	great
 146914	Alma 35:15	exceeding	exceedingly
+147631	Alma 36:18	art	am
+147638	Alma 36:18	art	am
 147842	Alma 36:24	exceeding	great
 147876	Alma 36:25	exceeding	exceedingly
 147898	Alma 36:26	hath	have
@@ -196,6 +206,7 @@ word	verse	form	modern
 180068	Alma 60:14	exceeding	exceedingly
 180718	Alma 60:26	exceeding	great
 180767	Alma 60:27	hath	have
+181255	Alma 61:2	art	am
 181334	Alma 61:3	exceeding	exceedingly
 181600	Alma 61:9	hath	have
 182096	Alma 62:1	exceeding	exceedingly
@@ -235,6 +246,7 @@ word	verse	form	modern
 192478	Helaman 6:20	exceeding	exceedingly
 193024	Helaman 6:31	exceeding	exceedingly
 194004	Helaman 7:14	exceeding	great
+194073	Helaman 7:16	art	is
 194343	Helaman 7:23	repenteth	repent
 194491	Helaman 7:26	exceeding	exceedingly
 195124	Helaman 8:13	hath	have
@@ -276,11 +288,14 @@ word	verse	form	modern
 215182	3 Nephi 9:14	cometh	come
 217723	3 Nephi 11:40	standeth	stand
 218122	3 Nephi 12:12	exceeding	exceedingly
+219303	3 Nephi 13:9	art	are
 219471	3 Nephi 13:19	doth	do
 220744	3 Nephi 15:7	hath	have
 222088	3 Nephi 16:17	saith	say
 224216	3 Nephi 18:34	hath	have
 224494	3 Nephi 19:3	exceeding	exceedingly
+225141	3 Nephi 19:23	art	are
+225405	3 Nephi 19:29	art	are
 228894	3 Nephi 23:3	hath	have
 230923	3 Nephi 27:3	saith	say
 230985	3 Nephi 27:5	saith	say
@@ -290,6 +305,8 @@ word	verse	form	modern
 235712	4 Nephi 1:40	exceeding	exceedingly
 235803	4 Nephi 1:43	exceeding	great
 235852	4 Nephi 1:45	exceeding	exceedingly
+236123	Mormon 1:2	art	are
+236128	Mormon 1:2	art	are
 236870	Mormon 2:3	exceeding	exceedingly
 239528	Mormon 4:15	exceeding	exceedingly
 239640	Mormon 4:19	exceeding	exceedingly
