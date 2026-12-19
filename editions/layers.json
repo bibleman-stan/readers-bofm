@@ -1,0 +1,37 @@
+{
+ "clauses": {
+  "table": "layer-clause.tsv",
+  "name": "Clauses",
+  "says": "A new line wherever a clause begins or picks up again after an interruption."
+ },
+ "discourse-units": {
+  "table": "layer-edu_rule.tsv",
+  "name": "Discourse units",
+  "says": "A new line at each new statement with a verb of its own, by a short published set of principles."
+ },
+ "cola": {
+  "table": "layer-colon.tsv",
+  "name": "Cola (first draft)",
+  "says": "Clauses, with very short ones joined to a neighbor and very long ones divided."
+ },
+ "clause-pieces": {
+  "table": "layer-etcbc.tsv",
+  "name": "Clause pieces",
+  "says": "Smaller pieces found from the kinds of words alone, without a full sentence diagram."
+ },
+ "printers-marks": {
+  "table": "layer-marks_1830.tsv",
+  "name": "1830 printer's marks",
+  "says": "A new line at each punctuation mark the 1830 printer set."
+ },
+ "speech-units": {
+  "table": "layer-iu.tsv",
+  "name": "Speech units",
+  "says": "A new line where speakers in one study of spoken English usually started a new unit."
+ },
+ "predicted-pauses": {
+  "table": "layer-pause_lrb.tsv",
+  "name": "Predicted pauses",
+  "says": "A new line where a formula predicts that someone reading aloud would pause."
+ }
+}
