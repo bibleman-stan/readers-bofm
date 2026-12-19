@@ -5,7 +5,7 @@ Apply the §1 Floor rule (3-verse minimum). Find every pericope shorter
 than 3 verses and absorb it into its previous-or-next neighbor.
 
 The neighbor receives a re-titled range; the sub-3 pericope is removed
-from data/pericope_index.json.
+from legacy-data/pericope_index.json.
 
 Per the audit, ~30-50 such violations corpus-wide.
 
@@ -30,8 +30,8 @@ from pathlib import Path
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-INDEX_PATH = REPO_ROOT / "data" / "pericope_index.json"
-CORPUS_DIR = REPO_ROOT / "data" / "text-files" / "v5-pregold"
+INDEX_PATH = REPO_ROOT / "legacy-data" / "pericope_index.json"
+CORPUS_DIR = REPO_ROOT / "legacy-data" / "text-files" / "v5-pregold"
 
 BOOK_FILES = {
     "1nephi": "01-1_nephi-2020-sb-v5.txt",
@@ -193,7 +193,7 @@ def main():
         json.dump(index, f, indent=2, ensure_ascii=False)
         f.write("\n")
 
-    print(f"Applied {len(actions)} absorptions to data/pericope_index.json")
+    print(f"Applied {len(actions)} absorptions to legacy-data/pericope_index.json")
     if args.verbose:
         for a in actions[:20]:
             print(a)

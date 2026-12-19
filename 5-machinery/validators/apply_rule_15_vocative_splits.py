@@ -30,7 +30,7 @@ from pathlib import Path
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-CORPUS_DIR = REPO_ROOT / "data" / "text-files" / "v5-pregold"
+CORPUS_DIR = REPO_ROOT / "legacy-data" / "text-files" / "v5-pregold"
 
 VOCATIVE_PHRASES = [
     r"my brethren",

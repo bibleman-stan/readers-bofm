@@ -7,9 +7,9 @@ maps a book id (e.g. 'enos', '1nephi') to (v2-mine-path, conllu-path)
 under the readers-bofm directory layout.
 
 The parse the validators read (VALIDATOR_READS_STALE_PARSE, the old a26 repoint):
-`data/parses/v0-cache-conllu/<book>.conllu`, the CoNLL-U export of the live parse
+`legacy-data/parses/v0-cache-conllu/<book>.conllu`, the CoNLL-U export of the live parse
 (bofm_generate.write_conllu; regenerate with 5-machinery/scripts/regen_conllu_export.py).
-Until 2026-12-05 the default was `data/parses/llm-direct/`, the superseded May parse.
+Until 2026-12-05 the default was `legacy-data/parses/llm-direct/`, the superseded May parse.
 The export carries no XPOS and no FEATS (both `_`): the live parse (v0-cache) does not
 store them. A validator that tests `t.xpos` or `t.feats` sees empty values on it.
 
@@ -32,9 +32,9 @@ from atu_method.parsing.line_mapping import (  # noqa: F401  (re-export)
 )
 
 REPO = Path(__file__).resolve().parent.parent.parent.parent
-DEFAULT_V2_DIR = REPO / "data" / "text-files" / "v5-pregold"
-DEFAULT_CONLLU_DIR = REPO / "data" / "parses" / "v0-cache-conllu"
-STALE_CONLLU_DIR = REPO / "data" / "parses" / "llm-direct"   # the May parse; calibration contrast only
+DEFAULT_V2_DIR = REPO / "legacy-data" / "text-files" / "v5-pregold"
+DEFAULT_CONLLU_DIR = REPO / "legacy-data" / "parses" / "v0-cache-conllu"
+STALE_CONLLU_DIR = REPO / "legacy-data" / "parses" / "llm-direct"   # the May parse; calibration contrast only
 BOOKS = ["1nephi", "2nephi", "jacob", "enos", "jarom", "omni", "words-of-mormon", "mosiah",
          "alma", "helaman", "3nephi", "4nephi", "mormon", "ether", "moroni"]
 
@@ -85,11 +85,11 @@ def book_paths(book_id: str) -> tuple[Path, Path]:
     """Resolve (v2_mine_path, conllu_path) for a book id like 'enos' or '1nephi'.
 
     Looks up v2-mine via the canonical readers-bofm `NN-bookname-2020-sb-v5.txt`
-    convention and conllu via `data/parses/v0-cache-conllu/<book>.conllu` (the
+    convention and conllu via `legacy-data/parses/v0-cache-conllu/<book>.conllu` (the
     export of the live parse; llm-direct until 2026-12-05).
 
     OVERRIDES: BOFM_CONLLU_DIR (<book>.conllu) replaces the parse directory — on its
-    own it keeps the published text (e.g. BOFM_CONLLU_DIR=data/parses/llm-direct
+    own it keeps the published text (e.g. BOFM_CONLLU_DIR=legacy-data/parses/llm-direct
     re-runs the validators on the May parse). With BOFM_PUBLISHED_DIR (formerly
     BOFM_V2_DIR; flat <book>.txt) as well, both come from the override: that is how a
     NON-published edition (e.g. the pure-method draft) is scored by canon-conformance.
@@ -163,7 +163,7 @@ def calibrate(end_to_end: bool = True) -> list[str]:
               f"(want '{form}', not {deprel!r}) -> {'OK' if ok else 'FAIL'}")
         if not ok:
             fails.append(f"probe does not discriminate the parses: llm-direct gave {stale}")
-    planted = REPO / "data" / "parses" / "no-such-parse-dir"
+    planted = REPO / "legacy-data" / "parses" / "no-such-parse-dir"
     try:
         _conllu_for(planted, book)
         fails.append("must-not: a planted wrong path resolved")
@@ -205,7 +205,7 @@ def _end_to_end_must_not(planted: Path) -> list[str]:
 def v2_files():
     """Return the sorted list of v2 corpus .txt paths, HONORING the BOFM_PUBLISHED_DIR
     override. The older (regex-based) colometry validators historically globbed
-    `data/text-files/v5-pregold/*-v5.txt` directly and so silently measured the STALE
+    `legacy-data/text-files/v5-pregold/*-v5.txt` directly and so silently measured the STALE
     deployed corpus during an override-based prototype run. They should call this
     instead. Override dir uses flat `<book>.txt`; the default dir uses the canonical
     `NN-bookname-2020-sb-v5.txt`. (The conllu-consuming `_ud` validators already

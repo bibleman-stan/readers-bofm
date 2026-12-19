@@ -13,8 +13,8 @@ from pathlib import Path
 from build_skeleton import parse_stanza_sentences, blank_token_row
 
 REPO = Path(__file__).resolve().parent.parent.parent.parent
-STANZA_DIR = REPO / "data/parses/ensemble/stanza"
-LLM_DIR = REPO / "data/parses/llm-direct"
+STANZA_DIR = REPO / "legacy-data/parses/ensemble/stanza"
+LLM_DIR = REPO / "legacy-data/parses/llm-direct"
 
 BOOKS = [
     "1nephi", "2nephi", "jacob", "enos", "jarom", "omni",

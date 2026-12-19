@@ -6,10 +6,10 @@ Output: agreement statistics + sample disagreements categorized by severity.
 
 Usage:
     python 5-machinery/validators/parsing/agreement_measure.py \\
-        --stanza data/parses/ensemble/stanza/alma-30.conllu \\
-        --spacy data/parses/ensemble/spacy/alma-30.conllu \\
-        --trankit data/parses/ensemble/trankit/alma-30.conllu \\
-        --udpipe data/parses/ensemble/udpipe/alma-30.conllu
+        --stanza legacy-data/parses/ensemble/stanza/alma-30.conllu \\
+        --spacy legacy-data/parses/ensemble/spacy/alma-30.conllu \\
+        --trankit legacy-data/parses/ensemble/trankit/alma-30.conllu \\
+        --udpipe legacy-data/parses/ensemble/udpipe/alma-30.conllu
 
 Categorizes per-token agreement:
   FULL      — all 4 parsers agree on POS+lemma+head+deprel

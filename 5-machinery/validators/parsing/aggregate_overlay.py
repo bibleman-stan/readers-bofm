@@ -4,10 +4,10 @@ verifying each batch preserved the skeleton's tokenization.
 
 Usage:
     python 5-machinery/validators/parsing/aggregate_overlay.py \\
-        --skeleton-dir data/parses/llm-direct/alma-ch30-batches \\
+        --skeleton-dir legacy-data/parses/llm-direct/alma-ch30-batches \\
         --skeleton-prefix skeleton \\
         --filled-prefix filled \\
-        --out data/parses/llm-direct/alma-ch30.conllu
+        --out legacy-data/parses/llm-direct/alma-ch30.conllu
 """
 import argparse
 import sys

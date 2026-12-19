@@ -29,7 +29,7 @@ _sys.exit("RETIRED (publication (b), 2026-12-14): this script rewrote the editio
 import re
 from pathlib import Path
 
-CORPUS = Path(__file__).resolve().parent.parent.parent / "data/text-files/v5-pregold"
+CORPUS = Path(__file__).resolve().parent.parent.parent / "legacy-data/text-files/v5-pregold"
 
 END_ON_COMMA_RE = re.compile(r',\s*$')
 

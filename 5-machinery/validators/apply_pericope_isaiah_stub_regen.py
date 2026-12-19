@@ -21,7 +21,7 @@ from pathlib import Path
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-INDEX_PATH = REPO_ROOT / "data" / "pericope_index.json"
+INDEX_PATH = REPO_ROOT / "legacy-data" / "pericope_index.json"
 
 # Replacements from the audit agent's per-stub content-marker generation.
 # Each entry: (book, chapter, verse) -> new_title.
@@ -67,7 +67,7 @@ def main():
         with open(INDEX_PATH, "w", encoding="utf-8") as f:
             json.dump(index, f, indent=2, ensure_ascii=False)
             f.write("\n")
-        print(f"\nApplied {len(edits)} title regenerations to data/pericope_index.json")
+        print(f"\nApplied {len(edits)} title regenerations to legacy-data/pericope_index.json")
     else:
         print("\nDRY RUN. Re-run with --apply to apply.")
 

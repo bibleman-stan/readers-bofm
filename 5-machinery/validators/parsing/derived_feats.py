@@ -1,6 +1,6 @@
 """Finiteness and participle status derived from what the live-parse export carries.
 
-The export (data/parses/v0-cache-conllu) has no XPOS and no FEATS: the live parse does not
+The export (legacy-data/parses/v0-cache-conllu) has no XPOS and no FEATS: the live parse does not
 store them. Four validators read those columns (BOFM-R21, BOFM-R29, compound_coord_ud, the
 retired m4), and on the export those branches would see `_` and never fire. This module derives
 the values they ask for from FORM + UPOS + DEPREL + HEAD, using the engine's OWN finiteness
@@ -166,7 +166,7 @@ if __name__ == "__main__":
     REPO = Path(__file__).resolve().parent.parent.parent.parent
     BOOKS = ["1nephi", "2nephi", "jacob", "enos", "jarom", "omni", "words-of-mormon", "mosiah",
              "alma", "helaman", "3nephi", "4nephi", "mormon", "ether", "moroni"]
-    rep, fails = calibrate(REPO / "data/parses/llm-direct", REPO / "data/parses/v0-cache-conllu", BOOKS)
+    rep, fails = calibrate(REPO / "legacy-data/parses/llm-direct", REPO / "legacy-data/parses/v0-cache-conllu", BOOKS)
     print("\n".join(rep))
     print("calibration:", "PASS" if not fails else "FAIL: " + "; ".join(fails))
     sys.exit(1 if fails else 0)
