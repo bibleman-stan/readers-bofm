@@ -129,7 +129,9 @@ ABOUT_TEXT = ("This is the text of the first edition of the Book of Mormon (1830
 PAGE = [
     ("<title>The Book of Mormon \u2014 Reading Edition</title>",
      "<title>The Book of Mormon, 1830 \u2014 Reading Edition (preview)</title><meta name=\"robots\" content=\"noindex\">"
-     "<style>.heading-1830{font-style:italic;opacity:.65;font-size:.9em;margin:1.2em 0 .8em}</style>"),
+     "<style>.heading-1830{font-style:italic;opacity:.65;font-size:.9em;margin:1.2em 0 .8em}"
+     "body.light-mode .topbar,body.light-mode .layer-bar{background:rgba(245,240,232,.95)}"
+     "body.light-mode #lines-pill.active-lines,body.light-mode #aid-pill.active-aid{color:#1f4f61}body.light-mode input:not(:checked)+.toggle-track{background:#cfc8bb}</style>"),
     ("<link rel=\"manifest\" href=\"manifest.json\">", ""),
     ("href=\"icon-192.png\"", "href=\"../../icon-192.png\""),
     ("<a class=\"topbar-icon\" href=\"1830/\" title=\"The 1830 text\"",
@@ -150,6 +152,23 @@ PAGE = [
 ]
 
 
+# Added to the reader's page: light mode and text size are remembered (the Analysis pages read them too), and Analysis
+# opens at the verse being read, in the Lines version when Lines is on
+SHARED = """<script>(function(){function keep(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+var dark=window.toggleDarkMode,size=window.setSize;
+window.toggleDarkMode=function(){dark();keep('bomreader-light',document.body.classList.contains('light-mode')?'1':'0')};
+window.setSize=function(s){size(s);keep('bomreader-size',s)};
+document.addEventListener('DOMContentLoaded',function(){try{if(localStorage.getItem('bomreader-light')==='1'&&
+!document.body.classList.contains('light-mode'))dark();var s=localStorage.getItem('bomreader-size');if(s)size(s)}catch(e){}});
+var a=document.querySelector('.topbar-icons a');function place(){var to='';if(!document.body.classList.contains('welcome-active')){
+var all=document.querySelectorAll('#book-content-container .verse');for(var i=0;i<all.length;i++){var r=all[i].getBoundingClientRect();
+if(r.height&&r.bottom>108){var id=all[i].closest('.book-content').id.slice(5),ref=all[i].querySelector('.verse-num').textContent.trim();
+to=(document.body.classList.contains('show-lines')?'__LINES__/':'')+bookMeta[id].name.toLowerCase().replace(/ /g,'-')+
+'.html#v'+ref.replace(':','-');break}}}a.setAttribute('href','../../1830/'+to)}
+['pointerdown','touchstart','focus','click','contextmenu'].forEach(function(e){a.addEventListener(e,place,{passive:true})})})()</script>
+"""
+
+
 def page(stamp):
     text = (ROOT / "index.html").read_text(encoding="utf-8")
     changes = PAGE + [(f"fetch('data/{n}_index.json')", f"fetch('data/{n}_index.json?v={stamp}')")
@@ -164,7 +183,8 @@ def page(stamp):
     text, k = re.subn(r"\s*<div class=\"feature-card\">\s*<div class=\"feature-name\">Starred notes</div>.*?</div>\s*</div>",
                       "", text, count=1, flags=re.S)
     assert k == 1, "starred-notes card not found"
-    return text
+    assert text.count("</body>") == 1
+    return text.replace("</body>", SHARED.replace("__LINES__", LINES) + "</body>")
 
 
 def main():

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html>
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>The Book of Mormon, 1830 — Reading Edition (preview)</title><meta name="robots" content="noindex"><style>.heading-1830{font-style:italic;opacity:.65;font-size:.9em;margin:1.2em 0 .8em}</style>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>The Book of Mormon, 1830 — Reading Edition (preview)</title><meta name="robots" content="noindex"><style>.heading-1830{font-style:italic;opacity:.65;font-size:.9em;margin:1.2em 0 .8em}body.light-mode .topbar,body.light-mode .layer-bar{background:rgba(245,240,232,.95)}body.light-mode #lines-pill.active-lines,body.light-mode #aid-pill.active-aid{color:#1f4f61}body.light-mode input:not(:checked)+.toggle-track{background:#cfc8bb}</style>
 
 <meta name="description" content="A reading edition of the Book of Mormon with two separate helps: the text set in thought-unit lines for reading aloud, and modern words for archaic vocabulary - each useful on its own.">
 
@@ -5276,4 +5276,16 @@ async function flushAndReload() {
   </div>
 </div>
 <!-- narration.js retired 2026-12-01 (a50): audio is off the site until it is regenerated -->
+<script>(function(){function keep(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+var dark=window.toggleDarkMode,size=window.setSize;
+window.toggleDarkMode=function(){dark();keep('bomreader-light',document.body.classList.contains('light-mode')?'1':'0')};
+window.setSize=function(s){size(s);keep('bomreader-size',s)};
+document.addEventListener('DOMContentLoaded',function(){try{if(localStorage.getItem('bomreader-light')==='1'&&
+!document.body.classList.contains('light-mode'))dark();var s=localStorage.getItem('bomreader-size');if(s)size(s)}catch(e){}});
+var a=document.querySelector('.topbar-icons a');function place(){var to='';if(!document.body.classList.contains('welcome-active')){
+var all=document.querySelectorAll('#book-content-container .verse');for(var i=0;i<all.length;i++){var r=all[i].getBoundingClientRect();
+if(r.height&&r.bottom>108){var id=all[i].closest('.book-content').id.slice(5),ref=all[i].querySelector('.verse-num').textContent.trim();
+to=(document.body.classList.contains('show-lines')?'cola/':'')+bookMeta[id].name.toLowerCase().replace(/ /g,'-')+
+'.html#v'+ref.replace(':','-');break}}}a.setAttribute('href','../../1830/'+to)}
+['pointerdown','touchstart','focus','click','contextmenu'].forEach(function(e){a.addEventListener(e,place,{passive:true})})})()</script>
 </body></html>
