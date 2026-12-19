@@ -1,3 +1,0 @@
-# Text-Fabric pin for build_tf.py / validate_tf.py / tf_query.py (atu-method 2026-12-12).
-# Installed into .venv; MANIFEST.json records the version read at run time (importlib.metadata).
-text-fabric==13.1.2

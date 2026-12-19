@@ -1,2 +1,0 @@
-# How each lifted hold's exit was met; read by hold_release_check.py, which refuses a release without a row here
-# book c:v	reason id	evidence (a ruling or a commit)	how the exit was met

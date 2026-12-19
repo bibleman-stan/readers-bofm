@@ -10,10 +10,8 @@ Stan works across four Claude workspaces — this one, `atu-method`,
 here. **"JSONL: atu-method" means: go read the last several exchanges over there
 and come back on the same page.**
 
-This is **loop ⓪** in [`4-process/00-improvement-loops.md`](../../../4-process/00-improvement-loops.md):
-the channel by which a session here can see the rest of the ecosystem. Not a
-convenience — a session that cannot see its siblings will rebuild what one of
-them already has, or act on a fact another one already disproved.
+A session that cannot see its siblings will rebuild what one of them already has, or act on a fact another one already
+disproved.
 
 ## Why the transcript, not memory or a summary
 
@@ -30,14 +28,12 @@ file on disk — read it, never reconstruct it.
 ## Do this
 
 ```
-py -3 5-machinery/scripts/dump_session_tail.py atu-method            # last 12 exchanges
-py -3 5-machinery/scripts/dump_session_tail.py meta-wiki 8 3000      # 8 exchanges, 3000-char cap
-py -3 5-machinery/scripts/dump_session_tail.py --list                # what workspaces exist
-py -3 5-machinery/scripts/dump_session_tail.py --path <file.jsonl>   # an exact transcript
+py -3 -X utf8 .claude/skills/jsonl/read_jsonl.py atu-method --user        # Stan's own messages: start here
+py -3 -X utf8 .claude/skills/jsonl/read_jsonl.py atu-method --turns 12    # the last 12 exchanges
+py -3 -X utf8 .claude/skills/jsonl/read_jsonl.py atu-method --list        # that workspace's sessions
 ```
 
-`5-machinery/scripts/dump_session_tail.py` lives in this repo and travels with it. A copy of
-the equivalent (`read_jsonl.py`) sits beside this file. Either fuzzy-matches the
+`read_jsonl.py` sits beside this file. It fuzzy-matches the
 workspace name, picks the most recently modified transcript, and emits only
 user/assistant prose — tool calls, tool results, command echoes and system
 reminders are stripped, because they are noise when reconstructing a conversation.
