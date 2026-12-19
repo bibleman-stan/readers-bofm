@@ -23,7 +23,7 @@ replace it. Its pipeline is retired except for the parts listed below that the 1
 | `0-data/1830/notes/` | notes on the places that differ from the 1830 printing |
 | `0-data/1830/pages/` | the generated pages, served at `/1830/`. `compare/` shows several versions side by side and is where the reader's Analysis link goes. Do not edit them by hand |
 | `0-data/1830/reader/` | the 1830 text in the front page's own interface, a preview at [bomreader.com/preview/1830](https://bomreader.com/preview/1830/). Built by `python editions/make_reader.py`; run it again after the text, a line table, a Modern table or `index.html` changes. Its colors and controls are matched by the `/1830/` pages (the CSS in `editions/make_1830.py`): change the look in both. Do not edit it by hand |
-| `editions/` | the page generators (`make_1830.py`, with `compare.py` for the Compare pages; `make_reader.py`), the list of view names, the checked modern-word choices |
+| `editions/` | the page generators (`make_1830.py`, with `compare.py` for the Compare pages; `make_reader.py`), the list of view names, and the Modern words: the word lists (`modern_words.py`) and the choices read verse by verse (`modern-verses.json`, `modern-1830.tsv`, `which-who-1830.tsv`) |
 
 Rebuild and check every page (Python 3, run from the repository root):
 
@@ -31,8 +31,9 @@ Rebuild and check every page (Python 3, run from the repository root):
 python editions/make_1830.py
 ```
 
-The generator stops if a verse on any page does not read back equal to the text. The same run also uses
-`build_book.py` (the modern-word rules), `booklist.txt` and some tables in `legacy-data/`; do not remove those.
+The generator stops if a verse on any page does not read back equal to the text. It reads only `0-data/1830/` and
+`editions/`. Views divided into lines hide punctuation, and the capitals that only open a sentence, unless the visitor
+switches punctuation on (the gear), as the reader's Lines view does; the reader and these pages must hide the same things.
 
 The text, the parse and the line breaks are computed in the `atu-pipeline` project; this repository displays them,
 checks what the site serves and publishes it. A fault in the data is reported there, not patched in a page.

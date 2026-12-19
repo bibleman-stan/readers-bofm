@@ -51,10 +51,8 @@ var mode=get('bomreader-compare-show');if(mode)$('show').value=mode;if(!$('show'
 function under(){return Math.max(bar.getBoundingClientRect().bottom,0)+8}
 function chapter(){return D.chapters[$('chapter').selectedIndex]}
 function plural(n,w){return n+' '+w+(n===1?'':'s')}
-function words(){document.querySelectorAll('#out .sw').forEach(function(u){var keep=[].slice.call(u.querySelectorAll('.nt'));
-if(!u.hasAttribute('data-o'))u.setAttribute('data-o',u.textContent);u.textContent=u.getAttribute(mod?'data-m':'data-o');
-keep.forEach(function(n){u.appendChild(n)})});document.body.classList.toggle('aid',mod);modern.setAttribute('aria-pressed',mod);
-document.querySelectorAll('.cols div div').forEach(function(l){l.hidden=!l.textContent.trim()})}
+function words(){document.querySelectorAll('#out .sw').forEach(function(u){__SWAP__});document.body.classList.toggle('aid',mod);modern.setAttribute('aria-pressed',mod);
+document.querySelectorAll('.cols div div').forEach(function(l){l.hidden=!/[A-Za-z]/.test(l.textContent)})}
 function draw(){var use=L.filter(function(x){return on[x.key]}),show=$('show').value,differ=$('differ').checked,h='',c=chapter(),n=0;
 document.querySelectorAll('.tg').forEach(function(b){b.setAttribute('aria-pressed',!!on[b.getAttribute('data-k')])});
 c.verses.forEach(function(v){var at={},id='v'+c.n+'-'+v.n,places=0,all=0;
@@ -111,7 +109,7 @@ def bar(m, layers, chapters):
 def pieces_of(m, book, ref, text, cuts, mine):
     """one verse: its pieces as markup, and for each version the pieces that open a line (and its own lines, if needed)"""
     swaps = lambda parts: m.modern_at(parts, book, ref, text)
-    lines, starts = [], []
+    lines, starts, low = [], [], m.capitals(book, ref, text)
     for k in LETTERS:
         at, here = 0, []
         lines.append(m.lines_of(text, cuts[k].get((book, ref), [])))
@@ -123,13 +121,13 @@ def pieces_of(m, book, ref, text, cuts, mine):
     edges = sorted({x for s in starts for x in s})
     spans = list(zip(edges, edges[1:] + [len(text)]))
     plain = [text[a:b].rstrip() for a, b in spans]
-    pieces = [m.marked(p, a, mine, sw) + text[a + len(p):b] for (a, b), p, sw in zip(spans, plain, swaps(plain))]
+    pieces = [m.marked(p, a, mine, sw, low) + text[a + len(p):b] for (a, b), p, sw in zip(spans, plain, swaps(plain))]
     for i in range(1, len(pieces)):    # a dropped word leaves its comma: no space before it
         if pieces[i - 1].endswith(" ") and re.match(r"[,.;:!?]", read(pieces[i], True)):
             pieces[i - 1] = pieces[i - 1][:-1] + "<u class=\"sw q\" data-m=\"\"> </u>"
     verse = {"pieces": pieces, "opens": [[edges.index(x) for x in s[1:]] for s in starts]}
     for i, (s, parts) in enumerate(zip(starts, lines)):
-        own = [m.marked(p, a, mine, sw) for a, p, sw in zip(s, parts, swaps(parts))]
+        own = [m.marked(p, a, mine, sw, low) for a, p, sw in zip(s, parts, swaps(parts))]
         if any(read(x, True).split() != read(y, True).split() for x, y in zip(own, divided(verse, i))):
             verse.setdefault("own", {})[str(i)] = own
     return verse
@@ -159,8 +157,8 @@ def write(m, books, headings, layers, notes, words):
     chosen = [{"key": k, "i": i, "letter": a, "name": layers[k]["short"], "credit": m.credit(layers[k])}
               for i, (k, a) in enumerate(LETTERS.items())]
     safe = lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    script = SCRIPT.replace("__LAYERS__", safe(chosen)).replace("__FIRST__", safe(FIRST))
-    emptied, index, total, own = set(m.EMPTIED), [m.intro(KEY, known)], 0, 0
+    script = SCRIPT.replace("__LAYERS__", safe(chosen)).replace("__FIRST__", safe(FIRST)).replace("__SWAP__", m.SWAP.replace("ON?", "mod?"))
+    emptied, counts, total, own = set(m.EMPTIED), m.chapter_counts(books), 0, 0
     for b, verses in books.items():
         chapters, name = {}, f"{m.slug(b)}.html"
         for ref, text in verses.items():
@@ -169,7 +167,6 @@ def write(m, books, headings, layers, notes, words):
                                                **({"head": m.esc(headings[b, ref])} if (b, ref) in headings else {})})
         data = {"book": b, "chapters": [{"n": c, "verses": v} for c, v in chapters.items()],
                 "end": m.esc(headings.get((b, "end"), ""))}
-        index.append(m.chapter_list(b, chapters))
         whole = " \u00b7 ".join(f"<a href=\"../{k + '/' if k else ''}{name}\">{m.esc(n)}</a>"
                                 for k, n in [("", "Verses")] + [(k, v["short"]) for k, v in layers.items()])
         body = [f"<style>{CSS}</style><h1 id=\"title\">{b}</h1>",
@@ -178,7 +175,8 @@ def write(m, books, headings, layers, notes, words):
                 f"<div id=\"out\"></div><p class=\"label\">{m.esc(m.GUIDED)} {m.esc(m.MADE)} <a href=\"../about.html\">About</a></p>",
                 f"<script type=\"application/json\" id=\"verses\">{safe(data)}</script>",
                 m.INFO_SCRIPT.replace("__ABOUT__", "../about.html"), script.replace("__BOOK__", m.slug(b)), m.HOLD_SCRIPT]
-        (out / name).write_text(m.page(f"{b} (1830, Compare)", "\n".join(body), known, KEY, name, bar(m, layers, chapters)),
+        (out / name).write_text(m.page(f"{b} (1830, Compare)", "\n".join(body), known, KEY, name, bar(m, layers, chapters),
+                                       chapters=counts),
                                 encoding="utf-8", newline="\n")
         # read back
         written = (out / name).read_text(encoding="utf-8")
@@ -199,6 +197,6 @@ def write(m, books, headings, layers, notes, words):
     assert total == 6604, total
     m.EMPTIED.clear()    # a piece may be empty in Modern ("it came to pass / that"); the page hides a line that is
     m.EMPTIED.update(emptied)
-    (out / "index.html").write_text(m.page("Book of Mormon, 1830, Compare", "\n".join(index), known, KEY), encoding="utf-8",
+    (out / "index.html").write_text(m.first_page("Book of Mormon, 1830, Compare", known, KEY, counts), encoding="utf-8",
                                     newline="\n")
     print(f"{KEY}: {total} verses and the lines of {len(LETTERS)} versions read back equal, Modern on and off ({own} with their own lines)")
