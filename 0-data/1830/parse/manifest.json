@@ -1,5 +1,5 @@
 {
-  "text_manifest_sha256": "421c584d69b753ce8014376058dcef08ae79ee57de477392f8d8582675ed2a26",
+  "text_manifest_sha256": "745992cc8c62ffa5b0a935b045bc1f05fe1004e62c4a985ecf56b7a9884f8cdf",
   "stanza": "1.11.1",
   "torch": "2.11.0+cpu",
   "models": {
@@ -13,27 +13,32 @@
     "tokenize/combined.pt": "6280da0f82125c267e22f5fb912c4e090cb02804232d17a2df9a174df7c8fef1"
   },
   "normalizer_sha256": "1dbafd1961dac24b80b3a4bf7bc58b1eb16ce4872a96bc8621c3040410b459a9",
+  "normalizer_table_sha256": "1acd2b5d6a079446a3d95850d56201cf18a224142bda054d2b04062cdbb25598",
   "hand_corrections": 0,
   "counts": {
     "verses": 6604,
-    "sentences": 8289,
-    "tokens": 307692
+    "sentences": 8288,
+    "tokens": 307680
   },
   "sha256": {
-    "1_Nephi.json": "58746075646e6812adfc3fa768ca114898549978b16bc0bf3acda55d267fde3d",
-    "2_Nephi.json": "9e768d25a8c7c2938412b11a248a685863014d76e25ed4d809d5ef7108e60c25",
-    "3_Nephi.json": "2a9b4aac89a15c8576d6ef86c59cdcbefaaa54d0406075203cedce328c312c6c",
-    "4_Nephi.json": "c34295d1fc48ac002498545b789c040d627d91af197c06bc5dd14cd945159a60",
-    "Alma.json": "0406515117ce643a8b631e40d478bc086695564fe753a544a671174535ec2adf",
+    "1_Nephi.json": "c6e070db47282389786c21ab87de0004bfe0e8f95312763d1b3ff6a707bb8b75",
+    "2_Nephi.json": "36523c83a28cd46ffc320c1b4011be66c6e96301cb5630c8d90837094e1542fc",
+    "3_Nephi.json": "9ba04c050a67a5b05ba3850d905b2a3741a7e39616565390e8f9faf41cf9e989",
+    "4_Nephi.json": "b9838282ea05420e016c5a6bc4b71d1bd9549991440d1b8441e9d9c22fd17baa",
+    "Alma.json": "b5ec34f9c1c46482e2de76d26fad8f42492896e320d7a9233bd12d957f4e4d7c",
     "Enos.json": "cc879050089e04b8f985892a8a771fca1791faa7ee4d698d9ed25277e59f0dce",
-    "Ether.json": "2a23a80e6d6f1f5e665b4f14a3c38983775fb4a232aad7e35293122a3fd40aeb",
-    "Helaman.json": "4f7b983ff548766508c98c615e3e2407d94b02e9be2e1467159fc107e4592c4a",
-    "Jacob.json": "240c380f75deef827aa03501f01a77cac73f10174cdce39932d5ae48d227645b",
+    "Ether.json": "e774e10fb213efdffcf78170e363418f9d655b2bcc3a0860f7c6f7d7c4f56839",
+    "Helaman.json": "ca8b1ca3c301f4e0f49c0648bc645a50b68e6b6e82bf29d3b26f77c7455ea5d6",
+    "Jacob.json": "6cb944d7f8bcfd7a37b5bac85fa9d35b2a2bf5a59ab030c2613fc1e335120a0a",
     "Jarom.json": "8bd1a925658d1ac234093aa5a35d36b77b1eb7ddb7c98340ab0e98a249c8ec5f",
-    "Mormon.json": "e1ec6cb5bdc539526a844b33ac81f33d3938de09b335de2e2116b616440c9c7f",
+    "Mormon.json": "ca33c603dc6dbfb8f5d24d9650daae4893fa8b34556e4f0cbf57dfa465234505",
     "Moroni.json": "c62528537fa16e88829ca0b06c2f95f85d73088321b11a7ef8448f65558dc1a1",
-    "Mosiah.json": "13f65c87548c4d3bd4d890e6f974fa864113f9320565ac73a569c1612e758fdf",
-    "Omni.json": "a8cfe716461cda890fee4edfb9fd67d991314ec91741881207063d8ef4b08ca5",
+    "Mosiah.json": "6f64291484ce119909506d950996890112f0e4185bd72da1b6cf788fbe1bb63f",
+    "Omni.json": "30432a9a60bc210ab2088166fb88552aedc87ccad90e276b21dafab4caeb5302",
     "Words_of_Mormon.json": "fb630a24ddac7fe6cefb0eaae99705be222cec344e9c2717de97869fed74b7ff"
+  },
+  "kept": {
+    "verses": 6588,
+    "parse": "d0bdbeae93697675b494e840795e24b453a3650f7b920cd5caa6c44ab1f39c20"
   }
 }

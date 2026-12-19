@@ -4444,13 +4444,13 @@ async function flushAndReload() {
       renderRecentSearches();
     }, 260);
     if (!searchIndex) {
-      fetch('data/search_index.json?v=61a1c276')
+      fetch('data/search_index.json?v=c3a9af4b')
         .then(function(r) { return r.json(); })
         .then(function(data) { searchIndex = data; })
         .catch(function(e) { console.error('Search index load failed', e); });
     }
     if (!stemIndex) {
-      fetch('data/stem_index.json?v=61a1c276')
+      fetch('data/stem_index.json?v=c3a9af4b')
         .then(function(r) { return r.json(); })
         .then(function(data) { stemIndex = data; })
         .catch(function(e) { console.error('Stem index load failed', e); });
