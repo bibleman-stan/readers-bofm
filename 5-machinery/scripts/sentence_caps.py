@@ -31,7 +31,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-CACHE = ROOT / "data" / "parses" / "v0-cache"
+CACHE = ROOT / "legacy-data" / "parses" / "v0-cache"
 SUP = "²³⁰¹⁴⁵⁶⁷⁸⁹"
 WORD = re.compile(r"[A-Za-z]+")
 SENT_MARK = re.compile(r"[.;:?!]|--|—")

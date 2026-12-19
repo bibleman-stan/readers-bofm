@@ -31,7 +31,7 @@ edition_flags.apply()
 from bofm_v1_fabric import clause_atoms  # noqa: E402  (duck-typed tokens)
 import bofm_decisions as _decisions      # noqa: E402  Stan's 2026-11-30 decisions (a1–a23)
 
-V0 = REPO / "data" / "text-files" / "v0-bofm-original"
+V0 = REPO / "legacy-data" / "text-files" / "v0-bofm-original"
 BOOKFILE = {
     "1nephi": "1_Nephi.txt", "2nephi": "2_Nephi.txt", "jacob": "Jacob.txt",
     "enos": "Enos.txt", "jarom": "Jarom.txt", "omni": "Omni.txt",
@@ -163,7 +163,7 @@ def _build_parses(verses):
     return out
 
 
-_SKOUSEN_PATH = REPO / "data" / "text-files" / "v0-skousen-restorations.json"
+_SKOUSEN_PATH = REPO / "legacy-data" / "text-files" / "v0-skousen-restorations.json"
 _skousen_cache = None
 
 
@@ -264,7 +264,7 @@ def _skousen_affected_verses(book):
     return [(ch, v) for (b, ch, v) in _load_skousen_restorations() if b == book]
 
 
-CACHE_DIR = Path(os.environ["BOFM_V0_CACHE_DIR"]) if os.environ.get("BOFM_V0_CACHE_DIR") else REPO / "data" / "parses" / "v0-cache"
+CACHE_DIR = Path(os.environ["BOFM_V0_CACHE_DIR"]) if os.environ.get("BOFM_V0_CACHE_DIR") else REPO / "legacy-data" / "parses" / "v0-cache"
 
 
 def _cache_words_match(sents, text):
@@ -332,7 +332,7 @@ def _apply_audited(book, parsed):
     if os.environ.get("BOFM_AUDITED", "1") == "0":
         return
     if _AUDITED is None:
-        f = REPO / "data" / "parses" / "audited-tokens.json"
+        f = REPO / "legacy-data" / "parses" / "audited-tokens.json"
         _AUDITED = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
     for cv, rows in _AUDITED.get(book, {}).items():
         sents = parsed.get(tuple(int(x) for x in cv.split(":")))
@@ -357,7 +357,7 @@ def _apply_audit_exceptions(book, parsed):
     change loses its protection; a correction to an audited value is applied here and protected like the audit's own."""
     global _EXCEPTIONS
     if _EXCEPTIONS is None:
-        f = REPO / "data" / "parses" / "audit-exceptions.json"
+        f = REPO / "legacy-data" / "parses" / "audit-exceptions.json"
         _EXCEPTIONS = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
 
     def token(cv, sn, i, form):
@@ -1407,7 +1407,7 @@ def _verse_atu_lines_mech(verse_text, sentences, stage="v2"):
     return cleaned
 
 
-ADJUDICATED = REPO / "data" / "text-files" / "v4-editorial" / "overrides.json"
+ADJUDICATED = REPO / "legacy-data" / "text-files" / "v4-editorial" / "overrides.json"
 _OVERRIDES = None
 
 
@@ -1456,7 +1456,7 @@ def _matrix(lines, verse_text, sentences, book, cv):
     return matrix_pass.apply(lines, verse_text, sentences, book, cv) if matrix_pass.ON else lines
 
 
-_CROSS_VERSE_PATH = REPO / "data" / "text-files" / "v4-editorial" / "cross-verse-merges.json"
+_CROSS_VERSE_PATH = REPO / "legacy-data" / "text-files" / "v4-editorial" / "cross-verse-merges.json"
 _cross_verse_cache = None
 
 
@@ -1545,12 +1545,12 @@ def generate(book, chap=None, stage="v2"):
     return out
 
 
-V1_OUT_DIR = REPO / "data" / "text-files" / "v1-clauses"
+V1_OUT_DIR = REPO / "legacy-data" / "text-files" / "v1-clauses"
 # Since the w37 simulation shipped (Stan 2026-12-03, "ship the preview version; it's an improvement"), this
 # generator's output is the simulation's BASE, not the edition: it is written to v4-assembled/ (binding
 # rules + the v4 editorial pins, assembled), and publish_edition.py lays it out with seam_sim.py into
 # v5-pregold/ (the validators read it) and v5-published/ (the build reads it). Writing here never touches the published text.
-ASSEMBLED_DIR = Path(os.environ["BOFM_ASSEMBLED_DIR"]) if os.environ.get("BOFM_ASSEMBLED_DIR") else REPO / "data" / "text-files" / "v4-assembled"   # tooling: regenerate into scratch to measure a generator change
+ASSEMBLED_DIR = Path(os.environ["BOFM_ASSEMBLED_DIR"]) if os.environ.get("BOFM_ASSEMBLED_DIR") else REPO / "legacy-data" / "text-files" / "v4-assembled"   # tooling: regenerate into scratch to measure a generator change
 
 
 def _published_target(book):
@@ -1573,7 +1573,7 @@ _v2_target = _published_target   # m42: old name kept as an alias
 def _pregold_target(book):
     """The pre-gold edition's file for a book (data/text-files/v5-pregold, same name as booklist's): what every reader that
     measures, gates, calibrates or feeds the engine reads (publication (b); booklist.txt names the reader's edition)."""
-    return REPO / "data" / "text-files" / "v5-pregold" / _published_target(book).name
+    return REPO / "legacy-data" / "text-files" / "v5-pregold" / _published_target(book).name
 
 def _stage_target(book, stage):
     """Where a stage's render is written. v2 -> the deployed booklist path; v1 ->
@@ -1584,7 +1584,7 @@ def _stage_target(book, stage):
     return ASSEMBLED_DIR / name if stage != "v1" else V1_OUT_DIR / name
 
 
-CONLLU_OUT = REPO / "data" / "parses" / "v0-cache-conllu"
+CONLLU_OUT = REPO / "legacy-data" / "parses" / "v0-cache-conllu"
 
 
 def write_conllu(book):

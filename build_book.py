@@ -1075,7 +1075,7 @@ _SUFFER_PERM = None
 def _suffer_perm():
     global _SUFFER_PERM
     if _SUFFER_PERM is None:
-        f = Path(__file__).resolve().parent / 'data' / 'parses' / 'suffer-permission.json'
+        f = Path(__file__).resolve().parent / 'legacy-data' / 'parses' / 'suffer-permission.json'
         _SUFFER_PERM = json.loads(f.read_text(encoding='utf-8')) if f.exists() else {}
     return _SUFFER_PERM
 
@@ -1156,7 +1156,7 @@ _DID_CHAIN = None
 def _did_chain():
     global _DID_CHAIN
     if _DID_CHAIN is None:
-        f = Path(__file__).resolve().parent / 'data' / 'parses' / 'did-chain.json'
+        f = Path(__file__).resolve().parent / 'legacy-data' / 'parses' / 'did-chain.json'
         _DID_CHAIN = json.loads(f.read_text(encoding='utf-8')) if f.exists() else {}
     return _DID_CHAIN
 
@@ -1187,7 +1187,7 @@ _ETH_PL = None
 def _eth_plural():
     global _ETH_PL
     if _ETH_PL is None:
-        f = Path(__file__).resolve().parent / 'data' / 'text-files' / 'v4-editorial' / 'eth-plural.json'
+        f = Path(__file__).resolve().parent / 'legacy-data' / 'text-files' / 'v4-editorial' / 'eth-plural.json'
         _ETH_PL = json.loads(f.read_text(encoding='utf-8'))['verses'] if f.exists() else {}
     return _ETH_PL
 
@@ -2175,7 +2175,7 @@ def process_line(line, swap_list, chapter_num=None):
 # V0 PARAGRAPH TEXT — original verse paragraphs for base-layer display
 # ============================================================================
 
-V0_DIR = Path(__file__).resolve().parent / 'data' / 'text-files' / 'v0-bofm-original'
+V0_DIR = Path(__file__).resolve().parent / 'legacy-data' / 'text-files' / 'v0-bofm-original'
 
 # Map book IDs (lowercase, as used in booklist.txt) → v0 filenames
 V0_FILE_MAP = {
@@ -2276,9 +2276,9 @@ def load_intertext():
     """Load the enriched Hardy intertext index, phrase index, KJV diff, and pericope data."""
     global _INTERTEXT_INDEX, _PHRASE_INDEX, _KJV_DIFF_INDEX, _PERICOPE_INDEX
     base = os.path.dirname(os.path.abspath(__file__))
-    intertext_path = os.path.join(base, 'data', 'hardy_intertext.json')
-    phrase_path = os.path.join(base, 'data', 'hardy_phrase_index.json')
-    diff_path = os.path.join(base, 'data', 'kjv_diff_index.json')
+    intertext_path = os.path.join(base, 'legacy-data', 'hardy_intertext.json')
+    phrase_path = os.path.join(base, 'legacy-data', 'hardy_phrase_index.json')
+    diff_path = os.path.join(base, 'legacy-data', 'kjv_diff_index.json')
     if os.path.exists(intertext_path):
         with open(intertext_path) as f:
             _INTERTEXT_INDEX = json.load(f)
@@ -2303,7 +2303,7 @@ def load_intertext():
     else:
         print(f"  No KJV diff index at {diff_path}, skipping diff layer")
         _KJV_DIFF_INDEX = {}
-    pericope_path = os.path.join(base, 'data', 'pericope_index.json')
+    pericope_path = os.path.join(base, 'legacy-data', 'pericope_index.json')
     if os.path.exists(pericope_path):
         with open(pericope_path, encoding='utf-8') as f:
             _PERICOPE_INDEX = json.load(f)
@@ -2323,7 +2323,7 @@ _PARALLEL_INDEX = {}
 
 def load_parallel_index(base):
     global _PARALLEL_INDEX
-    path = os.path.join(base, 'data', 'parallel_index.json')
+    path = os.path.join(base, 'legacy-data', 'parallel_index.json')
     if os.path.exists(path):
         with open(path) as f:
             _PARALLEL_INDEX = json.load(f)
@@ -2358,7 +2358,7 @@ def load_parry_index(base):
         print("  Parry overlay DISABLED (copyright; set BOFM_PARRY_OVERLAY=1 "
               "for a local research build only)")
         return
-    path = os.path.join(base, 'data', 'parry_index.json')
+    path = os.path.join(base, 'legacy-data', 'parry_index.json')
     if os.path.exists(path):
         with open(path) as f:
             _PARRY_INDEX = json.load(f)

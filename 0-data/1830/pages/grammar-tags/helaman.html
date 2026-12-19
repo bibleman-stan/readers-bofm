@@ -1,17 +1,21 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Helaman (1830, Grammar tags)</title><style>body{font:19px/1.65 Georgia,serif;max-width:38em;margin:0 auto;padding:0 1em 4em;background:#fdfcf9;color:#1f1d1a}
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Helaman (1830, Grammar tags (UD))</title><style>body{font:19px/1.65 Georgia,serif;max-width:38em;margin:0 auto;padding:0 1em 4em;background:#fdfcf9;color:#1f1d1a}
 header,.ver,.label{font-family:system-ui,sans-serif;font-size:15px}header{padding:.8em 0 0}
 a{color:#1a5a8a}header>a{margin-right:1.2em}.label{color:#666;font-size:14px;padding:.2em 0 .8em;border-bottom:1px solid #ddd}
-.ver{position:sticky;top:0;z-index:2;background:#fdfcf9;padding:.5em 0;border-bottom:1px solid #ddd}
-.ver a,.ver b{display:inline-block;margin:0 .9em 0 0}p.v,h2{scroll-margin-top:4.3em}
-@media(max-width:700px){.ver{white-space:nowrap;overflow-x:auto}p.v,h2{scroll-margin-top:3em}}
-nav a{display:inline-block;margin:0 .8em .4em 0}.h{font-style:italic;color:#555;font-size:17px}.nt{font-style:normal;cursor:pointer;color:#b3541e;padding:0 .12em}.nt::after{content:"\00b0"}.nt.slip{color:#bfb5a6}
+.ver{display:flex;align-items:center;position:sticky;top:0;z-index:2;background:#fdfcf9;padding:.5em 0;border-bottom:1px solid #ddd}
+.list{position:relative;min-width:0;flex:1}.ver a,.ver b{display:inline-block;margin:0 .9em 0 0}p.v,h2{scroll-margin-top:3em}
+@media(max-width:700px){.list{white-space:nowrap;overflow-x:auto}p.v,h2{scroll-margin-top:3em}}
+nav a{display:inline-block;margin:0 .8em .4em 0}.h{font-style:italic;color:#555;font-size:17px}.mod{flex:none;font:600 14px system-ui,sans-serif;margin-right:1em;padding:.15em .8em;border-radius:1em;
+border:1px solid #1a5a8a;background:#fdfcf9;color:#1a5a8a;cursor:pointer;z-index:1}.mod[aria-pressed=true]{background:#1a5a8a;color:#fff}
+u.sw{text-decoration:none}.aid u.sw:not(.q){text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}u.sw.on{background:#f4e3b2}
+.nt{font-style:normal;cursor:pointer;color:#b3541e;padding:0 .12em}.nt::after{content:"\00b0"}.nt.slip{color:#bfb5a6}
 .nt.on{background:#f4e3b2}#info{position:fixed;left:0;right:0;bottom:0;padding:.7em 1em;background:#222;color:#fff;z-index:3;
 font:15px/1.4 system-ui,sans-serif;display:none}#info a{color:#9fd0ff}.n{color:#999;font-size:.7em;
 margin-right:.5em;font-family:system-ui,sans-serif}p{margin:.7em 0}.l{display:block;padding-left:1.6em;text-indent:-1.6em}
-@media(prefers-color-scheme:dark){body{background:#161514;color:#ddd8d0}a{color:#8cc2ee}.h,.label{color:#a8a29a}.ver{background:#161514}.ver,.label{border-color:#444}.nt{color:#e0915c}.nt.slip{color:#6f675c}}</style></head><body>
+@media(prefers-color-scheme:dark){body{background:#161514;color:#ddd8d0}a{color:#8cc2ee}.h,.label{color:#a8a29a}.ver{background:#161514}.ver,.label{border-color:#444}.nt{color:#e0915c}.nt.slip{color:#6f675c}.mod{background:#161514;color:#8cc2ee;border-color:#8cc2ee}
+.mod[aria-pressed=true]{background:#8cc2ee;color:#161514}u.sw.on,.nt.on,.w.on{color:#1f1d1a}}</style></head><body>
 <header><a href="./">1830: books</a><a href="../../">Today's edition</a><a href="../about.html">About</a></header>
-<div class="ver"><a href="../helaman.html">Verses</a> <a href="../clauses/helaman.html">Clauses</a> <a href="../discourse-units/helaman.html">Discourse units</a> <a href="../edu-trained/helaman.html">EDUs (trained parser)</a> <a href="../cola/helaman.html">Cola (first draft)</a> <a href="../clause-pieces/helaman.html">Clause pieces</a> <a href="../printers-marks/helaman.html">1830 printer's marks</a> <a href="../speech-units/helaman.html">Speech units</a> <a href="../predicted-pauses/helaman.html">Predicted pauses</a> <b>Grammar tags</b></div>
+<div class="ver"><div class="list"><a href="../helaman.html">Verses</a> <a href="../clauses/helaman.html">Clauses</a> <a href="../discourse-units/helaman.html">EDU rules</a> <a href="../edu-trained/helaman.html">EDU trained</a> <a href="../cola/helaman.html">Cola</a> <a href="../clause-pieces/helaman.html">Atoms</a> <a href="../printers-marks/helaman.html">1830 marks</a> <a href="../speech-units/helaman.html">Speech</a> <a href="../predicted-pauses/helaman.html">Pauses</a> <b>Tags</b></div></div>
 <div class="label">The text of the first edition (1830), with printing errors corrected, in today's chapters and verses.<br>Each word with its word class under it, in the lines of Clauses; tap or point at a word to see how it connects to another word.<br>Made by a computer program from the 1830 text. Not edited by hand.<br>A mark (°) shows where this text differs from the 1830 printing; tap it to see how.</div>
 <style>.w{display:inline-block;font-weight:normal;text-indent:0;text-align:center;vertical-align:top;
 line-height:1.25;margin:0 0 .35em;cursor:pointer}.w small{display:block;font:11px system-ui,sans-serif;color:#8a7f70;padding:0 .2em}
@@ -537,13 +541,25 @@ line-height:1.25;margin:0 0 .35em;cursor:pointer}.w small{display:block;font:11p
 <p class="v" id="v16-25"><span class="n">25</span><span class="l"><b class="w" title="conjunction: coordinating word of “ended”">And<small>conjunction</small></b> <b class="w" title="adverb: adverb modifier of “ended”">thus<small>adverb</small></b> <b class="w" title="verb: main word of the sentence">ended<small>verb</small></b> <b class="w" title="determiner: determiner of “book”">the<small>determiner</small></b> <b class="w" title="noun: object of “ended”">book<small>noun</small></b> <b class="w" title="preposition: preposition or marker of “Helaman”">of<small>preposition</small></b> <b class="w" title="name: phrase modifying a noun of “book”">Helaman,<small>name</small></b> <b class="w" title="verb: preposition or marker of “record”">according<small>verb</small></b> <b class="w" title="preposition: part of a fixed phrase of “according”">to<small>preposition</small></b> <b class="w" title="determiner: determiner of “record”">the<small>determiner</small></b> <b class="w" title="noun: phrase attached to a verb or adjective of “ended”">record<small>noun</small></b> <b class="w" title="preposition: preposition or marker of “Helaman”">of<small>preposition</small></b> <b class="w" title="name: phrase modifying a noun of “record”">Helaman<small>name</small></b> <b class="w" title="conjunction: coordinating word of “sons”">and<small>conjunction</small></b> <b class="w" title="pronoun: phrase modifying a noun (possessive) of “sons”">his<small>pronoun</small></b> <b class="w" title="noun: joined item of “Helaman”">sons.<small>noun</small></b></span></p>
 <p class="label">Royal Skousen's work on the text guided these choices. <a href="../about.html">About</a></p>
 <div id="info"></div><script>(function(){var i=document.getElementById('info');
-function show(e){var t=e.target.closest('.nt')||e.target.closest('.w'),o=document.querySelector('.on');if(o)o.classList.remove('on');
+function show(e){var t=e.target.closest('.nt')||e.target.closest('.aid .sw:not(.q)')||e.target.closest('.w'),o=document.querySelector('.on');if(o)o.classList.remove('on');
 if(!t||t===o){if(!e.target.closest('#info'))i.style.display='none';return}e.preventDefault();t.classList.add('on');
 i.style.display='block';if(t.classList.contains('nt')){i.textContent=t.title+' ';var a=document.createElement('a');
-a.href='../about.html';a.textContent='About these choices';i.appendChild(a)}else i.textContent=t.firstChild.textContent+' — '+t.title}
+a.href='../about.html';a.textContent='About these choices';i.appendChild(a)}else if(t.classList.contains('sw'))
+i.textContent='1830: \u201c'+t.getAttribute('data-o')+'\u201d';else i.textContent=t.firstChild.textContent+' — '+t.title}
 document.addEventListener('click',show);document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&
 e.target.classList&&e.target.classList.contains('nt'))show(e)})})()</script>
-<script>var bar=document.querySelector('.ver'),cur=bar.querySelector('b');if(cur)bar.scrollLeft=cur.offsetLeft-16;
+<script>(function(){var btn=document.querySelector('.mod'),on=false;if(!btn)return;
+function set(v){var all=document.querySelectorAll('p.v'),first=null,top=0;for(var i=0;i<all.length;i++)
+if(all[i].getBoundingClientRect().bottom>60){first=all[i];top=first.getBoundingClientRect().top;break}
+on=v;document.querySelectorAll('.sw').forEach(function(u){var keep=[].slice.call(u.querySelectorAll('.nt'));
+if(!u.hasAttribute('data-o'))u.setAttribute('data-o',u.textContent);u.textContent=v?u.getAttribute('data-m'):u.getAttribute('data-o');
+keep.forEach(function(n){u.appendChild(n)})});document.body.classList.toggle('aid',v);btn.setAttribute('aria-pressed',v);
+if(first&&scrollY>0)scrollBy(0,first.getBoundingClientRect().top-top)}
+btn.addEventListener('click',function(){set(!on);try{localStorage.setItem('bomreader-modern',on?'1':'0')}catch(e){}});
+try{if(localStorage.getItem('bomreader-modern')==='1')set(true)}catch(e){}
+window.addEventListener('pageshow',function(e){if(e.persisted){var w=false;try{w=localStorage.getItem('bomreader-modern')==='1'}
+catch(x){}if(w!==on)set(w)}})})()</script>
+<script>var bar=document.querySelector('.ver'),cur=bar.querySelector('b');if(cur)cur.parentNode.scrollLeft=cur.offsetLeft-16;
 document.querySelectorAll('.ver a').forEach(function(a){var base=a.getAttribute('href');
 function keep(){var v=null;if(scrollY>0){var all=document.querySelectorAll('p.v');for(var i=0;i<all.length;i++)
 if(all[i].getBoundingClientRect().bottom>Math.max(bar.getBoundingClientRect().bottom,0)+8){v=all[i];break}

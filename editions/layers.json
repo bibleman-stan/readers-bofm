@@ -1,49 +1,67 @@
 {
  "clauses": {
   "table": "layer-clause.tsv",
-  "name": "Clauses",
-  "says": "A new line wherever a clause begins or picks up again after an interruption."
+  "says": "A new line wherever a clause begins or picks up again after an interruption.",
+  "id": "clause",
+  "short": "Clauses",
+  "full": "Clauses"
  },
  "discourse-units": {
   "table": "layer-edu_rule.tsv",
-  "name": "Discourse units",
-  "says": "A new line at each new statement with a verb of its own, by a short published set of principles."
+  "says": "Our computer version of a short published set of rules (Tofiloski and others, 2009). It keeps most dependent clauses with the clause they belong to.",
+  "id": "edu_rule",
+  "short": "EDU rules",
+  "full": "Elementary discourse units, by published rules"
  },
  "edu-trained": {
   "table": "layer-edu_trained.tsv",
-  "name": "EDUs (trained parser)",
   "says": "A computer's prediction of where each elementary discourse unit (EDU) begins, from a parser trained on modern English.",
-  "credit": "EDU breaks predicted by the segmenter of IsaNLP RST Parser v3 (model gumrrg) by Elena Chistova, CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/). Applied to the amended 1830 text; breaks moved to word starts."
+  "credit": "EDU breaks predicted by the segmenter of IsaNLP RST Parser v3 (model gumrrg) by Elena Chistova, CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/). Applied to the amended 1830 text; breaks moved to word starts.",
+  "id": "edu_trained",
+  "short": "EDU trained",
+  "full": "Elementary discourse units, by a trained parser"
  },
  "cola": {
   "table": "layer-colon.tsv",
-  "name": "Cola (first draft)",
-  "says": "Clauses, with very short ones joined to a neighbor and very long ones divided."
+  "says": "Clauses, with very short ones joined to a neighbor and very long ones divided. The usual size, 7 to 25 syllables, comes from Marschall's 2024 study of the Greek colon; the joining and dividing are our own.",
+  "id": "colon",
+  "short": "Cola",
+  "full": "Cola, first draft"
  },
  "clause-pieces": {
   "table": "layer-etcbc.tsv",
-  "name": "Clause pieces",
-  "says": "Smaller pieces found from the kinds of words alone, without a full sentence diagram."
+  "says": "Pieces of clauses found from word classes alone, without a full sentence diagram, by our own English pattern list. The method is modeled on the ETCBC's database of the Hebrew Bible; the ETCBC did not make or check it.",
+  "id": "etcbc",
+  "short": "Atoms",
+  "full": "Clause atoms, ETCBC style"
  },
  "printers-marks": {
   "table": "layer-marks_1830.tsv",
-  "name": "1830 printer's marks",
-  "says": "A new line at each punctuation mark the 1830 printer set."
+  "says": "A new line at each punctuation mark the 1830 printer set.",
+  "id": "marks_1830",
+  "short": "1830 marks",
+  "full": "The 1830 printer's punctuation"
  },
  "speech-units": {
   "table": "layer-iu.tsv",
-  "name": "Speech units",
-  "says": "A new line where speakers in one study of spoken English usually started a new unit."
+  "says": "A new line where speakers in one study of spoken English usually started a new unit.",
+  "id": "iu",
+  "short": "Speech",
+  "full": "Speech units"
  },
  "predicted-pauses": {
   "table": "layer-pause_lrb.tsv",
-  "name": "Predicted pauses",
-  "says": "A new line where a formula predicts that someone reading aloud would pause."
+  "says": "A new line where a formula predicts that someone reading aloud would pause.",
+  "id": "pause_lrb",
+  "short": "Pauses",
+  "full": "Predicted pauses"
  },
  "grammar-tags": {
   "table": "layer-clause.tsv",
-  "name": "Grammar tags",
   "says": "Each word with its word class under it, in the lines of Clauses; tap or point at a word to see how it connects to another word.",
-  "tags": true
+  "tags": true,
+  "id": "parse",
+  "short": "Tags",
+  "full": "Grammar tags (UD)"
  }
 }
