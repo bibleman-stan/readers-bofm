@@ -109,7 +109,7 @@ Per-rule operational detail lives in §5. Each rule's full template entry (Statu
 
 **Category semantics:** A = Mechanical, mandatory ~~(rule firing IS the approval; auto-apply by default)~~. B = Editorial, judgment-required (flag and discuss). C = Theological / textual-critical (hand-curation only). *Retired (readers-bofm a48, Stan 2026-12-01): "rule firing IS the approval; auto-apply by default". The ratified retraction log retracts validators as producers. A rule's force is now its level under w65 (a) (bar, weight, default, ground first), given in the force summary below and in each entry's **Force** line.*
 
-**Layer semantics:** 1 = generic English-grammar break-legality (refer to [`data/syntax-reference/ud-taxonomy.md`](../../data/syntax-reference/ud-taxonomy.md) §7). 3 = project-specific editorial overlay (BoFM rule detail in §5). Layer-1 pointer rules (BOFM-R9, BOFM-R11, BOFM-R13a) have short §5 entries that cross-reference the ud-taxonomy table. *Relabeled (atu-nlp-wiki w67 (a), Stan 2026-12-03): the Layer-1 bars are ruled transfers of a speech tendency (Levelt-1989 p.304 (v), as the canon audit reads it), not "generic English grammar".*
+**Layer semantics:** 1 = generic English-grammar break-legality (refer to [`legacy-data/syntax-reference/ud-taxonomy.md`](../../legacy-data/syntax-reference/ud-taxonomy.md) §7). 3 = project-specific editorial overlay (BoFM rule detail in §5). Layer-1 pointer rules (BOFM-R9, BOFM-R11, BOFM-R13a) have short §5 entries that cross-reference the ud-taxonomy table. *Relabeled (atu-nlp-wiki w67 (a), Stan 2026-12-03): the Layer-1 bars are ruled transfers of a speech tendency (Levelt-1989 p.304 (v), as the canon audit reads it), not "generic English grammar".*
 
 **Guidelines** (useful tendencies, not strict rules): line length as signal; vocative splitting nuances; fronted adverbials; ~~line reordering (rare)~~ *(line reordering retired, atu-nlp-wiki w67 (a), Stan 2026-12-03)*. (Compound list break signals are now a named sub-rule under structural justification 1 — no longer in this guideline list.)
 
@@ -256,7 +256,7 @@ Data tables that belong to generic English grammar live in the Layer 1 reference
 
 ### 4.1 The "That"-Taxonomy
 
-Authoritative table: [`data/syntax-reference/ud-taxonomy.md`](../../data/syntax-reference/ud-taxonomy.md) **Part 4 — The "That"-Taxonomy in UD Terms**. Maps each grammatical type of *that* to its UD signature, CGEL vocabulary, and the rule that fires.
+Authoritative table: [`legacy-data/syntax-reference/ud-taxonomy.md`](../../legacy-data/syntax-reference/ud-taxonomy.md) **Part 4 — The "That"-Taxonomy in UD Terms**. Maps each grammatical type of *that* to its UD signature, CGEL vocabulary, and the rule that fires.
 
 **Quick orientation:**
 - Complementizer (verb/adj/noun complement, extraposed subject) → Rules 17, 26, 19, 1/16/18
@@ -267,7 +267,7 @@ Authoritative table: [`data/syntax-reference/ud-taxonomy.md`](../../data/syntax-
 
 ### 4.2 Line-Final POS Prohibitions
 
-See [`data/syntax-reference/ud-taxonomy.md`](../../data/syntax-reference/ud-taxonomy.md) **§7 Break Legality Reference** — rows for `CCONJ` (Rule 9), `DET` (Rule 11), `AUX` (Rule 12), `ADP` (Rule 13a), all marked `REQUIRED-MERGE` per generic English grammar. Validator: `5-machinery/validators/syntax/validate_line_final_tokens.py`.
+See [`legacy-data/syntax-reference/ud-taxonomy.md`](../../legacy-data/syntax-reference/ud-taxonomy.md) **§7 Break Legality Reference** — rows for `CCONJ` (Rule 9), `DET` (Rule 11), `AUX` (Rule 12), `ADP` (Rule 13a), all marked `REQUIRED-MERGE` per generic English grammar. Validator: `5-machinery/validators/syntax/validate_line_final_tokens.py`.
 
 ---
 
@@ -727,7 +727,7 @@ action: MERGE_FORWARD
 - Excluded: `"He died in old age, / having fulfilled all his days,"` (no line-final CCONJ; BOFM-R9 does not fire)
 
 **Implementation.**
-- Layer 1 reference: [`data/syntax-reference/ud-taxonomy.md §7`](../../../../readers-bofm/data/syntax-reference/ud-taxonomy.md) row: *line-final `CCONJ`* → `REQUIRED-MERGE`
+- Layer 1 reference: [`legacy-data/syntax-reference/ud-taxonomy.md §7`](../../../../readers-bofm/legacy-data/syntax-reference/ud-taxonomy.md) row: *line-final `CCONJ`* → `REQUIRED-MERGE`
 - Validator: `5-machinery/validators/syntax/validate_line_final_tokens.py`
 - Applier: (none — surface-pattern Layer-1; corpus is hand-authored at this granularity, validator reports MALFORMED on violations)
 - Audit trail: `private/audit-trail/R9.md`
@@ -839,7 +839,7 @@ action: MERGE_FORWARD
 - Excluded: `"He saw the sun rise"` (no line-final DET; BOFM-R11 does not fire)
 
 **Implementation.**
-- Layer 1 reference: [`data/syntax-reference/ud-taxonomy.md §7`](../../../../readers-bofm/data/syntax-reference/ud-taxonomy.md) row: *line-final `DET`* → `REQUIRED-MERGE`
+- Layer 1 reference: [`legacy-data/syntax-reference/ud-taxonomy.md §7`](../../../../readers-bofm/legacy-data/syntax-reference/ud-taxonomy.md) row: *line-final `DET`* → `REQUIRED-MERGE`
 - Validator: `5-machinery/validators/syntax/validate_line_final_tokens.py`
 - Applier: (none — surface-pattern Layer-1)
 - Audit trail: `private/audit-trail/R11.md`
@@ -958,7 +958,7 @@ MODAL_AUX_PATTERN:
 
 - Validator (profile a): [`5-machinery/validators/syntax/validate_line_final_tokens.py`](../../../../readers-bofm/5-machinery/validators/syntax/validate_line_final_tokens.py) — checks line-final `AUX` with pending `aux` relation per Layer 1 break-legality table.
 - Validator (profile b): [`5-machinery/validators/syntax/validate_rule_12_compound_verb.py`](../../../../readers-bofm/5-machinery/validators/syntax/validate_rule_12_compound_verb.py) — detects line-N modal+aux + line-final participle followed by line-N+1 *and* + bare participle without subject or finite verb.
-- Layer 1 break-legality table: [`data/syntax-reference/ud-taxonomy.md` §7](../../../../readers-bofm/data/syntax-reference/ud-taxonomy.md) — rows *line-final `AUX` with pending `aux` relation* and *line-final participle followed by coordinated participle under shared modal+aux*, both marked `REQUIRED-MERGE`.
+- Layer 1 break-legality table: [`legacy-data/syntax-reference/ud-taxonomy.md` §7](../../../../readers-bofm/legacy-data/syntax-reference/ud-taxonomy.md) — rows *line-final `AUX` with pending `aux` relation* and *line-final participle followed by coordinated participle under shared modal+aux*, both marked `REQUIRED-MERGE`.
 - Closed-list definitions: in validator source (`MODAL_AUX_PATTERN`, `PAST_PARTICIPLES`).
 - Audit trail: `readers-bofm/private/audit-trail/R12.md` (to be populated during BoFM canon migration).
 - Scholarship: [`atu-method/2-evidence/scholarship/bofm/R12.md`](atu-method/2-evidence/scholarship/bofm/R12.md).
@@ -997,7 +997,7 @@ action: MERGE_FORWARD
 - Excluded (stranded relative): `"the man whom he spake of, / who came from afar"` (stranded `of` in relative clause)
 
 **Implementation.**
-- Layer 1 reference: [`data/syntax-reference/ud-taxonomy.md §7`](../../../../readers-bofm/data/syntax-reference/ud-taxonomy.md) row: *line-final `ADP` with pending `case` relation* → `REQUIRED-MERGE`
+- Layer 1 reference: [`legacy-data/syntax-reference/ud-taxonomy.md §7`](../../../../readers-bofm/legacy-data/syntax-reference/ud-taxonomy.md) row: *line-final `ADP` with pending `case` relation* → `REQUIRED-MERGE`
 - Validator: `5-machinery/validators/syntax/validate_line_final_tokens.py`
 - Applier: (none — surface-pattern Layer-1)
 - Audit trail: `private/audit-trail/R13a.md`

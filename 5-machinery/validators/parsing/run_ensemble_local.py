@@ -9,8 +9,8 @@ Usage:
     python 5-machinery/validators/parsing/run_ensemble_local.py --book enos        # whole book
 
 Outputs:
-    data/parses/ensemble/stanza/{book}-{ch?}.conllu
-    data/parses/ensemble/spacy/{book}-{ch?}.conllu
+    legacy-data/parses/ensemble/stanza/{book}-{ch?}.conllu
+    legacy-data/parses/ensemble/spacy/{book}-{ch?}.conllu
 """
 import argparse
 import os
@@ -21,8 +21,8 @@ import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent.parent.parent
-CORPUS_DIR = REPO / "data/text-files/v5-pregold"
-OUT_DIR = REPO / "data/parses/ensemble"
+CORPUS_DIR = REPO / "legacy-data/text-files/v5-pregold"
+OUT_DIR = REPO / "legacy-data/parses/ensemble"
 
 BOOK_FILES = {
     "1nephi": "01-1_nephi-2020-sb-v5.txt",

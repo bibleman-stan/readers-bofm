@@ -69,10 +69,10 @@ SEARCH_SUBDIRS = [
     "5-machinery/validators/canon",
     "5-machinery/scripts",
     "5-machinery/colab",
-    "data",
-    "data/text-files",
-    "data/text-files/v5-published",
-    "data/syntax-reference",
+    "legacy-data",
+    "legacy-data/text-files",
+    "legacy-data/text-files/v5-published",
+    "legacy-data/syntax-reference",
     "books",
     "directives/pending",
     "directives/processed",
@@ -178,9 +178,10 @@ MEMORY_FILE_RE = re.compile(r"^feedback_[\w-]+\.md$")
 # is HISTORICAL - not broken - but only when the same path exists under the new name (a
 # truly missing file still fails). Historical references are listed separately, not hidden.
 RETIRED_NAMES = {
-    "data/text-files/v1-clause/": "data/text-files/v1-clauses/",
-    "data/text-files/v2-adjudicated/": "data/text-files/v4-editorial/",
-    "data/text-files/v2/": "data/text-files/v5-published/",
+    "data/text-files/v1-clause/": "legacy-data/text-files/v1-clauses/",
+    "data/text-files/v2-adjudicated/": "legacy-data/text-files/v4-editorial/",
+    "data/text-files/v2/": "legacy-data/text-files/v5-published/",
+    "data/": "legacy-data/",    # the whole folder, 2026-12-19 (Stan); the narrower names above are tried first
 }
 
 
@@ -193,7 +194,7 @@ def historical(ref: str) -> bool:
         if rel.startswith(old):
             succ = new + rel[len(old):]
             # m42 level 4b: the published book files were renamed *-sb-v2.txt -> *-sb-v5.txt
-            if new == "data/text-files/v5-published/":
+            if new == "legacy-data/text-files/v5-published/":
                 succ = re.sub(r"-sb-v2\.txt$", "-sb-v5.txt", succ)
             return (REPO_ROOT / succ).exists()
     return False

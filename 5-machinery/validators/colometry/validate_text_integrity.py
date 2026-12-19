@@ -1,4 +1,4 @@
-"""Word integrity: every verse of a layout folder has exactly the source words (data/text-files/v0-bofm-original,
+"""Word integrity: every verse of a layout folder has exactly the source words (legacy-data/text-files/v0-bofm-original,
 read by the generator's own read_v0, so the four Skousen 1830 restorations in v0-skousen-restorations.json are part
 of the source), in order, line breaks and punctuation ignored. A cross-verse merge (v4-editorial/cross-verse-merges.json)
 moves words between two verses, so the pair is compared as one (atu-method, 2026-12-03, after the generator was found writing
@@ -15,7 +15,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO.parent / "atu-method"))   # bofm_generate imports atu_method; the hook runs bare py -3
-V0 = REPO / "data/text-files/v0-bofm-original"
+V0 = REPO / "legacy-data/text-files/v0-bofm-original"
 al = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
 norm = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
 
@@ -49,7 +49,7 @@ def cache_rebuild(src):
 
 def merges():
     import json
-    m = json.loads((REPO / "data/text-files/v4-editorial/cross-verse-merges.json").read_text(encoding="utf-8"))["merges"]
+    m = json.loads((REPO / "legacy-data/text-files/v4-editorial/cross-verse-merges.json").read_text(encoding="utf-8"))["merges"]
     return [(norm(x["first_ref"].rsplit(" ", 1)[0]), x["first_ref"].rsplit(" ", 1)[1], x["second_ref"].rsplit(" ", 1)[1]) for x in m]
 
 
@@ -186,7 +186,7 @@ def main():
     else:
         rd = []
         print(f"source: {V0.name} absent - FELL BACK to the parse-cache rebuild, which is not independent of the parse")
-    folder = Path(sys.argv[1]) if len(sys.argv) > 1 else REPO / "data/text-files/v5-pregold"
+    folder = Path(sys.argv[1]) if len(sys.argv) > 1 else REPO / "legacy-data/text-files/v5-pregold"
     n, bad = check(folder, src)
     print(f"{folder}: {n} verses checked, {len(bad)} differ from the source")
     bad += [(f"{b} {cv}", "parse-cache rebuild differs from v0-bofm-original") for b, cv in rd]

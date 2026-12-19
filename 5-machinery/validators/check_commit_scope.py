@@ -61,7 +61,7 @@ def _is_scholarship(p: str) -> bool:
     return p.startswith("1-method/2-evidence/scholarship/")
 
 def _is_corpus(p: str) -> bool:
-    return p.startswith("data/text-files/")
+    return p.startswith("legacy-data/text-files/")
 
 def _is_validator(p: str) -> bool:
     return p.startswith("5-machinery/validators/")
@@ -73,7 +73,7 @@ def _is_web(p: str) -> bool:
     return p in ("build_book.py", "index.html", "sw.js") or p.startswith("books/")
 
 def _is_data(p: str) -> bool:
-    return p.startswith("data/") and not _is_corpus(p)
+    return p.startswith(("legacy-data/", "0-data/")) and not _is_corpus(p)
 
 def _is_doc(p: str) -> bool:
     return (

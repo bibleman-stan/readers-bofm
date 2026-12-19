@@ -11,8 +11,8 @@ import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent.parent.parent
-CORPUS_DIR = REPO / "data/text-files/v5-pregold"
-OUT_DIR = REPO / "data/parses/ensemble/stanza"
+CORPUS_DIR = REPO / "legacy-data/text-files/v5-pregold"
+OUT_DIR = REPO / "legacy-data/parses/ensemble/stanza"
 
 BOOK_FILES = {
     "1nephi": "01-1_nephi-2020-sb-v5.txt",
