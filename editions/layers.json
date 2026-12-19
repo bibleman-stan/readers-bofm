@@ -16,7 +16,7 @@
  },
  "discourse-units": {
   "table": "layer-edu_slseg.tsv",
-  "says": "Elementary discourse units found by SLSeg 0.2, the rule-based program of Milan Tofiloski, Julian Brooke and Maite Taboada (\"A Syntactic and Lexical-Based Discourse Segmenter,\" ACL-IJCNLP 2009, pp. 77-80). Their rules are unchanged. The grammar they read comes from a different parser than the one they used. Several rules look for commas, so this view follows the 1830 punctuation closely.",
+  "says": "Elementary discourse units found by SLSeg 0.2, the rule-based program of Milan Tofiloski, Julian Brooke and Maite Taboada (\"A Syntactic and Lexical-Based Discourse Segmenter,\" ACL-IJCNLP 2009, pp. 77-80). Their rules are unchanged. The grammar they read comes from a different parser than the one they used. Several rules look for commas, so this view follows the 1830 punctuation closely. Many of these lines follow a mark that is hidden until you switch on Punctuation (the gear).",
   "id": "edu_slseg",
   "short": "EDU rules",
   "full": "Elementary discourse units, by published rules"
@@ -45,7 +45,7 @@
  },
  "printers-marks": {
   "table": "layer-marks_1830.tsv",
-  "says": "A new line at each punctuation mark the 1830 printer set.",
+  "says": "A new line at each punctuation mark the 1830 printer set. The marks these lines follow are hidden until you switch on Punctuation (the gear).",
   "id": "marks_1830",
   "short": "1830 marks",
   "full": "The 1830 printer's punctuation"
