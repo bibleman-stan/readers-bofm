@@ -7,8 +7,12 @@ when removing a completed item.
 
 ## Now, on the 1830 edition (2026-12-19)
 
-- Three buttons (Modern, Reading, Analysis): waiting on Stan's two choices.
-- Move the 1830 edition into the front page's interface (menu, search, settings), preview first.
+- Replace the front page with the 1830 reader: only on Stan's word. The reader is built, with two buttons (Lines, Modern)
+  and an Analysis link (a109), and is live as a preview at https://bomreader.com/preview/1830/. The front page is still
+  the earlier edition.
+- Stan's gold edit will become the Lines view when Stan brings it in; until then Lines shows Cola.
+- Take in the second 1830 text when ClWiki releases it: check every word-number table, rebuild, reread Modern at
+  3 Nephi 5:22 and 27:5.
 - Three difference notes change with the next text version (Alma 3:7, 26:27, 38:1); no page patches.
 
 ## Views and audio

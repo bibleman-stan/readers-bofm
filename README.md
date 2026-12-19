@@ -21,9 +21,9 @@ replace it. Its pipeline is retired except for the parts listed below that the 1
 | `0-data/1830/parse/` | the automatic grammatical parse, pinned; no hand corrections |
 | `0-data/1830/layers/` | one line-break table for each view, with licence notes |
 | `0-data/1830/notes/` | notes on the places that differ from the 1830 printing |
-| `0-data/1830/pages/` | the generated pages, served at `/1830/`. Do not edit them by hand |
+| `0-data/1830/pages/` | the generated pages, served at `/1830/`. `compare/` shows several versions side by side and is where the reader's Analysis link goes. Do not edit them by hand |
 | `0-data/1830/reader/` | the 1830 text in the front page's own interface, a preview at [bomreader.com/preview/1830](https://bomreader.com/preview/1830/). Built by `python editions/make_reader.py`; run it again after the text, a line table, a Modern table or `index.html` changes. Its colors and controls are matched by the `/1830/` pages (the CSS in `editions/make_1830.py`): change the look in both. Do not edit it by hand |
-| `editions/` | the page generator, the list of view names, the checked modern-word choices |
+| `editions/` | the page generators (`make_1830.py`, with `compare.py` for the Compare pages; `make_reader.py`), the list of view names, the checked modern-word choices |
 
 Rebuild and check every page (Python 3, run from the repository root):
 

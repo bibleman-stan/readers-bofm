@@ -17,7 +17,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(ROOT)]
+import compare    # the Compare pages
 import build_book    # the reader's word list for Modern, and the per-verse choices that go with it
 
 PINNED = "421c584d69b753ce8014376058dcef08ae79ee57de477392f8d8582675ed2a26"
@@ -81,7 +82,7 @@ READER = "preview/1830/"    # where the 1830 reader is; the front page once it m
 # "Reader" goes to the verse being read
 BACK_SCRIPT = """<script>(function(){var a=document.querySelector('header .go'),base=a.getAttribute('href'),book=a.getAttribute('data-book');
 if(!book)return;function keep(){var v=null;if(scrollY>0){var all=document.querySelectorAll('.v[id]');for(var i=0;i<all.length;i++)
-if(all[i].getBoundingClientRect().bottom>108){v=all[i];break}}a.setAttribute('href',base+'#'+book+(v?'-'+v.id.slice(1):''))}
+if(all[i].getBoundingClientRect().bottom>document.querySelector('.ver').getBoundingClientRect().bottom+8){v=all[i];break}}a.setAttribute('href',base+'#'+book+(v?'-'+v.id.slice(1):''))}
 ['pointerdown','touchstart','focus','click','contextmenu'].forEach(function(e){a.addEventListener(e,keep,{passive:true})})})()</script>"""
 
 def esc(text):
@@ -241,6 +242,7 @@ def about(layers):
             "a letter. Royal Skousen's work on the text guided these choices.</p>",
             "<p><b>Modern</b> shows some old words in today's English. Those choices are editorial and are not part of the "
             "text; tap a blue word to see the 1830 wording.</p><h2>The versions</h2>",
+            f"<p><a href=\"compare/\"><b>Compare</b></a><br>{esc(compare.SAYS)}</p>",
             f"<p><b>Verses</b><br>{esc(LABEL)}</p>"]
     body.insert(1, "<p>An <i>elementary discourse unit</i> (EDU) is the smallest piece that makes a statement of its "
                    "own.</p>")
@@ -586,7 +588,7 @@ def nav(layers, here, book):
     """the version buttons; on a book page each one opens the same book"""
     up = "../" if here else ""
     out = []
-    for key, name in [("", "Verses")] + [(k, v["short"]) for k, v in layers.items()]:
+    for key, name in [("compare", "Compare"), ("", "Verses")] + [(k, v["short"]) for k, v in layers.items() if k != "compare"]:
         to = up + (key + "/" if key else "") + book
         out.append(f"<b>{esc(name)}</b>" if key == here else f"<a href=\"{to or './'}\">{esc(name)}</a>")
     button = ("<button class=\"mod\" type=\"button\" aria-pressed=\"false\">Modern</button><span class=\"sep\"></span>"
@@ -594,7 +596,7 @@ def nav(layers, here, book):
     return "<div class=\"ver\"><div class=\"bar\">" + button + "<div class=\"list\">" + " ".join(out) + "</div></div></div>"
 
 
-def page(title, body, layers, here, book=""):
+def page(title, body, layers, here, book="", bar=""):
     top = "../../" if here else "../"
     note = (f"<br>{esc(layers[here]['says'])}" + ("" if layers[here].get("paragraphs") else f"<br>{MADE}")) if here else ""
     if here and "credit" in layers[here]:
@@ -611,21 +613,30 @@ def page(title, body, layers, here, book=""):
             f"<style>{CSS}</style>{THEME_SCRIPT}</head><body>\n"
             f"<header><div class=\"bar\">{books_link}<span><a href=\"{'../' if here else ''}about.html\">About</a> "
             f"<a class=\"go\" href=\"{top}{READER}\" data-book=\"{bid}\">Reader</a></span></div></header>\n"
-            f"{nav(layers, here, book)}\n"
+            f"{bar or nav(layers, here, book)}\n"
             f"<div class=\"label\">{esc(LABEL)}{note}<br>A mark (\u00b0) shows where this text differs from the 1830 "
             "printing; tap it to see how.</div>\n"
             f"{body}\n{BACK_SCRIPT}</body></html>\n")
+
+
+def intro(here, layers):
+    return f"<h1>Book of Mormon, 1830{esc(', ' + layers[here]['full'] if here else '')}</h1>"
+
+
+def chapter_list(book, chapters):
+    """one book on a version's first page"""
+    return (f"<h2><a href=\"{slug(book)}.html\">{book}</a></h2><nav>"
+            + "".join(f"<a href=\"{slug(book)}.html#c{c}\">{c}</a>" for c in chapters) + "</nav>")
 
 
 def write(books, headings, layers, notes, here, cuts, tags=None, paragraphs=None):
     out = OUT / here
     out.mkdir(parents=True, exist_ok=True)
     name = f", {layers[here]['full']}" if here else ""
-    index = [f"<h1>Book of Mormon, 1830{esc(name)}</h1>"]
+    index = [intro(here, layers)]
     for b, verses in books.items():
         chapters = list(dict.fromkeys(r.split(":")[0] for r in verses))
-        index.append(f"<h2><a href=\"{slug(b)}.html\">{b}</a></h2><nav>"
-                     + "".join(f"<a href=\"{slug(b)}.html#c{c}\">{c}</a>" for c in chapters) + "</nav>")
+        index.append(chapter_list(b, chapters))
         body, seen = [f"<h1>{b}</h1><nav>" + "".join(f"<a href=\"#c{c}\">{c}</a>" for c in chapters) + "</nav>"], None
         run = []    # the paragraph being filled, on the Paragraphs pages
 
@@ -747,6 +758,7 @@ def main():
     fit_tables(books)
     write(books, headings, layers, notes, "", {})
     about(layers)
+    compare.write(sys.modules[__name__], books, headings, layers, notes, words)
     for key, v in layers.items():
         if v.get("paragraphs"):
             write(books, headings, layers, notes, key, {}, paragraphs=load_paragraphs(src / v["table"], books))
