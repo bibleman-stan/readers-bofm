@@ -1,143 +1,80 @@
 # Book of Mormon Reading Edition
 
-> A web-based reading edition of the Book of Mormon designed for ESL readers,
-> children, and newcomers. Live at **[bomreader.com](https://bomreader.com)**.
+> A reading edition of the Book of Mormon for ESL readers, children and newcomers.
+> Live at **[bomreader.com](https://bomreader.com)**.
 
-The text is presented as **atomic thought units (ATUs)** — one ATU per line —
-so the reader can take in each line as a single, complete unit of meaning
-before moving on. Archaic words can be toggled to modern equivalents.
-Multiple study layers (deity references, biblical quotations, geography,
-Hebrew poetry) can be overlaid. Audio narration is available per chapter.
+## Where the work is
 
----
+The current work is the **1830 edition**, at [bomreader.com/1830](https://bomreader.com/1830/): the text of the first
+edition with printing errors corrected, in today's chapters and verses. It can be read by verse, by the 1830
+paragraphs, or divided into lines in several ways (clauses, discourse units, cola, the 1830 punctuation and others),
+with a switch for modern words.
 
-## What this repository contains
+The front page at bomreader.com is the **earlier edition**, based on the 2020 text. The 1830 edition is planned to
+replace it. Its pipeline is retired except for the parts listed below that the 1830 pages still use.
 
-| Path | Purpose |
-|------|---------|
-| `index.html` | Main single-page app (HTML/CSS/JS, all inline). |
-| `books/*.html` | Generated HTML fragments, one per book of scripture. |
-| `narration.js` | Audio playback module. |
-| `sw.js` | Service worker (offline support; bump cache version on every CSS/JS/HTML change). |
-| `build_book.py` | Converts ATU-formatted `.txt` sources -> HTML fragments. |
-| `data/text-files/v5-published/` | Canonical source text files (one ATU per line). |
-| `data/parses/llm-direct/` | CoNLL-U Universal-Dependencies parses, used by validators. |
-| `data/syntax-reference/` | UD-taxonomy and other rule-reference tables. |
-| `5-machinery/validators/` | Python rule-detector and applier suite (see Method section). |
-| `1-method/colometry-canon.md` | Operational rule canon (BoFM-specific §5). |
-| `audio/` | Narration MP3 files. |
+## The 1830 edition
 
-The site is deployed via GitHub Pages from `main`; pushes go live in ~30s.
+| Path | Holds |
+|---|---|
+| `0-data/1830/text/` | the public text, words, headings and paragraph openings, pinned by manifest |
+| `0-data/1830/parse/` | the automatic grammatical parse, pinned; no hand corrections |
+| `0-data/1830/layers/` | one line-break table for each view, with licence notes |
+| `0-data/1830/notes/` | notes on the places that differ from the 1830 printing |
+| `0-data/1830/pages/` | the generated pages, served at `/1830/`. Do not edit them by hand |
+| `editions/` | the page generator, the list of view names, the checked modern-word choices |
 
-## How the editorial method works
-
-The reading edition's distinctive feature is the **atomic thought unit (ATU)**:
-each line on the page is calibrated to be readable as one complete unit of
-meaning. Splitting and merging decisions are governed by a settled,
-auditable rule canon that combines:
-
-- A **universal framework** — generative principle, structural justifications,
-  merge-overrides, decision procedure — codified in the sibling
-  [`atu-method`](https://github.com/bibleman-stan/atu-method) repository at
-  [`3-project/1-method/framework.md`](https://github.com/bibleman-stan/atu-method/blob/main/1-method/framework.md).
-- A **BoFM-specific rule §5** with ~26 rules, each documented in MISRA-style
-  operational form (Status / Category / Decidability / Layer / Rule / UD
-  signature / Closed lists / Scope / Exclusions / Precedence / Examples /
-  Implementation). Lives at `1-method/colometry-canon.md` (also
-  available as a single tracked file in this repo despite the `private/`
-  directory name).
-- **Per-rule scholarship companions** — rationale, grammatical grounding,
-  empirical evidence, intellectual lineage, adversarial history — at
-  [`atu-method/2-evidence/scholarship/bofm/`](https://github.com/bibleman-stan/atu-method/tree/main/2-evidence/scholarship/bofm).
-
-The validator suite (`5-machinery/validators/`) implements each rule as a UD-query or
-surface-pattern detector. The pre-commit hook runs `5-machinery/validators/run_all.py`
-in `--baseline-check` mode to prevent regressions.
-
-## Local development
-
-### Sibling-checkout convention
-
-readers-bofm imports universal parsing/infrastructure primitives from the
-sibling `atu-method` repository. Clone both alongside each other:
-
-```
-~/repos/
-├── readers-bofm/      <-- this repo
-└── atu-method/        <-- sibling
-```
-
-Then install `atu-method` as an editable Python package into your env (one
-command, one time per env):
+Rebuild and check every page (Python 3, run from the repository root):
 
 ```bash
-git clone git@github.com:bibleman-stan/atu-method.git
-cd atu-method
-python -m pip install -e .
+python editions/make_1830.py
 ```
 
-After that, every Python process in this env can `from atu_method.parsing
-import ...` and changes to atu-method are picked up automatically.
+The generator stops if a verse on any page does not read back equal to the text. The same run also uses
+`build_book.py` (the modern-word rules), `booklist.txt` and some tables in `legacy-data/`; do not remove those.
 
-### Running the app locally
+The text, the parse and the line breaks are computed in the `atu-pipeline` project; this repository displays them,
+checks what the site serves and publishes it. A fault in the data is reported there, not patched in a page.
 
-The site is a static SPA but `file://` won't work for the service worker
-or fetch calls. Serve over HTTP:
+## Publishing
 
-```bash
-python -m http.server 8000
-# then visit http://localhost:8000
-```
+A push to `main` publishes, through `.github/workflows/pages.yml`, only the paths listed in `.github/site-files.txt`.
+The workflow serves `0-data/1830/pages/` at `/1830/`. Bump the cache version in `sw.js` when a cached file of the front
+page changes. This repository is public: only material cleared for publication belongs in it.
 
-### Rebuilding after source text edits
+## Commit checks
 
-After editing files in `data/text-files/v5-published/`:
+Install the hooks once with `bash 5-machinery/validators/hooks/install.sh`. They check privacy and commit scope, and
+run the earlier edition's validators when its files change.
 
-```bash
-python build_book.py --all
-```
+## The earlier edition
 
-Then bump the service-worker cache version in `sw.js` (find
-`bomreader-vNN` and increment).
+`index.html`, `books/`, `build_book.py`, `narration.js`, `sw.js` and `legacy-data/` make up the front page. The method
+and records behind it are in folders `1-method/` to `5-machinery/`; see
+[4-process/legacy-engine.md](4-process/legacy-engine.md). They are kept as history and are not the guide for new work.
 
-### Running validators
-
-```bash
-python 5-machinery/validators/run_all.py
-python 5-machinery/validators/run_all.py --baseline-check     # what the pre-commit hook runs
-python 5-machinery/validators/run_all.py --update-baseline    # after intentional changes
-```
-
-Install the pre-commit hook once:
-
-```bash
-bash 5-machinery/validators/hooks/install.sh
-```
-
-## Related work
+## Related repositories
 
 | Repo | Purpose |
 |------|---------|
-| [`atu-method`](https://github.com/bibleman-stan/atu-method) | Universal framework, scholarship companions, Python infrastructure shared across reader editions. |
-| [`readers-gnt`](https://github.com/bibleman-stan/readers-gnt) | Greek New Testament reader edition (in development). |
-| [`readers-tanakh`](https://github.com/bibleman-stan/readers-tanakh) | Hebrew Bible reader edition (in development). |
-| [`readers-gnt-morph`](https://github.com/bibleman-stan/readers-gnt-morph) | Morphological-annotation experiments for the GNT pipeline. |
+| [`atu-method`](https://github.com/bibleman-stan/atu-method) | method and sources shared across the reader editions |
+| [`readers-gnt`](https://github.com/bibleman-stan/readers-gnt) | Greek New Testament reader |
+| [`readers-tanakh`](https://github.com/bibleman-stan/readers-tanakh) | Hebrew Bible reader |
 
-## License
+## Licences and credits
 
-- **Code** (`*.py`, `*.js`, `*.html`, `*.css`): MIT — see [LICENSE](LICENSE).
-- **Editorial method, canon, scholarship** (`1-method/`, prose docs):
-  the methodology is shared work between this repository and `atu-method`;
-  see [`atu-method/LICENSE-DOCS`](https://github.com/bibleman-stan/atu-method/blob/main/LICENSE-DOCS)
-  (CC-BY-4.0).
-- **Source text** (Book of Mormon): the wording of the 1830 edition is in the
-  public domain. This edition's text follows the current (2020) edition of The
-  Church of Jesus Christ of Latter-day Saints, whose copyright status for this
-  use is not established. The editorial layer (ATU line-break positions) is
-  original to this project.
+- **Code** (`*.py`, `*.js`, `*.html`, `*.css`): MIT, see [LICENSE](LICENSE).
+- **Method and prose documents**: CC BY 4.0, see
+  [`atu-method/LICENSE-DOCS`](https://github.com/bibleman-stan/atu-method/blob/main/LICENSE-DOCS).
+- **1830 text**: the wording of the 1830 edition is in the public domain. Corrections to the 1830 printing follow the
+  text-critical work of Royal Skousen where they can also be read in other public sources.
+- **The "EDU trained" view**: EDU breaks predicted by the segmenter of IsaNLP RST Parser v3 (model gumrrg) by Elena
+  Chistova, [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Noncommercial use only.
+- **Front page text**: follows the 2020 edition of The Church of Jesus Christ of Latter-day Saints, whose copyright
+  status for this use is not established.
 
-If you use the methodology or the editorial approach in your own work,
-please cite per [`atu-method`'s CITATION.cff](https://github.com/bibleman-stan/atu-method/blob/main/CITATION.cff).
+If you use the methodology or editorial approach, please cite it using
+[`atu-method`'s CITATION.cff](https://github.com/bibleman-stan/atu-method/blob/main/CITATION.cff).
 
 ## Contact
 

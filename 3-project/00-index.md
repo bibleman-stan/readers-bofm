@@ -1,5 +1,7 @@
 # Documentation map — readers-bofm
 
+> **2026-12-19:** the current work is the 1830 edition; start at [the README](../README.md). This map covers the earlier edition; its `data/` folder is now `legacy-data/`.
+
 Numbers run 1→5 in the order you'd want them: what a line should be, what the
 text does, what the product is, how work gets done, and the machinery that does
 it. `data/`, `books/`, `audio/` stay unnumbered — they are inputs and outputs,
