@@ -11,6 +11,7 @@ manifest.json
 icon-192.png
 icon-512.png
 books/
+1830/
 data/search_index.json
 data/stem_index.json
 
