@@ -9,6 +9,12 @@
   "name": "Discourse units",
   "says": "A new line at each new statement with a verb of its own, by a short published set of principles."
  },
+ "edu-trained": {
+  "table": "layer-edu_trained.tsv",
+  "name": "EDUs (trained parser)",
+  "says": "A computer's prediction of where each elementary discourse unit (EDU) begins, from a parser trained on modern English.",
+  "credit": "EDU breaks predicted by the segmenter of IsaNLP RST Parser v3 (model gumrrg) by Elena Chistova, CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/). Applied to the amended 1830 text; breaks moved to word starts."
+ },
  "cola": {
   "table": "layer-colon.tsv",
   "name": "Cola (first draft)",

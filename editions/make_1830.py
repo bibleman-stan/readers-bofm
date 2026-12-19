@@ -104,12 +104,20 @@ CREDIT = ("Corrections to the 1830 printing follow the text-critical work of Roy
           "in other public sources.")
 
 
+def credit(layer):
+    """a layer's licence credit, with its addresses as links"""
+    if "credit" not in layer:
+        return ""
+    return re.sub(r"(https://[^\s()]+?)(?=[).\s]|\. |$)(?=\))", r'<a href="\1">\1</a>', esc(layer["credit"]))
+
+
 def about(layers):
     body = [f"<h1>About the 1830 pages</h1><p>{esc(CREDIT)}</p>",
             "<p>A mark (\u00b0) follows each word where this text differs from the 1830 printing; a paler mark is a slip of "
             "a letter. Royal Skousen's work on the text guided these choices.</p><h2>The versions</h2>",
             f"<p><b>Verses</b><br>{esc(LABEL)}</p>"]
-    body += [f"<p><a href=\"{k}/\"><b>{esc(v['name'])}</b></a><br>{esc(v['says'])}</p>" for k, v in layers.items()]
+    body += [f"<p><a href=\"{k}/\"><b>{esc(v['name'])}</b></a><br>{esc(v['says'])}"
+             + (f"<br>{credit(v)}" if "credit" in v else "") + "</p>" for k, v in layers.items()]
     body.append(f"<p>Each version other than Verses: {MADE[0].lower()}{MADE[1:]}</p>")
     (OUT / "about.html").write_text(page("About the 1830 pages", "\n".join(body), layers, ""), encoding="utf-8", newline="\n")
 
@@ -263,6 +271,8 @@ def nav(layers, here, book):
 def page(title, body, layers, here, book=""):
     top = "../../" if here else "../"
     note = f"<br>{esc(layers[here]['says'])}<br>{MADE}" if here else ""
+    if here and "credit" in layers[here]:
+        note += f"<br>{credit(layers[here])}"
     return ("<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
             f"<title>{esc(title)}</title><style>{CSS}</style></head><body>\n"
@@ -303,6 +313,8 @@ def write(books, headings, layers, notes, here, cuts, tags=None):
         if tags:
             body = [TAG_STYLE] + body
         body.append(f"<p class=\"label\">{esc(GUIDED)} <a href=\"{'../' if here else ''}about.html\">About</a></p>")
+        if here and "credit" in layers[here]:
+            body.append(f"<p class=\"label\">{credit(layers[here])}</p>")
         body.append(INFO_SCRIPT.replace("__ABOUT__", ("../" if here else "") + "about.html"))
         body.append(PLACE_SCRIPT)
         (out / f"{slug(b)}.html").write_text(page(f"{b} (1830{name})", "\n".join(body), layers, here, f"{slug(b)}.html"),
