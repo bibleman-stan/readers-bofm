@@ -22,7 +22,7 @@ font:500 13px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;curs
 .sep{flex:none;width:1px;height:18px;background:var(--border)}
 .v,h2,.ch{scroll-margin-top:6em}h1{font-weight:400;font-size:1.6em;line-height:1.2;margin:.6em 0 .5em}
 h2{font-size:.88em;font-weight:600;color:var(--dim);border-bottom:1px solid var(--border);margin:2.2em 0 1em;padding-bottom:6px}
-p{margin:0 0 .8em}.label{font-size:.72em;line-height:1.6;color:var(--dim);margin:.6em 0 1.4em}
+p{margin:0 0 .8em}.label a{overflow-wrap:anywhere}.label{font-size:.72em;line-height:1.6;color:var(--dim);margin:.6em 0 1.4em}
 .ch{font:600 13px system-ui,sans-serif;color:var(--dim);margin-right:.6em}
 nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 1em}nav a{min-width:3em;text-align:center;text-decoration:none;
 border:1px solid var(--border);border-radius:8px;padding:.1em .5em;font-size:.8em}
@@ -98,6 +98,14 @@ function keep(){var v=null;if(scrollY>0){var all=document.querySelectorAll('.v')
 if(all[i].getBoundingClientRect().bottom>Math.max(bar.getBoundingClientRect().bottom,0)+8){v=all[i];break}
 if(v&&v===all[0]&&v.getBoundingClientRect().top>innerHeight/2)v=null}a.setAttribute('href',v?base+'#'+v.id:base)}
 ['pointerdown','focus','click','contextmenu'].forEach(function(e){a.addEventListener(e,keep)})})</script>
+<script>(function(){var bar=document.querySelector('.ver'),kept=null,wide=innerWidth;
+bar.addEventListener('focusin',function(e){(e.target.closest('label')||e.target).scrollIntoView({block:'nearest',inline:'nearest'})});
+function under(){return bar.getBoundingClientRect().bottom+8}
+function reading(){if(innerWidth!==wide)return;kept=null;var u=under(),all=document.querySelectorAll('.v[id]');for(var i=0;i<all.length;i++){
+var r=all[i].getBoundingClientRect();if(r.bottom>u){kept={id:all[i].id,top:r.top,part:r.top<u?(u-r.top)/r.height:0};break}}}
+addEventListener('scroll',reading,{passive:true});addEventListener('resize',function(){if(innerWidth===wide)return;wide=innerWidth;
+var v=kept&&scrollY>0&&document.getElementById(kept.id);if(v){var r=v.getBoundingClientRect();
+scrollBy(0,r.top-(kept.part?under()-kept.part*r.height:kept.top))}reading()})})()</script>
 <script>(function(){var a=document.querySelector('header .go'),base=a.getAttribute('href'),book=a.getAttribute('data-book');
 if(!book)return;function keep(){var v=null;if(scrollY>0){var all=document.querySelectorAll('.v[id]');for(var i=0;i<all.length;i++)
 if(all[i].getBoundingClientRect().bottom>document.querySelector('.ver').getBoundingClientRect().bottom+8){v=all[i];break}}a.setAttribute('href',base+'#'+book+(v?'-'+v.id.slice(1):''))}

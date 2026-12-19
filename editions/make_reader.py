@@ -12,7 +12,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-sys.path[:0] = [str(HERE), str(ROOT), str(ROOT / "5-machinery" / "scripts")]
+sys.path[:0] = [str(HERE), str(ROOT)]
 import make_1830 as m
 import build_book
 import sentence_caps
@@ -138,8 +138,15 @@ PAGE = [
      "<a class=\"topbar-icon\" href=\"../../1830/compare/\" title=\"Analysis: the other ways of dividing the lines\""),
     ("color:inherit; text-decoration:underline;\">1830</a>", "color:inherit; text-decoration:underline;\">Analysis</a>"),
     ("<p>This is a reading edition of the Book of Mormon.", f"<p>{ABOUT_TEXT} It is a reading edition."),
-    ("<p><strong>Lines.</strong>", "<p><strong>Lines.</strong> <em>(Made by a computer program from the 1830 text: each "
-                                   "line holds at least one verb; very short pieces join a neighbor, and some lines run long.)</em>"),
+    ("The text is set in atomic thought units (ATUs): short lines that each carry a single complete idea, following natural "
+     "pauses in speech. This makes it easier to read aloud, easier to follow visually, and more accessible for people who are "
+     "learning English or meeting the Book of Mormon for the first time.",
+     "The text is divided into lines by a computer program, after a published procedure for Greek prose: each line holds at "
+     "least one verb, very short pieces join a neighbor, and some lines run long. Shorter lines can make the text easier to "
+     "read aloud and to follow. Analysis, in the top bar, shows other ways of dividing it."),
+    ("Shows the text in thought-unit lines, one complete idea per line, for reading aloud and following easily.",
+     "Shows the text divided into lines by a computer program, for reading aloud and following easily."),
+    ("title=\"Toggle ATU lines / traditional verses\"", "title=\"Toggle lines / traditional verses\""),
     ("<p class=\"landing-desc\">In this edition, the underlying text of the Book of Mormon remains unchanged, but",
      f"<p class=\"landing-desc\">{ABOUT_TEXT} In this edition the words of that text remain unchanged, but"),
     ("Text based on the public domain edition of the Book of Mormon.",
@@ -165,6 +172,12 @@ var tip=document.createElement('div');tip.style.cssText='position:fixed;left:0;r
 'background:#22262d;color:#d4d0c8;border-top:1px solid #7cafc2;font:15px/1.4 system-ui,sans-serif;z-index:300;display:none';
 document.body.appendChild(tip);document.addEventListener('click',function(e){var w=e.target.closest&&e.target.closest('.aid-active .swap');
 if(w){tip.textContent='1830: \u201c'+w.getAttribute('data-orig')+'\u201d';tip.style.display='block'}else tip.style.display='none'});
+// turning a phone reflows the page: the verse being read stays where it was
+var kept=null,wide=innerWidth;function reading(){if(innerWidth!==wide)return;kept=null;var all=document.querySelectorAll('#book-content-container .verse');
+for(var i=0;i<all.length;i++){var r=all[i].getBoundingClientRect();if(r.height&&r.bottom>108){kept={v:all[i],top:r.top,part:r.top<108?(108-r.top)/r.height:0};break}}}
+addEventListener('scroll',reading,{passive:true});addEventListener('resize',function(){if(innerWidth===wide)return;wide=innerWidth;
+if(!kept||!document.contains(kept.v)||scrollY<=0){reading();return}var r=kept.v.getBoundingClientRect();
+scrollBy(0,r.top-(kept.part?108-kept.part*r.height:kept.top));reading()});
 window.setSize=function(s){held(function(){size(s)});keep('bomreader-size',s)};
 document.addEventListener('DOMContentLoaded',function(){try{if(localStorage.getItem('bomreader-light')==='1'&&
 !document.body.classList.contains('light-mode'))dark();var s=localStorage.getItem('bomreader-size');if(s)size(s)}catch(e){}});
@@ -216,7 +229,7 @@ def main():
     assert len(index) == 6604, len(index)
     compact = dict(ensure_ascii=False, separators=(",", ":"))
     search = json.dumps({"books": list(books), "bookIds": [m.book_id(b) for b in books], "verses": index}, **compact)
-    stems = {k: sorted(v) for k, v in build_stem_map(vocabulary - {""}).items() if len(v) >= 2}
+    stems = {k: sorted(v) for k, v in sorted(build_stem_map(vocabulary - {""}).items()) if len(v) >= 2}
     write(OUT / "data" / "search_index.json", search)
     write(OUT / "data" / "stem_index.json", json.dumps(stems, **compact))
     markup = page(hashlib.sha256(search.encode("utf-8")).hexdigest()[:8])
