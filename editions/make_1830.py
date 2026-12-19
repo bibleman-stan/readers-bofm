@@ -24,12 +24,14 @@ BOOKS = ["1 Nephi", "2 Nephi", "Jacob", "Enos", "Jarom", "Omni", "Words of Mormo
 LABEL = "The text of the first edition (1830), with printing errors corrected, in today's chapters and verses."
 MADE = "Made by a computer program from the 1830 text. Not edited by hand."
 CSS = """body{font:19px/1.65 Georgia,serif;max-width:38em;margin:0 auto;padding:0 1em 4em;background:#fdfcf9;color:#1f1d1a}
-header{font-family:system-ui,sans-serif;font-size:15px;padding:.8em 0;border-bottom:1px solid #ddd}
-a{color:#1a5a8a}header>a{margin-right:1.2em}.label{color:#666;font-size:14px;margin:.4em 0 0}
-.ver{margin:.5em 0 0}.ver a,.ver b{display:inline-block;margin:0 .9em .2em 0}
+header,.ver,.label{font-family:system-ui,sans-serif;font-size:15px}header{padding:.8em 0 0}
+a{color:#1a5a8a}header>a{margin-right:1.2em}.label{color:#666;font-size:14px;padding:.2em 0 .8em;border-bottom:1px solid #ddd}
+.ver{position:sticky;top:0;z-index:2;background:#fdfcf9;padding:.5em 0;border-bottom:1px solid #ddd}
+.ver a,.ver b{display:inline-block;margin:0 .9em 0 0}p.v,h2{scroll-margin-top:4.3em}
+@media(max-width:700px){.ver{white-space:nowrap;overflow-x:auto}p.v,h2{scroll-margin-top:3em}}
 nav a{display:inline-block;margin:0 .8em .4em 0}.h{font-style:italic;color:#555;font-size:17px}.n{color:#999;font-size:.7em;
 margin-right:.5em;font-family:system-ui,sans-serif}p{margin:.7em 0}.l{display:block;padding-left:1.6em;text-indent:-1.6em}
-@media(prefers-color-scheme:dark){body{background:#161514;color:#ddd8d0}a{color:#8cc2ee}.h,.label{color:#a8a29a}header{border-color:#444}}"""
+@media(prefers-color-scheme:dark){body{background:#161514;color:#ddd8d0}a{color:#8cc2ee}.h,.label{color:#a8a29a}.ver{background:#161514}.ver,.label{border-color:#444}}"""
 
 
 def esc(text):
@@ -186,10 +188,11 @@ if(!w||w===o){i.style.display='none';return}w.classList.add('on');i.style.displa
 i.textContent=w.firstChild.textContent+' \u2014 '+w.title})</script>"""
 
 
-# switching version lands on the verse being read: the first one still on screen
-PLACE_SCRIPT = """<script>document.querySelectorAll('.ver a').forEach(function(a){var base=a.getAttribute('href');
+# switching version lands on the verse being read: the first one showing below the row of versions
+PLACE_SCRIPT = """<script>var bar=document.querySelector('.ver'),cur=bar.querySelector('b');if(cur)bar.scrollLeft=cur.offsetLeft-16;
+document.querySelectorAll('.ver a').forEach(function(a){var base=a.getAttribute('href');
 function keep(){var v=null;if(scrollY>0){var all=document.querySelectorAll('p.v');for(var i=0;i<all.length;i++)
-if(all[i].getBoundingClientRect().bottom>8){v=all[i];break}
+if(all[i].getBoundingClientRect().bottom>Math.max(bar.getBoundingClientRect().bottom,0)+8){v=all[i];break}
 if(v&&v===all[0]&&v.getBoundingClientRect().top>innerHeight/2)v=null}a.setAttribute('href',v?base+'#'+v.id:base)}
 ['pointerdown','focus','click','contextmenu'].forEach(function(e){a.addEventListener(e,keep)})})</script>"""
 
@@ -210,8 +213,8 @@ def page(title, body, layers, here, book=""):
     return ("<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
             f"<title>{esc(title)}</title><style>{CSS}</style></head><body>\n"
-            f"<header><a href=\"./\">1830: books</a><a href=\"{top}\">Today's edition</a><a href=\"{'../' if here else ''}about.html\">About</a>{nav(layers, here, book)}"
-            f"<div class=\"label\">{esc(LABEL)}{note}<br>Corrections to the 1830 printing are being listed.</div></header>\n"
+            f"<header><a href=\"./\">1830: books</a><a href=\"{top}\">Today's edition</a><a href=\"{'../' if here else ''}about.html\">About</a></header>\n{nav(layers, here, book)}\n"
+            f"<div class=\"label\">{esc(LABEL)}{note}<br>Corrections to the 1830 printing are being listed.</div>\n"
             f"{body}\n</body></html>\n")
 
 
