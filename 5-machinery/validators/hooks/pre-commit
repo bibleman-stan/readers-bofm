@@ -34,6 +34,15 @@ if git diff --cached --name-only | grep -qE "^5-machinery/scripts/(seam_sim\.py|
     fi
 fi
 
+# The release step's refusal (atu-method gates sec. 134, 2026-12-18): a hold whose reason says why it is there is lifted only
+# with a row in hold-release-statements.tsv saying how that reason's exit was met; a lens pass is not a statement
+if git diff --cached --name-only | grep -qE "^5-machinery/scripts/([a-z0-9-]*held[a-z0-9-]*\.(txt|json)|edition-flags\.json|hold-release-statements\.tsv|hold_release_check\.py)$"; then
+    if ! PYTHONIOENCODING=utf-8 py -3 5-machinery/scripts/hold_release_check.py; then
+        echo "pre-commit: a hold is lifted with no statement of how its exit was met - commit refused (5-machinery/scripts/hold_release_check.py)"
+        exit 1
+    fi
+fi
+
 # Only run validators if relevant files are staged.
 RELEVANT=$(git diff --cached --name-only | grep -E "^(data/text-files/v5-published/|data/text-files/v5-pregold/|1-method/colometry-canon\.md|1-method/pericope-canon\.md|5-machinery/validators/)" || true)
 
