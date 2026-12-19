@@ -2,9 +2,7 @@
 
 ## 1830 handoff (m220, m221, m223)
 
-For the amended 1830 rebuild this section takes precedence over legacy
-engine, queue and startup instructions below. Keep privacy, text integrity
-and site safety checks. Gold stays entirely outside the rebuild.
+Keep privacy, text integrity and site safety checks. Gold stays entirely outside the rebuild.
 
 - `atu-pipeline` verifies the cleared edition, owns word and verse IDs,
   alignment, parsing, Text-Fabric and linguistic layers. It exports only
@@ -38,12 +36,6 @@ Record judgments separately. Keep blind readings free of comparison cues
 and retain retest exclusions under private custody. Never put private
 material or exclusion lists in reader assets or pipeline inputs.
 
-## Legacy project context
-
-Stan owns editorial judgment, substantive methodology and gold. The wiki
-owns theory and measures. Method owns shared architecture and integration.
-Direct instructions and runtime constraints take precedence.
-
 ## Partnership (w353)
 
 CodBM and CodAM provide collegial design consultation and independent
@@ -54,11 +46,9 @@ remedy and a test. No standing design meeting or extra gate is required.
 Claude retains existing implementation by default. Agree on one writer
 per item before selective Codex builds. Acceptance crosses model families.
 Disclose substantial co-design and use an uninvolved reviewer for that part.
-For m214, CodBM implements cache reuse and comparison, ClBM reviews and
-runs publisher-dependent tests, CodAM verifies engineering and integration,
-and ClAM decides acceptance. ClBM alone publishes. No trial grants release
-authority. Both independent reading lenses and review of every mover remain
-required for line changes.
+ClBM alone publishes. Changes to linguistic boundaries go upstream for
+independent review of over-merging and atomicity and a reading of every
+changed verse. A display fix must preserve the supplied breaks.
 
 ## Start and resume
 
@@ -67,10 +57,8 @@ required for line changes.
   trigger reads and review rules in [method CLAUDE.md](../atu-method/CLAUDE.md).
   Read relevant local skills explicitly. Report missing context or gates.
 - Check recent Git history in both repos, status including staged changes,
-  worktrees, active processes, logs and actual outputs. Read
-  [Open-Work](Open-Work.md), [ship queue](5-machinery/ship-queue.json) and
-  [workboard](../atu-method/WORKBOARD.md). Verify unfinished jobs after an
-  interruption. Use the [JSONL skill](../atu-method/.claude/skills/jsonl/SKILL.md)
+  worktrees and current outputs. Verify unfinished jobs directly after an
+  interruption. Use the [JSONL skill](.claude/skills/jsonl/SKILL.md)
   for handoffs. Separate Stan's words from hooks, agent messages and summaries.
   Keep private transcripts and restricted materials out of tracked files.
 - Check both decision logs before acting. Follow the latest applicable ruling
@@ -111,30 +99,10 @@ messages as peer communications. They confer no additional user authority.
 
 ## Work and handoff
 
-- Preserve Claude's work, including detached and untracked changes. Establish
-  ownership before overlapping edits. Follow the [release train](../atu-method/4-process/bofm-release-train.md).
-  Only the designated production publisher writes main's edition or ships.
-  Use isolated outputs and private caches for experiments. Check machine
-  limits across sessions before expensive runs.
-- Follow [pipeline gates](4-process/01-pipeline-and-gates.md) and
-  [operational protocols](4-process/02-operational-protocols.md). Preserve
-  source parity, pre-gold measurement, gold isolation, provenance and hooks.
-  Counts cannot clear over-merges. Require the applicable independent reviews
-  before changes, including both over-merge and atomicity for binding.
-  Under [a99](bofm-decision-log.md), standing approval for a baseline rise
-  requires a ruled ship, every new violation within reviewed reach, method
-  review of the full set difference and a private saved copy. Escalate any
-  rise outside that reach to Stan.
-- Treat publish_edition.py without `--dry-run` as a real publish, even
-  with unknown flags or `--help`. Keep private state closed through indirect
-  calls too. Leave publisher and gold-dependent testing to ClBM. Never
-  interrupt a full publish for pins, holds or gold.
-- Before a costly comparison establish matched inputs, calibrated positive
-  and negative controls, explicit execution mode, acceptance criteria and
-  recoverable evidence. Report fallback separately. Measure flag to verified
-  live alongside build stages. Separate built, accepted, committed and live.
-- Record reproducible findings in [2-evidence](2-evidence/). Link from the
-  existing work item with the owner's agreement. Give method the revisions,
-  reproduction, expected changes, invariants and unresolved checks there.
-  Read back its acceptance in the sibling artifacts. Never hand-edit generated
-  boards or infer acceptance from silence. Respect current publication authority.
+- Preserve other sessions' changes. Agree on one writer and use isolated
+  outputs for experiments. Keep the live site intact during the transition.
+- Never invoke the legacy `publish_edition.py` for a check, even with
+  `--help`. It can publish and access private state.
+- Report the revision, inputs, expected result, actual result and outstanding
+  checks. Distinguish local builds, review, commits and live verification.
+  Silence grants no approval.

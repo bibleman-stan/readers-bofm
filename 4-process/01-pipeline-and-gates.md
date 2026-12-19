@@ -1,5 +1,7 @@
 # Pipeline and Gates — what runs, what blocks, and what nothing catches
 
+Historical reference for the earlier edition only. For the 1830 reader follow [the current handoff](../AGENTS.md).
+
 **Purpose**: one place to see how a segmentation change travels from idea to bomreader.com, which gate stands at each seam, and — most important — **which failure classes have no gate at all**. Written 2026-08-06 after a cross-repo edit introduced 103 dangling canon citations that this repo's pre-commit gate caught and the originating repo's checker did not.
 
 **The one-line lesson from that incident**: *a gate only sees what it is pointed at.* The repointing tool skipped `private/`, and the integrity checker in the other repo could not see what the repointer refused to walk. Two tools shared a blind spot and both reported clean.
@@ -141,7 +143,6 @@ from `5-machinery/parse/normalizer-table.json`, frozen: changing it changes pars
 
 ## Related
 
-- `.claude/skills/bofm-rebreak-at-scale/SKILL.md` — the same chain as an invocable procedure
 - `4-process/02-operational-protocols.md` — shell and commit discipline
 - `../atu-method/1-method/framework.md` §7 — the change protocol the §7.3 gate implements
 - `../atu-method/4-process/improvement-loops.md` — why gates that never run are the actual failure mode
