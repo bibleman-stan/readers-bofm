@@ -1,7 +1,7 @@
 """The gold layer (publication (b), design r3 / r4): Stan's frozen lines laid over the pre-gold edition, last, for the
 reader only. Imported only by publish_edition.main (gold_wall.py checks that), and by the gold_* tools.
 
-data/gold/gold.json is a chain of import entries, newest last; each chapter's latest entry governs. An entry:
+legacy-data/gold/gold.json is a chain of import entries, newest last; each chapter's latest entry governs. An entry:
   {chapter, split, version, pass, frozen_file, frozen_sha256, imported, verses: {ref: [line, ...]}, held: {ref: reason},
    released: [ref, ...], unsure_resolved, prev_sha256}
 prev_sha256 is the SHA-256 of the previous entry's canonical JSON (sorted keys, no spaces); the loader checks the chain and
@@ -85,7 +85,7 @@ def build(pregold, out, path=None, prev=None):
 
     The pending-draw hold (atu-method and atu-nlp-wiki 2026-12-14, under w304 (2)(a); the wiki's reading of w25): a verse
     still awaiting Stan's blind retest keeps the line the site already shows - `prev`, the published edition before this
-    build (default data/text-files/v5-published, which is written only after this returns) - whatever a switch or a ruled
+    build (default legacy-data/text-files/v5-published, which is written only after this returns) - whatever a switch or a ruled
     step now gives its pre-gold line, so no change puts a layout in front of him before his retest. Every pending draw
     alike, exposed ones too. It lifts when gold_import releases the draw (w318 (a): only once a freeze covers its
     closing pass), and that build lays Stan's retest line over the verse, so a held change never shows in the build that
@@ -95,7 +95,7 @@ def build(pregold, out, path=None, prev=None):
     out.mkdir(parents=True, exist_ok=True)
     for f in sorted(Path(pregold).glob("*-v5.txt")):
         shutil.copyfile(f, out / f.name)
-    prev = Path(prev) if prev is not None else REPO / "data/text-files/v5-published"
+    prev = Path(prev) if prev is not None else REPO / "legacy-data/text-files/v5-published"
     L = latest(load(path))
     applied, held, files, draws = [], {}, {}, []
     for ch, e in sorted(L.items()):

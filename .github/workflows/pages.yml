@@ -37,12 +37,17 @@ jobs:
             p="$(echo "$p" | xargs)"
             p="${p%/}"
             [ -z "$p" ] && continue
-            if [ ! -e "$p" ]; then
-              echo "::error::site-files.txt names '$p', which does not exist"
+            # Preserve the existing search URLs while the old reader is live.
+            src="$p"
+            case "$p" in
+              data/search_index.json|data/stem_index.json) src="legacy-$p" ;;
+            esac
+            if [ ! -e "$src" ]; then
+              echo "::error::missing source '$src' for site path '$p'"
               exit 1
             fi
             mkdir -p "_site/$(dirname "$p")"
-            cp -R "$p" "_site/$p"
+            cp -R "$src" "_site/$p"
           done < .github/site-files.txt
           touch _site/.nojekyll
           echo "Published:"; du -sh _site; find _site -maxdepth 1 | sort

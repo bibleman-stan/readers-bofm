@@ -16,7 +16,7 @@ The two named sides (everything else in the repo is the engine / measurement sid
 Every writer of a file the engine reads (*-held.txt, ruled-cases.tsv, calibration*.json, drift-held.json, held-lines.json)
 is on the engine side by construction: rules 1 and 2 hold for every file outside the two named sides (T1).
 
-Rule 1 (gold): outside the gold side, no code names gold.json / data/gold, the state file, .gold-study.json, "--gold",
+Rule 1 (gold): outside the gold side, no code names gold.json / legacy-data/gold, the state file, .gold-study.json, "--gold",
   a "frozen" path part, .get("sections") / ["sections"] / "sectionsOld", the whole word gold_line, or data/tf-gold.
 Rule 2 (the reader's edition): outside the published side, no string (folded across "+") names v5-published, no glob
   matches it ("v5*"), no _published_target(x) is used for its full path (only .name), nothing takes edition_paths'
@@ -24,7 +24,7 @@ Rule 2 (the reader's edition): outside the published side, no string (folded acr
 Rule 3 (imports): nothing imports publish_edition but publish_edition itself (T2/T3 (c)); a dynamic import with a name
   the wall cannot resolve is red (the names a file can import: its own module-like string constants, and for
   anchor_replay the modules anchor-registry.json names).
-Rule 4 (content, S5 / T7): no data file outside data/gold/gold.json, the two editions and 6-stan-edits holds a gold verse
+Rule 4 (content, S5 / T7): no data file outside legacy-data/gold/gold.json, the two editions and 6-stan-edits holds a gold verse
   laid out with the gold break set where that differs from the pre-gold break set (nested JSON, .tsv, .txt, verse blocks,
   and "a / b" strings) - unless the file already held that verse with that break set at the last commit on main before
   the chapter's opening (the entry's "opened", gold_import), so it cannot hold it from the gold (an engine stage that lined
@@ -34,7 +34,7 @@ Rule 4 (content, S5 / T7): no data file outside data/gold/gold.json, the two edi
   a changed, added or removed witness file, or a witness with no pin, is red (rule 4w). Re-pin deliberately, after
   checking what changed: gold_wall.py --pin-witness.
 Rule 4p (a96, Stan 2026-12-15; design-step-provenance v5 A4 (b) / (c), v5.1 C2 / C10): a committed step-provenance record
-  (data/provenance/step-provenance-{oral,silent}.json, written by a real publish) says what the files say. Red: a record
+  (legacy-data/provenance/step-provenance-{oral,silent}.json, written by a real publish) says what the files say. Red: a record
   marked dry; v4-assembled at the record's build commit not the folder its header hashes; a change that does not fit the
   set before it; an owner outside provenance's closed list (held equal to the code's step and writer names); the oral
   record's final lines not v5-pregold's, or a verse missing beyond the withheld count; one band alone. Stale (HEAD past
@@ -59,9 +59,9 @@ GOLD_SIDE = {"gold_source.py", "gold_import.py", "gold_layer.py", "gold_publish.
 PUBLISHED_SIDE = {"publish_edition.py", "build_book.py", "live_check.py", "sync_v6.py", "edition_paths.py", "gold_layer.py",
                   "gold_publish.py", "gold_wall.py", "rename_published_identifiers.py", "repoint_published_folder.py",
                   "validate_doc_pointers.py"}
-SKIP_DIRS = {".git", ".venv", "_archive", "books", "data", "node_modules", "__pycache__", "worktrees", ".obsidian"}
+SKIP_DIRS = {".git", ".venv", "_archive", "books", "data", "legacy-data", "node_modules", "__pycache__", "worktrees", ".obsidian"}
 RULE1 = [(re.compile(p), why) for p, why in (
-    (r"(^|[/\\])gold\.json$|data/gold\b", "gold.json"), (r"gold-study-state", "the state file"), (r"\.gold-study\.json", ".gold-study.json"),
+    (r"(^|[/\\])gold\.json$|legacy-data/gold\b", "gold.json"), (r"gold-study-state", "the state file"), (r"\.gold-study\.json", ".gold-study.json"),
     (r"^--gold$", "--gold"), (r"\bgold_line\b", "gold_line"), (r"tf-gold", "data/tf-gold"), (r"^sectionsOld$", "sectionsOld"))]
 
 
@@ -270,11 +270,11 @@ def content_files(root):
     # the outside editors' arrangements (Skousen, Parry; gitignored, licensed) are other editors' lines from before any
     # gold existed: a verse laid out there as Stan laid it is agreement with a witness, not gold copied into a measure.
     # The exclusion holds only while they are the pinned files (check_witness, rule 4w).
-    skip = {(root / "data/gold/gold.json").resolve()} | {(root / w).resolve() for w in WITNESS}
-    skip_dirs = [root / "data/text-files/v5-published", root / "data/text-files/v5-pregold", root / "6-stan-edits",
-                 root / "data/parses", root / "books", root / ".git", root / ".venv", root / "_archive",
+    skip = {(root / "legacy-data/gold/gold.json").resolve()} | {(root / w).resolve() for w in WITNESS}
+    skip_dirs = [root / "legacy-data/text-files/v5-published", root / "legacy-data/text-files/v5-pregold", root / "6-stan-edits",
+                 root / "legacy-data/parses", root / "books", root / ".git", root / ".venv", root / "_archive",
                  *(root / w for w in WITNESS)]
-    for base in (root / "5-machinery/scripts", root / "data"):
+    for base in (root / "5-machinery/scripts", root / "legacy-data"):
         for p in base.rglob("*"):
             if p.suffix not in (".json", ".tsv", ".txt") or not p.is_file() or p.resolve() in skip:
                 continue
@@ -283,7 +283,7 @@ def content_files(root):
             yield p
 
 
-WITNESS = ["data/text-files/v1-skousen-breaks", "data/text-files/parry", "data/parry_index.json"]
+WITNESS = ["legacy-data/text-files/v1-skousen-breaks", "legacy-data/text-files/parry", "legacy-data/parry_index.json"]
 WITNESS_PIN = HERE / "gold_wall_witness.json"
 
 
@@ -295,7 +295,7 @@ def witness_hash(root):
         p = root / rel
         fs = [p] if p.is_file() else (sorted(x for x in p.rglob("*") if x.is_file()) if p.is_dir() else [])
         for f in fs:
-            h.update(f.relative_to(root).as_posix().encode("utf-8") + b"\0")
+            h.update(old_name(f.relative_to(root).as_posix()).encode("utf-8") + b"\0")
             h.update(f.read_bytes())
             n += 1
     return (h.hexdigest(), n) if n else None
@@ -365,6 +365,16 @@ def _git(root, *a):
     return r.stdout if r.returncode == 0 else None
 
 
+def old_name(rel):
+    """data/ was renamed legacy-data/ (2026-12-19, Stan): history before the rename has the old name"""
+    return "data/" + rel[len("legacy-data/"):] if rel.startswith("legacy-data/") else rel
+
+
+def _show(root, commit, rel):
+    got = _git(root, "show", f"{commit}:{rel}")
+    return _git(root, "show", f"{commit}:{old_name(rel)}") if got is None and old_name(rel) != rel else got
+
+
 def held_before_opening(root, p, opened, key, bs, _memo={}):
     """atu-method 2026-12-14 (1 Ne 4:4, 4:7, 4:21 red in v4-assembled, an engine stage that lined them as Stan did before he
     opened the chapter): the file, at the last commit on main before the chapter's opening, already held this verse with
@@ -382,7 +392,7 @@ def held_before_opening(root, p, opened, key, bs, _memo={}):
     if not c:
         return False
     if (root, c, rel) not in _memo:
-        old = _git(root, "show", f"{c}:{rel}")
+        old = _show(root, c, rel)
         _memo[(root, c, rel)] = {(_ns("".join(ls)), breakset(ls)) for ls, _w in layouts_in(old, Path(rel).suffix)} if old else set()
     return (key, bs) in _memo[(root, c, rel)]
 
@@ -424,6 +434,8 @@ def tree_hash_at(root, commit, folder):
     """provenance.tree_hash of `folder` as git checks it out at `commit` - `cat-file --filters`, so the line endings are the
     ones the build read on this machine (core.autocrlf; a raw blob's bytes differ) - or None when git has no such commit"""
     ls = _git(root, "ls-tree", commit, folder.rstrip("/") + "/")
+    if ls == "" and old_name(folder.rstrip("/") + "/") != folder.rstrip("/") + "/":
+        ls = _git(root, "ls-tree", commit, old_name(folder.rstrip("/") + "/"))
     if ls is None:
         return None
     ents = sorted((ln.split("\t", 1)[1].rsplit("/", 1)[-1], ln.split("\t", 1)[1]) for ln in ls.splitlines()
@@ -540,7 +552,7 @@ def _record_before(root, opened, _memo={}):
         return None
     if (root, opened) not in _memo:
         c = (_git(root, "rev-list", "-1", f"--before={opened}", "main") or "").strip()
-        txt = _git(root, "show", f"{c}:{provenance.RECORD_DIR}/step-provenance-oral.json") if c else None
+        txt = _show(root, c, f"{provenance.RECORD_DIR}/step-provenance-oral.json") if c else None
         try:
             _memo[(root, opened)] = replay(json.loads(txt))[0] if txt else None
         except (ValueError, KeyError, TypeError, IndexError):
@@ -698,21 +710,21 @@ PLANTS = {
     "import publish_edition as _pe\n": "3",                          # seam_sim's old l.12279 edge, put back
     "import importlib\nm = importlib.import_module(var)\n": "3",
     'x = "v5-" + "published"\n': "2",
-    'import glob\nf = glob.glob("data/text-files/v5*")\n': "2",
+    'import glob\nf = glob.glob("legacy-data/text-files/v5*")\n': "2",
     "import bofm_generate as g\nt = g._published_target(bk).read_text()\n": "2",
-    'import subprocess\nsubprocess.run(["git", "show", "HEAD:data/text-files/v5-published/x.txt"])\n': "2",
+    'import subprocess\nsubprocess.run(["git", "show", "HEAD:legacy-data/text-files/v5-published/x.txt"])\n': "2",
     "from edition_paths import PUBLISHED\n": "2",
     "from edition_paths import GOLD_JSON\n": "1",
     'n = S.get("sections")\n': "1",
     'n = S["sections"][ch]\n': "1",
     'p = gold / "frozen" / f\n': "1",
-    'p = "data/gold/gold.json"\n': "1",
+    'p = "legacy-data/gold/gold.json"\n': "1",
     "v = node.gold_line\n": "1",
     'p = "data/tf-gold/x"\n': "1",
 }
 MUSTNOT = {
     "import bofm_generate as g\nn = g._published_target(bk).name\n": "the .name use",
-    'V = "data/text-files/v5-pregold"\n': "a validator reading pre-gold",
+    'V = "legacy-data/text-files/v5-pregold"\n': "a validator reading pre-gold",
     'X = (("3nephi", (11, 33), "frozen"),)\n': "seam_sim's frozen tuple value",
     "gold_lines = 3\n": "the identifier gold_lines",
     "P = {'froze': 'frozen'}\n": "build_book.py's frozen participle",
@@ -731,11 +743,11 @@ def calibrate():
             p = td / f"ok_{i}.py"; p.write_text(code, encoding="utf-8")
             got = scan_file(p, td)
             assert not got, f"calibration: gold_wall must-not - {why} is red ({got})"
-        p = td / "build_book.py"; p.write_text('p = "data/gold/gold.json"\n', encoding="utf-8")
+        p = td / "build_book.py"; p.write_text('p = "legacy-data/gold/gold.json"\n', encoding="utf-8")
         assert not scan_file(p, td), "calibration: gold_wall must-not - build_book.py reading gold.json (the mark)"
         # rule 4 on a synthetic gold fixture (gold.json is empty at step 2): a verse where gold differs from pre-gold
         targets = {_ns("I, Nephi, having been born of goodly parents"): ("1 Ne 1:1", breakset(["I, Nephi,", "having been born of goodly parents"]))}
-        root = td / "repo"; (root / "5-machinery/scripts").mkdir(parents=True); (root / "data").mkdir()
+        root = td / "repo"; (root / "5-machinery/scripts").mkdir(parents=True); (root / "legacy-data").mkdir()
         nested = {"verses": {"1nephi 1:1": {"commit": "x", "lines": ["I, Nephi,", "having been born of goodly parents"]}}}
         (root / "5-machinery/scripts/calibration-plant.json").write_text(json.dumps(nested), encoding="utf-8")
         assert scan_content(root, targets), "calibration: gold_wall must-find - rule 4, the nested calibration shape"
@@ -751,14 +763,14 @@ def calibrate():
         (root / "5-machinery/scripts/pins-plant.json").write_text(json.dumps(pin), encoding="utf-8")
         # gold equals the pin there, so the gold break set equals pre-gold's: the verse is no target, never red
         assert not scan_content(root, targets), "calibration: gold_wall must-not - rule 4, gold equal to a pin"
-        (root / "data/gold").mkdir()
-        (root / "data/gold/gold.json").write_text(json.dumps(nested), encoding="utf-8")
+        (root / "legacy-data/gold").mkdir()
+        (root / "legacy-data/gold/gold.json").write_text(json.dumps(nested), encoding="utf-8")
         (root / "5-machinery/scripts/pins-plant.json").unlink()
         assert not scan_content(root, targets), "calibration: gold_wall must-not - rule 4, gold.json itself"
         # rule 4's opening (atu-method 2026-12-14): on a throwaway repo with dated commits and the chapter opened on day 2 -
         # x.txt held the gold layout at day 1 (an engine stage that lined it so first): spared; y.txt held another layout at
         # day 1 and took the gold layout on day 3: red; z.txt, never committed: red; with no opening time, all three red
-        gr = td / "dated"; d4 = gr / "data/text-files/v4-assembled"; d4.mkdir(parents=True)
+        gr = td / "dated"; d4 = gr / "legacy-data/text-files/v4-assembled"; d4.mkdir(parents=True)
         (gr / "5-machinery/scripts").mkdir(parents=True)
         gold_blk = "1:1\nI, Nephi,\nhaving been born of goodly parents\n"
 
@@ -771,9 +783,9 @@ def calibrate():
         subprocess.run(["git", "init", "-q", "-b", "main", str(gr)], check=True, capture_output=True, env=_git_env())
         (d4 / "x.txt").write_text(gold_blk, encoding="utf-8")
         (d4 / "y.txt").write_text("1:1\nI, Nephi, having been\nborn of goodly parents\n", encoding="utf-8")
-        gcommit(1, "data/text-files/v4-assembled/x.txt", "data/text-files/v4-assembled/y.txt")
+        gcommit(1, "legacy-data/text-files/v4-assembled/x.txt", "legacy-data/text-files/v4-assembled/y.txt")
         (d4 / "y.txt").write_text(gold_blk, encoding="utf-8")
-        gcommit(3, "data/text-files/v4-assembled/y.txt")
+        gcommit(3, "legacy-data/text-files/v4-assembled/y.txt")
         (d4 / "z.txt").write_text(gold_blk, encoding="utf-8")
         key_, bs_ = next(iter(targets)), targets[next(iter(targets))][1]
         sp_ = []

@@ -94,7 +94,7 @@ def tree_hash(folder):
     return h.hexdigest()
 
 
-V4_ASSEMBLED = "data/text-files/v4-assembled"
+V4_ASSEMBLED = "legacy-data/text-files/v4-assembled"
 
 
 def v4_dirty(porcelain):
@@ -485,7 +485,7 @@ def check_settle(seam, must_find=True):
             "from_kept": {fk: sum(1 for b in st.values() for rs in b.values() for r in rs if r[4] == fk) for fk in FROM_KEPT}}
 
 
-RECORD_DIR = "data/provenance"
+RECORD_DIR = "legacy-data/provenance"
 RECORD_MAX = 30_000_000   # bytes per record file (design v3 sec. 6, must-not size)
 
 # Rule 4p's closed owner list (gold_wall, a96, Stan 2026-12-15; design v5 A4 (b): "every owner in the closed list"). A break
