@@ -35,8 +35,8 @@ CSS = """body{font:19px/1.65 Georgia,serif;max-width:38em;margin:0 auto;padding:
 header,.ver,.label{font-family:system-ui,sans-serif;font-size:15px}header{padding:.8em 0 0}
 a{color:#1a5a8a}header>a{margin-right:1.2em}.label{color:#666;font-size:14px;padding:.2em 0 .8em;border-bottom:1px solid #ddd}
 .ver{display:flex;align-items:center;position:sticky;top:0;z-index:2;background:#fdfcf9;padding:.5em 0;border-bottom:1px solid #ddd}
-.list{position:relative;min-width:0;flex:1}.ver a,.ver b{display:inline-block;margin:0 .9em 0 0}p.v,h2{scroll-margin-top:3em}
-@media(max-width:700px){.list{white-space:nowrap;overflow-x:auto}p.v,h2{scroll-margin-top:3em}}
+.list{position:relative;min-width:0;flex:1}.ver a,.ver b{display:inline-block;margin:0 .9em 0 0}.v,h2{scroll-margin-top:3em}
+@media(max-width:700px){.list{white-space:nowrap;overflow-x:auto}}
 nav a{display:inline-block;margin:0 .8em .4em 0}.h{font-style:italic;color:#555;font-size:17px}.mod{flex:none;font:600 14px system-ui,sans-serif;margin-right:1em;padding:.15em .8em;border-radius:1em;
 border:1px solid #1a5a8a;background:#fdfcf9;color:#1a5a8a;cursor:pointer;z-index:1}.mod[aria-pressed=true]{background:#1a5a8a;color:#fff}
 u.sw{text-decoration:none}.aid u.sw:not(.q){text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}u.sw.on{background:#f4e3b2}
@@ -65,7 +65,7 @@ def load(src):
     m = src / "manifest.json"
     assert hashlib.sha256(m.read_bytes()).hexdigest() == PINNED, "not the pinned public text"
     listed = json.loads(m.read_text(encoding="utf-8"))["sha256"]
-    for name in [f"{b.replace(' ', '_')}.txt" for b in BOOKS] + ["headings.tsv", "words.tsv"]:
+    for name in [f"{b.replace(' ', '_')}.txt" for b in BOOKS] + ["headings.tsv", "words.tsv", "paragraphs.tsv"]:
         h = listed[name]
         assert hashlib.sha256((src / name).read_bytes()).hexdigest() == h, f"{name} does not match the manifest"
     books = {}
@@ -88,12 +88,42 @@ CHOSEN = {}     # word number -> modern word
 
 
 def modern_at(pieces, book, ref, text):
-    """modern() for a verse's lines, mended for the 1830 wording"""
-    out, at = [], 0
-    for piece, swaps in zip(pieces, modern(pieces, book, ref)):
+    """each line's swaps. They are chosen once on the whole verse and then laid over the lines, so every version reads
+    the same however it divides the verse"""
+    swaps = mend(modern(book, ref, text), text, 0, WORDS[book, ref], CHOSEN, f"{book_id(book)} {ref}")
+    spans, at = [], 0
+    for piece in pieces:
         at = text.index(piece, at)
-        out.append(mend(swaps, piece, at, WORDS[book, ref], CHOSEN, f"{book_id(book)} {ref}"))
+        spans.append((at, at + len(piece)))
         at += len(piece)
+    out = [[] for _ in pieces]
+    for x, y, new, quiet in swaps:
+        parts = [(i, max(x, a), min(y, b)) for i, (a, b) in enumerate(spans) if x < b and y > a]
+        words, have = new.split(), [len(text[p:q].split()) for _, p, q in parts]
+        if len(parts) == 1:
+            shares = [new]
+        elif len(words) == sum(have):    # word for word
+            shares = [" ".join(words[sum(have[:i]):sum(have[:i + 1])]) for i in range(len(parts))]
+        else:    # fewer or more words: first to lines that are wholly part of the phrase, so none is left empty
+                 # ("Now it came to pass / that" -> "Now" / ""), then to the last ("did / rejoice" -> "" / "rejoiced")
+            whole = [j for j, (i, p, q) in enumerate(parts)
+                     if not re.search(r"\w", text[spans[i][0]:p] + text[q:spans[i][1]])]
+            order = whole + [j for j in reversed(range(len(parts))) if j not in whole]
+            to = sorted(order[:len(words)])
+            shares = [""] * len(parts)
+            for n_, j in enumerate(to):
+                shares[j] = words[n_] if j != to[-1] else " ".join(words[n_:])
+        for (i, p, q), share in zip(parts, shares):
+            a = spans[i][0]
+            out[i].append((p - a, q - a, share, quiet))
+    for piece, mine in zip(pieces, out):
+        left, done = "", 0
+        for x, y, new, _ in mine:
+            left += piece[done:x] + new
+            done = y
+        # a line holding only the "that" of "it came to pass / that" closes up, since Modern drops the word everywhere
+        if not (left + piece[done:]).strip() and piece.strip(" ,") != "that":
+            EMPTIED.add(f"{book_id(book)} {ref}: {piece}")
     return out
 
 
@@ -110,6 +140,17 @@ def breaks_of(table, words):
             cuts.setdefault(key, []).append((int(last[1]), int(w["start"])))
         last = (key, w["end"])
     return cuts
+
+
+def load_paragraphs(path, books):
+    """{(book, ref): [offsets in the verse where a paragraph of the 1830 printing opens]}"""
+    opens = {}
+    for r in table_rows(path):
+        text, at = books[r["book"]][r["verse"]], int(r["offset"])
+        assert (at == 0) == (r["place"] == "start") and (at == 0 or text[at - 1] in " -\u2014"), \
+            f"{r['book']} {r['verse']}: a paragraph opens inside a word"
+        opens.setdefault((r["book"], r["verse"]), []).append(at)
+    return opens
 
 
 def lines_of(text, cuts):
@@ -145,7 +186,7 @@ def about(layers):
                    "own.</p>")
     body += [f"<p><a href=\"{k}/\"><b>{esc(v['full'])}</b></a> (on the pages: {esc(v['short'])})<br>{esc(v['says'])}"
              + (f"<br>{credit(v)}" if "credit" in v else "") + "</p>" for k, v in layers.items()]
-    body.append(f"<p>Each version other than Verses: {MADE[0].lower()}{MADE[1:]}</p>")
+    body.append(f"<p>Each version other than Verses and Paragraphs: {MADE[0].lower()}{MADE[1:]}</p>")
     (OUT / "about.html").write_text(page("About the 1830 pages", "\n".join(body), layers, ""), encoding="utf-8", newline="\n")
 
 
@@ -229,7 +270,7 @@ line-height:1.25;margin:0 0 .35em;cursor:pointer}.w small{display:block;font:11p
 # switching version lands on the verse being read: the first one showing below the row of versions
 PLACE_SCRIPT = """<script>var bar=document.querySelector('.ver'),cur=bar.querySelector('b');if(cur)cur.parentNode.scrollLeft=cur.offsetLeft-16;
 document.querySelectorAll('.ver a').forEach(function(a){var base=a.getAttribute('href');
-function keep(){var v=null;if(scrollY>0){var all=document.querySelectorAll('p.v');for(var i=0;i<all.length;i++)
+function keep(){var v=null;if(scrollY>0){var all=document.querySelectorAll('.v');for(var i=0;i<all.length;i++)
 if(all[i].getBoundingClientRect().bottom>Math.max(bar.getBoundingClientRect().bottom,0)+8){v=all[i];break}
 if(v&&v===all[0]&&v.getBoundingClientRect().top>innerHeight/2)v=null}a.setAttribute('href',v?base+'#'+v.id:base)}
 ['pointerdown','focus','click','contextmenu'].forEach(function(e){a.addEventListener(e,keep)})})</script>"""
@@ -284,6 +325,7 @@ SWAP_LIST = build_book.build_swap_list()
 _MODERN = {}    # (verse key, line) -> swaps: the versions share many lines
 
 
+EMPTIED = set()    # lines that Modern would leave with no words
 UNFIT = {}    # verse key -> words the -eth table lists that the 1830 wording does not have; they keep the general swap
 
 
@@ -303,8 +345,7 @@ def eth_plural(lines, key):
 
 
 # Choices for the 1830 wording that the reader's list does not make: "exceeding" by what it modifies, and the plural
-# "hath" / "doth" read one by one (modern-1830.tsv: word number in words.tsv, verse, form, modern)
-FIXED = {"separateth": "separates", "kindleth": "kindles", "behoveth": "behooves", "persecuteth": "persecutes"}
+# "hath" / "doth" and other -eth verbs read one by one (modern-1830.tsv: word number in words.tsv, verse, form, modern)
 SKIPPED = {}    # table name -> verse keys whose entry was made on other wording and is not applied
 
 
@@ -374,8 +415,8 @@ def mend(swaps, line, at, where, chosen, key):
             new = re.sub(r"(?i)^has\b", lambda m: "Have" if m[0][0] == "H" else "have", new)
         elif pick == "do" and first == "doth":
             new = "do" if orig.lower() == "doth" else orig.split(" ", 1)[1]
-        if orig.lower() in FIXED:
-            new = FIXED[orig.lower()]
+        elif pick and first.endswith("eth") and first != "hath":    # a plural subject: the verb read one by one
+            new = " ".join([pick.capitalize() if orig[0].isupper() else pick, *new.split()[1:]])
         new = new.replace("moultened", "melted").replace("harrass", "harass")
         new = new.replace("haves", "have").replace("shew", "show").replace("Shew", "Show")
         if first == "hence" and line[y:].lstrip().startswith("forth"):
@@ -389,24 +430,23 @@ def mend(swaps, line, at, where, chosen, key):
     return out
 
 
-def modern(lines, book, ref):
-    """for each line of a verse, its swaps; the lines are marked together, as the reader's builder marks a verse"""
+def modern(book, ref, text):
+    """the reader's swaps for a whole verse, as offsets in its text"""
     key = f"{book_id(book)} {ref}"
-    seen = _MODERN.get((key, tuple(lines)))
+    seen = _MODERN.get(key)
     if seen is None:
         b = build_book
-        marked_ = b.mark_resumptive_that(b._fix_double_that(list(lines)), key)
+        marked_ = b.mark_resumptive_that(b._fix_double_that([text]), key)
         marked_ = b.mark_echo(eth_plural(b.mark_compare_like(b.mark_did_chain(b.mark_suffer(marked_, key), key)), key))
         marked_ = b.mark_confound(marked_, key)
-        assert len(marked_) == len(lines)
-        seen = []
-        for line, m in zip(lines, marked_):
-            h = _Swaps()
-            h.feed(b.process_line(m, SWAP_LIST, chapter_num=int(ref.split(":")[0])))
-            h.close()
-            assert h.text == line.replace("--", "\u2014"), f"{key}: the swap list changed the text: {h.text!r}"
-            seen.append(h.swaps if "--" not in line else [])
-        _MODERN[key, tuple(lines)] = seen
+        assert len(marked_) == 1
+        h = _Swaps()
+        h.feed(b.process_line(marked_[0], SWAP_LIST, chapter_num=int(ref.split(":")[0])))
+        h.close()
+        assert h.text == text.replace("--", "\u2014"), f"{key}: the swap list changed the text: {h.text!r}"
+        dashes = [m.start() - i for i, m in enumerate(re.finditer("--", text))]    # where each sits in h.text
+        back = lambda p: p + sum(d < p for d in dashes)
+        seen = _MODERN[key] = [(back(x), back(y), new, quiet) for x, y, new, quiet in h.swaps]
     return seen
 
 
@@ -436,7 +476,7 @@ def marked(piece, start, notes, swaps=()):
 
 # Modern words: swap each marked word's text, keeping any difference mark inside it and the reader's place
 MODERN_SCRIPT = """<script>(function(){var btn=document.querySelector('.mod'),on=false;if(!btn)return;
-function set(v){var all=document.querySelectorAll('p.v'),first=null,top=0;for(var i=0;i<all.length;i++)
+function set(v){var all=document.querySelectorAll('.v'),first=null,top=0;for(var i=0;i<all.length;i++)
 if(all[i].getBoundingClientRect().bottom>60){first=all[i];top=first.getBoundingClientRect().top;break}
 on=v;document.querySelectorAll('.sw').forEach(function(u){var keep=[].slice.call(u.querySelectorAll('.nt'));
 if(!u.hasAttribute('data-o'))u.setAttribute('data-o',u.textContent);u.textContent=v?u.getAttribute('data-m'):u.getAttribute('data-o');
@@ -472,7 +512,7 @@ def nav(layers, here, book):
 
 def page(title, body, layers, here, book=""):
     top = "../../" if here else "../"
-    note = f"<br>{esc(layers[here]['says'])}<br>{MADE}" if here else ""
+    note = (f"<br>{esc(layers[here]['says'])}" + ("" if layers[here].get("paragraphs") else f"<br>{MADE}")) if here else ""
     if here and "credit" in layers[here]:
         note += f"<br>{credit(layers[here])}"
     return ("<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
@@ -484,7 +524,7 @@ def page(title, body, layers, here, book=""):
             f"{body}\n</body></html>\n")
 
 
-def write(books, headings, layers, notes, here, cuts, tags=None):
+def write(books, headings, layers, notes, here, cuts, tags=None, paragraphs=None):
     out = OUT / here
     out.mkdir(parents=True, exist_ok=True)
     name = f", {layers[here]['full']}" if here else ""
@@ -494,14 +534,33 @@ def write(books, headings, layers, notes, here, cuts, tags=None):
         index.append(f"<h2><a href=\"{slug(b)}.html\">{b}</a></h2><nav>"
                      + "".join(f"<a href=\"{slug(b)}.html#c{c}\">{c}</a>" for c in chapters) + "</nav>")
         body, seen = [f"<h1>{b}</h1><nav>" + "".join(f"<a href=\"#c{c}\">{c}</a>" for c in chapters) + "</nav>"], None
+        run = []    # the paragraph being filled, on the Paragraphs pages
+
+        def close():
+            if run:
+                body.append("<p>" + " ".join(run) + "</p>")
+                run.clear()
+
         for ref, text in verses.items():
             c, v = ref.split(":")
+            if c != seen or (b, ref) in headings:
+                close()
             if c != seen:
                 body.append(f"<h2 id=\"c{c}\">{b} {c}</h2>")
                 seen = c
             if (b, ref) in headings:
                 body.append(f"<p class=\"h\">{esc(headings[b, ref])}</p>")
             mine = notes.get((b, ref), [])
+            if paragraphs is not None:
+                starts = paragraphs.get((b, ref), [])
+                edges = sorted({0, len(text), *starts})
+                pieces = [text[x:y].rstrip() for x, y in zip(edges, edges[1:])]
+                for x, piece, sw in zip(edges, pieces, modern_at(pieces, b, ref, text)):
+                    if x in starts:
+                        close()
+                    head = f"id=\"v{c}-{v}\"><span class=\"n\">{v}</span>" if x == 0 else f"data-more=\"{c}-{v}\">"
+                    run.append(f"<span class=\"v\" {head}{marked(piece, x, mine, sw)}</span>")
+                continue
             inner = marked(text, 0, mine, modern_at([text], b, ref, text)[0])
             if here:
                 inner, at = "", 0
@@ -512,6 +571,7 @@ def write(books, headings, layers, notes, here, cuts, tags=None):
                     inner += f"<span class=\"l\">{tagged(text, l, at, tags[b, ref], mine) if tags else marked(l, at, mine, sw)}</span>"
                     at += len(l)
             body.append(f"<p class=\"v\" id=\"v{c}-{v}\"><span class=\"n\">{v}</span>{inner}</p>")
+        close()
         if (b, "end") in headings:
             body.append(f"<p class=\"h\">{esc(headings[b, 'end'])}</p>")
         if tags:
@@ -529,12 +589,24 @@ def write(books, headings, layers, notes, here, cuts, tags=None):
     total = marks = 0
     for b, verses in books.items():
         got = {}
-        for c, v, inner in re.findall(r"<p class=\"v\" id=\"v(\d+)-(\d+)\"><span class=\"n\">\d+</span>(.*?)</p>",
-                                      (out / f"{slug(b)}.html").read_text(encoding="utf-8")):
+        written = (out / f"{slug(b)}.html").read_text(encoding="utf-8")
+        if paragraphs is None:
+            found = re.findall(r"<p class=\"v\" id=\"v(\d+)-(\d+)\"><span class=\"n\">\d+</span>(.*?)</p>", written)
+        else:
+            found = [(c or c2, v or v2, inner) for c, v, c2, v2, inner in re.findall(
+                r"<span class=\"v\" (?:id=\"v(\d+)-(\d+)\"><span class=\"n\">\d+</span>|data-more=\"(\d+)-(\d+)\">)(.*?)</span>",
+                written)]
+            opened = {(c or c2, v or v2, bool(c2)) for c, v, c2, v2 in re.findall(
+                r"<p><span class=\"v\" (?:id=\"v(\d+)-(\d+)\"|data-more=\"(\d+)-(\d+)\")", written)}
+            for (book, ref), starts in paragraphs.items():
+                for x in starts if book == b else []:
+                    assert (*ref.split(":"), x > 0) in opened, f"{b} {ref}: no paragraph opens here"
+        for c, v, inner in found:
             marks += len(re.findall(r"<i class=\"nt", inner))
             inner = re.sub(r"<small>.*?</small>", "", inner).replace("</span><span class=\"l\">", " ")
             inner = re.sub(r"<[^>]*>", "", inner)
-            got[f"{c}:{v}"] = html.unescape(inner)
+            ref = f"{c}:{v}"
+            got[ref] = got[ref] + " " + html.unescape(inner) if ref in got else html.unescape(inner)
         assert got.keys() == verses.keys(), b
         for ref, text in verses.items():
             if here:    # a line may end at "--", where the text has no space
@@ -573,6 +645,9 @@ def main():
     write(books, headings, layers, notes, "", {})
     about(layers)
     for key, v in layers.items():
+        if v.get("paragraphs"):
+            write(books, headings, layers, notes, key, {}, paragraphs=load_paragraphs(src / v["table"], books))
+            continue
         tags = None
         if v.get("tags"):
             tags = load_parse(DATA / "parse", words)
@@ -583,5 +658,6 @@ if __name__ == "__main__":
     main()
     for name, keys in sorted(SKIPPED.items()):
         print(f"{name} table: not applied in {len(keys)} verse(s) of other wording: {', '.join(sorted(keys))}")
-    used = {w.lower() for seen in _MODERN.values() for line in seen for s_ in line for w in re.findall(r"[A-Za-z]+", s_[2])}
+    assert not EMPTIED, f"Modern leaves a line empty: {sorted(EMPTIED)[:10]}"
+    used = {w.lower() for seen in _MODERN.values() for s_ in seen for w in re.findall(r"[A-Za-z]+", s_[2])}
     (Path(sys.argv[0]).resolve().parent / "modern-words.txt").write_text("\n".join(sorted(used)) + "\n", encoding="utf-8")
