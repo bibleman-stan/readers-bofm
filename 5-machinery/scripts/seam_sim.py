@@ -3114,6 +3114,10 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             return _r
     last, first2 =(w1[-1].form or "").lower(), (w2[0].form or "").lower()
     lastw = w1[-1]
+    if W299:                             # SEAM_W299 (w299 (a), FW-THAT-CONTENT): no break before a fear-lest clause's own lest
+        hit = w299_bar(w1, w2, by, kids)
+        if hit:
+            return hit
     # atu-method m104 (Stan 2026-12-03, Mosiah 18:3 "And as many as would hear his word / he did teach":
     # "two fails here: 1) grammar; 2) splitting the atu"): a fronted object waiting for its verb is never
     # a seam - the verb-object bar covers it. A fronted object: a nominal before its verb with no
@@ -5299,6 +5303,8 @@ LEST_FEAR_LEMMAS = frozenset({"fear", "afraid", "fearful", "frighten", "tremble"
 def _lest_after_fear(h, by, kids):
     """the lest clause headed h hangs on a fear / guard word - its governor, or the governor's own xcomp / ccomp ("began to fear exceedingly,
     lest ...": the parse hangs the clause on 'began')"""
+    if W299:                            # SEAM_W299: the structural test replaces the lemma-only one (both call sites)
+        return w299_fear_lest(h, by, kids) is not None
     g_ = by.get(int(by[h].head)) if by[h].head and str(by[h].head).isdigit() and int(by[h].head) in by else None
     if g_ is None:
         return False
@@ -5306,6 +5312,89 @@ def _lest_after_fear(h, by, kids):
         return True
     return any((by[k].deprel or "").split(":")[0] in ("xcomp", "ccomp") and (by[k].lemma or "").lower() in LEST_FEAR_LEMMAS
                for k in kids.get(int(g_.id), []))
+
+
+# SEAM_W299 (default off; w299 (a), Stan 2026-12-12 "w299-a"; framework {FW-THAT-CONTENT}: "Likewise a *lest* clause that says
+# what is feared or guarded against (*frightened … lest*, *trembleth lest*, *beware lest*; w299 (a), Stan: it is a required
+# content clause, w282 extended to *lest*): it completes that word and stays with it, no break before *lest*, at any length
+# below the outer bound ... The fear-word list is to be replaced by a structural test"; class SEAM_LEST_FEAR_LIST_MISSES,
+# exit: "lest clause is content when its governor is an apprehension/guard predicate or a light frame whose obl/nsubj is the
+# noun fear/dread, and the complement slot is not filled by a to-infinitive").
+# The shipped SEAM_LEST_FEAR only takes a21's JD_PURPOSE off such a clause; nothing joined it, so a fear-lest seam was weighed
+# like any clause seam and the oral band cut five of them ("began to fear exceedingly / lest", 1 Ne 18:10). Under the switch:
+#   (1) the test, w299_fear_lest, read from the tree: the lest clause's governor is a fear / guard predicate (LEST_FEAR_LEMMAS,
+#       the closed class the shipped rule already names - a verb, the adjective afraid / fearful, or the noun fear / dread
+#       itself: "for fear lest", "were in great fear, lest"), or that governor's own xcomp / ccomp is ("began to fear
+#       exceedingly, lest"), or the governor is a light frame whose obl / nsubj is the noun fear / dread or a conjunct of it
+#       ("filled with fear, lest", "fear came upon them lest"); the fear word stands before the clause; and the fear word's
+#       complement slot is not filled by a to-infinitive ("they fear to take them up lest ...": the lest clause is then the
+#       infinitive's purpose - the infinitive that IS the fear word, "began to fear", fills no slot);
+#   (2) _lest_after_fear reads that test (JD_PURPOSE's exclusion and w285_site's), so the lemma-only reading is retired with
+#       the switch on;
+#   (3) grammar_bar bars the seam that opens on such a clause's own "lest" while its fear word is on the line before
+#       ("[ruling w299, FW-THAT-CONTENT]"): a ruling's bar, at any length; past the outer bound the line splits at another
+#       open seam or goes to review, as w282 (a) sends a required content clause (w103 (d)).
+# Never a punctuation test; no verse list. Calibrated by calibrate_w299.
+W299 = os.environ.get("SEAM_W299", "0") == "1"
+W299_LOG = set()          # (verse, band, "fear word / lest …", path): a seam the w299 bar held
+W299_FEAR_NOUNS = frozenset({"fear", "dread"})   # the exit's "noun fear/dread" (a light frame's obl / nsubj)
+
+
+def w299_fear_lest(h, by, kids):
+    """SEAM_W299's test: (fear word id, path) when the lest clause headed h says what is feared or guarded against, else None"""
+    if h not in by:
+        return None
+    r_ = lambda k: (by[k].deprel or "").split(":")[0]
+    lem_ = lambda k: (by[k].lemma or "").lower()
+    lest_ = next((k for k in kids.get(h, []) if r_(k) == "mark" and (by[k].form or "").lower() == "lest"), None)
+    hd_ = by[h].head
+    if lest_ is None or not hd_ or not str(hd_).isdigit() or int(hd_) not in by:
+        return None
+    g_ = int(hd_)
+    fw_, path_ = None, None
+    if lem_(g_) in LEST_FEAR_LEMMAS:
+        fw_, path_ = g_, "governor"
+    if fw_ is None:
+        fw_ = next((k for k in kids.get(g_, []) if r_(k) in ("xcomp", "ccomp") and lem_(k) in LEST_FEAR_LEMMAS), None)
+        path_ = "the governor's xcomp / ccomp" if fw_ is not None else None
+    if fw_ is None:
+        for k in kids.get(g_, []):
+            if r_(k) not in ("obl", "nsubj") or k > lest_:
+                continue
+            if by[k].upos == "NOUN" and lem_(k) in W299_FEAR_NOUNS:
+                fw_, path_ = k, f"a light frame's {r_(k)}"
+                break
+            c_ = next((c for c in kids.get(k, []) if r_(c) == "conj" and by[c].upos == "NOUN" and lem_(c) in W299_FEAR_NOUNS
+                       and c < lest_), None)
+            if c_ is not None:
+                fw_, path_ = c_, f"a light frame's {r_(k)} (its conjunct)"
+                break
+    if fw_ is None or fw_ > lest_:
+        return None
+    # the complement slot filled by a to-infinitive: "fear to V lest" - the governor's or the fear word's own to-clause before
+    # the lest (the fear word itself is no filler)
+    for b_ in {g_, fw_}:
+        for k in kids.get(b_, []):
+            if k != fw_ and k < lest_ and r_(k) in ("xcomp", "ccomp", "advcl", "acl") and any(
+                    r_(m) == "mark" and (by[m].form or "").lower() == "to" for m in kids.get(k, [])):
+                return None
+    return fw_, path_
+
+
+def w299_bar(w1, w2, by, kids):
+    """SEAM_W299's bar: the reason string when the seam opens on a fear-lest clause's own "lest" and its fear word is on the line
+    before (w1), else None"""
+    x0_ = next((x for x in w2 if x.upos != "PUNCT"), None)
+    if x0_ is None or (x0_.form or "").lower() != "lest" or (x0_.deprel or "").split(":")[0] != "mark" \
+            or not x0_.id or by.get(int(x0_.id)) is not x0_ or not x0_.head or int(x0_.head) not in by:
+        return None
+    hit_ = w299_fear_lest(int(x0_.head), by, kids)
+    if hit_ is None or not any(x is by[hit_[0]] for x in w1):
+        return None
+    W299_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", f"{by[hit_[0]].form} / " + " ".join(x.form or "" for x in w2[:4]),
+                  hit_[1]))
+    return "[ruling w299, FW-THAT-CONTENT] a lest clause that says what is feared stays with its fear word (began to fear " \
+           "exceedingly / lest)"
 
 
 def _opens_finite_purpose(v, o, b):
@@ -23616,14 +23705,18 @@ def _calibrate_new(get):
     # (must-not Alma 24:21 "went out / to meet them", Alma 47:22 "go forth / to meet the king"); a finite clause after the main clause is
     # (must-find 1 Ne 17:11 "... together / that I might make fire", 1 Ne 16:33, Jacob 5:64)
     if M119:        # SEAM_LEST_FEAR retired (m185 (3)): no longer waits on the flag; M119 is FW-REASON's (T, TC2 under m187)
+        # SEAM_LEST_FEAR_CALIBRATION_VACUOUS (atu-method two-lens audit, 2026-12-12): the loop once skipped a verse whose seam it
+        # could not find (except ValueError: continue) and passed on an empty result, so a zero passed. Each of the gate-80 six
+        # must now be found and scored at its lest, and all six must be tested
+        tested_ = []
         for bk_, cv_, at_ in (("1nephi", (18, 13), "lest they should be drowned"), ("2nephi", (28, 28), "lest"), ("alma", (22, 21), "lest there should some evil"),
                               ("alma", (58, 24), "lest"), ("mormon", (8, 17), "lest"), ("mormon", (8, 18), "lest")):
-            try:
-                r_ = seam_why(bk_, cv_, "", at_)
-            except ValueError:
-                continue
+            r_ = seam_why(bk_, cv_, "", at_)
+            assert r_, f"calibration: SEAM_LEST_FEAR must-not - {bk_} {cv_}: no seam scored at '{at_}' - re-derive (a zero must not pass)"
             assert not any("JD_PURPOSE" in w_ for x_ in r_ for w_ in x_[2]), \
                 f"calibration: SEAM_LEST_FEAR must-not - {bk_} {cv_} lest-after-fear carries no JD_PURPOSE ({r_})"
+            tested_.append((bk_, cv_))
+        assert len(tested_) == 6, f"calibration: SEAM_LEST_FEAR must-not - all six gate-80 verses tested ({tested_})"
         for bk_, cv_, at_ in (("jacob", (5, 65), "lest the roots thereof"), ("1nephi", (4, 36), "lest they should pursue")):
             r_ = seam_why(bk_, cv_, "", at_)
             assert r_ and any("JD_PURPOSE" in w_ for x_ in r_ for w_ in x_[2]), \
@@ -25518,6 +25611,8 @@ def _calibrate_new(get):
         calibrate_w339(get)
     if SUBJ_TITLE:
         calibrate_subj_title(get)
+    if W299:
+        calibrate_w299(get)
     if DIRECT_SPEECH:
         calibrate_direct_speech(get)
     if FW_ACT_NAMED:
@@ -30274,6 +30369,84 @@ def calibrate_named_in_pp(get):
           f"relative (Omni 1:12) no cue, knock-out reads it named; FW-COMPLETE (any verb): must-nots Jacob 4:15 'perceive' and "
           f"Alma 7:5 'trust' keep the switch-off layout (both bands), knock-out takes Jacob 4:15's break; the saying release: 2 Ne 1:6 "
           f"'prophesy' (joined line past {PP_SAY_WORDS} words) keeps round 3's lines (both bands), knock-out falls back to off")
+
+
+def calibrate_w299(get):
+    """m23 for SEAM_W299 (w299 (a), FW-THAT-CONTENT; see W299). Layouts are simulate()'s on the verse's input lines, both bands,
+    switch on and off. No verse here is in a frozen gold chapter.
+    Must-finds (on: no line opens on the fear clause's lest in either band; off: some band opens a line on it, so the test is
+    live - the knock-out): 1 Ne 18:10 'began to fear exceedingly / lest' and Alma 50:28 'exceedingly fearful / lest' (both
+    named by w299 (a)), Alma 58:24 'exceedingly afraid, / lest', Hel 9:5 'fear came upon them / lest' (a light frame's nsubj).
+    Joined on and off: the other three w299 (a) names - 1 Ne 20:5, Alma 36:11, Hel 4:20. Another rule joins them already; the
+    cut on the site is a hold's (regen-held, switch-gate-held, w102-review-held), so the release moves them, not this switch.
+    If one ever opens on lest with the switch off it belongs with the knock-outs: the calibration refuses and says so.
+    On the tree: Alma 58:9 is found through a light frame's obl ('filled with fear, lest'), Alma 22:21 through the governor's
+    xcomp ('began to fear exceedingly, lest').
+    Must-nots: Alma 47:2 (held, w349: 'feared to go to battle … lest they should lose their lives' - a fear-to-V purpose) and
+    3 Ne 18:15 (a purpose lest with no fear word: 'watch and pray always lest ye be tempted') lay out the same on and off in
+    both bands; on the tree Hel 15:9 'fear to take them up lest' (the slot filled by a to-infinitive) and 3 Ne 18:15 are not
+    found. Refuses on any failure."""
+    who = "SEAM_W299"
+    on0, band0 = W299, CURRENT_BAND
+    key_ = lambda bk, cv: f"{bk} {cv[0]}:{cv[1]}"
+    lest_line = lambda x: re.match(r"^\W*lest\b", x.strip(), re.I) is not None
+
+    def lay(bk, cv, band, on):
+        globals()["W299"] = on
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+        globals()["CURRENT_BAND"] = band
+        W299_LOG.clear()
+        try:
+            l_, s_ = get(bk, cv)
+            return [x.strip() for x in simulate(list(l_), s_, band)[0]], {r for r in W299_LOG if r[0] == key_(bk, cv)}
+        finally:
+            globals()["W299"] = on0
+
+    def found(bk, cv):
+        # w299_fear_lest on every lest clause of the verse: (fear word's form, path) or None, one per lest mark
+        out_ = []
+        for s in get(bk, cv)[1]:
+            by_, kids_, _sp = sp._tree(s)
+            for k, x in by_.items():
+                if (x.form or "").lower() == "lest" and (x.deprel or "").split(":")[0] == "mark" and x.head and int(x.head) in by_:
+                    hit_ = w299_fear_lest(int(x.head), by_, kids_)
+                    out_.append(((by_[hit_[0]].form or "").lower(), hit_[1]) if hit_ else None)
+        return out_
+    try:
+        for bk, cv, knock in (("1nephi", (18, 10), True), ("alma", (50, 28), True), ("alma", (58, 24), True), ("helaman", (9, 5), True),
+                              ("1nephi", (20, 5), False), ("alma", (36, 11), False), ("helaman", (4, 20), False)):
+            live = False
+            for band in BANDS:
+                on_, rows = lay(bk, cv, band, True)
+                off_, _r = lay(bk, cv, band, False)
+                assert not any(lest_line(x) for x in on_), \
+                    f"calibration: {who} must-find - {key_(bk, cv)} ({band}): no line may open on the fear clause's lest ({on_})"
+                live = live or any(lest_line(x) for x in off_)
+            assert live == knock, f"calibration: {who} knock-out - {key_(bk, cv)}: with the switch off a line opens on lest in some " \
+                                  f"band: {live}, expected {knock} (a must-find nothing cuts tests nothing) - re-derive"
+        globals()["W299"] = True
+        assert ("fear", "a light frame's obl") in found("alma", (58, 9)), \
+            f"calibration: {who} must-find (tree) - Alma 58:9 'filled with fear, lest' through a light frame's obl ({found('alma', (58, 9))})"
+        assert ("fear", "the governor's xcomp / ccomp") in found("alma", (22, 21)), \
+            f"calibration: {who} must-find (tree) - Alma 22:21 'began to fear exceedingly, lest' ({found('alma', (22, 21))})"
+        for bk, cv in (("helaman", (15, 9)), ("3nephi", (18, 15)), ("alma", (47, 2))):
+            got_ = found(bk, cv)
+            assert got_ and not any(got_), \
+                f"calibration: {who} must-not (tree) - {key_(bk, cv)}: a lest clause read, none a fear-lest clause ({got_})"
+        for bk, cv in (("alma", (47, 2)), ("3nephi", (18, 15))):
+            for band in BANDS:
+                on_, rows = lay(bk, cv, band, True)
+                off_, _r = lay(bk, cv, band, False)
+                assert on_ == off_ and not rows, \
+                    f"calibration: {who} must-not - {key_(bk, cv)} ({band}): the same off and on, no bar ({off_} / {on_} / {rows})"
+    finally:
+        globals()["W299"] = on0
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
+        globals()["CURRENT_BAND"] = band0
+    W299_LOG.clear()
+    print(f"calibration: {who} passed - must-finds 1 Ne 18:10, Alma 50:28, Alma 58:24, Hel 9:5 (joined on, cut off: the knock-out); "
+          f"1 Ne 20:5, Alma 36:11, Hel 4:20 joined on and off (held on the site); on the tree Alma 58:9 (a light frame's obl), Alma 22:21 (the governor's xcomp); must-nots Alma 47:2 "
+          f"(held, w349), 3 Ne 18:15 (a purpose lest, no fear word) unchanged; Hel 15:9 (fear to V lest) not found")
 
 
 def calibrate_subj_title(get):
@@ -36516,6 +36689,7 @@ def main():
                  W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, W186_FLOOR_LOG, W174_AMEN_LOG, SHORT_QUOTE_LOG, W135_BELOW_LOG, A21_NEG_LOG, A32_LOG, W338_LOG, W338_PAST, SUBJ_TITLE_LOG, PURPOSE_TO_JOIN_LOG, PURPOSE_TO_REVIEW, W285_LOG, W285_PAST, W285_KEPT, DIRECT_SPEECH_LOG, FW_ACT_NAMED_LOG, AUX_BAR_TREE_LOG, PURPOSE_TO_BETWEEN_LOG, NOUN_APPOS_DOUBT_LOG, NOUN_APPOS_FU_LOG, GO_WHITHER_LOG, NOUN_APPOS_WEIGHT_LOG, FJ_FREEZE_LOG, W285_RESULT, W285_UNSURE, W285_DOUBT, W285_EXCLUDED):
         log_.clear()
     W339_LOG.clear()      # SEAM_W339: rows a calibration's layout left are not the run's
+    W299_LOG.clear()      # SEAM_W299: likewise
     for log_ in (OUTER_RULED_REVIEW, OUTER_RULED_HELD, OUTER_RULED_SHUT, OUTER_RULED_LOG):
         log_.clear()      # SEAM_OUTER_RULED_PHRASE: likewise
     W121_A95_LOG.clear()  # SEAM_W121 a95: the same
@@ -37299,6 +37473,10 @@ def main():
         (out_dir / "w339.txt").write_text("".join("\t".join(map(str, r)) + "\n" for r in rows), encoding="utf-8")
         print(f"SEAM_W339: {sum(r[3].startswith('site: break moved') for r in rows)} verse-band breaks moved before 'that' "
               f"in {len({r[0] for r in rows if r[3].startswith('site: break moved')})} verses (w339.txt)")
+    if W299:              # SEAM_W299's rows (verse, band, fear word / lest …, path): the seams its bar held, for its reach
+        rows = sorted((r for r in W299_LOG if r[0]), key=str)
+        (out_dir / "w299.txt").write_text("".join("\t".join(map(str, r)) + "\n" for r in rows), encoding="utf-8")
+        print(f"SEAM_W299: the fear-lest bar held {len(rows)} verse-band seams in {len({r[0] for r in rows})} verses (w299.txt)")
     (out_dir / "summary.json").write_text(json.dumps({"bands": summary, "anchors": anchors, "asides": ASIDE_LOG}, indent=1), encoding="utf-8")
     (out_dir / "sh-suppressed.txt").write_text("\n".join(sorted(SH_SUPPRESSED)) + "\n", encoding="utf-8")
     (out_dir / "part-review.txt").write_text("\n".join(sorted(PART_REVIEW_LIST)) + "\n", encoding="utf-8")

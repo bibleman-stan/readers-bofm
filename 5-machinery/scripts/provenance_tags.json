@@ -347,6 +347,11 @@
    "in_source": true,
    "seen": true
   },
+  "ruling w299, FW-THAT-CONTENT": {
+   "hand": false,
+   "id": "ruling w299 FW-THAT-CONTENT",
+   "in_source": true
+  },
   "ruling w79": {
    "hand": false,
    "id": "ruling w79",

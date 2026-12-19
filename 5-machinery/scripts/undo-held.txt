@@ -12,3 +12,4 @@ helaman 7:5  # a31 (Stan 2026-12-11 w295: two items are a pair, three or more ar
 alma 58:41  # joined line would pass the 35-syllable outer bound (w102): held at the published lines for review; exit: the r
 alma 17:16  # UNDO_PURPOSE_JOIN_OVER_17_NOT_REACHED
 alma 26:25  # UNDO_PURPOSE_JOIN_OVER_17_NOT_REACHED
+moroni 7:34  # a31 (Stan 2026-12-11 w295: two items are a pair, three or more are a list): this purpose clause belongs to the whole list, so it takes its own line; back after 024d7e9 lifted it without meeting its exit (gates sec. 134); exit: an engine test that tells a whole-list purpose clause from a pair's
