@@ -135,7 +135,7 @@ PAGE = [
     ("<link rel=\"manifest\" href=\"manifest.json\">", ""),
     ("href=\"icon-192.png\"", "href=\"../../icon-192.png\""),
     ("<a class=\"topbar-icon\" href=\"1830/\" title=\"The 1830 text\"",
-     "<a class=\"topbar-icon\" href=\"../../1830/\" title=\"Analysis: the other ways of dividing the lines\""),
+     "<a class=\"topbar-icon\" href=\"../../1830/compare/\" title=\"Analysis: the other ways of dividing the lines\""),
     ("color:inherit; text-decoration:underline;\">1830</a>", "color:inherit; text-decoration:underline;\">Analysis</a>"),
     ("<p>This is a reading edition of the Book of Mormon.", f"<p>{ABOUT_TEXT} It is a reading edition."),
     ("<p><strong>Lines.</strong>", "<p><strong>Lines.</strong> <em>(Made by a computer program from the 1830 text: each "
@@ -154,7 +154,7 @@ PAGE = [
 
 
 # Added to the reader's page: light mode and text size are remembered (the Analysis pages read them too), and Analysis
-# opens at the verse being read, in the Lines version when Lines is on
+# opens the Compare page at the verse being read
 SHARED = """<script>(function(){function keep(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 var dark=window.toggleDarkMode,size=window.setSize;
 window.toggleDarkMode=function(){dark();keep('bomreader-light',document.body.classList.contains('light-mode')?'1':'0')};
@@ -171,8 +171,8 @@ document.addEventListener('DOMContentLoaded',function(){try{if(localStorage.getI
 var a=document.querySelector('.topbar-icons a');function place(){var to='';if(!document.body.classList.contains('welcome-active')){
 var all=document.querySelectorAll('#book-content-container .verse');for(var i=0;i<all.length;i++){var r=all[i].getBoundingClientRect();
 if(r.height&&r.bottom>108){var id=all[i].closest('.book-content').id.slice(5),ref=all[i].querySelector('.verse-num').textContent.trim();
-to=(document.body.classList.contains('show-lines')?'__LINES__/':'')+bookMeta[id].name.toLowerCase().replace(/ /g,'-')+
-'.html#v'+ref.replace(':','-');break}}}a.setAttribute('href','../../1830/'+to)}
+to=bookMeta[id].name.toLowerCase().replace(/ /g,'-')+
+'.html#v'+ref.replace(':','-');break}}}a.setAttribute('href','../../1830/compare/'+to)}
 ['pointerdown','touchstart','focus','click','contextmenu'].forEach(function(e){a.addEventListener(e,place,{passive:true})})})()</script>
 """
 
@@ -192,7 +192,7 @@ def page(stamp):
                       "", text, count=1, flags=re.S)
     assert k == 1, "starred-notes card not found"
     assert text.count("</body>") == 1
-    return text.replace("</body>", SHARED.replace("__LINES__", LINES) + "</body>")
+    return text.replace("</body>", SHARED + "</body>")
 
 
 def main():
