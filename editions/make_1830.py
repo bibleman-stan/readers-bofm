@@ -69,7 +69,7 @@ font-size:12px;line-height:1.3;text-align:center;text-decoration:none}html.light
 .books div a{min-width:34px;padding:6px 0}.start{font-size:.65em;text-transform:uppercase;letter-spacing:.1em;color:var(--faint);font-weight:600;margin:2em 0 .8em}
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:4;display:none}.scrim.open{display:block}
 #toc,#sheet{position:fixed;left:0;right:0;max-width:42rem;margin:0 auto;background:var(--panel);z-index:5;overflow-y:auto;
-visibility:hidden;letter-spacing:0;word-spacing:0}#toc.open,#sheet.open{visibility:visible}
+visibility:hidden;letter-spacing:0;word-spacing:0;outline:0}#toc.open,#sheet.open{visibility:visible}
 #toc{top:44px;max-height:calc(100vh - 60px);padding:16px 20px 20px;border-radius:0 0 16px 16px;border-bottom:1px solid var(--border)}
 #sheet{bottom:0;max-height:85vh;padding:0 20px 14px;border-radius:16px 16px 0 0;border-top:1px solid var(--border);transform:translateY(100%);
 transition:transform .3s cubic-bezier(.32,.72,0,1),visibility 0s .3s;font-size:17px}#sheet.open{transform:none;transition:transform .3s cubic-bezier(.32,.72,0,1)}
@@ -83,7 +83,7 @@ transition:transform .3s cubic-bezier(.32,.72,0,1),visibility 0s .3s;font-size:1
 .sizes{display:flex;gap:6px}.sizes button{flex:1;padding:7px 0;border-radius:8px;border:1px solid var(--border);background:none;color:var(--dim);
 font:13px Literata,Georgia,serif;cursor:pointer}.sizes button[aria-pressed=true]{background:rgba(124,175,194,.15);border-color:rgba(124,175,194,.35);color:var(--accent)}
 /* punctuation and the capitals that only open a sentence are off where the page shows lines, as in the reader */
-.p,.cap{font-style:normal}html.bare :is(.l,#out) .p{font-size:0}html.bare :is(.l,#out) .p.d{display:inline-block;width:.25em}
+.p,.cap{font-style:normal}html.bare :is(.l,#out) .p{font-size:0}html.bare :is(.l,#out) .p.d{display:inline-block;width:4px}
 html.bare :is(.l,#out) .cap{text-transform:lowercase}html.nonum .n{display:none}.l[hidden]{display:none}
 .v,h2,.ch{scroll-margin-top:6em}h1{font-weight:400;font-size:1.6em;line-height:1.2;margin:.6em 0 .5em}
 h2{font-size:.88em;font-weight:600;color:var(--dim);border-bottom:1px solid var(--border);margin:2.2em 0 1em;padding-bottom:6px}
@@ -127,7 +127,7 @@ def sheet(lines, numbers):
     rows = ((switch("punct", "Punctuation", "Show punctuation and sentence capitals in the lines") if lines else "")
             + (switch("verse-num", "Verse numbers", "Show small superscript verse numbers") if numbers else ""))
     sizes = "".join(f"<button type=\"button\" data-size=\"{s}\">{s.capitalize()}</button>" for s in ("small", "medium", "large"))
-    return ("<div class=\"scrim\"></div><div id=\"sheet\" role=\"dialog\" aria-label=\"Settings\"><div class=\"grab\"></div>"
+    return ("<div class=\"scrim\"></div><div id=\"sheet\" role=\"dialog\" aria-modal=\"true\" tabindex=\"-1\" aria-label=\"Settings\"><div class=\"grab\"></div>"
             + (f"<h3>Reading</h3>{rows}" if rows else "") + f"<h3>Text size</h3><div class=\"sizes\">{sizes}</div>"
             f"<h3>Display</h3>{switch('light', 'Light mode')}</div>")
 
@@ -135,9 +135,11 @@ def sheet(lines, numbers):
 # the settings panel and the books panel; a change keeps the verse being read in place
 CONTROLS = """<script>(function(){var h=document.documentElement,scrim=document.querySelector('.scrim'),panel=null,from=null;
 function get(k){try{return localStorage.getItem('bomreader-'+k)}catch(e){}}function put(k,v){try{localStorage.setItem('bomreader-'+k,v)}catch(e){}}
-function shut(){if(!panel)return;panel.classList.remove('open');scrim.classList.remove('open');from.setAttribute('aria-expanded','false');panel=null}
-function open(b,p){if(panel===p){shut();return}shut();panel=p;from=b;p.classList.add('open');scrim.classList.add('open');b.setAttribute('aria-expanded','true')}
-scrim.addEventListener('click',shut);document.addEventListener('keydown',function(e){if(e.key==='Escape'&&panel){var b=from;shut();b.focus()}});
+function shut(){if(!panel)return;panel.classList.remove('open');scrim.classList.remove('open');from.setAttribute('aria-expanded','false');panel=null;from.focus({preventScroll:true})}
+function open(b,p){if(panel===p){shut();return}shut();panel=p;from=b;p.classList.add('open');scrim.classList.add('open');b.setAttribute('aria-expanded','true');p.focus({preventScroll:true})}
+scrim.addEventListener('click',shut);document.addEventListener('keydown',function(e){if(!panel)return;if(e.key==='Escape'){shut();return}
+if(e.key!=='Tab')return;var all=panel.querySelectorAll('a,button,input'),at=document.activeElement,end=e.shiftKey?all[0]:all[all.length-1];
+if(at===end||!panel.contains(at)||(e.shiftKey&&at===panel)){e.preventDefault();(e.shiftKey?all[all.length-1]:all[0]).focus()}});
 function held(change){var bar=document.querySelector('.ver').getBoundingClientRect().bottom+8,all=document.querySelectorAll('.v'),v=null,top=0;
 for(var i=0;i<all.length&&scrollY>0;i++)if(all[i].getBoundingClientRect().bottom>bar){v=all[i];top=v.getBoundingClientRect().top;break}
 change();if(v)scrollBy(0,v.getBoundingClientRect().top-top)}
@@ -680,7 +682,7 @@ def page(title, body, layers, here, book="", bar="", head="", chapters=None):
             f"{bar or nav(layers, here, book)}\n{head}"
             f"<div class=\"label\">{esc(LABEL)}{note}<br>A mark (\u00b0) shows where this text differs from the 1830 "
             "printing; tap it to see how.</div>\n"
-            f"{body}\n" + (f"<div id=\"toc\">{books_grid(chapters)}</div>" if chapters else "")
+            f"{body}\n" + (f"<div id=\"toc\" role=\"dialog\" aria-modal=\"true\" tabindex=\"-1\" aria-label=\"Books\">{books_grid(chapters)}</div>" if chapters else "")
             + sheet(compared or (here and not layer.get("paragraphs")) or not book, not compared or not book)
             + f"{CONTROLS}{BACK_SCRIPT}</body></html>\n")
 
