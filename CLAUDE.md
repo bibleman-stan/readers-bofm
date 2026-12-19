@@ -1,117 +1,51 @@
 # BOM Reader — Claude Code Instructions
 
-**Work here. Do not hand off.** The gates live where the corpus lives: the
-pre-commit validators, the parity checks, `quality_meter`, and the baseline
-comparison all run in this repo. A session operating on BoFM from elsewhere has
-no gate coverage — on 2026-08-06 exactly that produced 103 dangling canon
-citations, caught only when this repo's pre-commit hook ran.
+bomreader.com is a reading edition of the Book of Mormon for ESL readers, children and newcomers. The work now is
+the **1830 rebuild** (Stan, 2026-12-19, m220/m221): the amended 1830 text, shown in several versions that divide
+the same words into lines differently. The old engine is retired for this work.
 
-## What this is
+## Who owns what
 
-A colometric reading edition of the Book of Mormon at **bomreader.com**, for ESL
-readers, children, and newcomers. Each line renders one **atomic thought unit**
-(ATU). Reference implementation for the `readers-*` siblings.
-
-Pipeline (stage numbers per atu-method m34): `v0` source → `v1` parse (Stanza; the live parse
-is `data/parses/v0-cache/<book>.json`) → clause atoms (`bofm_v1_fabric.py`) → `v2` binding rules →
-`v3` adjudication: correction layers two line-blind LLM readers agreed on, in
-`data/text-files/v3-adjudication/` (the a61 parse-fix overlay, the describe / identify calls, the participle supplement) → `v4` editorial review (hand-pins, cross-verse merges,
-`data/text-files/v4-editorial/`) → the assembled lines, `data/text-files/v4-assembled/`
-(`bofm_generate.py` writes here) → the w37 seam simulation, `5-machinery/scripts/seam_sim.py`,
-run by `publish_edition.py` (it checks the words are unchanged) → the engine's edition,
-`data/text-files/v5-pregold/` (everything that measures, gates, calibrates or feeds the engine reads this one) →
-Stan's frozen gold-study lines laid over it last (gold.json, written by `gold_import.py` into a gold folder it creates on the first publish; laid by `gold_layer.py`; a newly frozen chapter goes
-live through `gold_publish.py --on-freeze`, run on a cue from Stan or atu-method (a97: the 5-minute Windows task
-"readers-bofm gold publish" is disabled; run `gold_publish_task.py` by hand so the backend log still records it; it refuses while main has modified tracked build inputs or is not at origin/main, and tells Stan
-so on his page, so don't leave main dirty), and `gold_wall.py` in the pre-commit hook keeps gold out of every measure)
-→ `v5` published edition, the reader's
-(`data/text-files/v5-published/`; folder names are stage number + role word, frozen — atu-method
-m42 — the old name "v2" is retired and never reused, so an old record that names it means
-this folder; book files are `*-2020-sb-v5.txt`) → `build_book.py --all booklist.txt --out books/`
-→ `books/*.html` → the site. Bump `sw.js` after source changes, and check the live site.
-
-## Where to look
-
-| For | Go to |
+| Who | Owns |
 |---|---|
-| **decisions waiting on Stan** | [`bofm-pending-decisions.md`](bofm-pending-decisions.md) — open only, each with an ID (`a1` …) |
-| **work Claude still owes (not decisions)** | [`Open-Work.md`](Open-Work.md) — "nothing pending" in the queue never means nothing left to do |
-| **decisions already made** | [`bofm-decision-log.md`](bofm-decision-log.md) — same IDs; read before re-asking anything |
-| the doc map (all five places) | [`3-project/00-index.md`](3-project/00-index.md) |
-| **how the work is meant to improve itself** | [`4-process/00-improvement-loops.md`](4-process/00-improvement-loops.md) |
-| **pipeline + every gate + what nothing catches** | [`4-process/01-pipeline-and-gates.md`](4-process/01-pipeline-and-gates.md) — read the blind spots twice |
-| corpus measurements (the evidence layer) | [`2-evidence/`](2-evidence/) |
-| shell + commit discipline | [`4-process/02-operational-protocols.md`](4-process/02-operational-protocols.md) |
-| at-scale re-break procedure | `.claude/skills/bofm-rebreak-at-scale/` |
-| BoFM method canon | `1-method/` (tracked since 2026-08-06) |
-| cross-corpus methodology (authoritative for canon) | `atu-method/00-start-here.md` |
-| the theory + scholarship behind it | `~/work/atu-nlp-wiki/` |
-| the code — pipeline, gates, notebooks | `5-machinery/` (`scripts/`, `validators/`, `colab/`) |
+| **CodPipe** (Codex, `atu-pipeline`) | computation: word and verse IDs, parse, Text-Fabric, layers, cleared exports |
+| **ClBM** (Claude, this repo) | site integration, display, checks on what the site serves, publication |
+| CodBM | tests and advises on this repo |
+| CodAM | clears obstacles for CodPipe, resolves overlap, challenges designs; no extra approval step |
+| ClAM (`atu-method`) | method and sources |
+| ClWiki (`atu-nlp-wiki`) | research, evaluation, Stan's local comparison viewer (do not build a second one) |
 
-**Before acting on anything decided in another repo, read that repo's session
-transcript** — `JSONL: <workspace>`, or `5-machinery/scripts/dump_session_tail.py`. This repo
-is one organ of four (`atu-method`, `atu-nlp-wiki`, `meta-wiki`), decisions made
-in one routinely govern work here, and a session that cannot see its siblings
-will rebuild what one of them already has. It has already happened. The channel
-is cheap; see [`4-process/00-improvement-loops.md`](4-process/00-improvement-loops.md) loop ⓪.
+A faulty package goes back to CodPipe with the edition, layer and place. A faulty display is fixed here. Never
+repair a line break by editing HTML.
 
-## Live state, and standing facts
+## The site
 
-**What is live** (which edition, built from what, when) is recorded in one place:
-atu-method's [deployment status record](../atu-method/2-evidence/deployment-status.md).
-Read it there and verify against git and the live site. This file keeps no dated snapshot, so it
-cannot go stale the way the 2026-08-07 one did (that one described the coarse pre-w37 edition; the
-w37 seam-simulation edition shipped 2026-12-03, 2b7a325).
+| What | Where |
+|---|---|
+| public text (manifest `421c584d69b7`), parse (`807ee3f5`), break tables | `0-data/1830/{text,parse,layers}/` |
+| pages, served at `/1830/` (mapping in `.github/workflows/pages.yml`) | `0-data/1830/pages/` |
+| page generator: `python editions/make_1830.py`; a new version is `--add` | `editions/` |
+| what gets published at all | `.github/site-files.txt` |
+| old 2020-text reader (front page), and its data | repo root, `legacy-data/` |
 
-The facts below are standing rules, not a snapshot:
+Every verse on every page must read back equal to the text (the generator checks it). After a push, compare the
+live pages with the committed ones. Bump `sw.js` when cached app files change. Changing version keeps the verse
+in view. Commit and push finished work.
 
-- **There is no accuracy measure today.** The gold yardstick was retired on
-  2026-12-01 (a43; Stan's own marks, inconsistent over time). Never tune or
-  select rules on it; any score against it is agreement with a retired gold.
-  Judge changes by `5-machinery/scripts/boundary_matrix.py audit`
-  (self-consistency), each rule's grounded criterion, and reading the verses.
-  A new gold with independent annotators is wiki w29.
-- **The mechanical binding layer is at its ceiling.** Remaining defects need
-  token-in-context judgment. Three levers, in order of preference: rules in the
-  engine (the line rules are in `seam_sim.py`, the w37 seam simulation; the clause
-  atoms it starts from come from `bofm_v1_fabric.py`); parse corrections to the live
-  parse `v0-cache` (lever 2, and a61's overlay); `data/text-files/v4-editorial/overrides.json`.
-- **The EModE parser-training route is CLOSED** — a PCEEC-trained parser lost a
-  blind two-adjudicator gate to off-the-shelf Stanza 21–6. Do not reopen without
-  real in-register gold. (LLM post-editing of Stanza output is a *different*
-  mechanism and is not closed.)
-- **The live parse is `data/parses/v0-cache/<book>.json`** (`bofm_generate.py` CACHE_DIR).
-  `data/parses/v0-cache-conllu/` is its CoNLL-U export (`bofm_generate.py` writes it), and it
-  can drift from the live parse. Never `data/parses/ensemble/stanza/` (superseded
-  reference only).
-- `5-machinery/scripts/bofm_generate.py --stage v1` renders the bare clause layer to
-  `data/text-files/v1-clauses/` as a parallel view. Default stays `v2`.
+## Rules that still hold
 
-## Two gates that will bite you
+- **This repository is public.** Only cleared material goes in, under `0-data/` or anywhere else. Never: the
+  private base text or its parse, the trained-layer tables, uncleared layers, lever 2, or any list of readings
+  other than the one cleared as public.
+- **Gold stays out of the rebuild entirely.** It lives in `6-stan-edits/`; the site must build identically
+  without it. `gold_wall.py` still runs in the commit hook: fix its cause, never skip it.
+- **Skousen and Parry:** their wording and break positions are never committed; counts and yes/no only. The
+  About page's credit sentence is the approved mention.
+- Never `--no-verify` without Stan saying so.
+- Before acting on a decision made in another repo, read it there.
 
-- **No validator detects over-merge.** It is Stan's red line and the automated
-  layer is blind to it. Only adversarial audit and `quality_meter` see it.
-  Validator-clean is never evidence that a merge is safe.
-- **The baseline is counts-only.** `--baseline-check` compares totals, so a fix and a
-  new break cancel out. It was re-set from the shipped w37 edition on 2026-12-03 (2b7a325),
-  after the per-violation set-diff explained every rise (a7; Stan's OK in this session, and
-  atu-method m113). **Never `--update-baseline` on your own**: a re-baseline needs the
-  set-diff (`violation_diff.py`) first and Stan's OK in this session. Many validators still
-  encode the pre-w37 canon. Do not `--no-verify` without Stan saying so.
+## Old engine
 
-## Third-party material
-
-The Book of Mormon text is public domain; other editors' *arrangements* are not.
-Parry's parallelism overlay was removed from the build and the live pages on
-2026-08-07. Skousen's and Parry's line data stay gitignored and local. Measured
-results (counts, rates) may be committed; **a list of their break positions may
-not** — with the public text that losslessly reconstructs the arrangement.
-
-## History
-
-Prior 229-line operational discipline is archived at
-[`_archive/2026-05-19-pre-unification/CLAUDE.md`](_archive/2026-05-19-pre-unification/CLAUDE.md).
-This file became a hand-off stub under the 2026-05-19 orchestrator unification,
-which the 2026-06-28 repo-autonomy reorganization reversed.
-
-`Audit-skippable per §7.3 (§7.4 — documentation only; no canon, no rule, no data)`
+The former instructions are in [4-process/legacy-engine.md](4-process/legacy-engine.md), for maintaining or
+removing the old edition only. Folders `1-`…`5-` hold its method, evidence and code; nothing there is deleted
+without Stan's ruling.
