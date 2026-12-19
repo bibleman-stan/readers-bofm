@@ -138,8 +138,8 @@ PAGE = [
      "<a class=\"topbar-icon\" href=\"../../1830/\" title=\"Analysis: the other ways of dividing the lines\""),
     ("color:inherit; text-decoration:underline;\">1830</a>", "color:inherit; text-decoration:underline;\">Analysis</a>"),
     ("<p>This is a reading edition of the Book of Mormon.", f"<p>{ABOUT_TEXT} It is a reading edition."),
-    ("<p><strong>Lines.</strong>", "<p><strong>Lines.</strong> <em>(Made by a computer program from the 1830 text: a "
-                                   "clause or so to a line, very short ones joined and very long ones divided.)</em>"),
+    ("<p><strong>Lines.</strong>", "<p><strong>Lines.</strong> <em>(Made by a computer program from the 1830 text: each "
+                                   "line holds at least one verb; very short pieces join a neighbor, and some lines run long.)</em>"),
     ("<p class=\"landing-desc\">In this edition, the underlying text of the Book of Mormon remains unchanged, but",
      f"<p class=\"landing-desc\">{ABOUT_TEXT} In this edition the words of that text remain unchanged, but"),
     ("Text based on the public domain edition of the Book of Mormon.",
