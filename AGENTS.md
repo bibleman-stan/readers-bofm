@@ -1,5 +1,45 @@
 # Codex in readers-bofm
 
+## 1830 handoff (m220, m221, m223)
+
+For the amended 1830 rebuild this section takes precedence over legacy
+engine, queue and startup instructions below. Keep privacy, text integrity
+and site safety checks. Gold stays entirely outside the rebuild.
+
+- `atu-pipeline` verifies the cleared edition, owns word and verse IDs,
+  alignment, parsing, Text-Fabric and linguistic layers. It exports only
+  cleared data tied to the exact edition.
+- `readers-bofm` validates the export and owns display, navigation,
+  accessibility, search and publication. Preserve the words, punctuation,
+  verse positions and supplied breaks. Screen wrapping is presentation.
+  Keep the visible verse when switching layers.
+- If the package is inconsistent, reject it and report the edition, layer
+  and failing location upstream. Never repair a linguistic break in HTML.
+  If a valid package renders incorrectly, fix it here. The site must work
+  without a pipeline checkout. Export grants no publication authority.
+
+CodPipe leads computation. ClBM owns site integration and publication.
+CodBM tests and advises. CodAM clears obstacles and resolves overlap.
+
+## Personal analysis viewer
+
+Stan's personal dashboard lives in atu-method. Keep the reader's local
+editing folder separate and closed to Codex.
+
+Preserve the local comparison viewer maintained in the wiki
+(`admin/edu-test/viewer.template.html`) through the 1830 transition.
+The public single-version selector serves a different purpose. Keep the
+existing viewer usable until Stan can compare the same edition by chapter,
+toggle layers, see colored break marks and parallel lines, inspect agreement
+counts and filter to disagreements in a verified replacement.
+
+Keep private analysis local and separate from the site and pipeline.
+Record judgments separately. Keep blind readings free of comparison cues
+and retain retest exclusions under private custody. Never put private
+material or exclusion lists in reader assets or pipeline inputs.
+
+## Legacy project context
+
 Stan owns editorial judgment, substantive methodology and gold. The wiki
 owns theory and measures. Method owns shared architecture and integration.
 Direct instructions and runtime constraints take precedence.

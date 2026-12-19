@@ -22,8 +22,8 @@ repair a line break by editing HTML.
 
 | What | Where |
 |---|---|
-| public text (manifest `421c584d69b7`), parse (`807ee3f5`), break tables | `0-data/1830/{text,parse,layers}/` |
-| pages, served at `/1830/` (mapping in `.github/workflows/pages.yml`) | `0-data/1830/pages/` |
+| public text (manifest `421c584d69b7`), parse (`807ee3f5`), break tables | `0-data/1830/text/`, `0-data/1830/parse/`, `0-data/1830/layers/` |
+| pages, served at https://bomreader.com/1830/ (mapping in `.github/workflows/pages.yml`) | `0-data/1830/pages/` |
 | page generator: `python editions/make_1830.py`; a new version is `--add` | `editions/` |
 | what gets published at all | `.github/site-files.txt` |
 | old 2020-text reader (front page), and its data | repo root, `legacy-data/` |
