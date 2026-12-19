@@ -157,7 +157,10 @@ PAGE = [
 SHARED = """<script>(function(){function keep(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 var dark=window.toggleDarkMode,size=window.setSize;
 window.toggleDarkMode=function(){dark();keep('bomreader-light',document.body.classList.contains('light-mode')?'1':'0')};
-window.setSize=function(s){size(s);keep('bomreader-size',s)};
+function held(change){var v=null,top=0,all=document.querySelectorAll('#book-content-container .verse');
+for(var i=0;i<all.length;i++){var r=all[i].getBoundingClientRect();if(r.height&&r.bottom>108){v=all[i];top=r.top;break}}
+change();if(v&&scrollY>0)scrollBy(0,v.getBoundingClientRect().top-top)}
+window.setSize=function(s){held(function(){size(s)});keep('bomreader-size',s)};
 document.addEventListener('DOMContentLoaded',function(){try{if(localStorage.getItem('bomreader-light')==='1'&&
 !document.body.classList.contains('light-mode'))dark();var s=localStorage.getItem('bomreader-size');if(s)size(s)}catch(e){}});
 var a=document.querySelector('.topbar-icons a');function place(){var to='';if(!document.body.classList.contains('welcome-active')){
