@@ -35,7 +35,7 @@ CSS = """body{font:19px/1.65 Georgia,serif;max-width:38em;margin:0 auto;padding:
 header,.ver,.label{font-family:system-ui,sans-serif;font-size:15px}header{padding:.8em 0 0}
 a{color:#1a5a8a}header>a{margin-right:1.2em}.label{color:#666;font-size:14px;padding:.2em 0 .8em;border-bottom:1px solid #ddd}
 .ver{display:flex;align-items:center;position:sticky;top:0;z-index:2;background:#fdfcf9;padding:.5em 0;border-bottom:1px solid #ddd}
-.list{position:relative;min-width:0;flex:1}.ver a,.ver b{display:inline-block;margin:0 .9em 0 0}.v,h2{scroll-margin-top:3em}
+.list{position:relative;min-width:0;flex:1}.ver a,.ver b{display:inline-block;margin:0 .9em 0 0}.v,h2,.ch{scroll-margin-top:3em}.ch{font:600 13px system-ui,sans-serif;color:#777;margin-right:.6em}
 @media(max-width:700px){.list{white-space:nowrap;overflow-x:auto}}
 nav a{display:inline-block;margin:0 .8em .4em 0}.h{font-style:italic;color:#555;font-size:17px}.mod{flex:none;font:600 14px system-ui,sans-serif;margin-right:1em;padding:.15em .8em;border-radius:1em;
 border:1px solid #1a5a8a;background:#fdfcf9;color:#1a5a8a;cursor:pointer;z-index:1}.mod[aria-pressed=true]{background:#1a5a8a;color:#fff}
@@ -543,10 +543,16 @@ def write(books, headings, layers, notes, here, cuts, tags=None, paragraphs=None
 
         for ref, text in verses.items():
             c, v = ref.split(":")
-            if c != seen or (b, ref) in headings:
+            # today's chapter may begin inside a paragraph of 1830: then its number goes in the running paragraph
+            inside = (c != seen and run and (b, ref) not in headings and 0 not in paragraphs.get((b, ref), [])
+                      if paragraphs is not None else False)
+            if (c != seen and not inside) or (b, ref) in headings:
                 close()
             if c != seen:
-                body.append(f"<h2 id=\"c{c}\">{b} {c}</h2>")
+                if inside:
+                    run.append(f"<b class=\"ch\" id=\"c{c}\">Chapter {c}</b>")
+                else:
+                    body.append(f"<h2 id=\"c{c}\">{b} {c}</h2>")
                 seen = c
             if (b, ref) in headings:
                 body.append(f"<p class=\"h\">{esc(headings[b, ref])}</p>")
@@ -598,9 +604,9 @@ def write(books, headings, layers, notes, here, cuts, tags=None, paragraphs=None
                 written)]
             opened = {(c or c2, v or v2, bool(c2)) for c, v, c2, v2 in re.findall(
                 r"<p><span class=\"v\" (?:id=\"v(\d+)-(\d+)\"|data-more=\"(\d+)-(\d+)\")", written)}
-            for (book, ref), starts in paragraphs.items():
-                for x in starts if book == b else []:
-                    assert (*ref.split(":"), x > 0) in opened, f"{b} {ref}: no paragraph opens here"
+            want = {(*ref.split(":"), x > 0) for (book, ref), starts in paragraphs.items() if book == b for x in starts}
+            want |= {(*ref.split(":"), False) for book, ref in headings if book == b and ref != "end"}
+            assert opened == want, f"{b}: paragraphs open elsewhere than in 1830: {sorted(opened ^ want)[:5]}"
         for c, v, inner in found:
             marks += len(re.findall(r"<i class=\"nt", inner))
             inner = re.sub(r"<small>.*?</small>", "", inner).replace("</span><span class=\"l\">", " ")
