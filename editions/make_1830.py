@@ -1,10 +1,11 @@
 """Write the site's /1830/ pages from the public 1830 text, and one set of pages for each version of it.
 
-    python editions/make_1830.py <folder of the public text> [<folder of the break tables> [<folder of the parse>]]
-    python editions/make_1830.py <text> <tables> --add <slug> <table file> "<name>" "<one sentence>"
+    python editions/make_1830.py
+    python editions/make_1830.py --add <slug> <table file> "<name>" "<one sentence>"
 
-The second form registers a new version (an entry in layers.json) and builds it. A version is the same pages with each
-verse divided into lines: a table gives one row per word of the text, and `break` 1 opens a line at that word.
+Reads 0-data/1830/{text,layers,parse} and writes 0-data/1830/pages, which the site serves at /1830/. The second form
+registers a new version (an entry in layers.json; its table goes in layers/) and builds it. A version is the same
+pages with each verse divided into lines: a table gives one row per word of the text, and `break` 1 opens a line.
 
 The text is pinned by its manifest's SHA-256. Every verse on every written page is read back and compared with the text
 The grammar tags come from the automatic parse, pinned the same way; no hand corrects it.
@@ -15,7 +16,8 @@ from pathlib import Path
 
 PINNED = "421c584d69b753ce8014376058dcef08ae79ee57de477392f8d8582675ed2a26"
 PARSE_PINNED = "807ee3f54fac8bd5a19bda5afa405a577ac8e0d181dd7cf0f359c019ed40806a"
-OUT = Path(__file__).resolve().parents[1] / "1830"
+DATA = Path(__file__).resolve().parents[1] / "0-data" / "1830"
+OUT = DATA / "pages"
 REGISTRY = Path(__file__).resolve().parent / "layers.json"
 BOOKS = ["1 Nephi", "2 Nephi", "Jacob", "Enos", "Jarom", "Omni", "Words of Mormon", "Mosiah", "Alma", "Helaman",
          "3 Nephi", "4 Nephi", "Mormon", "Ether", "Moroni"]
@@ -46,7 +48,9 @@ def table_rows(path):
 def load(src):
     m = src / "manifest.json"
     assert hashlib.sha256(m.read_bytes()).hexdigest() == PINNED, "not the pinned public text"
-    for name, h in json.loads(m.read_text(encoding="utf-8"))["sha256"].items():
+    listed = json.loads(m.read_text(encoding="utf-8"))["sha256"]
+    for name in [f"{b.replace(' ', '_')}.txt" for b in BOOKS] + ["headings.tsv", "words.tsv"]:
+        h = listed[name]
         assert hashlib.sha256((src / name).read_bytes()).hexdigest() == h, f"{name} does not match the manifest"
     books = {}
     for b in BOOKS:
@@ -182,6 +186,14 @@ if(!w||w===o){i.style.display='none';return}w.classList.add('on');i.style.displa
 i.textContent=w.firstChild.textContent+' \u2014 '+w.title})</script>"""
 
 
+# switching version lands on the verse being read: the first one still on screen
+PLACE_SCRIPT = """<script>document.querySelectorAll('.ver a').forEach(function(a){var base=a.getAttribute('href');
+function keep(){var v=null;if(scrollY>0){var all=document.querySelectorAll('p.v');for(var i=0;i<all.length;i++)
+if(all[i].getBoundingClientRect().bottom>8){v=all[i];break}
+if(v&&v===all[0]&&v.getBoundingClientRect().top>innerHeight/2)v=null}a.setAttribute('href',v?base+'#'+v.id:base)}
+['pointerdown','focus','click','contextmenu'].forEach(function(e){a.addEventListener(e,keep)})})</script>"""
+
+
 def nav(layers, here, book):
     """the version menu; on a book page each entry opens the same book"""
     up = "../" if here else ""
@@ -232,6 +244,7 @@ def write(books, headings, layers, here, cuts, tags=None):
             body.append(f"<p class=\"h\">{esc(headings[b, 'end'])}</p>")
         if tags:
             body = [TAG_STYLE] + body + [TAG_SCRIPT]
+        body.append(PLACE_SCRIPT)
         (out / f"{slug(b)}.html").write_text(page(f"{b} (1830{name})", "\n".join(body), layers, here, f"{slug(b)}.html"),
                                              encoding="utf-8", newline="\n")
     (out / "index.html").write_text(page(f"Book of Mormon, 1830{name}", "\n".join(index), layers, here),
@@ -265,18 +278,16 @@ def main():
         args = args[:i]
         layers[key] = {"table": table, "name": name, "says": says}
         REGISTRY.write_text(json.dumps(layers, indent=1) + "\n", encoding="utf-8", newline="\n")
-    src = Path(args[0])
+    assert not args, "arguments are only taken with --add"
+    src, tables = DATA / "text", DATA / "layers"
     books, headings = load(src)
-    tables = Path(args[1]) if len(args) > 1 else None
-    assert tables or not layers, "give the folder of the break tables"
     write(books, headings, layers, "", {})
     about(layers)
     words = table_rows(src / "words.tsv") if layers else []
     for key, v in layers.items():
         tags = None
         if v.get("tags"):
-            assert len(args) > 2, "give the folder of the parse"
-            tags = load_parse(Path(args[2]), words)
+            tags = load_parse(DATA / "parse", words)
         write(books, headings, layers, key, breaks_of(tables / v["table"], words), tags)
 
 

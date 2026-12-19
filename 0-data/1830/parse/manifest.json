@@ -1,0 +1,39 @@
+{
+  "text_manifest_sha256": "421c584d69b753ce8014376058dcef08ae79ee57de477392f8d8582675ed2a26",
+  "stanza": "1.11.1",
+  "torch": "2.11.0+cpu",
+  "models": {
+    "backward_charlm/1billion.pt": "5d8cb2306650e4fc2b4f7517cc0fb33b38269e05bbf8d05e712e481471052225",
+    "depparse/combined_charlm.pt": "138d8d22bb0425e99dfbccb98bc0cfeb30dc53dca3d3d1cb54fa0b49e3ba1e43",
+    "forward_charlm/1billion.pt": "8a32ac2226dda8ea5d30f2a15fe3f835639977f299cfda315ce1b8a656596fd2",
+    "lemma/combined_nocharlm.pt": "e3cb21e3c97a514d102fcc95e78fbc2ab838bc7b306a48029022f35caba1aa2c",
+    "mwt/combined.pt": "5f7579111def1f6212c98fa8154ff964bf0eafb9218845ecfa3a1d5a931be237",
+    "pos/combined_charlm.pt": "e9952f2e2943a583cb7af7150140ec66197bbe046b671fe020324b0f877190eb",
+    "pretrain/conll17.pt": "edde4c195f91ba45aab3f3a6254202011f284559da8a5ead5e62ce522f819c5e",
+    "tokenize/combined.pt": "6280da0f82125c267e22f5fb912c4e090cb02804232d17a2df9a174df7c8fef1"
+  },
+  "normalizer_sha256": "1dbafd1961dac24b80b3a4bf7bc58b1eb16ce4872a96bc8621c3040410b459a9",
+  "hand_corrections": 0,
+  "counts": {
+    "verses": 6604,
+    "sentences": 8289,
+    "tokens": 307692
+  },
+  "sha256": {
+    "1_Nephi.json": "58746075646e6812adfc3fa768ca114898549978b16bc0bf3acda55d267fde3d",
+    "2_Nephi.json": "9e768d25a8c7c2938412b11a248a685863014d76e25ed4d809d5ef7108e60c25",
+    "3_Nephi.json": "2a9b4aac89a15c8576d6ef86c59cdcbefaaa54d0406075203cedce328c312c6c",
+    "4_Nephi.json": "c34295d1fc48ac002498545b789c040d627d91af197c06bc5dd14cd945159a60",
+    "Alma.json": "0406515117ce643a8b631e40d478bc086695564fe753a544a671174535ec2adf",
+    "Enos.json": "cc879050089e04b8f985892a8a771fca1791faa7ee4d698d9ed25277e59f0dce",
+    "Ether.json": "2a23a80e6d6f1f5e665b4f14a3c38983775fb4a232aad7e35293122a3fd40aeb",
+    "Helaman.json": "4f7b983ff548766508c98c615e3e2407d94b02e9be2e1467159fc107e4592c4a",
+    "Jacob.json": "240c380f75deef827aa03501f01a77cac73f10174cdce39932d5ae48d227645b",
+    "Jarom.json": "8bd1a925658d1ac234093aa5a35d36b77b1eb7ddb7c98340ab0e98a249c8ec5f",
+    "Mormon.json": "e1ec6cb5bdc539526a844b33ac81f33d3938de09b335de2e2116b616440c9c7f",
+    "Moroni.json": "c62528537fa16e88829ca0b06c2f95f85d73088321b11a7ef8448f65558dc1a1",
+    "Mosiah.json": "13f65c87548c4d3bd4d890e6f974fa864113f9320565ac73a569c1612e758fdf",
+    "Omni.json": "a8cfe716461cda890fee4edfb9fd67d991314ec91741881207063d8ef4b08ca5",
+    "Words_of_Mormon.json": "fb630a24ddac7fe6cefb0eaae99705be222cec344e9c2717de97869fed74b7ff"
+  }
+}

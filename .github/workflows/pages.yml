@@ -41,6 +41,7 @@ jobs:
             src="$p"
             case "$p" in
               data/search_index.json|data/stem_index.json) src="legacy-$p" ;;
+              1830) src="0-data/1830/pages" ;;
             esac
             if [ ! -e "$src" ]; then
               echo "::error::missing source '$src' for site path '$p'"
