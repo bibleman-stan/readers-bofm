@@ -143,9 +143,13 @@ def modern_at(pieces, book, ref, text):
                 swaps[i] = (x, y, changed, quiet)
             else:
                 OVERLAID.add(n)
-    for start, end, n in WORDS[book, ref]:    # "art" / "hast" read one by one, where no other swap holds the word
-        if n in CHOSEN and text[start:end].lower() in ("art", "hast") and not any(s[0] < end and s[1] > start for s in swaps):
-            swaps.append((start, end, CHOSEN[n].capitalize() if text[start].isupper() else CHOSEN[n], True))
+    for start, end, n in WORDS[book, ref]:    # a word read one by one, and "shew", where no other swap holds the word
+        word = text[start:end]
+        new = CHOSEN.get(n) if word.lower() != "exceeding" else None
+        if re.fullmatch(r"(?i)shew(n|ed|ing|eth|est)?", word):
+            new = word.lower().replace("shew", "show").replace("showeth", "shows").replace("showest", "show")
+        if new and new != word.lower() and not any(s[0] < end and s[1] > start for s in swaps):
+            swaps.append((start, end, new.capitalize() if word[0].isupper() else new, True))
     swaps.sort()
     spans, at = [], 0
     for piece in pieces:
@@ -401,7 +405,8 @@ def eth_plural(lines, key):
 
 
 # Choices for the 1830 wording that the reader's list does not make: "exceeding" by what it modifies, and the plural
-# "hath" / "doth" and other -eth verbs read one by one (modern-1830.tsv: word number in words.tsv, verse, form, modern)
+# "hath" / "doth" and other -eth verbs read one by one, and the verbs told in the past ("he saith unto me" in a story is
+# "he said to me"; "saith the Lord" stays "says") (modern-1830.tsv: word number in words.tsv, verse, form, modern)
 SKIPPED = {}    # table name -> verse keys whose entry was made on other wording and is not applied
 
 
@@ -473,6 +478,15 @@ def mend(swaps, line, at, where, chosen, key):
             new = "do" if orig.lower() == "doth" else orig.split(" ", 1)[1]
         elif pick and first == "art":
             new = pick
+        elif pick == "had" and first == "hath":    # told in the past
+            new = re.sub(r"(?i)^(has|have)\b", lambda m: "Had" if m[0][0] == "H" else "had", new)
+        elif pick and first in ("come", "wist"):    # a command, or a verb after "shall", taken for the past
+            new = pick
+        elif pick == "dare":    # "durst" where the speaker means the present
+            new = re.sub(r"\bdared\b", "dare", new)
+        elif pick and first == "do":    # "do bear record" told in the past: one word for both
+            rest = re.match(r" [a-z]+", line[y:]) if orig.lower() == "do" else None
+            new, y = pick, y + (rest.end() if rest else 0)
         elif pick and first.endswith(("eth", "ith")) and first != "hath":    # a plural subject: the verb read one by one
             new = " ".join([pick.capitalize() if orig[0].isupper() else pick, *new.split()[1:]])
         new = new.replace("moultened", "melted").replace("harrass", "harass")
@@ -484,6 +498,10 @@ def mend(swaps, line, at, where, chosen, key):
         if (re.search(r" (ye|thou) ?$", orig, re.I) and not re.search(r"\b(you|ye|thou)\b", new, re.I)
                 and re.match(r"\s*(can|shall|will|may|must|should|would|could|might|have|hast|hath)\b", line[y:])):
             new = new.rstrip() + " you" + (" " if orig.endswith(" ") else "")
+        # nor where the pronoun is joined to another ("get thou and this people")
+        if re.search(r" (ye|thou)$", orig, re.I) and not re.search(r"\byou\b", new) and re.match(r" and (this|thy|your|all)\b", line[y:]):
+            new += " you"
+        new = re.sub(r"\bunto\b", "to", new)
         if key == "mosiah 12:27" and first == "teachest":
             new = "do you teach"
         elif key == "mosiah 12:27" and first == "thou":
