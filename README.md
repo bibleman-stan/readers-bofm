@@ -22,6 +22,7 @@ replace it. Its pipeline is retired except for the parts listed below that the 1
 | `0-data/1830/layers/` | one line-break table for each view, with licence notes |
 | `0-data/1830/notes/` | notes on the places that differ from the 1830 printing |
 | `0-data/1830/pages/` | the generated pages, served at `/1830/`. Do not edit them by hand |
+| `0-data/1830/reader/` | the 1830 text in the front page's own interface, a preview at [bomreader.com/preview/1830](https://bomreader.com/preview/1830/). Built by `python editions/make_reader.py`; run it again after the text, a line table, a Modern table or `index.html` changes. Do not edit it by hand |
 | `editions/` | the page generator, the list of view names, the checked modern-word choices |
 
 Rebuild and check every page (Python 3, run from the repository root):

@@ -1,0 +1,207 @@
+"""The 1830 text in the reader's own interface: a preview at /preview/1830/.
+
+    python editions/make_reader.py
+
+Writes 0-data/1830/reader: a copy of the root index.html with the few changes listed in PAGE, one file per book in the
+books/ format, and the two search files. Lines shows the Cola version; Modern is the same choice the Analysis pages
+(/1830/, make_1830.py) make. Run it again after the text, the layer, a Modern table or index.html changes. Every verse
+is read back and compared with the text.
+"""
+import hashlib, html, json, re, sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+sys.path[:0] = [str(HERE), str(ROOT), str(ROOT / "5-machinery" / "scripts")]
+import make_1830 as m
+import build_book
+import sentence_caps
+from build_stem_index import build_stem_map
+
+OUT = m.DATA / "reader"
+LINES = "cola"    # the version the Lines button shows: its line length is closest to the reader's
+
+
+def setup():
+    """the same loading make_1830.main does, plus the parse for sentence capitals"""
+    src = m.DATA / "text"
+    books, headings = m.load(src)
+    words = m.table_rows(src / "words.tsv")
+    for w in words:
+        m.WORDS.setdefault((w["book"], w["verse"]), []).append((int(w["start"]), int(w["end"]), int(w["word"])))
+    for r in m.table_rows(HERE / "modern-1830.tsv"):
+        m.CHOSEN[int(r["word"])] = r["modern"]
+    for r in m.table_rows(HERE / "which-who-1830.tsv"):
+        m.WHO[int(r["word"])] = r["modern"]
+    m.fit_tables(books)
+    layers = json.loads(m.REGISTRY.read_text(encoding="utf-8"))
+    cuts = m.breaks_of(m.DATA / "layers" / layers[LINES]["table"], words)
+    m.load_parse(m.DATA / "parse", words)    # checks the pin
+    for b in books:    # sentence_caps reads its parse from this cache; give it the 1830 one
+        name = b.replace(" ", "_")
+        sentence_caps._cache[m.book_id(b)] = json.loads((m.DATA / "parse" / f"{name}.json").read_text(encoding="utf-8"))
+    build_book.load_intertext()    # section headings
+    return books, headings, cuts
+
+
+def shown(text):
+    """text as the reader prints it: punctuation in the reader's spans"""
+    safe = text.replace("&", "\x00").replace("<", "\x01").replace(">", "\x02")
+    out = build_book.wrap_punctuation(safe)
+    # an apostrophe after a letter is spelling ("Nephi's"), not punctuation: it stays when punctuation is hidden
+    out = re.sub("(?<=[A-Za-z])<span class=\"punct\">([\u2019'])</span>", r"\1", out)
+    return out.replace("\x00", "&amp;").replace("\x01", "&lt;").replace("\x02", "&gt;")
+
+
+def attr(text):
+    return html.escape(text.replace("--", "\u2014"), quote=True).replace("&#x27;", "'")
+
+
+def line_html(piece, swaps):
+    out, done = [], 0
+    for x, y, new, quiet in swaps:
+        out.append(shown(piece[done:x]))
+        out.append(f"<span class=\"swap{' swap-quiet' if quiet else ''}\" data-orig=\"{attr(piece[x:y])}\" "
+                   f"data-mod=\"{attr(new)}\">{shown(piece[x:y])}</span>")
+        done = y
+    out.append(shown(piece[done:]))
+    return "".join(out)
+
+
+def plain(markup):
+    return html.unescape(re.sub(r"<[^>]*>", "", markup))
+
+
+def heading(text):
+    """an 1830 chapter heading; the bare "CHAPTER IV." ones are left to the Analysis pages"""
+    if re.fullmatch(r"CHAPTER [IVXL]+\.", text.strip()):
+        return ""
+    return f"<div class=\"heading-1830\">{html.escape(text.replace('--', chr(8212)), quote=False)}</div>"
+
+
+def verse(book, ref, text, cuts):
+    bid = m.book_id(book)
+    c, v = map(int, ref.split(":"))
+    para = line_html(text, m.modern_at([text], book, ref, text)[0])
+    pieces = m.lines_of(text, cuts.get((book, ref), []))
+    lines = [line_html(p, s) for p, s in zip(pieces, m.modern_at(pieces, book, ref, text))]
+    lines = sentence_caps.wrap_html(lines, sentence_caps.decide(pieces, bid, c, v))
+    want = text.replace("--", "\u2014")
+    assert plain(para) == want, f"{bid} {ref}: {plain(para)!r}"
+    assert "".join("".join(map(plain, lines)).split()) == "".join(want.split()), f"{bid} {ref}: lines"
+    out = [f"<div class=\"verse\"><span class=\"verse-num\">{ref}</span>", f"  <span class=\"line-para\">{para}</span>"]
+    out += [f"  <span class=\"line\">{x}</span>" for x in lines]
+    return "\n".join(out + ["</div>"])
+
+
+def book_html(book, verses, headings, cuts):
+    bid = m.book_id(book)
+    chapters = {}
+    for ref, text in verses.items():
+        chapters.setdefault(int(ref.split(":")[0]), []).append((ref, text))
+    out = [f"<div id=\"book-{bid}\" class=\"book-content\">"]
+    for ch, rows in chapters.items():
+        p = [f"<div id=\"ch-{bid}-{ch}\" class=\"chapter-content\">", f"<div class=\"chapter-title\">Chapter {ch}</div>",
+             "<div class=\"chapter-nav\">"]
+        p.append(f"  <a href=\"#\" onclick=\"showChapter('{bid}', {ch - 1}); return false;\" class=\"chapter-nav-link\">"
+                 f"&larr; Ch {ch - 1}</a>" if ch > 1 else "  <span class=\"chapter-nav-disabled\">&larr; Intro</span>")
+        p.append(f"  <a href=\"#\" onclick=\"showChapter('{bid}', {ch + 1}); return false;\" class=\"chapter-nav-link\">"
+                 f"Ch {ch + 1} &rarr;</a>" if ch < len(chapters) else "  <span class=\"chapter-nav-disabled\">End</span>")
+        p.append("</div>")
+        for ref, text in rows:
+            title = build_book.get_pericope(bid, ch, int(ref.split(":")[1]))
+            if title:
+                p.append(build_book.format_pericope_header(title))
+            if (book, ref) in headings:
+                p.append(heading(headings[book, ref]))
+            p.append(verse(book, ref, text, cuts))
+        if ch == max(chapters) and (book, "end") in headings:
+            p.append(heading(headings[book, "end"]))
+        p.append("</div>")
+        out.append(build_book.inject_line_indices("\n".join(p)))
+    out.append("</div>")
+    return "\n".join(out) + "\n"
+
+
+# Every change to the reader's page: (what is there, what the preview has instead). Each must be found exactly once.
+ABOUT_TEXT = ("This is the text of the first edition of the Book of Mormon (1830), with printing errors corrected, in "
+              "today's chapters and verses.")
+PAGE = [
+    ("<title>The Book of Mormon \u2014 Reading Edition</title>",
+     "<title>The Book of Mormon, 1830 \u2014 Reading Edition (preview)</title><meta name=\"robots\" content=\"noindex\">"
+     "<style>.heading-1830{font-style:italic;opacity:.65;font-size:.9em;margin:1.2em 0 .8em}</style>"),
+    ("<link rel=\"manifest\" href=\"manifest.json\">", ""),
+    ("href=\"icon-192.png\"", "href=\"../../icon-192.png\""),
+    ("<a class=\"topbar-icon\" href=\"1830/\" title=\"The 1830 text\"",
+     "<a class=\"topbar-icon\" href=\"../../1830/\" title=\"Analysis: the other ways of dividing the lines\""),
+    ("color:inherit; text-decoration:underline;\">1830</a>", "color:inherit; text-decoration:underline;\">Analysis</a>"),
+    ("<p>This is a reading edition of the Book of Mormon.", f"<p>{ABOUT_TEXT} It is a reading edition."),
+    ("<p><strong>Lines.</strong>", "<p><strong>Lines.</strong> <em>(Made by a computer program from the 1830 text: a "
+                                   "clause or so to a line, very short ones joined and very long ones divided.)</em>"),
+    ("<p class=\"landing-desc\">In this edition, the underlying text of the Book of Mormon remains unchanged, but",
+     f"<p class=\"landing-desc\">{ABOUT_TEXT} In this edition the words of that text remain unchanged, but"),
+    ("Text based on the public domain edition of the Book of Mormon.",
+     f"{ABOUT_TEXT} Corrections to the 1830 printing follow the text-critical work of Royal Skousen where they can also "
+     "be read in other public sources."),
+    ("atomic-thought-unit (ATU) formatting,", "line divisions,"),
+    # no offline copy for a preview: the front page's service worker stays as it is
+    ("navigator.serviceWorker.register('./sw.js')", "Promise.reject('preview')"),
+    ("<div id=\"offline-section\">", "<div id=\"offline-section\" style=\"display:none\">"),
+]
+
+
+def page(stamp):
+    text = (ROOT / "index.html").read_text(encoding="utf-8")
+    changes = PAGE + [(f"fetch('data/{n}_index.json')", f"fetch('data/{n}_index.json?v={stamp}')")
+                      for n in ("search", "stem")]
+    for old, new in changes:
+        assert text.count(old) == 1, f"index.html: expected once, found {text.count(old)}: {old[:60]!r}"
+        text = text.replace(old, new)
+    # visits to the preview are not counted
+    text, k = re.subn(r"<!-- Google Analytics -->.*?</script>\s*<script>.*?</script>", "", text, count=1, flags=re.S)
+    assert k == 1 and "googletagmanager" not in text, "analytics block not removed"
+    # the starred notes are the old edition's; these files carry none
+    text, k = re.subn(r"\s*<div class=\"feature-card\">\s*<div class=\"feature-name\">Starred notes</div>.*?</div>\s*</div>",
+                      "", text, count=1, flags=re.S)
+    assert k == 1, "starred-notes card not found"
+    return text
+
+
+def main():
+    books, headings, cuts = setup()
+    (OUT / "books").mkdir(parents=True, exist_ok=True)
+    (OUT / "data").mkdir(exist_ok=True)
+
+    def write(path, text):
+        path.write_text(text, encoding="utf-8", newline="\n")
+
+    counts, index, vocabulary = {}, [], set()
+    for i, (book, verses) in enumerate(books.items()):
+        bid = m.book_id(book)
+        write(OUT / "books" / f"{bid}.html", book_html(book, verses, headings, cuts))
+        for ref, text in verses.items():
+            c, v = map(int, ref.split(":"))
+            t = text.replace("--", "\u2014")
+            index.append({"b": i, "c": c, "v": v, "t": t})
+            vocabulary.update(w.strip("'") for w in re.findall(r"[a-z']{2,}", t.lower()))
+            counts.setdefault(bid, {}).setdefault(c, []).append(v)
+    assert len(index) == 6604, len(index)
+    compact = dict(ensure_ascii=False, separators=(",", ":"))
+    search = json.dumps({"books": list(books), "bookIds": [m.book_id(b) for b in books], "verses": index}, **compact)
+    stems = {k: sorted(v) for k, v in build_stem_map(vocabulary - {""}).items() if len(v) >= 2}
+    write(OUT / "data" / "search_index.json", search)
+    write(OUT / "data" / "stem_index.json", json.dumps(stems, **compact))
+    markup = page(hashlib.sha256(search.encode("utf-8")).hexdigest()[:8])
+    # the verse picker's counts, written into the page, must be these books'
+    listed = markup.split("var VERSE_COUNTS = {", 1)[1].split("};", 1)[0]
+    for bid, chapters in counts.items():
+        row = re.search(rf"'{bid}': \{{([^}}]*)\}}", listed)
+        assert row, f"no verse counts for {bid}"
+        have = {int(a): int(b) for a, b in (x.split(":") for x in row[1].split(","))}
+        assert have == {c: len(v) for c, v in chapters.items()}, f"{bid}: verse counts differ"
+    write(OUT / "index.html", markup)
+    print(f"reader: {len(index)} verses read back equal to the text, {len(books)} books -> {OUT.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()
