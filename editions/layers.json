@@ -1,4 +1,12 @@
 {
+ "paragraphs": {
+  "table": "paragraphs.tsv",
+  "says": "The paragraphs of the 1830 printing. The small numbers are today's verses.",
+  "id": "paragraphs_1830",
+  "short": "Paragraphs",
+  "full": "The 1830 paragraphs",
+  "paragraphs": true
+ },
  "clauses": {
   "table": "layer-clause.tsv",
   "says": "A new line wherever a clause begins or picks up again after an interruption.",
@@ -30,7 +38,7 @@
  },
  "clause-pieces": {
   "table": "layer-etcbc.tsv",
-  "says": "Pieces of clauses found from word classes alone, without a full sentence diagram, by our own English pattern list. The method is modeled on the ETCBC's database of the Hebrew Bible; the ETCBC did not make or check it.",
+  "says": "Pieces of clauses found from each word's class by our own English pattern list, without using the links between words. The word classes and the sentence starts come from the same computer parse as the Clauses view. The method is modeled on the ETCBC's database of the Hebrew Bible; the ETCBC did not make or check it.",
   "id": "etcbc",
   "short": "Atoms",
   "full": "Clause atoms, ETCBC style"

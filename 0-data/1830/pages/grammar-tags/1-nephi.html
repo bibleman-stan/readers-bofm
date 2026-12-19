@@ -3,8 +3,8 @@
 header,.ver,.label{font-family:system-ui,sans-serif;font-size:15px}header{padding:.8em 0 0}
 a{color:#1a5a8a}header>a{margin-right:1.2em}.label{color:#666;font-size:14px;padding:.2em 0 .8em;border-bottom:1px solid #ddd}
 .ver{display:flex;align-items:center;position:sticky;top:0;z-index:2;background:#fdfcf9;padding:.5em 0;border-bottom:1px solid #ddd}
-.list{position:relative;min-width:0;flex:1}.ver a,.ver b{display:inline-block;margin:0 .9em 0 0}p.v,h2{scroll-margin-top:3em}
-@media(max-width:700px){.list{white-space:nowrap;overflow-x:auto}p.v,h2{scroll-margin-top:3em}}
+.list{position:relative;min-width:0;flex:1}.ver a,.ver b{display:inline-block;margin:0 .9em 0 0}.v,h2{scroll-margin-top:3em}
+@media(max-width:700px){.list{white-space:nowrap;overflow-x:auto}}
 nav a{display:inline-block;margin:0 .8em .4em 0}.h{font-style:italic;color:#555;font-size:17px}.mod{flex:none;font:600 14px system-ui,sans-serif;margin-right:1em;padding:.15em .8em;border-radius:1em;
 border:1px solid #1a5a8a;background:#fdfcf9;color:#1a5a8a;cursor:pointer;z-index:1}.mod[aria-pressed=true]{background:#1a5a8a;color:#fff}
 u.sw{text-decoration:none}.aid u.sw:not(.q){text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}u.sw.on{background:#f4e3b2}
@@ -15,7 +15,7 @@ margin-right:.5em;font-family:system-ui,sans-serif}p{margin:.7em 0}.l{display:bl
 @media(prefers-color-scheme:dark){body{background:#161514;color:#ddd8d0}a{color:#8cc2ee}.h,.label{color:#a8a29a}.ver{background:#161514}.ver,.label{border-color:#444}.nt{color:#e0915c}.nt.slip{color:#6f675c}.mod{background:#161514;color:#8cc2ee;border-color:#8cc2ee}
 .mod[aria-pressed=true]{background:#8cc2ee;color:#161514}u.sw.on,.nt.on,.w.on{color:#1f1d1a}}</style></head><body>
 <header><a href="./">1830: books</a><a href="../../">Today's edition</a><a href="../about.html">About</a></header>
-<div class="ver"><div class="list"><a href="../1-nephi.html">Verses</a> <a href="../clauses/1-nephi.html">Clauses</a> <a href="../discourse-units/1-nephi.html">EDU rules</a> <a href="../edu-trained/1-nephi.html">EDU trained</a> <a href="../cola/1-nephi.html">Cola</a> <a href="../clause-pieces/1-nephi.html">Atoms</a> <a href="../printers-marks/1-nephi.html">1830 marks</a> <a href="../speech-units/1-nephi.html">Speech</a> <a href="../predicted-pauses/1-nephi.html">Pauses</a> <b>Tags</b></div></div>
+<div class="ver"><div class="list"><a href="../1-nephi.html">Verses</a> <a href="../paragraphs/1-nephi.html">Paragraphs</a> <a href="../clauses/1-nephi.html">Clauses</a> <a href="../discourse-units/1-nephi.html">EDU rules</a> <a href="../edu-trained/1-nephi.html">EDU trained</a> <a href="../cola/1-nephi.html">Cola</a> <a href="../clause-pieces/1-nephi.html">Atoms</a> <a href="../printers-marks/1-nephi.html">1830 marks</a> <a href="../speech-units/1-nephi.html">Speech</a> <a href="../predicted-pauses/1-nephi.html">Pauses</a> <b>Tags</b></div></div>
 <div class="label">The text of the first edition (1830), with printing errors corrected, in today's chapters and verses.<br>Each word with its word class under it, in the lines of Clauses; tap or point at a word to see how it connects to another word.<br>Made by a computer program from the 1830 text. Not edited by hand.<br>A mark (°) shows where this text differs from the 1830 printing; tap it to see how.</div>
 <style>.w{display:inline-block;font-weight:normal;text-indent:0;text-align:center;vertical-align:top;
 line-height:1.25;margin:0 0 .35em;cursor:pointer}.w small{display:block;font:11px system-ui,sans-serif;color:#8a7f70;padding:0 .2em}
@@ -678,7 +678,7 @@ i.textContent='1830: \u201c'+t.getAttribute('data-o')+'\u201d';else i.textConten
 document.addEventListener('click',show);document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&
 e.target.classList&&e.target.classList.contains('nt'))show(e)})})()</script>
 <script>(function(){var btn=document.querySelector('.mod'),on=false;if(!btn)return;
-function set(v){var all=document.querySelectorAll('p.v'),first=null,top=0;for(var i=0;i<all.length;i++)
+function set(v){var all=document.querySelectorAll('.v'),first=null,top=0;for(var i=0;i<all.length;i++)
 if(all[i].getBoundingClientRect().bottom>60){first=all[i];top=first.getBoundingClientRect().top;break}
 on=v;document.querySelectorAll('.sw').forEach(function(u){var keep=[].slice.call(u.querySelectorAll('.nt'));
 if(!u.hasAttribute('data-o'))u.setAttribute('data-o',u.textContent);u.textContent=v?u.getAttribute('data-m'):u.getAttribute('data-o');
@@ -690,7 +690,7 @@ window.addEventListener('pageshow',function(e){if(e.persisted){var w=false;try{w
 catch(x){}if(w!==on)set(w)}})})()</script>
 <script>var bar=document.querySelector('.ver'),cur=bar.querySelector('b');if(cur)cur.parentNode.scrollLeft=cur.offsetLeft-16;
 document.querySelectorAll('.ver a').forEach(function(a){var base=a.getAttribute('href');
-function keep(){var v=null;if(scrollY>0){var all=document.querySelectorAll('p.v');for(var i=0;i<all.length;i++)
+function keep(){var v=null;if(scrollY>0){var all=document.querySelectorAll('.v');for(var i=0;i<all.length;i++)
 if(all[i].getBoundingClientRect().bottom>Math.max(bar.getBoundingClientRect().bottom,0)+8){v=all[i];break}
 if(v&&v===all[0]&&v.getBoundingClientRect().top>innerHeight/2)v=null}a.setAttribute('href',v?base+'#'+v.id:base)}
 ['pointerdown','focus','click','contextmenu'].forEach(function(e){a.addEventListener(e,keep)})})</script>

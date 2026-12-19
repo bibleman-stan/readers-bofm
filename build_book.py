@@ -789,6 +789,9 @@ SIMPLE_SWAPS = [
 ]
 
 KNOWN_ETH = {
+    'persecuteth': 'persecutes', 'separateth': 'separates', 'kindleth': 'kindles',
+    'behoveth': 'behooves', 'answereth': 'answers', 'needeth': 'needs', 'oweth': 'owes',
+    'sayeth': 'says', 'sheweth': 'shows', 'traveleth': 'travels', 'withereth': 'withers',
     'cometh': 'comes', 'maketh': 'makes', 'taketh': 'takes',
     'giveth': 'gives', 'hideth': 'hides', 'loveth': 'loves',
     'moveth': 'moves', 'saveth': 'saves', 'waketh': 'wakes',
@@ -2046,6 +2049,20 @@ def fix_participles(text):
         start = max(0, m.start() - 120)
         context = text[start:m.start()]
 
+        # "did V" is a plain past, never a participle, and a participle needs its auxiliary just before it in the same
+        # clause: "which was plain to be read, which did give" is "gave", "he hath written ... and spake" is "spoke"
+        # (ClWiki 2026-12-19).
+        span_at = text.rfind('<span ', 0, m.start())
+        orig = re.search(r'data-orig="([^"]*)"', text[span_at:m.start()])
+        if orig and (orig.group(1).lower() == 'did' or orig.group(1).lower().startswith('did ')):
+            return m.group(0)
+        before = re.sub(r'<span [^>]*data-mod="([^"]*)"[^>]*>[^<]*</span>', r'\1', text[max(0, span_at - 600):span_at])
+        before = re.sub(r'<[^>]*>?', ' ', before)
+        near = re.split(r'[,;:.?!]', before)[-1].lower().split()[-3:]
+        aux_at = max((i for i, w in enumerate(near) if w in AUX_SET), default=None)
+        # "some being which they beheld": a relative word after the auxiliary starts another clause
+        aux_near = aux_at is not None and not {'which', 'that', 'who', 'whom'} & set(near[aux_at + 1:])
+
         # Strip HTML tags to get plain text context for clause-boundary detection
         plain_context = re.sub(r'<[^>]+>', ' ', context)
 
@@ -2096,7 +2113,7 @@ def fix_participles(text):
             return 'data-mod="' + MODAL_BASE_MAP[mod_val] + '"'
         if has_to and mod_val in MODAL_BASE_MAP:
             return 'data-mod="' + MODAL_BASE_MAP[mod_val] + '"'
-        if has_aux and mod_val in PARTICIPLE_MAP:
+        if aux_near and mod_val in PARTICIPLE_MAP:
             return 'data-mod="' + PARTICIPLE_MAP[mod_val] + '"'
         return m.group(0)
 

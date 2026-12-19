@@ -24,6 +24,7 @@ word	verse	form	modern
 20216	1 Nephi 18:14	exceeding	exceedingly
 21837	1 Nephi 19:20	doth	do
 22281	1 Nephi 20:5	hath	have
+27216	2 Nephi 2:10	cometh	come
 29365	2 Nephi 3:24	exceeding	great
 30144	2 Nephi 4:18	doth	do
 30288	2 Nephi 4:25	exceeding	exceedingly
@@ -31,23 +32,30 @@ word	verse	form	modern
 31364	2 Nephi 5:16	exceeding	exceedingly
 31570	2 Nephi 5:21	exceeding	exceedingly
 32003	2 Nephi 6:2	exceeding	exceedingly
+33202	2 Nephi 7:11	kindleth	kindle
 33739	2 Nephi 8:16	hath	have
+34929	2 Nephi 9:16	ascendeth	ascend
 35277	2 Nephi 9:25	hath	have
 45544	2 Nephi 25:5	hath	have
 45645	2 Nephi 25:6	hath	have
 47306	2 Nephi 26:7	hath	have
+47470	2 Nephi 26:10	yieldeth	yield
+47971	2 Nephi 26:21	causeth	cause
 49013	2 Nephi 27:11	hath	have
 51474	2 Nephi 29:5	hath	have
 55740	Jacob 2:7	exceeding	exceedingly
+56846	Jacob 2:35	ascendeth	ascend
 56899	Jacob 3:1	exceeding	great
 57058	Jacob 3:5	hath	have
 59142	Jacob 5:18	hath	have
 59174	Jacob 5:18	hath	have
 59260	Jacob 5:19	hath	have
+60050	Jacob 5:35	profiteth	profit
 60491	Jacob 5:46	hath	have
 60669	Jacob 5:48	hath	have
 60720	Jacob 5:48	hath	have
 62023	Jacob 5:75	hath	have
+64177	Enos 1:8	passeth	pass
 64840	Enos 1:22	exceeding	exceedingly
 64863	Enos 1:23	exceeding	great
 64920	Enos 1:23	exceeding	exceedingly
@@ -61,7 +69,11 @@ word	verse	form	modern
 70606	Mosiah 2:31	hath	have
 70821	Mosiah 2:34	hath	have
 71003	Mosiah 2:38	doth	do
+71047	Mosiah 2:38	ascendeth	ascend
+71437	Mosiah 3:6	dwelleth	dwell
 71720	Mosiah 3:13	exceeding	exceedingly
+71912	Mosiah 3:18	drinketh	drink
+71928	Mosiah 3:18	believeth	believe
 72211	Mosiah 3:25	doth	do
 72500	Mosiah 4:3	exceeding	great
 72918	Mosiah 4:11	exceeding	exceedingly
@@ -76,6 +88,8 @@ word	verse	form	modern
 83822	Mosiah 15:14	hath	have
 84153	Mosiah 15:24	hath	have
 84165	Mosiah 15:25	hath	have
+84189	Mosiah 15:26	rebelleth	rebel
+84193	Mosiah 15:26	dieth	die
 88252	Mosiah 20:10	exceeding	exceedingly
 89785	Mosiah 21:24	exceeding	exceedingly
 93305	Mosiah 25:8	exceeding	exceedingly
@@ -89,6 +103,10 @@ word	verse	form	modern
 105055	Alma 5:15	hath	have
 107786	Alma 7:4	exceeding	exceedingly
 108980	Alma 7:26	exceeding	great
+110399	Alma 9:4	sayeth	say
+110444	Alma 9:6	sayeth	say
+110896	Alma 9:16	causeth	cause
+115607	Alma 12:17	ascendeth	ascend
 116715	Alma 13:3	exceeding	great
 116738	Alma 13:3	exceeding	exceedingly
 117064	Alma 13:10	exceeding	great
@@ -102,6 +120,8 @@ word	verse	form	modern
 127592	Alma 20:29	exceeding	exceedingly
 131405	Alma 24:2	exceeding	exceedingly
 132805	Alma 24:30	hath	have
+133607	Alma 26:1	sayeth	say
+134569	Alma 26:24	delighteth	delight
 135318	Alma 27:2	exceeding	exceedingly
 135932	Alma 27:18	exceeding	great
 137297	Alma 29:5	hath	have
@@ -151,6 +171,8 @@ word	verse	form	modern
 170824	Alma 53:11	exceeding	great
 171155	Alma 53:20	exceeding	exceedingly
 171549	Alma 54:7	hath	have
+172200	Alma 54:22	mattereth	matter
+172568	Alma 55:8	sleepeth	sleep
 173217	Alma 55:26	exceeding	exceedingly
 173449	Alma 55:33	exceeding	exceedingly
 173651	Alma 56:5	hath	have
@@ -200,6 +222,7 @@ word	verse	form	modern
 188550	Helaman 4:3	exceeding	exceedingly
 188920	Helaman 4:12	exceeding	great
 189482	Helaman 4:25	exceeding	exceedingly
+190151	Helaman 5:12	buildeth	build
 191153	Helaman 5:38	doth	do
 191822	Helaman 6:5	exceeding	exceedingly
 191974	Helaman 6:9	exceeding	exceedingly
@@ -209,6 +232,7 @@ word	verse	form	modern
 192478	Helaman 6:20	exceeding	exceedingly
 193024	Helaman 6:31	exceeding	exceedingly
 194004	Helaman 7:14	exceeding	great
+194343	Helaman 7:23	repenteth	repent
 194491	Helaman 7:26	exceeding	exceedingly
 195124	Helaman 8:13	hath	have
 195357	Helaman 8:19	hath	have
@@ -220,7 +244,10 @@ word	verse	form	modern
 199725	Helaman 12:2	exceeding	exceedingly
 199966	Helaman 12:9	doth	do
 200014	Helaman 12:12	doth	do
+200665	Helaman 13:5	passeth	pass
+201261	Helaman 13:19	hideth	hide
 201429	Helaman 13:21	hath	have
+202056	Helaman 13:34	layeth	lay
 202625	Helaman 14:10	hath	have
 202695	Helaman 14:11	doth	do
 204121	Helaman 15:12	hath	have
@@ -242,6 +269,8 @@ word	verse	form	modern
 214003	3 Nephi 8:12	exceeding	exceedingly
 214077	3 Nephi 8:15	exceeding	exceedingly
 214314	3 Nephi 8:21	exceeding	exceedingly
+215182	3 Nephi 9:14	cometh	come
+217723	3 Nephi 11:40	standeth	stand
 218122	3 Nephi 12:12	exceeding	exceedingly
 219471	3 Nephi 13:19	doth	do
 220744	3 Nephi 15:7	hath	have
@@ -308,4 +337,6 @@ word	verse	form	modern
 264290	Moroni 7:29	hath	have
 264300	Moroni 7:29	hath	have
 264567	Moroni 7:36	hath	have
+265606	Moroni 8:14	needeth	need
+265809	Moroni 8:20	needeth	need
 267587	Moroni 10:11	exceeding	exceedingly
