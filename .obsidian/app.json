@@ -2,7 +2,8 @@
   "attachmentFolderPath": "_attachments",
   "alwaysUpdateLinks": true,
   "userIgnoreFilters": [
-    "data/",
+    "legacy-data/",
+    "0-data/",
     "books/",
     "audio/",
     "colab/",

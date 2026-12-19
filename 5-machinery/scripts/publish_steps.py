@@ -1,6 +1,6 @@
 """The publish steps that act on a laid-out folder: the pins (final-pins.json) and the holds (hold_drift and its restore),
 moved out of publish_edition.py so that no script needs to import publish_edition (publication (b), atu-method's tactical
-lens T2/T3 (b)). Reads no edition but the pre-gold one (data/text-files/v5-pregold, for --store-holds / --fill-holds only)
+lens T2/T3 (b)). Reads no edition but the pre-gold one (legacy-data/text-files/v5-pregold, for --store-holds / --fill-holds only)
 and nothing of gold.
 """
 import atexit, contextlib, json, re, sys
@@ -10,7 +10,7 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "5-machinery/scripts"))
 from edition_paths import PREGOLD
 
-PINS = REPO / "data/text-files/v4-editorial/final-pins.json"
+PINS = REPO / "legacy-data/text-files/v4-editorial/final-pins.json"
 _norm = lambda x: re.sub(r"[^a-z0-9]", "", x.lower())   # book-file name matching only (not a word check)
 
 
