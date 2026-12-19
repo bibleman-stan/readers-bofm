@@ -15,10 +15,6 @@ books/
 data/search_index.json
 data/stem_index.json
 
-# Preview of the w37 simulation (Stan, 2026-12-03); remove with preview/ when it ships or is dropped.
-preview/index.html
-preview/books/
-
 # The 1830 text in the reader's own interface, for Stan to try before it replaces the front page (2026-12-19).
 preview/1830/
 

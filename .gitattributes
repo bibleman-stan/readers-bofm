@@ -1,4 +1,2 @@
-# TF 1.1 engine label table: written LF by tf_labels.py, so a rebuild never shows as a change with no content (atu-method 2026-12-15)
-legacy-data/engine-labels/*.json text eol=lf
-# 1830 inputs are pinned by hash: never convert line endings
+# the 1830 inputs are pinned by hash: never convert line endings
 0-data/** -text

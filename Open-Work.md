@@ -11,8 +11,9 @@ when removing a completed item.
   and an Analysis link (a109), and is live as a preview at https://bomreader.com/preview/1830/. The front page is still
   the earlier edition.
 - Stan's gold edit will become the Lines view when Stan brings it in; until then Lines shows Cola.
-- Take in the second 1830 text when ClWiki releases it: check every word-number table, rebuild, reread Modern at
-  3 Nephi 5:22 and 27:5.
+- Take in the third 1830 text when ClWiki releases it with its line tables: check every word-number table, rebuild, reread
+  Modern at 3 Nephi 5:22 and 27:5.
+- Remove `5-machinery/` when ClAM's and ClWiki's programs read `atu-pipeline`'s copy of the normalizer.
 - Three difference notes change with the next text version (Alma 3:7, 26:27, 38:1); no page patches.
 
 ## Views and audio
@@ -28,19 +29,9 @@ spring 2026: about 2,400 of 26,000 timed lines sit at their recorded position (q
 Sound is unaffected. Likely fix: match by the words, which the timing files store; no re-recording. It must handle
 changed wording too, so build it once, with the 1830 build (atu-method, 2026-12-19).
 
-## Earlier requests to reconcile
+## Waiting
 
-- Confirm the status of a25(b) with Stan. Keep a28 in force when
-  considering audio visibility. A timing repair does not authorize release.
-- Check whether the decision ID validator runs for both decision files.
-  Confirm the scope of w58 before changing audit labels.
-- The December 11 request for relative-word annotations belongs with
-  CodPipe and ClWiki. On 2026-12-19 CodPipe confirmed that TF-2 includes
-  general syntax but lacks dedicated relative-word and antecedent annotations.
-  The pipeline inventory covers earlier research only. Track this gap with
-  the pipeline team. Keep annotations and supporting evidence private.
-  See the original specification in this file at revision `00278db`,
-  lines 905 through 916.
-
-The previous edition's engine backlog is in Git at `00278db`. Its tasks
-are retired under m220.
+- a25(b), Stan's to do: restrict the Google key in the Google console.
+- a28 holds: audio stays hidden until Stan decides. Repairing its timing does not release it.
+- Relative-word notes (Stan, 2026-12-11) belong with CodPipe and ClWiki: the Text-Fabric data has general syntax but no
+  relative-word and antecedent notes. The request is in this file at `00278db`, lines 905 to 916.

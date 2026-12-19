@@ -1,120 +1,40 @@
+# made by running things
 __pycache__/
 *.pyc
-
-# Python virtualenv (NLP parsers, etc.)
 .venv/
-
-# Audio zip bundles (too large for GitHub; individual MP3s are fine)
+.audio-cache/
 audio/*.zip
+editions/modern-words.txt
 
-# Obsidian vault. Tracked: the config that makes the vault reproducible —
-# app.json (incl. the ignore filters that keep data/ and books/ out of the
-# index), appearance.json, community-plugins.json, hotkeys.json. Ignored: view
-# state that churns every session, and third-party code re-installable from
-# community-plugins.json. Note the directory itself is NOT excluded — git cannot
-# re-include a file whose parent directory is.
-.obsidian/workspace.json
-.obsidian/workspace-mobile.json
-.obsidian/workspaces.json
+# keys
+.env
+
+# private or licensed: never committed (checks/private_wall.py also refuses them)
+/private/*
+!/private/README.md
+/6-stan-edits/
+research/*
+!research/README.md
+
+# the earlier edition's local files: licensed sources and old working copies
+/legacy-data/*
+!/legacy-data/search_index.json
+!/legacy-data/stem_index.json
+/5-machinery/*
+!/5-machinery/scripts/
+/5-machinery/scripts/*
+!/5-machinery/scripts/archaic_normalize.py
+!/5-machinery/parse/
+/data/
+
+# Claude Code: only the skills are shared
+.claude/*
+!.claude/skills/
+
+# Obsidian: view state and code that can be installed again
+.obsidian/workspace*.json
 .obsidian/graph.json
 .obsidian/cache/
 .obsidian/plugins/
 .obsidian/themes/
 .trash/
-Welcome.md
-
-# Audio line cache (local only, ~100s of small MP3 fragments)
-.audio-cache/
-
-# ElevenLabs API key
-.env
-
-# Claude Code local config (per-repo permissions, not project content).
-# Contents ignored, but NOT the directory itself — git cannot re-include a file
-# whose parent directory is excluded, and skills below must stay tracked.
-.claude/*
-
-# Third-party sources and material derived from them. Payloads stay local; the
-# tracked README names what belongs here so an absence is never silent. Notably
-# two copyrighted PDFs (Hardy 2023, Marschall 2023) which may never be committed,
-# and extractions derived from them, which are a publication decision rather than
-# a filing one — this repo is public.
-#
-# Our own analysis does NOT belong here. It goes in the numbered tiers; nine
-# files were moved out on 2026-08-10 (design docs to 1-method/, metrics and
-# syntactic patterns to 2-evidence/, UI mockups to 3-project/mockups/).
-research/*
-!research/README.md
-
-# Private strategy / pre-publication (local only). Notably private/substrate/
-# (2.5 GB of licensed corpora) and private/04-sources/ — neither may ever be
-# committed.
-#
-# The method canon used to live at private/01-method/ and was re-included here
-# by exception. On 2026-08-07 it moved OUT to 1-method/ at the repo root, so the
-# exception is gone and this rule is a plain exclusion again. Publishing Stan's
-# own method canon is fine; third-party licensed material is not.
-# Private material stays local. The README stub is the exception and IS
-# tracked, so the folder's purpose and layout survive even though its
-# contents cannot. A bare `private/` cannot be negated into -- git will not
-# descend into an ignored directory -- so the contents are ignored instead.
-/private/*
-!/private/README.md
-
-# Reference/source text files (local only — not our editorial work)
-legacy-data/text-files/parry/
-legacy-data/text-files/v0-bofm-original/
-legacy-data/text-files/v1-skousen-breaks/
-
-# Applier transaction logs (local only — rollback artefacts)
-5-machinery/validators/.tx/*.json
-
-# Scratch / debug artefacts at repo root (detector output redirects, pickle dumps)
-/*.pkl
-/*_full.txt
-/c:*
-
-# Proprietary indexes (local only — not needed at runtime)
-legacy-data/parry_index.json
-legacy-data/hardy_intertext.json
-legacy-data/hardy_phrase_index.json
-legacy-data/kjv_diff_index.json
-legacy-data/parallel_index.json
-legacy-data/pericope_index.json
-legacy-data/text-files/lds-scriptures.txt
-
-# Text-Fabric compiled binary cache (regenerated on load)
-legacy-data/tf/**/.tf/
-
-# Stanza-parse audit outputs + spray candidate sets. NOT all regenerable: the folder holds adjudicated corrections that
-# no script rebuilds (backup: bom-reader-private/backups/parse-inputs-2026-12-10; ledger PARSE_CACHE_PROVENANCE)
-legacy-data/parses/audit/
-
-# Generated v2-spray workflow scripts (regenerable from build_spray_workflow.py)
-5-machinery/scripts/workflows/
-
-# Pre-revert scratch backup
-legacy-data/text-files/v4-editorial/overrides.json.bak
-
-# Skills are shareable project knowledge, not local state — track them.
-# (Everything else under .claude/ stays ignored: settings, local caches.)
-!.claude/skills/
-!.claude/skills/**
-
-# Parry parallelism index — DERIVED from data/text-files/parry/ (already ignored).
-# Untracked 2026-08-06: it reproduces Donald Parry's published line arrangement,
-# labels and indents (Deseret Book / Maxwell Institute) in machine-readable form,
-# and this repo is public. Regenerate locally with 5-machinery/scripts/build_parry_index_v2.py.
-legacy-data/parry_index.json
-
-# m42 v1 parallel view - generated by bofm_generate.py --stage v1, never shipped
-legacy-data/text-files/v1-clauses/
-
-# June 2026 lever-2 rollback copies of v0-cache - superseded by the 2026-11-30 tree repair; kept locally, never tracked
-legacy-data/parses/v0-cache.lever2-*-bak/
-
-# m149: Stan's hand-editing copy of the published text (only sync_v6 writes here)
-6-stan-edits/
-
-# Keep old scripts from accidentally adding regenerated local files under the retired path.
-/data/

@@ -3,17 +3,7 @@
 Nothing here is committed except this file. **This repo is public**, so what
 lands in it is a publication decision, not a filing one.
 
-**Our own analysis does not live here.** It goes in the numbered tiers. Nine
-files were moved out on 2026-08-10:
-
-| Moved to | Files |
-|---|---|
-| `1-method/` | `binding-layer-design.md`, `gold-primitive-binding-design.md`, `v2-llm-adjudication-design.md` |
-| `2-evidence/` | `per-book-syntactic-patterns.md`, `colometric_metrics.csv` |
-| `3-project/mockups/` | `book-introductions.html`, `fef-whitespace-mockup.html`, `gloss_preview.html`, `swap-style-preview.html` |
-
-They had been invisible to git under a blanket `research/` ignore — no history,
-no diffs, no recovery.
+Our own analysis does not live here.
 
 ## Copyrighted — may never be committed
 
@@ -39,7 +29,4 @@ publish it. **Pending Stan's decision; do not move without it.**
 
 ## Why this file exists
 
-A blanket ignore leaves nothing behind when a directory's contents go missing.
-On 2026-08-10 two Greek corpora were found absent from `readers-gnt` with no
-deletion trace; the validators that needed them had been returning zero and
-reporting success. A tracked manifest makes absence detectable.
+The folder is ignored by Git, so nothing would show that its contents went missing, or that they may not be committed.

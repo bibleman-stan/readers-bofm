@@ -10,8 +10,9 @@ edition with printing errors corrected, in today's chapters and verses. It can b
 paragraphs, or divided into lines in several ways (clauses, discourse units, cola, the 1830 punctuation and others),
 with a switch for modern words.
 
-The front page at bomreader.com is the **earlier edition**, based on the 2020 text. The 1830 edition is planned to
-replace it. Its pipeline is retired except for the parts listed below that the 1830 pages still use.
+The front page at bomreader.com is still the **earlier edition**, based on the 2020 text. The 1830 edition is planned to
+replace it. The programs and records that made the earlier edition were removed on 2026-12-19; they are in Git at the tag
+`before-clean-slate-2026-12-19`.
 
 ## The 1830 edition
 
@@ -44,16 +45,25 @@ A push to `main` publishes, through `.github/workflows/pages.yml`, only the path
 The workflow serves `0-data/1830/pages/` at `/1830/`. Bump the cache version in `sw.js` when a cached file of the front
 page changes. This repository is public: only material cleared for publication belongs in it.
 
-## Commit checks
+## What else is here, and why
 
-Install the hooks once with `bash 5-machinery/validators/hooks/install.sh`. They check privacy and commit scope, and
-run the earlier edition's validators when its files change.
+Everything that stays has a reason; a file without one goes.
 
-## The earlier edition
+| Path | What goes wrong without it |
+|---|---|
+| `index.html`, `books/`, `sw.js`, `manifest.json`, `icon-*.png` | they are the front page; `index.html` is also the page the 1830 reader is made from |
+| `legacy-data/search_index.json`, `legacy-data/stem_index.json` | the front page's search |
+| `.github/` | publishes the site, and only the listed paths |
+| `CNAME` | keeps the address if publishing is ever switched back to the branch |
+| `checks/` | the one commit check: without it a private, licensed or secret file could be published, and deleting it later would not take it back |
+| `audio/`, `narration.js` | Stan's ruling (a28, a50): the recordings are off the site and stay here until Stan decides; see [audio/README.md](audio/README.md) |
+| `5-machinery/` (two files) | programs in other repositories read them until they use `atu-pipeline`'s copy; then they go |
+| `private/README.md`, `research/README.md` | say what those local folders hold and that their contents may never be committed |
+| `.claude/skills/jsonl/` | reading a session's own record back after a break |
+| `.obsidian/`, `.vscode/` | Stan's editor settings |
 
-`index.html`, `books/`, `build_book.py`, `narration.js`, `sw.js` and `legacy-data/` make up the front page. The method
-and records behind it are in folders `1-method/` to `5-machinery/`; see
-[4-process/legacy-engine.md](4-process/legacy-engine.md). They are kept as history and are not the guide for new work.
+Turn the commit check on once in each clone with `git config core.hooksPath checks`. To check every tracked file:
+`py -3 -I -X utf8 checks/private_wall.py --all`.
 
 ## Related repositories
 
@@ -65,9 +75,8 @@ and records behind it are in folders `1-method/` to `5-machinery/`; see
 
 ## Licences and credits
 
-- **Code** (`*.py`, `*.js`, `*.html`, `*.css`): MIT, see [LICENSE](LICENSE).
-- **Method and prose documents**: CC BY 4.0, see
-  [`atu-method/LICENSE-DOCS`](https://github.com/bibleman-stan/atu-method/blob/main/LICENSE-DOCS).
+- **Code** (`*.py`, `*.js`, `*.html`, `*.css`): [MIT](https://opensource.org/license/mit).
+- **Documents**: CC BY 4.0.
 - **1830 text**: the wording of the 1830 edition is in the public domain. Corrections to the 1830 printing follow the
   text-critical work of Royal Skousen where they can also be read in other public sources.
 - **The "EDU trained" view**: EDU breaks predicted by the segmenter of IsaNLP RST Parser v3 (model gumrrg) by Elena
@@ -75,8 +84,7 @@ and records behind it are in folders `1-method/` to `5-machinery/`; see
 - **Front page text**: follows the 2020 edition of The Church of Jesus Christ of Latter-day Saints, whose copyright
   status for this use is not established.
 
-If you use the methodology or editorial approach, please cite it using
-[`atu-method`'s CITATION.cff](https://github.com/bibleman-stan/atu-method/blob/main/CITATION.cff).
+To cite this edition, use [CITATION.cff](CITATION.cff).
 
 ## Contact
 

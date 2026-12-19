@@ -1,34 +1,18 @@
 cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
 type: software
-title: "Reader's Book of Mormon: A Colometric Edition"
+title: "The Book of Mormon, 1830: A Reading Edition"
 authors:
   - name: "Stan the Bible Man"
-date-released: "2026-05-10"
 repository-code: "https://github.com/bibleman-stan/readers-bofm"
-url: "https://bomreader.com"
+url: "https://bomreader.com/1830/"
 license: MIT
 abstract: >-
-  A colometric reading edition of the Book of Mormon (2020 LDS text)
-  designed for ESL readers, students, and newcomers. Each line on the
-  page renders one atomic thought unit (ATU). The edition is produced
-  via the ATU apparatus (atu-method) — a proposition-first generative
-  framework with structural justifications, merge-overrides, and
-  Universal-Dependencies-driven mechanical validation. Includes
-  optional archaic-word modernization layer, audio narration, and
-  per-chapter study overlays.
+  The text of the 1830 Book of Mormon with printing errors corrected, in today's chapters and verses, for readers who are
+  learning English, children and newcomers. It can be read by verse, by the 1830 paragraphs, or divided into lines by
+  several published procedures, and some old words can be shown in today's English.
 keywords:
   - Book of Mormon
-  - colometric edition
   - reading edition
-  - atomic thought unit
-  - ATU
-  - sense-lines
-  - scripture
-references:
-  - type: software
-    title: "ATU Method: Computational Colometry for Canonical Texts"
-    authors:
-      - name: "Stan the Bible Man"
-    repository-code: "https://github.com/bibleman-stan/atu-method"
-    notes: "Methodology and apparatus used to produce this edition."
+  - 1830 edition
+  - text segmentation

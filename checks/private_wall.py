@@ -1,0 +1,81 @@
+"""The one commit check: nothing private, licensed or secret enters this public repository.
+
+    py -3 -I -X utf8 checks/private_wall.py            the files staged for this commit (what the Git hook runs)
+    py -3 -I -X utf8 checks/private_wall.py --all      every tracked file
+
+Why it stays: a file pushed here is published, and deleting it later does not take it back. It refuses
+ 1. private folders and files by name (Stan's edition, the private base text, licensed sources, uncleared line tables);
+ 2. a line table in 0-data/1830/layers that no version in editions/layers.json names;
+ 3. keys and passwords in the text of a file.
+It tests itself on known cases first and refuses to run if one comes out wrong.
+"""
+import json, re, subprocess, sys
+
+NAMES = [re.compile(p, re.I) for p in (
+    r"^6-stan-edits/", r"^private/(?!README\.md$)", r"^research/(?!README\.md$)", r"(^|/)\.env$",
+    r"(^|/)gold[^/]*\.json$", r"(^|/)gold-study", r"(^|/)1830-base(/|\b)", r"(^|/)1830-parse-raw(/|\b)", r"(^|/)lever2(/|$)",
+    r"(^|/)v1(-six-joins)?\.tsv$", r"(^|/)layer-(pause_phi|sentence|length|break_words)\b",
+    r"(^|/)readings(?!-public-placed\.tsv$)[^/]*\.tsv$",
+    r"skousen-breaks", r"(^|/)(parry|parallel_index|hardy_)", r"(^|/)lds-scriptures\.txt$", r"\.pdf$")]
+SECRETS = re.compile(r"AIza[0-9A-Za-z_\-]{35}|\bsk[-_](?:ant-|live_|proj-)?[0-9A-Za-z_\-]{32,}|\bgh[pousr]_[0-9A-Za-z]{36}"
+                     r"|-----BEGIN [A-Z ]*PRIVATE KEY-----")
+LAYERS = "0-data/1830/layers/"
+
+
+def faults(path, text, cleared):
+    out = [f"private by name ({p.pattern})" for p in NAMES if p.search(path)]
+    if path.startswith(LAYERS) and path.endswith(".tsv") and path[len(LAYERS):] not in cleared:
+        out.append("a line table that no version in editions/layers.json names")
+    if SECRETS.search(text):
+        out.append("a key or password")
+    return out
+
+
+def calibrate():
+    ok = {"layer-clause.tsv"}
+    bad = [("6-stan-edits/a.txt", ""), ("private/x.md", ""), ("a/gold.json", ""), ("0-data/1830-base/1.txt", ""), (".env", ""),
+           ("x/layer-sentence.tsv", ""), ("x/readings-private.tsv", ""), ("research/a.pdf", ""), ("x/v1.tsv", ""),
+           (LAYERS + "layer-new.tsv", ""), ("a.js", "k='AIza" + "a" * 35 + "'"), ("a.py", "sk-ant-" + "b" * 40)]
+    good = [("private/README.md", ""), ("research/README.md", ""), ("x/readings-public-placed.tsv", ""), ("index.html", "task-list"),
+            (LAYERS + "layer-clause.tsv", ""), ("0-data/1830/pages/alma.html", "golden plates"), ("editions/layers.json", "")]
+    for p, t in bad:
+        assert faults(p, t, ok), f"self-test: {p} must be refused"
+    for p, t in good:
+        assert not faults(p, t, ok), f"self-test: {p} must pass"
+
+
+def git(*args):
+    return subprocess.run(["git", *args], capture_output=True, check=True).stdout
+
+
+def staged(names):
+    """{name: text} as staged, read in one go; pictures and sound are not read"""
+    names = [n for n in names if not re.search(r"\.(mp3|png|jpg|ico|zip|woff2?|tf)$", n, re.I)]
+    ask = "".join(f":{n}\n" for n in names).encode("utf-8")
+    raw = subprocess.run(["git", "cat-file", "--batch"], input=ask, capture_output=True, check=True).stdout
+    out, at = {}, 0
+    for n in names:
+        end = raw.index(b"\n", at)
+        head = raw[at:end].split()
+        assert len(head) == 3 and head[1] == b"blob", f"git could not read {n}"
+        size = int(head[2])
+        out[n] = raw[end + 1:end + 1 + size].decode("utf-8", "replace")
+        at = end + size + 2
+    return out
+
+
+def main():
+    calibrate()
+    every = sys.argv[1:] == ["--all"]
+    names = git("ls-files", "-z") if every else git("diff", "--cached", "--name-only", "--diff-filter=d", "-z")
+    names = [n for n in names.decode("utf-8").split("\0") if n]
+    cleared = {v["table"] for v in json.loads(git("show", ":editions/layers.json")).values()}
+    text = staged(names)
+    red = [f"  {n}: {f}" for n in names for f in faults(n, text.get(n, ""), cleared)]
+    if red:
+        sys.exit("private wall: refused\n" + "\n".join(red))
+    print(f"private wall: {len(names)} files, nothing private")
+
+
+if __name__ == "__main__":
+    main()
