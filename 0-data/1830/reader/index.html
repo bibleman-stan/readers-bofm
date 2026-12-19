@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html>
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>The Book of Mormon, 1830 — Reading Edition (preview)</title><meta name="robots" content="noindex"><style>.heading-1830{font-style:italic;opacity:.65;font-size:.9em;margin:1.2em 0 .8em}body.light-mode .topbar,body.light-mode .layer-bar{background:rgba(245,240,232,.95)}body.light-mode #lines-pill.active-lines,body.light-mode #aid-pill.active-aid{color:#1f4f61}body.light-mode input:not(:checked)+.toggle-track{background:#cfc8bb}</style>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>The Book of Mormon, 1830 — Reading Edition (preview)</title><meta name="robots" content="noindex"><style>.heading-1830{font-style:italic;opacity:.65;font-size:.9em;margin:1.2em 0 .8em}body.light-mode .topbar,body.light-mode .layer-bar{background:rgba(245,240,232,.95)}body.light-mode #lines-pill.active-lines,body.light-mode #aid-pill.active-aid{color:#1f4f61}body.light-mode input:not(:checked)+.toggle-track{background:#cfc8bb}body.light-mode.aid-active .swap{color:#3a7a92 !important}</style>
 
 <meta name="description" content="A reading edition of the Book of Mormon with two separate helps: the text set in thought-unit lines for reading aloud, and modern words for archaic vocabulary - each useful on its own.">
 
@@ -2380,7 +2380,7 @@
 
     <div class="feature-card">
       <div class="feature-name">Modern words</div>
-      <div class="feature-desc">Old-fashioned or archaic words are swapped for modern equivalents (for example, "wherefore" becomes "so," "unto" becomes "to"). The original word is always preserved underneath — tap any underlined word to see it. Toggle it with the "Modern" button in the top bar. It works in Lines or in traditional verses, and your choice is remembered.</div>
+      <div class="feature-desc">Old-fashioned or archaic words are swapped for modern equivalents (for example, "wherefore" becomes "so," "unto" becomes "to"). The original word is always preserved underneath — tap a blue word to see it. Toggle it with the "Modern" button in the top bar. It works in Lines or in traditional verses, and your choice is remembered.</div>
     </div>
 
     <div class="feature-card" style="display:none"><!-- audio hidden 2026-11-30 (a28) -->
@@ -5282,6 +5282,10 @@ window.toggleDarkMode=function(){dark();keep('bomreader-light',document.body.cla
 function held(change){var v=null,top=0,all=document.querySelectorAll('#book-content-container .verse');
 for(var i=0;i<all.length;i++){var r=all[i].getBoundingClientRect();if(r.height&&r.bottom>108){v=all[i];top=r.top;break}}
 change();if(v&&scrollY>0)scrollBy(0,v.getBoundingClientRect().top-top)}
+var tip=document.createElement('div');tip.style.cssText='position:fixed;left:0;right:0;bottom:0;padding:.7em 1em;'+
+'background:#22262d;color:#d4d0c8;border-top:1px solid #7cafc2;font:15px/1.4 system-ui,sans-serif;z-index:300;display:none';
+document.body.appendChild(tip);document.addEventListener('click',function(e){var w=e.target.closest&&e.target.closest('.aid-active .swap');
+if(w){tip.textContent='1830: “'+w.getAttribute('data-orig')+'”';tip.style.display='block'}else tip.style.display='none'});
 window.setSize=function(s){held(function(){size(s)});keep('bomreader-size',s)};
 document.addEventListener('DOMContentLoaded',function(){try{if(localStorage.getItem('bomreader-light')==='1'&&
 !document.body.classList.contains('light-mode'))dark();var s=localStorage.getItem('bomreader-size');if(s)size(s)}catch(e){}});

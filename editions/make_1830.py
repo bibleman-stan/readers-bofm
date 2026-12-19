@@ -64,8 +64,9 @@ border:1px solid var(--border);border-radius:8px;padding:.1em .5em;font-size:.8e
 .n{color:var(--num);font-size:.6em;vertical-align:super;margin-right:3px}@media(min-resolution:2dppx){html:not(.light) .n{color:#55585d}}
 .l{display:block;line-height:1.45;margin-bottom:1em;padding-left:.75em;text-indent:-.75em}
 p.v>.n+.l{margin-top:.2em}p.v>.l:last-child{margin-bottom:0}
-u.sw{text-decoration:none}.aid u.sw:not(.q){text-decoration:underline dotted rgba(124,175,194,.55);text-underline-offset:3px;
-cursor:pointer}u.sw.on{background:#f4e3b2;color:#1f1d1a}
+u.sw{text-decoration:underline dotted rgba(124,175,194,.55);text-underline-offset:3px}u.sw.q{text-decoration:none}
+html.light u.sw{text-decoration-color:rgba(58,122,146,.4)}.aid u.sw{color:#7cafc2;text-decoration:none;cursor:pointer}
+html.light .aid u.sw{color:#3a7a92}.aid u.sw.on{background:#f4e3b2;color:#1f1d1a}
 .nt{font-style:normal;cursor:pointer;color:#e0915c;padding:0 .12em}.nt::after{content:"\\00b0"}.nt.slip{color:#6f675c}
 html.light .nt{color:#b3541e}html.light .nt.slip{color:#bfb5a6}.nt.on,.w.on{background:#f4e3b2;color:#1f1d1a}
 #info{position:fixed;left:0;right:0;bottom:0;padding:.7em 1em;background:#22262d;color:#d4d0c8;border-top:1px solid #7cafc2;
@@ -235,7 +236,7 @@ def about(layers):
             "<p>A mark (\u00b0) follows each word where this text differs from the 1830 printing; a paler mark is a slip of "
             "a letter. Royal Skousen's work on the text guided these choices.</p>",
             "<p><b>Modern</b> shows some old words in today's English. Those choices are editorial and are not part of the "
-            "text; tap an underlined word to see the 1830 wording.</p><h2>The versions</h2>",
+            "text; tap a blue word to see the 1830 wording.</p><h2>The versions</h2>",
             f"<p><b>Verses</b><br>{esc(LABEL)}</p>"]
     body.insert(1, "<p>An <i>elementary discourse unit</i> (EDU) is the smallest piece that makes a statement of its "
                    "own.</p>")
@@ -554,7 +555,7 @@ catch(x){}if(w!==on)set(w)}})})()</script>"""
 
 
 INFO_SCRIPT = """<div id="info"></div><script>(function(){var i=document.getElementById('info');
-function show(e){var t=e.target.closest('.nt')||e.target.closest('.aid .sw:not(.q)')||e.target.closest('.w'),o=document.querySelector('.on');if(o)o.classList.remove('on');
+function show(e){var t=e.target.closest('.nt')||e.target.closest('.aid .sw')||e.target.closest('.w'),o=document.querySelector('.on');if(o)o.classList.remove('on');
 if(!t||t===o){if(!e.target.closest('#info'))i.style.display='none';return}e.preventDefault();t.classList.add('on');
 i.style.display='block';if(t.classList.contains('nt')){i.textContent=t.title+' ';var a=document.createElement('a');
 a.href='__ABOUT__';a.textContent='About these choices';i.appendChild(a)}else if(t.classList.contains('sw'))
