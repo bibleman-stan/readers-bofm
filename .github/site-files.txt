@@ -19,6 +19,9 @@ data/stem_index.json
 preview/index.html
 preview/books/
 
+# The 1830 text in the reader's own interface, for Stan to try before it replaces the front page (2026-12-19).
+preview/1830/
+
 # Not CNAME: under Actions publishing the custom domain lives in the repo's
 # Pages settings, and Pages never served the CNAME file anyway.
 # audio/ and narration.js retired 2026-12-01 (a50): ~1.5 GB, above the 1 GB Pages limit,
