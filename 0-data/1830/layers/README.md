@@ -2,7 +2,7 @@
 
 One row per word of `../text/words.tsv`; `break` 1 opens a line.
 
-## layer-edu_trained.tsv (be8156e7)
+## layer-edu_trained.tsv (e4d32d04)
 
 EDU breaks predicted by the segmenter of IsaNLP RST Parser v3 (model gumrrg) by Elena Chistova, CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/). Applied to the amended 1830 text; breaks moved to word starts.
 

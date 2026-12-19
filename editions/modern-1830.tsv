@@ -23,8 +23,10 @@ word	verse	form	modern
 9018	1 Nephi 11:14	saith	said
 9027	1 Nephi 11:15	saith	said
 9042	1 Nephi 11:16	saith	said
+9645	1 Nephi 11:32	bare	bore
 9779	1 Nephi 11:36	bare	bore
 9801	1 Nephi 11:36	exceeding	exceedingly
+10134	1 Nephi 12:7	bare	bore
 10176	1 Nephi 12:9	saith	said
 10257	1 Nephi 12:11	saith	said
 10725	1 Nephi 13:2	saith	said
@@ -40,6 +42,7 @@ word	verse	form	modern
 13059	1 Nephi 14:8	saith	said
 13070	1 Nephi 14:9	saith	said
 13094	1 Nephi 14:10	saith	said
+13790	1 Nephi 14:27	bare	bore
 15011	1 Nephi 15:28	separateth	separated
 16204	1 Nephi 16:20	exceeding	exceedingly
 16246	1 Nephi 16:21	exceeding	exceedingly
@@ -581,82 +584,82 @@ word	verse	form	modern
 230909	3 Nephi 27:2	saith	said
 230923	3 Nephi 27:3	saith	said
 230985	3 Nephi 27:5	saith	say
-232058	3 Nephi 27:33	saith	said
-232202	3 Nephi 28:3	saith	said
-232293	3 Nephi 28:6	saith	said
-234475	4 Nephi 1:10	exceeding	exceedingly
-234480	4 Nephi 1:10	exceeding	exceedingly
-235035	4 Nephi 1:23	exceeding	exceedingly
-235712	4 Nephi 1:40	exceeding	exceedingly
-235803	4 Nephi 1:43	exceeding	great
-235852	4 Nephi 1:45	exceeding	exceedingly
-236116	Mormon 1:2	saith	said
-236123	Mormon 1:2	art	are
-236128	Mormon 1:2	art	are
-236870	Mormon 2:3	exceeding	exceedingly
-238085	Mormon 3:2	come	come
-239528	Mormon 4:15	exceeding	exceedingly
-239640	Mormon 4:19	exceeding	exceedingly
-239679	Mormon 4:20	exceeding	great
-239713	Mormon 4:21	exceeding	exceedingly
-240270	Mormon 5:10	hath	have
-240753	Mormon 5:21	hath	have
-242307	Mormon 8:3	remaineth	remain
-244703	Mormon 9:17	hath	have
-244867	Mormon 9:22	saith	said
-246960	Ether 2:11	hath	have
-247343	Ether 2:17	exceeding	exceedingly
-247842	Ether 3:1	exceeding	great
-247983	Ether 3:3	hath	have
-248249	Ether 3:8	saith	said
-248310	Ether 3:9	exceeding	great
-248477	Ether 3:15	hath	have
-249288	Ether 4:6	saith	said
-249951	Ether 4:19	hath	have
-250859	Ether 6:19	saith	said
-251178	Ether 6:28	exceeding	exceedingly
-251254	Ether 7:1	exceeding	exceedingly
-251337	Ether 7:4	exceeding	exceedingly
-251429	Ether 7:7	exceeding	exceedingly
-251602	Ether 7:11	exceeding	exceedingly
-252288	Ether 8:5	exceeding	exceedingly
-252383	Ether 8:7	exceeding	exceedingly
-252414	Ether 8:8	exceeding	great
-252443	Ether 8:9	exceeding	exceedingly
-252458	Ether 8:9	saith	said
-252668	Ether 8:13	saith	said
-252700	Ether 8:14	sware	swore
-253935	Ether 9:15	exceeding	exceedingly
-254001	Ether 9:16	exceeding	exceedingly
-254007	Ether 9:16	exceeding	exceedingly
-254283	Ether 9:23	exceeding	exceedingly
-254391	Ether 9:26	exceeding	exceedingly
-254564	Ether 9:30	exceeding	exceedingly
-254934	Ether 10:3	exceeding	great
-254982	Ether 10:4	exceeding	exceedingly
-255063	Ether 10:6	exceeding	exceedingly
-255264	Ether 10:9	exceeding	exceedingly
-255374	Ether 10:12	exceeding	exceedingly
-255412	Ether 10:13	exceeding	exceedingly
-255793	Ether 10:22	exceeding	exceedingly
-255965	Ether 10:27	exceeding	exceedingly
-256349	Ether 11:4	exceeding	exceedingly
-257574	Ether 12:19	exceeding	exceedingly
-259605	Ether 13:27	exceeding	exceedingly
-259639	Ether 13:27	exceeding	exceedingly
-259956	Ether 14:4	exceeding	exceedingly
-260323	Ether 14:16	exceeding	exceedingly
-260845	Ether 14:29	exceeding	exceedingly
-261244	Ether 15:9	exceeding	exceedingly
-262282	Moroni 1:2	exceeding	exceedingly
-263840	Moroni 7:17	doth	do
-263844	Moroni 7:17	doth	do
-264194	Moroni 7:27	hath	have
-264246	Moroni 7:28	hath	have
-264290	Moroni 7:29	hath	have
-264300	Moroni 7:29	hath	have
-264567	Moroni 7:36	hath	have
-265606	Moroni 8:14	needeth	need
-265809	Moroni 8:20	needeth	need
-266887	Moroni 9:19	doth	do
-267587	Moroni 10:11	exceeding	exceedingly
+232057	3 Nephi 27:33	saith	said
+232201	3 Nephi 28:3	saith	said
+232292	3 Nephi 28:6	saith	said
+234474	4 Nephi 1:10	exceeding	exceedingly
+234479	4 Nephi 1:10	exceeding	exceedingly
+235034	4 Nephi 1:23	exceeding	exceedingly
+235711	4 Nephi 1:40	exceeding	exceedingly
+235802	4 Nephi 1:43	exceeding	great
+235851	4 Nephi 1:45	exceeding	exceedingly
+236115	Mormon 1:2	saith	said
+236122	Mormon 1:2	art	are
+236127	Mormon 1:2	art	are
+236869	Mormon 2:3	exceeding	exceedingly
+238084	Mormon 3:2	come	come
+239527	Mormon 4:15	exceeding	exceedingly
+239639	Mormon 4:19	exceeding	exceedingly
+239678	Mormon 4:20	exceeding	great
+239712	Mormon 4:21	exceeding	exceedingly
+240269	Mormon 5:10	hath	have
+240752	Mormon 5:21	hath	have
+242306	Mormon 8:3	remaineth	remain
+244702	Mormon 9:17	hath	have
+244866	Mormon 9:22	saith	said
+246959	Ether 2:11	hath	have
+247342	Ether 2:17	exceeding	exceedingly
+247841	Ether 3:1	exceeding	great
+247982	Ether 3:3	hath	have
+248248	Ether 3:8	saith	said
+248309	Ether 3:9	exceeding	great
+248476	Ether 3:15	hath	have
+249287	Ether 4:6	saith	said
+249950	Ether 4:19	hath	have
+250858	Ether 6:19	saith	said
+251177	Ether 6:28	exceeding	exceedingly
+251253	Ether 7:1	exceeding	exceedingly
+251336	Ether 7:4	exceeding	exceedingly
+251428	Ether 7:7	exceeding	exceedingly
+251601	Ether 7:11	exceeding	exceedingly
+252287	Ether 8:5	exceeding	exceedingly
+252382	Ether 8:7	exceeding	exceedingly
+252413	Ether 8:8	exceeding	great
+252442	Ether 8:9	exceeding	exceedingly
+252457	Ether 8:9	saith	said
+252667	Ether 8:13	saith	said
+252699	Ether 8:14	sware	swore
+253934	Ether 9:15	exceeding	exceedingly
+254000	Ether 9:16	exceeding	exceedingly
+254006	Ether 9:16	exceeding	exceedingly
+254282	Ether 9:23	exceeding	exceedingly
+254390	Ether 9:26	exceeding	exceedingly
+254563	Ether 9:30	exceeding	exceedingly
+254933	Ether 10:3	exceeding	great
+254981	Ether 10:4	exceeding	exceedingly
+255062	Ether 10:6	exceeding	exceedingly
+255263	Ether 10:9	exceeding	exceedingly
+255373	Ether 10:12	exceeding	exceedingly
+255411	Ether 10:13	exceeding	exceedingly
+255792	Ether 10:22	exceeding	exceedingly
+255964	Ether 10:27	exceeding	exceedingly
+256348	Ether 11:4	exceeding	exceedingly
+257573	Ether 12:19	exceeding	exceedingly
+259604	Ether 13:27	exceeding	exceedingly
+259638	Ether 13:27	exceeding	exceedingly
+259955	Ether 14:4	exceeding	exceedingly
+260322	Ether 14:16	exceeding	exceedingly
+260844	Ether 14:29	exceeding	exceedingly
+261243	Ether 15:9	exceeding	exceedingly
+262281	Moroni 1:2	exceeding	exceedingly
+263839	Moroni 7:17	doth	do
+263843	Moroni 7:17	doth	do
+264193	Moroni 7:27	hath	have
+264245	Moroni 7:28	hath	have
+264289	Moroni 7:29	hath	have
+264299	Moroni 7:29	hath	have
+264566	Moroni 7:36	hath	have
+265605	Moroni 8:14	needeth	need
+265808	Moroni 8:20	needeth	need
+266886	Moroni 9:19	doth	do
+267586	Moroni 10:11	exceeding	exceedingly

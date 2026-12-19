@@ -11,10 +11,7 @@ when removing a completed item.
   and an Analysis link (a109), and is live as a preview at https://bomreader.com/preview/1830/. The front page is still
   the earlier edition.
 - Stan's gold edit will become the Lines view when Stan brings it in; until then Lines shows Cola.
-- Take in the third 1830 text when ClWiki releases it with its line tables: check every word-number table, rebuild, reread
-  Modern at 3 Nephi 5:22 and 27:5.
 - Remove `5-machinery/` when ClAM's and ClWiki's programs read `atu-pipeline`'s copy of the normalizer.
-- Three difference notes change with the next text version (Alma 3:7, 26:27, 38:1); no page patches.
 
 ## Views and audio
 
