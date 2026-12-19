@@ -1796,7 +1796,7 @@ def apply_swaps(text, swap_list):
     def _general_replace(m):
         matched = m.group(0)
         # Skip if inside a sentinel (already replaced by earlier pass)
-        if '\x00' in result[max(0, m.start()-2):m.start()]:
+        if '\x00' in result[max(0, m.start()-1):m.start()]:    # touching one; a word after a space is not
             return matched
         modern = lookup.get(matched)
         if modern is None:
@@ -2038,7 +2038,7 @@ def fix_participles(text):
         'deceived': 'deceive', 'filled': 'fill',
     }
     AUX_SET = {'had', 'have', 'has', 'was', 'were', 'be', 'been', 'being', 'is', 'are'}
-    MODAL_SET = {'should', 'would', 'could', 'may', 'might', 'shall', 'will', 'can', 'must'}
+    MODAL_SET = {'should', 'would', 'could', 'may', 'might', 'shall', 'shalt', 'will', 'wilt', 'can', 'must'}
     # All words that might need correction in data-mod
     ALL_TARGETS = set(PARTICIPLE_MAP.keys()) | set(MODAL_BASE_MAP.keys())
 
