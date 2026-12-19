@@ -9,6 +9,20 @@ say which commit.
 
 Last full check against the repo: 2026-12-02. Items opened since are added as they open; a full re-check of the older items is owed (meta-llm-wiki 2026-12-14).
 
+## Audio highlighting is out of step (found 2026-12-19; build with the 1830 text, not before)
+
+The page matches timed lines to page lines by line number (narration.js findLineElement). The timing files date from
+spring 2026: about 2,400 of 26,000 timed lines sit at their recorded position (quick script, spot-checked on 1 Ne 1).
+Sound is unaffected. Likely fix: match by the words, which the timing files store; no re-recording. It must handle
+changed wording too, so build it once, with the 1830 build (atu-method, 2026-12-19).
+
+## Choice of views in place of the Lines pill (after the 1830 text is live; nothing to build before)
+
+Stan, to the wiki session, 2026-12-19 (relayed by the wiki): the Lines pill box becomes the toggle between views, "1)
+1830 paragraphs, 2) modern verses, 3) EDUs, 4) clauses, etc." Spec and limits: atu-nlp-wiki@3cbd538,
+admin/layers-plan.md, "The layers on the site" (the list of views is Stan's; the rest is the wiki's recommendation).
+The wiki supplies the clause and EDU layers; the paragraph list comes from the 1830 build.
+
 ## How this lane works since m190 (2026-12-13; relayed through atu-method, d95c49b)
 
 Stan, typed in atu-method's session: *"i want to see IT largely/mostly doing things moving the website forward toward
