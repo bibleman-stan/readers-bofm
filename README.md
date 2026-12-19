@@ -12,7 +12,7 @@ with a switch for modern words.
 
 The front page at bomreader.com is still the **earlier edition**, based on the 2020 text. The 1830 edition is planned to
 replace it. The programs and records that made the earlier edition were removed on 2026-12-19; they are in Git at the tag
-`before-clean-slate-2026-12-19`.
+`before-clean-slate-2026-12-19`. Never move or delete that tag: a privacy check in `atu-method` reads from it.
 
 ## The 1830 edition
 
