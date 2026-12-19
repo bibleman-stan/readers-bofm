@@ -582,9 +582,8 @@ def transitions(root, rec, gold_latest, pregold, say=print):
                 anchored.append(ref)
     say(f"gold wall rule 4p, transitions (a report, never red): {n} gold verses, the first stage equal to gold's lines - "
         + "; ".join(f"{w} {len(v)}" for w, v in sorted(rows.items(), key=lambda x: -len(x[1]))))
-    for w, v in sorted(rows.items(), key=lambda x: -len(x[1])):
-        say(f"  {w}: {', '.join(v)}")
-    say(f"  anchored (a record committed before the chapter's opening already had gold's set): {', '.join(anchored) or 'none'}")
+    # counts only: a gold verse's reference never goes to the terminal or a commit log
+    say(f"  anchored (a record committed before the chapter's opening already had gold's set): {len(anchored)}")
     return rows
 
 
@@ -694,11 +693,11 @@ def _calibrate_4p(td):
     said = []
     rows = transitions(gr, recs["oral"], gold, pre, said.append)
     assert rows.get("layout") == ["1 Ne 1:1"] and rows.get("never (gold's own lines)") == ["1 Ne 1:2"] \
-        and said[-1].endswith("1 Ne 1:1"), f"calibration: gold_wall rule 4p - the transition report ({rows}; {said[-1]})"
+        and said[-1].endswith(": 1") and not re.search(r"\d+:\d+", " ".join(said)), f"calibration: gold_wall rule 4p - the transition report ({rows}; {said[-1]})"
     gold["1 Ne 1"]["opened"] = "2026-01-01T12:00:00Z"
     said = []
     transitions(gr, recs["oral"], gold, pre, said.append)
-    assert said[-1].endswith("none"), f"calibration: gold_wall must-not - rule 4p, anchored with no record before the opening ({said[-1]})"
+    assert said[-1].endswith(": 0"), f"calibration: gold_wall must-not - rule 4p, anchored with no record before the opening ({said[-1]})"
     return ("rule 4p: a consistent record, a withheld verse, a writer's join, no record and stale not red; dry, the v4 hash, "
             "a lost build commit, v5-pregold, a missing verse, an unlisted owner, two misfits and one band red; the owner "
             "list is the code's; transitions and anchored")
@@ -832,8 +831,7 @@ def main():
     spared = []
     red += scan_content(REPO, gold_targets(L, PREGOLD), spared)
     if spared:
-        print(f"gold wall rule 4: {len(spared)} gold layouts held before their chapter's opening, not red: "
-              + "; ".join(f"{r} in {f}" for f, r, _w in spared[:8]))
+        print(f"gold wall rule 4: {len(spared)} gold layouts held before their chapter's opening, not red")
     with tempfile.TemporaryDirectory() as td:
         gl.build(PREGOLD, td)
         diff = sorted(f.name for f in Path(td).glob("*-v5.txt")
@@ -852,7 +850,7 @@ def main():
     if recs.get("oral") and not red4p:
         transitions(REPO, recs["oral"], L, PREGOLD)
     for r in red[:60]:
-        print("  RED", *r)
+        print("  RED", *(re.sub(r"\d+:\d+", "#:#", str(x)) for x in r))
     print(f"gold wall: {len(red)} red over {len(files(REPO))} files scanned"
           f"{' - refused' if red else ''}")
     return 1 if red else 0
