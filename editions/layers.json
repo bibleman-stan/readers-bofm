@@ -15,9 +15,9 @@
   "full": "Clauses"
  },
  "discourse-units": {
-  "table": "layer-edu_rule.tsv",
-  "says": "Our computer version of a short published set of rules (Tofiloski and others, 2009). It keeps most dependent clauses with the clause they belong to.",
-  "id": "edu_rule",
+  "table": "layer-edu_slseg.tsv",
+  "says": "Elementary discourse units found by SLSeg 0.2, the rule-based program of Milan Tofiloski, Julian Brooke and Maite Taboada (\"A Syntactic and Lexical-Based Discourse Segmenter,\" ACL-IJCNLP 2009, pp. 77-80). Their rules are unchanged. The grammar they read comes from a different parser than the one they used.",
+  "id": "edu_slseg",
   "short": "EDU rules",
   "full": "Elementary discourse units, by published rules"
  },
