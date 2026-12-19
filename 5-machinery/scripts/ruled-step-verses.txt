@@ -416,7 +416,6 @@ mosiah 18:8
 mosiah 18:9
 mosiah 18:10
 mosiah 18:11
-mosiah 18:13
 mosiah 18:14
 mosiah 18:17
 mosiah 18:18

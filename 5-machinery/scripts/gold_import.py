@@ -354,6 +354,27 @@ def post_retest_reads(gold, logs):
     return len(rows)
 
 
+UNWRITTEN = "freeze recorded, file unwritten: Stan to reopen the gold page"
+
+
+def unwritten_freeze(S, ch):
+    """The page recorded a freeze (version and pass) but its write of the frozen file failed: fileErr or pendingBody set,
+    no SHA-256 recorded (Omni 1, 2026-12-17; atu-method gold_snapshot.unwritten_freeze). Reads only the keys' presence -
+    never pendingBody's contents. Such a chapter is not imported (the page's retry writes the file when Stan connects
+    the folder; atu-method 2026-12-18: no pendingBody import path) but it is frozen: warned, and counted by
+    frozen_chapters."""
+    sec = (S.get("sections") or {}).get(ch)
+    if not isinstance(sec, dict) or sec.get("version") is None or sec.get("pass") is None or sec.get("sha256"):
+        return False
+    return bool(sec.get("fileErr")) or "pendingBody" in sec
+
+
+def frozen_chapters(S):
+    """Every frozen chapter in gold-study state: a written freeze (SHA-256 recorded) or an unwritten one."""
+    return sorted(ch for ch, sec in (S.get("sections") or {}).items()
+                  if (isinstance(sec, dict) and sec.get("sha256")) or unwritten_freeze(S, ch))
+
+
 def run(gold, data, dry=False, path=None, repo=REPO, post=None):
     """Import every newly frozen chapter. Returns the report {imported: [...], skipped: {ch: why}, nothing_new: bool,
     logs: {ch: ...}, now}. post: write the notes to Stan's page (default: when not dry)."""
@@ -366,7 +387,13 @@ def run(gold, data, dry=False, path=None, repo=REPO, post=None):
         split = (S.get("split") or {}).get(ch)
         meta = gs.section_meta(S, ch)
         if not meta or not meta.get("sha256"):
-            rep["skipped"][ch] = "no frozen section"; continue
+            if unwritten_freeze(S, ch):
+                rep["skipped"][ch] = UNWRITTEN
+                rep.setdefault("unwritten_freeze", []).append(ch)
+                print(f"WARN {ch}: {UNWRITTEN}")
+            else:
+                rep["skipped"][ch] = "no frozen section"
+            continue
         update = ch in last and last[ch]["frozen_sha256"] == meta["sha256"]
         if update and not retest_update_due(last[ch], S, ch, meta):
             continue                                     # nothing new for this chapter
@@ -473,7 +500,22 @@ def calibrate():
     ref_ = build_replies(old, {"1 Ne 9": lg}, "2026-12-14T00:00:00Z", {"1 Ne 9": "refused"}, published=False)
     assert [q["id"] for q in ref_ if q["id"] != "gold-publish-1ne9"] == [q["id"] for q in old if q["id"] != "gold-publish-1ne9"], \
         "calibration: gold_import F3 must-not - a refused run posts only its publish note"
-    return ("gold_import: calibration passed (dash cut, joined, alignment, defects, T5 held set, unreadable draw refused; "
+    # an unwritten freeze (atu-method 2026-12-18): a recorded freeze with fileErr / pendingBody and no SHA-256 warns and
+    # counts frozen; a plain unfrozen section, a written freeze, and a pendingBody with no freeze record do not warn
+    Su = {"sections": {"Pend 1": {"version": 1, "pass": 1, "fileErr": "write failed", "pendingBody": "{}"},
+                       "Err 1": {"version": 1, "pass": 1, "fileErr": "x"},
+                       "Open 1": {"version": None, "pass": None},
+                       "Done 1": {"version": 1, "pass": 1, "file": "done1-v1.json", "sha256": "ab"},
+                       "Stray 1": {"pendingBody": "{}"}}}
+    assert unwritten_freeze(Su, "Pend 1") and unwritten_freeze(Su, "Err 1"), \
+        "calibration: gold_import - a recorded freeze whose file write failed must warn"
+    assert not unwritten_freeze(Su, "Open 1") and not unwritten_freeze(Su, "Done 1") and not unwritten_freeze(Su, "Stray 1") \
+        and not unwritten_freeze(Su, "Absent 1"), \
+        "calibration: gold_import must-not - an unfrozen section, a written freeze, a body with no freeze record"
+    assert frozen_chapters(Su) == ["Done 1", "Err 1", "Pend 1"], \
+        f"calibration: gold_import - frozen_chapters counts written and unwritten freezes ({frozen_chapters(Su)})"
+    return ("gold_import: calibration passed (unwritten freeze warned and counted frozen, unfrozen not; "
+            "dash cut, joined, alignment, defects, T5 held set, unreadable draw refused; "
             "w318: a done retest's marks read, a not-done or closed draw's never, the trigger once per retest, a later "
             "version's freeze not taking an earlier retest, a disagreeing retest's own line, an agreeing one the freeze's; "
             "F3: unsure words, retest-free anchor, notes replaced per version, questions kept, publish note upserted, "
