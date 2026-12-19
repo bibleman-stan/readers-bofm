@@ -31,8 +31,10 @@ changed wording too, so build it once, with the 1830 build (atu-method, 2026-12-
 - Check whether the decision ID validator runs for both decision files.
   Confirm the scope of w58 before changing audit labels.
 - The December 11 request for relative-word annotations belongs with
-  CodPipe and ClWiki. Confirm status against the current UD and Text-Fabric
-  build. Keep the requested annotations and supporting evidence private.
+  CodPipe and ClWiki. On 2026-12-19 CodPipe confirmed that TF-2 includes
+  general syntax but lacks dedicated relative-word and antecedent annotations.
+  The pipeline inventory covers earlier research only. Track this gap with
+  the pipeline team. Keep annotations and supporting evidence private.
   See the original specification in this file at revision `00278db`,
   lines 905 through 916.
 
