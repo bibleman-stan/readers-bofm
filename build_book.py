@@ -487,6 +487,7 @@ SIMPLE_SWAPS = [
     ("mine", "my"), ("Mine", "My"),
     ("beheld", "saw"), ("spake", "spoke"),
     ("hath", "has"), ("Hath", "Has"),
+    ("saith", "says"), ("Saith", "Says"),    # w276
     # strait = narrow (Stan 2026-12-06: '"narrow" everywhere', the doublet kept). The identity swap protects the fixed
     # doublet 'strait and narrow' (the longest match wins); straiten / straitened (= hem in, afflict) are another sense and
     # the word boundary leaves them alone
