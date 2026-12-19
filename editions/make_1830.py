@@ -415,7 +415,7 @@ def mend(swaps, line, at, where, chosen, key):
             new = re.sub(r"(?i)^has\b", lambda m: "Have" if m[0][0] == "H" else "have", new)
         elif pick == "do" and first == "doth":
             new = "do" if orig.lower() == "doth" else orig.split(" ", 1)[1]
-        elif pick and first.endswith("eth") and first != "hath":    # a plural subject: the verb read one by one
+        elif pick and first.endswith(("eth", "ith")) and first != "hath":    # a plural subject: the verb read one by one
             new = " ".join([pick.capitalize() if orig[0].isupper() else pick, *new.split()[1:]])
         new = new.replace("moultened", "melted").replace("harrass", "harass")
         new = new.replace("haves", "have").replace("shew", "show").replace("Shew", "Show")
@@ -430,6 +430,9 @@ def mend(swaps, line, at, where, chosen, key):
             new = "do you teach"
         elif key == "mosiah 12:27" and first == "thou":
             new = ""
+        # a swap never carries the space at its edge: a line may break right there ("repent you / can")
+        while orig[-1:] == " " == new[-1:]:
+            orig, new, y = orig[:-1], new[:-1], y - 1
         if new != orig:
             out.append((x, y, new, quiet))
     return out
