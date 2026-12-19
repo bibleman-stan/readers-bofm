@@ -2,28 +2,34 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>About the 1830 pages</title><style>body{font:19px/1.65 Georgia,serif;max-width:38em;margin:0 auto;padding:0 1em 4em;background:#fdfcf9;color:#1f1d1a}
 header,.ver,.label{font-family:system-ui,sans-serif;font-size:15px}header{padding:.8em 0 0}
 a{color:#1a5a8a}header>a{margin-right:1.2em}.label{color:#666;font-size:14px;padding:.2em 0 .8em;border-bottom:1px solid #ddd}
-.ver{position:sticky;top:0;z-index:2;background:#fdfcf9;padding:.5em 0;border-bottom:1px solid #ddd}
-.ver a,.ver b{display:inline-block;margin:0 .9em 0 0}p.v,h2{scroll-margin-top:4.3em}
-@media(max-width:700px){.ver{white-space:nowrap;overflow-x:auto}p.v,h2{scroll-margin-top:3em}}
-nav a{display:inline-block;margin:0 .8em .4em 0}.h{font-style:italic;color:#555;font-size:17px}.nt{font-style:normal;cursor:pointer;color:#b3541e;padding:0 .12em}.nt::after{content:"\00b0"}.nt.slip{color:#bfb5a6}
+.ver{display:flex;align-items:center;position:sticky;top:0;z-index:2;background:#fdfcf9;padding:.5em 0;border-bottom:1px solid #ddd}
+.list{position:relative;min-width:0;flex:1}.ver a,.ver b{display:inline-block;margin:0 .9em 0 0}p.v,h2{scroll-margin-top:3em}
+@media(max-width:700px){.list{white-space:nowrap;overflow-x:auto}p.v,h2{scroll-margin-top:3em}}
+nav a{display:inline-block;margin:0 .8em .4em 0}.h{font-style:italic;color:#555;font-size:17px}.mod{flex:none;font:600 14px system-ui,sans-serif;margin-right:1em;padding:.15em .8em;border-radius:1em;
+border:1px solid #1a5a8a;background:#fdfcf9;color:#1a5a8a;cursor:pointer;z-index:1}.mod[aria-pressed=true]{background:#1a5a8a;color:#fff}
+u.sw{text-decoration:none}.aid u.sw:not(.q){text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}u.sw.on{background:#f4e3b2}
+.nt{font-style:normal;cursor:pointer;color:#b3541e;padding:0 .12em}.nt::after{content:"\00b0"}.nt.slip{color:#bfb5a6}
 .nt.on{background:#f4e3b2}#info{position:fixed;left:0;right:0;bottom:0;padding:.7em 1em;background:#222;color:#fff;z-index:3;
 font:15px/1.4 system-ui,sans-serif;display:none}#info a{color:#9fd0ff}.n{color:#999;font-size:.7em;
 margin-right:.5em;font-family:system-ui,sans-serif}p{margin:.7em 0}.l{display:block;padding-left:1.6em;text-indent:-1.6em}
-@media(prefers-color-scheme:dark){body{background:#161514;color:#ddd8d0}a{color:#8cc2ee}.h,.label{color:#a8a29a}.ver{background:#161514}.ver,.label{border-color:#444}.nt{color:#e0915c}.nt.slip{color:#6f675c}}</style></head><body>
+@media(prefers-color-scheme:dark){body{background:#161514;color:#ddd8d0}a{color:#8cc2ee}.h,.label{color:#a8a29a}.ver{background:#161514}.ver,.label{border-color:#444}.nt{color:#e0915c}.nt.slip{color:#6f675c}.mod{background:#161514;color:#8cc2ee;border-color:#8cc2ee}
+.mod[aria-pressed=true]{background:#8cc2ee;color:#161514}u.sw.on,.nt.on,.w.on{color:#1f1d1a}}</style></head><body>
 <header><a href="./">1830: books</a><a href="../">Today's edition</a><a href="about.html">About</a></header>
-<div class="ver"><b>Verses</b> <a href="clauses/">Clauses</a> <a href="discourse-units/">Discourse units</a> <a href="edu-trained/">EDUs (trained parser)</a> <a href="cola/">Cola (first draft)</a> <a href="clause-pieces/">Clause pieces</a> <a href="printers-marks/">1830 printer's marks</a> <a href="speech-units/">Speech units</a> <a href="predicted-pauses/">Predicted pauses</a> <a href="grammar-tags/">Grammar tags</a></div>
+<div class="ver"><div class="list"><b>Verses</b> <a href="clauses/">Clauses</a> <a href="discourse-units/">EDU rules</a> <a href="edu-trained/">EDU trained</a> <a href="cola/">Cola</a> <a href="clause-pieces/">Atoms</a> <a href="printers-marks/">1830 marks</a> <a href="speech-units/">Speech</a> <a href="predicted-pauses/">Pauses</a> <a href="grammar-tags/">Tags</a></div></div>
 <div class="label">The text of the first edition (1830), with printing errors corrected, in today's chapters and verses.<br>A mark (°) shows where this text differs from the 1830 printing; tap it to see how.</div>
 <h1>About the 1830 pages</h1><p>Corrections to the 1830 printing follow the text-critical work of Royal Skousen where they can also be read in other public sources.</p>
-<p>A mark (°) follows each word where this text differs from the 1830 printing; a paler mark is a slip of a letter. Royal Skousen's work on the text guided these choices.</p><h2>The versions</h2>
+<p>An <i>elementary discourse unit</i> (EDU) is the smallest piece that makes a statement of its own.</p>
+<p>A mark (°) follows each word where this text differs from the 1830 printing; a paler mark is a slip of a letter. Royal Skousen's work on the text guided these choices.</p>
+<p><b>Modern</b> shows some old words in today's English. Those choices are editorial and are not part of the text; tap an underlined word to see the 1830 wording.</p><h2>The versions</h2>
 <p><b>Verses</b><br>The text of the first edition (1830), with printing errors corrected, in today's chapters and verses.</p>
-<p><a href="clauses/"><b>Clauses</b></a><br>A new line wherever a clause begins or picks up again after an interruption.</p>
-<p><a href="discourse-units/"><b>Discourse units</b></a><br>A new line at each new statement with a verb of its own, by a short published set of principles.</p>
-<p><a href="edu-trained/"><b>EDUs (trained parser)</b></a><br>A computer's prediction of where each elementary discourse unit (EDU) begins, from a parser trained on modern English.<br>EDU breaks predicted by the segmenter of IsaNLP RST Parser v3 (model gumrrg) by Elena Chistova, CC BY-NC 4.0 (<a href="https://creativecommons.org/licenses/by-nc/4.0/">https://creativecommons.org/licenses/by-nc/4.0/</a>). Applied to the amended 1830 text; breaks moved to word starts.</p>
-<p><a href="cola/"><b>Cola (first draft)</b></a><br>Clauses, with very short ones joined to a neighbor and very long ones divided.</p>
-<p><a href="clause-pieces/"><b>Clause pieces</b></a><br>Smaller pieces found from the kinds of words alone, without a full sentence diagram.</p>
-<p><a href="printers-marks/"><b>1830 printer's marks</b></a><br>A new line at each punctuation mark the 1830 printer set.</p>
-<p><a href="speech-units/"><b>Speech units</b></a><br>A new line where speakers in one study of spoken English usually started a new unit.</p>
-<p><a href="predicted-pauses/"><b>Predicted pauses</b></a><br>A new line where a formula predicts that someone reading aloud would pause.</p>
-<p><a href="grammar-tags/"><b>Grammar tags</b></a><br>Each word with its word class under it, in the lines of Clauses; tap or point at a word to see how it connects to another word.</p>
+<p><a href="clauses/"><b>Clauses</b></a> (on the pages: Clauses)<br>A new line wherever a clause begins or picks up again after an interruption.</p>
+<p><a href="discourse-units/"><b>Elementary discourse units, by published rules</b></a> (on the pages: EDU rules)<br>Our computer version of a short published set of rules (Tofiloski and others, 2009). It keeps most dependent clauses with the clause they belong to.</p>
+<p><a href="edu-trained/"><b>Elementary discourse units, by a trained parser</b></a> (on the pages: EDU trained)<br>A computer's prediction of where each elementary discourse unit (EDU) begins, from a parser trained on modern English.<br>EDU breaks predicted by the segmenter of IsaNLP RST Parser v3 (model gumrrg) by Elena Chistova, CC BY-NC 4.0 (<a href="https://creativecommons.org/licenses/by-nc/4.0/">https://creativecommons.org/licenses/by-nc/4.0/</a>). Applied to the amended 1830 text; breaks moved to word starts.</p>
+<p><a href="cola/"><b>Cola, first draft</b></a> (on the pages: Cola)<br>Clauses, with very short ones joined to a neighbor and very long ones divided. The usual size, 7 to 25 syllables, comes from Marschall's 2024 study of the Greek colon; the joining and dividing are our own.</p>
+<p><a href="clause-pieces/"><b>Clause atoms, ETCBC style</b></a> (on the pages: Atoms)<br>Pieces of clauses found from word classes alone, without a full sentence diagram, by our own English pattern list. The method is modeled on the ETCBC's database of the Hebrew Bible; the ETCBC did not make or check it.</p>
+<p><a href="printers-marks/"><b>The 1830 printer's punctuation</b></a> (on the pages: 1830 marks)<br>A new line at each punctuation mark the 1830 printer set.</p>
+<p><a href="speech-units/"><b>Speech units</b></a> (on the pages: Speech)<br>A new line where speakers in one study of spoken English usually started a new unit.</p>
+<p><a href="predicted-pauses/"><b>Predicted pauses</b></a> (on the pages: Pauses)<br>A new line where a formula predicts that someone reading aloud would pause.</p>
+<p><a href="grammar-tags/"><b>Grammar tags (UD)</b></a> (on the pages: Tags)<br>Each word with its word class under it, in the lines of Clauses; tap or point at a word to see how it connects to another word.</p>
 <p>Each version other than Verses: made by a computer program from the 1830 text. Not edited by hand.</p>
 </body></html>
