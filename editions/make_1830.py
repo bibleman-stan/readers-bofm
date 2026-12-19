@@ -31,22 +31,57 @@ BOOKS = ["1 Nephi", "2 Nephi", "Jacob", "Enos", "Jarom", "Omni", "Words of Mormo
          "3 Nephi", "4 Nephi", "Mormon", "Ether", "Moroni"]
 LABEL = "The text of the first edition (1830), with printing errors corrected, in today's chapters and verses."
 MADE = "Made by a computer program from the 1830 text. Not edited by hand."
-CSS = """body{font:19px/1.65 Georgia,serif;max-width:38em;margin:0 auto;padding:0 1em 4em;background:#fdfcf9;color:#1f1d1a}
-header,.ver,.label{font-family:system-ui,sans-serif;font-size:15px}header{padding:.8em 0 0}
-a{color:#1a5a8a}header>a{margin-right:1.2em}.label{color:#666;font-size:14px;padding:.2em 0 .8em;border-bottom:1px solid #ddd}
-.ver{display:flex;align-items:center;position:sticky;top:0;z-index:2;background:#fdfcf9;padding:.5em 0;border-bottom:1px solid #ddd}
-.list{position:relative;min-width:0;flex:1}.ver a,.ver b{display:inline-block;margin:0 .9em 0 0}.v,h2,.ch{scroll-margin-top:3em}.ch{font:600 13px system-ui,sans-serif;color:#777;margin-right:.6em}
-@media(max-width:700px){.list{white-space:nowrap;overflow-x:auto}}
-nav a{display:inline-block;margin:0 .8em .4em 0}.h{font-style:italic;color:#555;font-size:17px}.mod{flex:none;font:600 14px system-ui,sans-serif;margin-right:1em;padding:.15em .8em;border-radius:1em;
-border:1px solid #1a5a8a;background:#fdfcf9;color:#1a5a8a;cursor:pointer;z-index:1}.mod[aria-pressed=true]{background:#1a5a8a;color:#fff}
-u.sw{text-decoration:none}.aid u.sw:not(.q){text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}u.sw.on{background:#f4e3b2}
-.nt{font-style:normal;cursor:pointer;color:#b3541e;padding:0 .12em}.nt::after{content:"\\00b0"}.nt.slip{color:#bfb5a6}
-.nt.on{background:#f4e3b2}#info{position:fixed;left:0;right:0;bottom:0;padding:.7em 1em;background:#222;color:#fff;z-index:3;
-font:15px/1.4 system-ui,sans-serif;display:none}#info a{color:#9fd0ff}.n{color:#999;font-size:.7em;
-margin-right:.5em;font-family:system-ui,sans-serif}p{margin:.7em 0}.l{display:block;padding-left:1.6em;text-indent:-1.6em}
-@media(prefers-color-scheme:dark){body{background:#161514;color:#ddd8d0}a{color:#8cc2ee}.h,.label{color:#a8a29a}.ver{background:#161514}.ver,.label{border-color:#444}.nt{color:#e0915c}.nt.slip{color:#6f675c}.mod{background:#161514;color:#8cc2ee;border-color:#8cc2ee}
-.mod[aria-pressed=true]{background:#8cc2ee;color:#161514}u.sw.on,.nt.on,.w.on{color:#1f1d1a}}"""
+# The look is the reader's own (index.html): its colors, typeface, top bar, pill buttons and line spacing; dark unless the
+# reader's light mode is on, at the reader's text size
+CSS = """:root{color-scheme:dark;--bg:#1c1f24;--bar:rgba(28,31,36,.95);--text:#d4d0c8;--dim:#8899aa;--faint:#556;
+--accent:#7cafc2;--border:rgba(255,255,255,.06);--on:#cfe7f1;--num:#666;--size:17px}
+html.light{color-scheme:light;--bg:#f5f0e8;--bar:rgba(245,240,232,.95);--text:#3a3630;--dim:#6a7a8a;--faint:#999;
+--accent:#3a7a92;--border:rgba(0,0,0,.06);--on:#1f4f61;--num:#948e85}
+*{margin:0;padding:0;box-sizing:border-box}html{background:var(--bg)}
+body{color:var(--text);font:var(--size)/1.65 Literata,Georgia,serif;letter-spacing:.02em;word-spacing:.06em;
+max-width:42em;margin:0 auto;padding:96px 26px 4em}
+@media(max-width:600px){body{padding-left:calc(.75em + 26px);padding-right:calc(.75em + 26px)}}
+a{color:var(--accent)}header,.ver{position:fixed;left:0;right:0;background:var(--bar);backdrop-filter:blur(16px);
+-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--border);z-index:2;letter-spacing:0;word-spacing:0}
+.bar{max-width:42em;margin:0 auto;display:flex;align-items:center}
+header{top:0;height:44px}header .bar{height:43px;padding:0 14px;justify-content:space-between;font-size:.84em;font-weight:600}
+header a{text-decoration:none;white-space:nowrap}header .go{font:600 14px system-ui,sans-serif;color:var(--text);
+text-decoration:underline;padding:0 8px}
+.ver{top:44px}.ver .bar{padding:8px 14px;gap:6px;line-height:1.4}
+.list{position:relative;display:flex;gap:6px;overflow-x:auto;min-width:0;scrollbar-width:none}
+.ver a,.ver b,.mod{flex:none;white-space:nowrap;text-decoration:none;color:var(--text);background:rgba(124,175,194,.08);
+border:1px solid rgba(124,175,194,.25);border-radius:999px;padding:6px 14px;
+font:500 13px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;cursor:pointer}
+.ver b,.mod[aria-pressed=true]{background:rgba(124,175,194,.22);border-color:rgba(124,175,194,.55);color:var(--on)}
+.sep{flex:none;width:1px;height:18px;background:var(--border)}
+.v,h2,.ch{scroll-margin-top:6em}h1{font-weight:400;font-size:1.6em;line-height:1.2;margin:.6em 0 .5em}
+h2{font-size:.88em;font-weight:600;color:var(--dim);border-bottom:1px solid var(--border);margin:2.2em 0 1em;padding-bottom:6px}
+p{margin:0 0 .8em}.label{font-size:.72em;line-height:1.6;color:var(--dim);margin:.6em 0 1.4em}
+.ch{font:600 13px system-ui,sans-serif;color:var(--dim);margin-right:.6em}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 1em}nav a{min-width:3em;text-align:center;text-decoration:none;
+border:1px solid var(--border);border-radius:8px;padding:.1em .5em;font-size:.8em}
+.h{font-style:italic;opacity:.65;font-size:.9em}
+.n{color:var(--num);font-size:.6em;vertical-align:super;margin-right:3px}@media(min-resolution:2dppx){html:not(.light) .n{color:#55585d}}
+.l{display:block;line-height:1.45;margin-bottom:1em;padding-left:.75em;text-indent:-.75em}
+p.v>.n+.l{margin-top:.2em}p.v>.l:last-child{margin-bottom:0}
+u.sw{text-decoration:none}.aid u.sw:not(.q){text-decoration:underline dotted rgba(124,175,194,.55);text-underline-offset:3px;
+cursor:pointer}u.sw.on{background:#f4e3b2;color:#1f1d1a}
+.nt{font-style:normal;cursor:pointer;color:#e0915c;padding:0 .12em}.nt::after{content:"\\00b0"}.nt.slip{color:#6f675c}
+html.light .nt{color:#b3541e}html.light .nt.slip{color:#bfb5a6}.nt.on,.w.on{background:#f4e3b2;color:#1f1d1a}
+#info{position:fixed;left:0;right:0;bottom:0;padding:.7em 1em;background:#22262d;color:#d4d0c8;border-top:1px solid #7cafc2;
+z-index:3;font:15px/1.4 system-ui,sans-serif;display:none}#info a{color:#9fd0ff}"""
 
+# before the page is drawn: the reader's light mode and text size
+THEME_SCRIPT = """<script>try{var h=document.documentElement;if(localStorage.getItem('bomreader-light')==='1')h.className='light';
+var z={small:'15px',medium:'17px',large:'20px'}[localStorage.getItem('bomreader-size')];if(z)h.style.setProperty('--size',z)}
+catch(e){}</script>"""
+
+READER = "preview/1830/"    # where the 1830 reader is; the front page once it moves there
+# "Reader" goes to the verse being read
+BACK_SCRIPT = """<script>(function(){var a=document.querySelector('header .go'),base=a.getAttribute('href'),book=a.getAttribute('data-book');
+if(!book)return;function keep(){var v=null;if(scrollY>0){var all=document.querySelectorAll('.v[id]');for(var i=0;i<all.length;i++)
+if(all[i].getBoundingClientRect().bottom>108){v=all[i];break}}a.setAttribute('href',base+'#'+book+(v?'-'+v.id.slice(1):''))}
+['pointerdown','touchstart','focus','click','contextmenu'].forEach(function(e){a.addEventListener(e,keep,{passive:true})})})()</script>"""
 
 def esc(text):
     return html.escape(text, quote=False)
@@ -507,7 +542,7 @@ def marked(piece, start, notes, swaps=()):
 # Modern words: swap each marked word's text, keeping any difference mark inside it and the reader's place
 MODERN_SCRIPT = """<script>(function(){var btn=document.querySelector('.mod'),on=false;if(!btn)return;
 function set(v){var all=document.querySelectorAll('.v'),first=null,top=0;for(var i=0;i<all.length;i++)
-if(all[i].getBoundingClientRect().bottom>60){first=all[i];top=first.getBoundingClientRect().top;break}
+if(all[i].getBoundingClientRect().bottom>108){first=all[i];top=first.getBoundingClientRect().top;break}
 on=v;document.querySelectorAll('.sw').forEach(function(u){var keep=[].slice.call(u.querySelectorAll('.nt'));
 if(!u.hasAttribute('data-o'))u.setAttribute('data-o',u.textContent);u.textContent=v?u.getAttribute('data-m'):u.getAttribute('data-o');
 keep.forEach(function(n){u.appendChild(n)})});document.body.classList.toggle('aid',v);btn.setAttribute('aria-pressed',v);
@@ -529,15 +564,15 @@ e.target.classList&&e.target.classList.contains('nt'))show(e)})})()</script>"""
 
 
 def nav(layers, here, book):
-    """the version menu; on a book page each entry opens the same book"""
+    """the version buttons; on a book page each one opens the same book"""
     up = "../" if here else ""
     out = []
     for key, name in [("", "Verses")] + [(k, v["short"]) for k, v in layers.items()]:
         to = up + (key + "/" if key else "") + book
         out.append(f"<b>{esc(name)}</b>" if key == here else f"<a href=\"{to or './'}\">{esc(name)}</a>")
-    button = ("<button class=\"mod\" type=\"button\" aria-pressed=\"false\">Modern</button> "
+    button = ("<button class=\"mod\" type=\"button\" aria-pressed=\"false\">Modern</button><span class=\"sep\"></span>"
               if book and not layers.get(here, {}).get("tags") else "")
-    return "<div class=\"ver\">" + button + "<div class=\"list\">" + " ".join(out) + "</div></div>"
+    return "<div class=\"ver\"><div class=\"bar\">" + button + "<div class=\"list\">" + " ".join(out) + "</div></div></div>"
 
 
 def page(title, body, layers, here, book=""):
@@ -545,13 +580,22 @@ def page(title, body, layers, here, book=""):
     note = (f"<br>{esc(layers[here]['says'])}" + ("" if layers[here].get("paragraphs") else f"<br>{MADE}")) if here else ""
     if here and "credit" in layers[here]:
         note += f"<br>{credit(layers[here])}"
+    name = book[:-5]    # "1-nephi.html" -> the reader's "1nephi"
+    bid = name if name == "words-of-mormon" else name.replace("-", "")
+    books_link = ("<a href=\"./\">\u2039 " + esc(next(b for b in BOOKS if slug(b) == name)) + "</a>"
+                  if book else "<a href=\"./\">Books</a>")
     return ("<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
-            f"<title>{esc(title)}</title><style>{CSS}</style></head><body>\n"
-            f"<header><a href=\"./\">1830: books</a><a href=\"{top}\">Today's edition</a><a href=\"{'../' if here else ''}about.html\">About</a></header>\n{nav(layers, here, book)}\n"
-            f"<div class=\"label\">{esc(LABEL)}{note}<br>A mark (\u00b0) shows where this text differs from the 1830 printing; "
-            "tap it to see how.</div>\n"
-            f"{body}\n</body></html>\n")
+            f"<title>{esc(title)}</title>"
+            "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;"
+            "0,7..72,600;1,7..72,400&amp;display=swap\">"
+            f"<style>{CSS}</style>{THEME_SCRIPT}</head><body>\n"
+            f"<header><div class=\"bar\">{books_link}<span><a href=\"{'../' if here else ''}about.html\">About</a> "
+            f"<a class=\"go\" href=\"{top}{READER}\" data-book=\"{bid}\">Reader</a></span></div></header>\n"
+            f"{nav(layers, here, book)}\n"
+            f"<div class=\"label\">{esc(LABEL)}{note}<br>A mark (\u00b0) shows where this text differs from the 1830 "
+            "printing; tap it to see how.</div>\n"
+            f"{body}\n{BACK_SCRIPT}</body></html>\n")
 
 
 def write(books, headings, layers, notes, here, cuts, tags=None, paragraphs=None):
@@ -594,7 +638,7 @@ def write(books, headings, layers, notes, here, cuts, tags=None, paragraphs=None
                 for x, piece, sw in zip(edges, pieces, modern_at(pieces, b, ref, text)):
                     if x in starts:
                         close()
-                    head = f"id=\"v{c}-{v}\"><span class=\"n\">{v}</span>" if x == 0 else f"data-more=\"{c}-{v}\">"
+                    head = f"id=\"v{c}-{v}\"><span class=\"n\">{c}:{v}</span>" if x == 0 else f"data-more=\"{c}-{v}\">"
                     run.append(f"<span class=\"v\" {head}{marked(piece, x, mine, sw)}</span>")
                 continue
             inner = marked(text, 0, mine, modern_at([text], b, ref, text)[0])
@@ -606,7 +650,7 @@ def write(books, headings, layers, notes, here, cuts, tags=None, paragraphs=None
                     at = text.index(l, at)
                     inner += f"<span class=\"l\">{tagged(text, l, at, tags[b, ref], mine) if tags else marked(l, at, mine, sw)}</span>"
                     at += len(l)
-            body.append(f"<p class=\"v\" id=\"v{c}-{v}\"><span class=\"n\">{v}</span>{inner}</p>")
+            body.append(f"<p class=\"v\" id=\"v{c}-{v}\"><span class=\"n\">{c}:{v}</span>{inner}</p>")
         close()
         if (b, "end") in headings:
             body.append(f"<p class=\"h\">{esc(headings[b, 'end'])}</p>")
@@ -627,10 +671,10 @@ def write(books, headings, layers, notes, here, cuts, tags=None, paragraphs=None
         got = {}
         written = (out / f"{slug(b)}.html").read_text(encoding="utf-8")
         if paragraphs is None:
-            found = re.findall(r"<p class=\"v\" id=\"v(\d+)-(\d+)\"><span class=\"n\">\d+</span>(.*?)</p>", written)
+            found = re.findall(r"<p class=\"v\" id=\"v(\d+)-(\d+)\"><span class=\"n\">[\d:]+</span>(.*?)</p>", written)
         else:
             found = [(c or c2, v or v2, inner) for c, v, c2, v2, inner in re.findall(
-                r"<span class=\"v\" (?:id=\"v(\d+)-(\d+)\"><span class=\"n\">\d+</span>|data-more=\"(\d+)-(\d+)\">)(.*?)</span>",
+                r"<span class=\"v\" (?:id=\"v(\d+)-(\d+)\"><span class=\"n\">[\d:]+</span>|data-more=\"(\d+)-(\d+)\">)(.*?)</span>",
                 written)]
             opened = {(c or c2, v or v2, bool(c2)) for c, v, c2, v2 in re.findall(
                 r"<p><span class=\"v\" (?:id=\"v(\d+)-(\d+)\"|data-more=\"(\d+)-(\d+)\")", written)}
