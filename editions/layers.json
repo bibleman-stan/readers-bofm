@@ -33,5 +33,11 @@
   "table": "layer-pause_lrb.tsv",
   "name": "Predicted pauses",
   "says": "A new line where a formula predicts that someone reading aloud would pause."
+ },
+ "grammar-tags": {
+  "table": "layer-clause.tsv",
+  "name": "Grammar tags",
+  "says": "Each word with its word class under it, in the lines of Clauses; tap or point at a word to see how it connects to another word.",
+  "tags": true
  }
 }

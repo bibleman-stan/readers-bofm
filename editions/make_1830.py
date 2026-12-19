@@ -1,18 +1,20 @@
 """Write the site's /1830/ pages from the public 1830 text, and one set of pages for each version of it.
 
-    python editions/make_1830.py <folder of the public text> [<folder of the break tables>]
+    python editions/make_1830.py <folder of the public text> [<folder of the break tables> [<folder of the parse>]]
     python editions/make_1830.py <text> <tables> --add <slug> <table file> "<name>" "<one sentence>"
 
 The second form registers a new version (an entry in layers.json) and builds it. A version is the same pages with each
 verse divided into lines: a table gives one row per word of the text, and `break` 1 opens a line at that word.
 
 The text is pinned by its manifest's SHA-256. Every verse on every written page is read back and compared with the text
-before the script reports success: exactly on the plain pages, and every letter and mark on the pages with lines.
+The grammar tags come from the automatic parse, pinned the same way; no hand corrects it.
+Every verse is read back before the script reports success: exactly on the plain pages, and every letter and mark on the pages with lines.
 """
 import csv, hashlib, html, json, re, sys
 from pathlib import Path
 
 PINNED = "421c584d69b753ce8014376058dcef08ae79ee57de477392f8d8582675ed2a26"
+PARSE_PINNED = "807ee3f54fac8bd5a19bda5afa405a577ac8e0d181dd7cf0f359c019ed40806a"
 OUT = Path(__file__).resolve().parents[1] / "1830"
 REGISTRY = Path(__file__).resolve().parent / "layers.json"
 BOOKS = ["1 Nephi", "2 Nephi", "Jacob", "Enos", "Jarom", "Omni", "Words of Mormon", "Mosiah", "Alma", "Helaman",
@@ -99,6 +101,87 @@ def about(layers):
     (OUT / "about.html").write_text(page("About the 1830 pages", "\n".join(body), layers, ""), encoding="utf-8", newline="\n")
 
 
+CLASSES = {"ADJ": "adjective", "ADP": "preposition", "ADV": "adverb", "AUX": "auxiliary", "CCONJ": "conjunction",
+           "DET": "determiner", "INTJ": "interjection", "NOUN": "noun", "NUM": "number", "PART": "particle",
+           "PRON": "pronoun", "PROPN": "name", "SCONJ": "subordinator", "SYM": "symbol", "VERB": "verb", "X": "other",
+           "PUNCT": "punctuation"}
+RELATIONS = {"root": "main word of the sentence", "nsubj": "subject", "csubj": "clause as subject", "obj": "object",
+             "iobj": "indirect object", "obl": "phrase attached to a verb or adjective", "vocative": "person addressed",
+             "expl": "filler word", "dislocated": "element set apart", "advcl": "adverbial clause",
+             "advmod": "adverb modifier", "discourse": "discourse word", "aux": "auxiliary", "cop": "linking verb",
+             "mark": "word introducing a clause", "nmod": "phrase modifying a noun", "appos": "renaming phrase",
+             "nummod": "number modifier", "acl": "clause modifying a noun", "amod": "adjective modifier",
+             "det": "determiner", "case": "preposition or marker", "conj": "joined item", "cc": "coordinating word",
+             "fixed": "part of a fixed phrase", "flat": "part of a name", "compound": "part of a compound",
+             "list": "list item", "parataxis": "clause set beside", "orphan": "stranded item", "punct": "punctuation",
+             "ccomp": "clause as complement", "xcomp": "complement sharing a subject", "dep": "unclear relation",
+             "goeswith": "part of a split word", "reparandum": "corrected start"}
+SUBTYPES = {"pass": "passive", "poss": "possessive", "relcl": "relative clause", "prt": "verb particle",
+            "tmod": "time", "npmod": "measure", "unmarked": "no preposition", "agent": "agent", "outer": "outer",
+            "preconj": "before the pair", "predet": "before the determiner", "desc": "describing"}
+
+
+def relation(deprel):
+    base, _, sub_ = deprel.partition(":")
+    return RELATIONS.get(base, base) + (f" ({SUBTYPES.get(sub_, sub_)})" if sub_ else "")
+
+
+def load_parse(folder, words):
+    """{(book, ref): [(start offset of a word's piece, its label, its details)]}, one entry per word of words.tsv"""
+    m = folder / "manifest.json"
+    assert hashlib.sha256(m.read_bytes()).hexdigest() == PARSE_PINNED, "not the pinned parse"
+    info = json.loads(m.read_text(encoding="utf-8"))
+    assert info["text_manifest_sha256"] == PINNED and info["hand_corrections"] == 0
+    for name, h in info["sha256"].items():
+        assert hashlib.sha256((folder / name).read_bytes()).hexdigest() == h, f"{name} does not match the manifest"
+    verses = {b: json.loads((folder / f"{b.replace(' ', '_')}.json").read_text(encoding="utf-8")) for b in BOOKS}
+    tokens = {}
+    for b, refs in verses.items():
+        for ref, sentences in refs.items():
+            got = []
+            for sentence in sentences:
+                forms = {t[0]: t[5] for t in sentence}
+                for i, head, deprel, upos, _lemma, _form, start, end in sentence:
+                    if upos != "PUNCT":
+                        got.append((start, end, CLASSES[upos], relation(deprel)
+                                    + (f" of \u201c{forms[head]}\u201d" if head else "")))
+            tokens[b, ref] = got
+    tags = {}
+    for w in words:
+        start, end = int(w["start"]), int(w["end"])
+        mine = [t for t in tokens[w["book"], w["verse"]] if t[0] < end and t[1] > start]
+        assert mine, f"word {w['word']} has no token"
+        label = " + ".join(dict.fromkeys(t[2] for t in mine))
+        tags.setdefault((w["book"], w["verse"]), []).append((start, end, label, "; ".join(f"{t[2]}: {t[3]}" for t in mine)))
+    return tags
+
+
+def tagged(text, line, at, tags):
+    """the line's words, each with its class under it; `at` is the line's offset in the verse"""
+    end = at + len(line)
+    words = [t for t in tags if at <= t[0] < end]
+    starts = [at]
+    for before, w in zip(words, words[1:]):
+        space = text[before[1]:w[0]].rfind(" ")
+        starts.append(before[1] + space + 1 if space >= 0 else w[0])
+    out = []
+    for a, b, w in zip(starts, starts[1:] + [end], words):
+        piece = text[a:b]
+        out.append(f"<b class=\"w\" title=\"{html.escape(w[3])}\">{esc(piece.strip())}<small>{w[2]}</small></b>"
+                   + (" " if piece.endswith(" ") else ""))
+    return "".join(out)
+
+
+TAG_STYLE = """<style>.w{display:inline-block;font-weight:normal;text-indent:0;text-align:center;vertical-align:top;
+line-height:1.25;margin:0 0 .35em;cursor:pointer}.w small{display:block;font:11px system-ui,sans-serif;color:#8a7f70;padding:0 .2em}
+.w.on{background:#f4e3b2;color:#1f1d1a}#info{position:fixed;left:0;right:0;bottom:0;padding:.7em 1em;background:#222;color:#fff;
+font:15px system-ui,sans-serif;display:none}</style>"""
+TAG_SCRIPT = """<div id="info"></div><script>document.addEventListener('click',function(e){var w=e.target.closest('.w'),
+i=document.getElementById('info'),o=document.querySelector('.w.on');if(o)o.classList.remove('on');
+if(!w||w===o){i.style.display='none';return}w.classList.add('on');i.style.display='block';
+i.textContent=w.firstChild.textContent+' \u2014 '+w.title})</script>"""
+
+
 def nav(layers, here, book):
     """the version menu; on a book page each entry opens the same book"""
     up = "../" if here else ""
@@ -120,7 +203,7 @@ def page(title, body, layers, here, book=""):
             f"{body}\n</body></html>\n")
 
 
-def write(books, headings, layers, here, cuts):
+def write(books, headings, layers, here, cuts, tags=None):
     out = OUT / here
     out.mkdir(parents=True, exist_ok=True)
     name = f", {layers[here]['name']}" if here else ""
@@ -137,11 +220,18 @@ def write(books, headings, layers, here, cuts):
                 seen = c
             if (b, ref) in headings:
                 body.append(f"<p class=\"h\">{esc(headings[b, ref])}</p>")
-            inner = ("".join(f"<span class=\"l\">{esc(l)}</span>" for l in lines_of(text, cuts.get((b, ref), [])))
-                     if here else esc(text))
+            inner = esc(text)
+            if here:
+                inner, at = "", 0
+                for l in lines_of(text, cuts.get((b, ref), [])):
+                    at = text.index(l, at)
+                    inner += f"<span class=\"l\">{tagged(text, l, at, tags[b, ref]) if tags else esc(l)}</span>"
+                    at += len(l)
             body.append(f"<p class=\"v\" id=\"v{c}-{v}\"><span class=\"n\">{v}</span>{inner}</p>")
         if (b, "end") in headings:
             body.append(f"<p class=\"h\">{esc(headings[b, 'end'])}</p>")
+        if tags:
+            body = [TAG_STYLE] + body + [TAG_SCRIPT]
         (out / f"{slug(b)}.html").write_text(page(f"{b} (1830{name})", "\n".join(body), layers, here, f"{slug(b)}.html"),
                                              encoding="utf-8", newline="\n")
     (out / "index.html").write_text(page(f"Book of Mormon, 1830{name}", "\n".join(index), layers, here),
@@ -151,7 +241,8 @@ def write(books, headings, layers, here, cuts):
         got = {}
         for c, v, inner in re.findall(r"<p class=\"v\" id=\"v(\d+)-(\d+)\"><span class=\"n\">\d+</span>(.*?)</p>",
                                       (out / f"{slug(b)}.html").read_text(encoding="utf-8")):
-            inner = inner.replace("</span><span class=\"l\">", " ").replace("<span class=\"l\">", "").replace("</span>", "")
+            inner = re.sub(r"<small>.*?</small>", "", inner).replace("</span><span class=\"l\">", " ")
+            inner = re.sub(r"<[^>]*>", "", inner)
             got[f"{c}:{v}"] = html.unescape(inner)
         assert got.keys() == verses.keys(), b
         for ref, text in verses.items():
@@ -182,7 +273,11 @@ def main():
     about(layers)
     words = table_rows(src / "words.tsv") if layers else []
     for key, v in layers.items():
-        write(books, headings, layers, key, breaks_of(tables / v["table"], words))
+        tags = None
+        if v.get("tags"):
+            assert len(args) > 2, "give the folder of the parse"
+            tags = load_parse(Path(args[2]), words)
+        write(books, headings, layers, key, breaks_of(tables / v["table"], words), tags)
 
 
 if __name__ == "__main__":
