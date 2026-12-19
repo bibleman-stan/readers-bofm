@@ -52,10 +52,11 @@ changed verse. A display fix must preserve the supplied breaks.
 
 ## Start and resume
 
-- Read [README.md](README.md), [CLAUDE.md](CLAUDE.md) and the sibling
-  [Codex instructions](../atu-method/AGENTS.md). Follow the orientation,
-  trigger reads and review rules in [method CLAUDE.md](../atu-method/CLAUDE.md).
-  Read relevant local skills explicitly. Report missing context or gates.
+- Begin with [the 1830 reader guide](README.md), [local instructions](CLAUDE.md)
+  and [current site work](Open-Work.md). For cross-project changes consult
+  the [ownership map](../atu-method/00-start-here.md) and the applicable
+  shared safeguards. Earlier edition procedures apply only to maintenance
+  of that edition. Verify current scope before resuming a saved task.
 - Check recent Git history in both repos, status including staged changes,
   worktrees and current outputs. Verify unfinished jobs directly after an
   interruption. Use the [JSONL skill](.claude/skills/jsonl/SKILL.md)
