@@ -10,7 +10,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 PREGOLD = REPO / "data/text-files/v5-pregold"
 PUBLISHED = REPO / "data/text-files/v5-published"
-GOLD_JSON = REPO / "data/gold/gold.json"
+GOLD_JSON = REPO / "6-stan-edits/gold/gold.json"
 
 
 def pregold_dir():

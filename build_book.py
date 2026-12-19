@@ -2791,14 +2791,14 @@ _GOLD = None
 
 
 def _gold_verses():
-    """{'1nephi 1:1': version} for every verse whose lines are Stan's frozen gold (data/gold/gold.json, each chapter's
+    """{'1nephi 1:1': version} for every verse whose lines are Stan's frozen gold (6-stan-edits/gold/gold.json, each chapter's
     latest entry, held verses excluded) - the hand-lined mark (publication (b)). The lines themselves come from
     v5-published like every other verse; this only marks them."""
     global _GOLD
     if _GOLD is None:
         import json as _json
         _GOLD = {}
-        p = Path(__file__).resolve().parent / "data/gold/gold.json"
+        p = Path(__file__).resolve().parent / "6-stan-edits/gold/gold.json"
         if p.exists():
             books = {"1 Ne": "1nephi", "2 Ne": "2nephi", "Jacob": "jacob", "Enos": "enos", "Jarom": "jarom", "Omni": "omni",
                      "W of M": "words-of-mormon", "Mosiah": "mosiah", "Alma": "alma", "Hel": "helaman", "3 Ne": "3nephi",
