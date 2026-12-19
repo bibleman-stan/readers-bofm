@@ -559,7 +559,7 @@ def main():
             # SEAM_W341's weight log and site list (its reach report counts the seams the weight fired on there)
             # (SEAM_W121's a95 joined-line tests, w121-a95.txt, when the switch ran);
             # SEAM_FJ_NONVERBAL_PRED's knock-on and past-the-figure rows (its reach report lists them, ledger 80a60b6)
-            for n_ in ("w319.txt", "w329.txt", "w341-log.txt", "w121-a95.txt", "w121-kept.txt",
+            for n_ in ("w319.txt", "w329.txt", "w341-log.txt", "w121-a95.txt", "w121-kept.txt", "w299.txt",
                        "fj-nonverbal-pred-knock.txt", "fj-nonverbal-pred-past.txt"):
                 if (Path(td) / n_).exists():
                     shutil.copyfile(Path(td) / n_, keep / n_)

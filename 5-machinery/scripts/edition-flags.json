@@ -53,7 +53,8 @@
     "SEAM_W130_LOOKAHEAD": "1",
     "SEAM_OUTER_RULED_PHRASE": "1",
     "SEAM_GO_WHITHER": "1",
-    "SEAM_FJ_FREEZE_ON_BOUND": "1"
+    "SEAM_FJ_FREEZE_ON_BOUND": "1",
+    "SEAM_W299": "1"
   },
   "holds": {
     "2nephi 24:16": "SEAM_BARE_AUX: only Mosiah 20:1, Hel 2:8, Moroni 6:9 were cleared (atu-method 2026-12-03 20:41); held at published lines",
@@ -126,7 +127,11 @@
     "alma 7:16": "SEAM_SPEECHFRAME_TREE hold (a90; atu-method's test-publish read): the switch joins three lines into one long line (an over-merge); w329 (c2) gives the break before 'the same'. Kept when SEAM_W319 shipped (atu-method on a93): lifted, the base engine joins the frame onto one line against w329 (c2)'s anchor (framework l.327); the held lines plus the break before 'the same' come as their own follow-up",
     "alma 24:17": "BOFM-R-FTHAT hold, pending w334 (atu-nlp-wiki a3bb892): the frame join would take 'and all the people were assembled together' (its own subject, no subordinator of its own) onto the frame's line; published lines kept until w334 is ruled (w244)",
     "helaman 7:13": "SEAM_W285_FINITE hold (atu-method 2026-12-16, m204 class 1): the parse joins a question and its answer (PARSE_QUOTE_SENTENCE_SPLIT); lever 2 - published lines kept until the parse splits 'why have ye gathered yourselves together?' from 'That I may tell you of your iniquities?'",
-    "3nephi 28:35": "SEAM_NAMED_IN_PP hold (atu-method 2026-12-16): 'that thereby salvation might come' reads with 'trampled' or with 'get rid of' - unsure, the words stay as published (FW-UNSURE); lever 2: advcl head of 'come'"
+    "3nephi 28:35": "SEAM_NAMED_IN_PP hold (atu-method 2026-12-16): 'that thereby salvation might come' reads with 'trampled' or with 'get rid of' - unsure, the words stay as published (FW-UNSURE); lever 2: advcl head of 'come'",
+    "2nephi 12:5": "m204 go-back (a107; atu-method 2026-12-18): both lenses had rejected 'come ye and let us walk' (gates sec. 15: the postposed 'ye' makes 'come' not bare); exit: PAIR_WALK_POSTPOSED_SUBJ is built",
+    "2nephi 6:9": "m204 go-back (a107; atu-method 2026-12-18): 'scourge him and crucify him' stays one line (gates sec. 56); exit: the engine lays that pair on one line",
+    "alma 56:44": "m204 go-back (a107; atu-method 2026-12-18): the question stays with its address, one line (gates sec. 45); exit: the engine lays it as one line",
+    "alma 58:9": "w299 (a), gates sec. 134: 'fear, lest' stays whole; joined it is 40 syllables, past the 35 bound, so the line breaks before 'and also filled' (35); exit: the engine lays this verse this way by itself"
   },
   "retired": [
     "SEAM_A21_NEG_SCOPE",

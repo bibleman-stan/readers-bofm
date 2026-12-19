@@ -379,12 +379,11 @@
    ]
   },
   "1nephi 20:5": {
-   "reason": "regeneration 2026-12",
+   "reason": "regeneration 2026-12; only its lest seam joined, w299 (a), gates sec. 134; exit: the engine lays this verse this way by itself",
    "lines": [
     "And I have even from the beginning declared to thee;",
     "before it came to pass I showed them thee;",
-    "and I showed them for fear",
-    "lest thou shouldst say",
+    "and I showed them for fear lest thou shouldst say",
     "--Mine idol hath done them,",
     "and my graven image,",
     "and my molten image hath commanded them."
@@ -5280,13 +5279,12 @@
    ]
   },
   "alma 36:11": {
-   "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
+   "reason": "switch gate: changed by a shipped switch, not released (held at published lines); only its lest seam joined, w299 (a), gates sec. 134; exit: the engine lays this verse this way by itself",
    "lines": [
     "And the angel spake more things unto me, which were heard by my brethren,",
     "but I did not hear them;",
     "for when I heard the words--If thou wilt be destroyed of thyself, seek no more to destroy the church of God--",
-    "I was struck with such great fear and amazement",
-    "lest perhaps I should be destroyed, that I fell to the earth",
+    "I was struck with such great fear and amazement lest perhaps I should be destroyed, that I fell to the earth",
     "and I did hear no more."
    ]
   },
@@ -12646,6 +12644,49 @@
     "the Lord has sent his angel to visit many of his people,",
     "declaring unto them that they must go forth and cry mightily unto this people, saying:",
     "Repent ye, for the kingdom of heaven is nigh at hand;"
+   ]
+  },
+  "2nephi 12:5": {
+   "reason": "m204 go-back (a107; atu-method 2026-12-18): both lenses had rejected 'come ye and let us walk' (gates sec. 15: the postposed 'ye' makes 'come' not bare); exit: PAIR_WALK_POSTPOSED_SUBJ is built",
+   "lines": [
+    "O house of Jacob, come ye",
+    "and let us walk in the light of the Lord;",
+    "yea, come, for ye have all gone astray, every one to his wicked ways."
+   ]
+  },
+  "2nephi 6:9": {
+   "reason": "m204 go-back (a107; atu-method 2026-12-18): 'scourge him and crucify him' stays one line (gates sec. 56); exit: the engine lays that pair on one line",
+   "lines": [
+    "Nevertheless, the Lord has shown unto me that they should return again.",
+    "And he also has shown unto me that the Lord God, the Holy One of Israel,",
+    "should manifest himself unto them in the flesh;",
+    "and after he should manifest himself they should scourge him and crucify him,",
+    "according to the words of the angel who spake it unto me."
+   ]
+  },
+  "alma 56:44": {
+   "reason": "m204 go-back (a107; atu-method 2026-12-18): the question stays with its address, one line (gates sec. 45); exit: the engine lays it as one line",
+   "lines": [
+    "Therefore what say ye, my sons, will ye go against them to battle?"
+   ]
+  },
+  "alma 58:9": {
+   "reason": "w299 (a), gates sec. 134: 'fear, lest' stays whole; joined it is 40 syllables, past the 35 bound, so the line breaks before 'and also filled' (35); exit: the engine lays this verse this way by itself",
+   "lines": [
+    "And now the cause of these our embarrassments, or the cause why they did not send more strength unto us, we knew not;",
+    "therefore we were grieved",
+    "and also filled with fear, lest by any means the judgments of God should come upon our land, to our overthrow and utter destruction."
+   ]
+  },
+  "moroni 7:34": {
+   "reason": "a31 (Stan 2026-12-11 w295: two items are a pair, three or more are a list): this purpose clause belongs to the whole list, so it takes its own line; back after 024d7e9 lifted it without meeting its exit (gates sec. 134); exit: an engine test that tells a whole-list purpose clause from a pair's",
+   "lines": [
+    "And he hath said:",
+    "Repent all ye ends of the earth,",
+    "and come unto me,",
+    "and be baptized in my name,",
+    "and have faith in me,",
+    "that ye may be saved."
    ]
   }
  }
