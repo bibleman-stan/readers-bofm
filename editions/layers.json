@@ -30,11 +30,11 @@
   "full": "Elementary discourse units, by a trained parser"
  },
  "cola": {
-  "table": "layer-colon.tsv",
-  "says": "Clauses, with very short ones joined to a neighbor and very long ones divided. The usual size, 7 to 25 syllables, comes from Marschall's 2024 study of the Greek colon; the joining and dividing are our own.",
-  "id": "colon",
+  "table": "layer-cola_nasselqvist.tsv",
+  "says": "Lines made by a program after Dan N\u00e4sselqvist's procedure for Greek prose (Public Reading in Early Christianity, Brill, 2015, pp. 128-130). Each line holds at least one verb, and a piece shorter than seven syllables joins a neighbor, up to thirty syllables. Which neighbor it joins, and its use on English, are our additions. He gives no rule for dividing a long piece, so some lines run long.",
+  "id": "cola_nasselqvist",
   "short": "Cola",
-  "full": "Cola, first draft"
+  "full": "Cola"
  },
  "clause-pieces": {
   "table": "layer-etcbc.tsv",
