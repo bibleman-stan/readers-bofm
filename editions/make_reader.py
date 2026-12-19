@@ -131,7 +131,7 @@ PAGE = [
      "<title>The Book of Mormon, 1830 \u2014 Reading Edition (preview)</title><meta name=\"robots\" content=\"noindex\">"
      "<style>.heading-1830{font-style:italic;opacity:.65;font-size:.9em;margin:1.2em 0 .8em}"
      "body.light-mode .topbar,body.light-mode .layer-bar{background:rgba(245,240,232,.95)}"
-     "body.light-mode #lines-pill.active-lines,body.light-mode #aid-pill.active-aid{color:#1f4f61}body.light-mode input:not(:checked)+.toggle-track{background:#cfc8bb}</style>"),
+     "body.light-mode #lines-pill.active-lines,body.light-mode #aid-pill.active-aid{color:#1f4f61}body.light-mode input:not(:checked)+.toggle-track{background:#cfc8bb}body.light-mode.aid-active .swap{color:#3a7a92 !important}</style>"),
     ("<link rel=\"manifest\" href=\"manifest.json\">", ""),
     ("href=\"icon-192.png\"", "href=\"../../icon-192.png\""),
     ("<a class=\"topbar-icon\" href=\"1830/\" title=\"The 1830 text\"",
@@ -146,6 +146,7 @@ PAGE = [
      f"{ABOUT_TEXT} Corrections to the 1830 printing follow the text-critical work of Royal Skousen where they can also "
      "be read in other public sources."),
     ("atomic-thought-unit (ATU) formatting,", "line divisions,"),
+    ("tap any underlined word to see it.", "tap a blue word to see it."),
     # no offline copy for a preview: the front page's service worker stays as it is
     ("navigator.serviceWorker.register('./sw.js')", "Promise.reject('preview')"),
     ("<div id=\"offline-section\">", "<div id=\"offline-section\" style=\"display:none\">"),
@@ -160,6 +161,10 @@ window.toggleDarkMode=function(){dark();keep('bomreader-light',document.body.cla
 function held(change){var v=null,top=0,all=document.querySelectorAll('#book-content-container .verse');
 for(var i=0;i<all.length;i++){var r=all[i].getBoundingClientRect();if(r.height&&r.bottom>108){v=all[i];top=r.top;break}}
 change();if(v&&scrollY>0)scrollBy(0,v.getBoundingClientRect().top-top)}
+var tip=document.createElement('div');tip.style.cssText='position:fixed;left:0;right:0;bottom:0;padding:.7em 1em;'+
+'background:#22262d;color:#d4d0c8;border-top:1px solid #7cafc2;font:15px/1.4 system-ui,sans-serif;z-index:300;display:none';
+document.body.appendChild(tip);document.addEventListener('click',function(e){var w=e.target.closest&&e.target.closest('.aid-active .swap');
+if(w){tip.textContent='1830: \u201c'+w.getAttribute('data-orig')+'\u201d';tip.style.display='block'}else tip.style.display='none'});
 window.setSize=function(s){held(function(){size(s)});keep('bomreader-size',s)};
 document.addEventListener('DOMContentLoaded',function(){try{if(localStorage.getItem('bomreader-light')==='1'&&
 !document.body.classList.contains('light-mode'))dark();var s=localStorage.getItem('bomreader-size');if(s)size(s)}catch(e){}});

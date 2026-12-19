@@ -30,8 +30,9 @@ border:1px solid var(--border);border-radius:8px;padding:.1em .5em;font-size:.8e
 .n{color:var(--num);font-size:.6em;vertical-align:super;margin-right:3px}@media(min-resolution:2dppx){html:not(.light) .n{color:#55585d}}
 .l{display:block;line-height:1.45;margin-bottom:1em;padding-left:.75em;text-indent:-.75em}
 p.v>.n+.l{margin-top:.2em}p.v>.l:last-child{margin-bottom:0}
-u.sw{text-decoration:none}.aid u.sw:not(.q){text-decoration:underline dotted rgba(124,175,194,.55);text-underline-offset:3px;
-cursor:pointer}u.sw.on{background:#f4e3b2;color:#1f1d1a}
+u.sw{text-decoration:underline dotted rgba(124,175,194,.55);text-underline-offset:3px}u.sw.q{text-decoration:none}
+html.light u.sw{text-decoration-color:rgba(58,122,146,.4)}.aid u.sw{color:#7cafc2;text-decoration:none;cursor:pointer}
+html.light .aid u.sw{color:#3a7a92}.aid u.sw.on{background:#f4e3b2;color:#1f1d1a}
 .nt{font-style:normal;cursor:pointer;color:#e0915c;padding:0 .12em}.nt::after{content:"\00b0"}.nt.slip{color:#6f675c}
 html.light .nt{color:#b3541e}html.light .nt.slip{color:#bfb5a6}.nt.on,.w.on{background:#f4e3b2;color:#1f1d1a}
 #info{position:fixed;left:0;right:0;bottom:0;padding:.7em 1em;background:#22262d;color:#d4d0c8;border-top:1px solid #7cafc2;
@@ -57,7 +58,7 @@ catch(e){}</script></head><body>
 <p><span class="v" id="v1-47"><span class="n">1:47</span><u class="sw q" data-m="And then">And it came to pass that</u> after three hundred and five years had passed away, (and the people did still remain in wickedness,) Amos died, and his brother, Ammaron, <u class="sw" data-m="kept">did keep</u> the record, in his stead.</span> <span class="v" id="v1-48"><span class="n">1:48</span><u class="sw q" data-m="And then">And it came to pass that</u> when three hundred and twenty years had passed away, Ammaron, being <u class="sw" data-m="compelled">constrained</u> by the Holy Ghost, <u class="sw" data-m="hid">did hide</u> up the records which were sacred; <u class="sw" data-m="yes, even">yea, even</u> all the sacred records which had been handed down from generation to generation, which were sacred, even until the three hundred and twentieth year from the coming of Christ.</span> <span class="v" id="v1-49"><span class="n">1:49</span>And he <u class="sw" data-m="hid">did hide</u> them up <u class="sw q" data-m="to">unto</u> the Lord, that they might come again <u class="sw q" data-m="to">unto</u> the remnant of the house of Jacob, according to the prophecies and the promises of the Lord. And thus is the end of the record of Ammaron.</span></p>
 <p class="label">Royal Skousen's work on the text guided these choices. <a href="../about.html">About</a></p>
 <div id="info"></div><script>(function(){var i=document.getElementById('info');
-function show(e){var t=e.target.closest('.nt')||e.target.closest('.aid .sw:not(.q)')||e.target.closest('.w'),o=document.querySelector('.on');if(o)o.classList.remove('on');
+function show(e){var t=e.target.closest('.nt')||e.target.closest('.aid .sw')||e.target.closest('.w'),o=document.querySelector('.on');if(o)o.classList.remove('on');
 if(!t||t===o){if(!e.target.closest('#info'))i.style.display='none';return}e.preventDefault();t.classList.add('on');
 i.style.display='block';if(t.classList.contains('nt')){i.textContent=t.title+' ';var a=document.createElement('a');
 a.href='../about.html';a.textContent='About these choices';i.appendChild(a)}else if(t.classList.contains('sw'))
