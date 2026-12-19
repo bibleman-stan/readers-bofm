@@ -421,6 +421,11 @@ def mend(swaps, line, at, where, chosen, key):
         new = new.replace("haves", "have").replace("shew", "show").replace("Shew", "Show")
         if first == "hence" and line[y:].lstrip().startswith("forth"):
             continue
+        # a command drops its pronoun ("repent ye" -> "repent"), but not where a helping verb follows: there the pronoun
+        # is the next clause's subject ("except ye repent ye can", "which ye say ye have sent")
+        if (re.search(r" (ye|thou) ?$", orig, re.I) and not re.search(r"\b(you|ye|thou)\b", new, re.I)
+                and re.match(r"\s*(can|shall|will|may|must|should|would|could|might|have|hast|hath)\b", line[y:])):
+            new = new.rstrip() + " you" + (" " if orig.endswith(" ") else "")
         if key == "mosiah 12:27" and first == "teachest":
             new = "do you teach"
         elif key == "mosiah 12:27" and first == "thou":
