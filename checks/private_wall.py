@@ -12,21 +12,24 @@ It tests itself on known cases first and refuses to run if one comes out wrong.
 import json, re, subprocess, sys
 
 NAMES = [re.compile(p, re.I) for p in (
-    r"^6-stan-edits/", r"^private/(?!README\.md$)", r"^research/(?!README\.md$)", r"(^|/)\.env$",
+    r"^6-stan-edits/", r"^private/(?!README\.md$)", r"/private/", r"^research/(?!README\.md$)", r"(^|/)\.env(\.|$)",
     r"(^|/)gold[^/]*\.json$", r"(^|/)gold-study", r"(^|/)1830-base(/|\b)", r"(^|/)1830-parse-raw(/|\b)", r"(^|/)lever2(/|$)",
     r"(^|/)v1(-six-joins)?\.tsv$", r"(^|/)layer-(pause_phi|sentence|length|break_words)\b",
     r"(^|/)readings(?!-public-placed\.tsv$)[^/]*\.tsv$",
     r"skousen-breaks", r"(^|/)(parry|parallel_index|hardy_)", r"(^|/)lds-scriptures\.txt$", r"\.pdf$")]
 SECRETS = re.compile(r"AIza[0-9A-Za-z_\-]{35}|\bsk[-_](?:ant-|live_|proj-)?[0-9A-Za-z_\-]{32,}|\bgh[pousr]_[0-9A-Za-z]{36}"
                      r"|-----BEGIN [A-Z ]*PRIVATE KEY-----")
+# a settings line that gives a password: the value has a digit, so a program's "api_key = os.environ" passes
+PASSWORD = re.compile(r"""^\s*["']?(?:\w+[_-])?(?:password|passwd|pwd|secret|api[_-]?key|token)["']?\s*[:=]\s*["']?"""
+                      r"""(?=[^\s"']*\d)[^\s"'<>{}$();]{8,}["']?,?\s*$""", re.I | re.M)
 LAYERS = "0-data/1830/layers/"
 
 
 def faults(path, text, cleared):
     out = [f"private by name ({p.pattern})" for p in NAMES if p.search(path)]
-    if path.startswith(LAYERS) and path.endswith(".tsv") and path[len(LAYERS):] not in cleared:
+    if path.lower().startswith(LAYERS) and path.lower().endswith(".tsv") and path[len(LAYERS):] not in cleared:
         out.append("a line table that no version in editions/layers.json names")
-    if SECRETS.search(text):
+    if SECRETS.search(text) or PASSWORD.search(text):
         out.append("a key or password")
     return out
 
@@ -35,9 +38,12 @@ def calibrate():
     ok = {"layer-clause.tsv"}
     bad = [("6-stan-edits/a.txt", ""), ("private/x.md", ""), ("a/gold.json", ""), ("0-data/1830-base/1.txt", ""), (".env", ""),
            ("x/layer-sentence.tsv", ""), ("x/readings-private.tsv", ""), ("research/a.pdf", ""), ("x/v1.tsv", ""),
-           (LAYERS + "layer-new.tsv", ""), ("a.js", "k='AIza" + "a" * 35 + "'"), ("a.py", "sk-ant-" + "b" * 40)]
+           (LAYERS + "layer-new.tsv", ""), ("a.js", "k='AIza" + "a" * 35 + "'"), ("a.py", "sk-ant-" + "b" * 40),
+           ("backup/private/a.txt", ""), (".env.local", ""), (LAYERS + "layer-new.TSV", ""), ("a.tf", "k=AIza" + "a" * 35),
+           ("a.ini", "[db]\npassword" + " = hunter22x9\n")]
     good = [("private/README.md", ""), ("research/README.md", ""), ("x/readings-public-placed.tsv", ""), ("index.html", "task-list"),
-            (LAYERS + "layer-clause.tsv", ""), ("0-data/1830/pages/alma.html", "golden plates"), ("editions/layers.json", "")]
+            (LAYERS + "layer-clause.tsv", ""), ("0-data/1830/pages/alma.html", "golden plates"), ("editions/layers.json", ""),
+            ("a.py", "api_key = os.environ.get('KEY')")]
     for p, t in bad:
         assert faults(p, t, ok), f"self-test: {p} must be refused"
     for p, t in good:
@@ -50,7 +56,7 @@ def git(*args):
 
 def staged(names):
     """{name: text} as staged, read in one go; pictures and sound are not read"""
-    names = [n for n in names if not re.search(r"\.(mp3|png|jpg|ico|zip|woff2?|tf)$", n, re.I)]
+    names = [n for n in names if not re.search(r"\.(mp3|png|jpg|ico|zip|woff2?)$", n, re.I)]
     ask = "".join(f":{n}\n" for n in names).encode("utf-8")
     raw = subprocess.run(["git", "cat-file", "--batch"], input=ask, capture_output=True, check=True).stdout
     out, at = {}, 0
