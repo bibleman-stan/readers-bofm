@@ -3341,6 +3341,391 @@
     ]
    },
    "version": 1
+  },
+  {
+   "chapter": "1 Ne 10",
+   "frozen_file": "1ne10-v1.json",
+   "frozen_sha256": "7e2b61c9cd3904015f03ad122e53823290dd24abd15fa35c919207499e55bf89",
+   "held": {
+    "1 Ne 10:21": "retest draw, not done",
+    "1 Ne 10:6": "retest draw, not done"
+   },
+   "imported": "2026-12-19T03:54:14Z",
+   "opened": "2026-12-18T16:46:46Z",
+   "pass": 1,
+   "prev_sha256": "f8a8e9788d226c1a14830ed199e50f1778e81cb7eeda2d136a1ddc9845d7a405",
+   "released": [],
+   "retest_lines": {},
+   "split": "test",
+   "unsure_resolved": 3,
+   "verses": {
+    "1 Ne 10:1": [
+     "And now I, Nephi, proceed to give an account upon these plates of my proceedings, and my reign and ministry;",
+     "wherefore, to proceed with mine account,",
+     "I must speak somewhat of the things of my father, and also of my brethren."
+    ],
+    "1 Ne 10:10": [
+     "And after he had baptized the Messiah with water,",
+     "he should behold and bear record that he had baptized the Lamb of God,",
+     "who should take away the sins of the world."
+    ],
+    "1 Ne 10:11": [
+     "And it came to pass after my father had spoken these words",
+     "he spake unto my brethren concerning the gospel which should be preached among the Jews,",
+     "and also concerning the dwindling of the Jews in unbelief.",
+     "And after they had slain the Messiah, who should come,",
+     "and after he had been slain he should rise from the dead,",
+     "and should make himself manifest, by the Holy Ghost, unto the Gentiles."
+    ],
+    "1 Ne 10:12": [
+     "Yea, even my father spake much concerning the Gentiles,",
+     "and also concerning the house of Israel,",
+     "that they should be compared like unto an olive tree,",
+     "whose branches should be broken off",
+     "and should be scattered upon all the face of the earth."
+    ],
+    "1 Ne 10:13": [
+     "Wherefore, he said it must needs be that we should be led with one accord into the land of promise,",
+     "unto the fulfilling of the word of the Lord,",
+     "that we should be scattered upon all the face of the earth."
+    ],
+    "1 Ne 10:14": [
+     "And after the house of Israel should be scattered they should be gathered together again;",
+     "or, in fine, after the Gentiles had received the fulness of the Gospel,",
+     "the natural branches of the olive tree,",
+     "or the remnants of the house of Israel,",
+     "should be grafted in,",
+     "or come to the knowledge of the true Messiah,",
+     "their Lord and their Redeemer."
+    ],
+    "1 Ne 10:15": [
+     "And after this manner of language did my father prophesy and speak unto my brethren,",
+     "and also many more things which I do not write in this book;",
+     "for I have written as many of them as were expedient for me in mine other book."
+    ],
+    "1 Ne 10:16": [
+     "And all these things, of which I have spoken, were done as my father dwelt in a tent, in the valley of Lemuel."
+    ],
+    "1 Ne 10:17": [
+     "And it came to pass after I, Nephi, having heard all the words of my father,",
+     "concerning the things which he saw in a vision,",
+     "and also the things which he spake by the power of the Holy Ghost,",
+     "which power he received by faith on the Son of God",
+     "--and the Son of God was the Messiah who should come--",
+     "I, Nephi, was desirous also that I might see, and hear, and know of these things, by the power of the Holy Ghost,",
+     "which is the gift of God unto all those who diligently seek him,",
+     "as well in times of old as in the time that he should manifest himself unto the children of men."
+    ],
+    "1 Ne 10:18": [
+     "For he is the same yesterday, today, and forever;",
+     "and the way is prepared for all men from the foundation of the world,",
+     "if it so be that they repent and come unto him."
+    ],
+    "1 Ne 10:19": [
+     "For he that diligently seeketh shall find;",
+     "and the mysteries of God shall be unfolded unto them, by the power of the Holy Ghost,",
+     "as well in these times as in times of old,",
+     "and as well in times of old as in times to come;",
+     "wherefore, the course of the Lord is one eternal round."
+    ],
+    "1 Ne 10:2": [
+     "For behold, it came to pass after my father had made an end of speaking the words of his dream,",
+     "and also of exhorting them to all diligence,",
+     "he spake unto them concerning the Jews--"
+    ],
+    "1 Ne 10:20": [
+     "Therefore remember, O man,",
+     "for all thy doings thou shalt be brought into judgment."
+    ],
+    "1 Ne 10:22": [
+     "And the Holy Ghost giveth authority that I should speak these things, and deny them not."
+    ],
+    "1 Ne 10:3": [
+     "That after they should be destroyed,",
+     "even that great city Jerusalem,",
+     "and many be carried away captive into Babylon,",
+     "according to the own due time of the Lord, they should return again,",
+     "yea, even be brought back out of captivity;",
+     "and after they should be brought back out of captivity",
+     "they should possess again the land of their inheritance."
+    ],
+    "1 Ne 10:4": [
+     "Yea, even six hundred years from the time that my father left Jerusalem,",
+     "a prophet would the Lord God raise up among the Jews--",
+     "even a Messiah,",
+     "or, in other words, a Savior of the world."
+    ],
+    "1 Ne 10:5": [
+     "And he also spake concerning the prophets,",
+     "how great a number had testified of these things,",
+     "concerning this Messiah, of whom he had spoken,",
+     "or this Redeemer of the world."
+    ],
+    "1 Ne 10:7": [
+     "And he spake also concerning a prophet who should come before the Messiah, to prepare the way of the Lord--"
+    ],
+    "1 Ne 10:8": [
+     "Yea, even he should go forth and cry in the wilderness:",
+     "Prepare ye the way of the Lord,",
+     "and make his paths straight;",
+     "for there standeth one among you whom ye know not;",
+     "and he is mightier than I,",
+     "whose shoe's latchet I am not worthy to unloose.",
+     "And much spake my father concerning this thing."
+    ],
+    "1 Ne 10:9": [
+     "And my father said he should baptize in Bethabara, beyond Jordan;",
+     "and he also said he should baptize with water;",
+     "even that he should baptize the Messiah with water."
+    ]
+   },
+   "version": 1
+  },
+  {
+   "chapter": "1 Ne 9",
+   "frozen_file": "1ne9-v1.json",
+   "frozen_sha256": "c03f38c4d4e84390a9e34d6419262058c0c488b84f67443050dd69a1df326566",
+   "held": {
+    "1 Ne 9:2": "retest draw, not done"
+   },
+   "imported": "2026-12-19T03:54:14Z",
+   "opened": "2026-12-18T16:02:30Z",
+   "pass": 1,
+   "prev_sha256": "de3a201d373878df341f7c08de0de53b94f20030388951ff4525482d6d37ec20",
+   "released": [],
+   "retest_lines": {},
+   "split": "test",
+   "unsure_resolved": 1,
+   "verses": {
+    "1 Ne 9:1": [
+     "And all these things did my father see, and hear, and speak, as he dwelt in a tent, in the valley of Lemuel,",
+     "and also a great many more things, which cannot be written upon these plates."
+    ],
+    "1 Ne 9:3": [
+     "Nevertheless, I have received a commandment of the Lord that I should make these plates,",
+     "for the special purpose that there should be an account engraven of the ministry of my people."
+    ],
+    "1 Ne 9:4": [
+     "Upon the other plates should be engraven an account of the reign of the kings,",
+     "and the wars and contentions of my people;",
+     "wherefore these plates are for the more part of the ministry;",
+     "and the other plates are for the more part of the reign of the kings and the wars and contentions of my people."
+    ],
+    "1 Ne 9:5": [
+     "Wherefore, the Lord hath commanded me to make these plates for a wise purpose in him,",
+     "which purpose I know not."
+    ],
+    "1 Ne 9:6": [
+     "But the Lord knoweth all things from the beginning;",
+     "wherefore, he prepareth a way to accomplish all his works among the children of men;",
+     "for behold, he hath all power unto the fulfilling of all his words.",
+     "And thus it is. Amen."
+    ]
+   },
+   "version": 1
+  },
+  {
+   "chapter": "Omni 1",
+   "frozen_file": "omni1-v1.json",
+   "frozen_sha256": "65094fc6454bacc0f7315e1a902d8a7cb0b8d87d2b2c936cbd82c91f75d46911",
+   "held": {
+    "Omni 1:27": "retest draw, not done",
+    "Omni 1:29": "retest draw, not done",
+    "Omni 1:3": "retest draw, not done"
+   },
+   "imported": "2026-12-19T03:54:14Z",
+   "opened": "2026-12-16T19:25:44Z",
+   "pass": 1,
+   "prev_sha256": "0ec885068ee94c4bb497e3b9fb1134d1db2d82327609ae37317170fcd0e44617",
+   "released": [],
+   "retest_lines": {},
+   "split": "dev",
+   "unsure_resolved": 9,
+   "verses": {
+    "Omni 1:1": [
+     "Behold, it came to pass that I, Omni,",
+     "being commanded by my father, Jarom,",
+     "that I should write somewhat upon these plates, to preserve our genealogy--"
+    ],
+    "Omni 1:10": [
+     "Behold, I, Abinadom, am the son of Chemish.",
+     "Behold, it came to pass that I saw much war and contention between my people, the Nephites, and the Lamanites;",
+     "and I, with my own sword, have taken the lives of many of the Lamanites in the defence of my brethren."
+    ],
+    "Omni 1:11": [
+     "And behold, the record of this people is engraven upon plates",
+     "which is had by the kings,",
+     "according to the generations;",
+     "and I know of no revelation save that which has been written, neither prophecy;",
+     "wherefore, that which is sufficient is written.",
+     "And I make an end."
+    ],
+    "Omni 1:12": [
+     "Behold, I am Amaleki, the son of Abinadom.",
+     "Behold, I will speak unto you somewhat concerning Mosiah,",
+     "who was made king over the land of Zarahemla;",
+     "for behold, he being warned of the Lord that he should flee out of the land of Nephi,",
+     "and as many as would hearken unto the voice of the Lord should also depart out of the land with him, into the wilderness--"
+    ],
+    "Omni 1:13": [
+     "And it came to pass that he did",
+     "according as the Lord had commanded him.",
+     "And they departed out of the land into the wilderness,",
+     "as many as would hearken unto the voice of the Lord;",
+     "and they were led by many preachings and prophesyings.",
+     "And they were admonished continually by the word of God;",
+     "and they were led by the power of his arm, through the wilderness",
+     "until they came down into the land which is called the land of Zarahemla."
+    ],
+    "Omni 1:14": [
+     "And they discovered a people, who were called the people of Zarahemla.",
+     "Now, there was great rejoicing among the people of Zarahemla;",
+     "and also Zarahemla did rejoice exceedingly,",
+     "because the Lord had sent the people of Mosiah with the plates of brass",
+     "which contained the record of the Jews."
+    ],
+    "Omni 1:15": [
+     "Behold, it came to pass that Mosiah discovered",
+     "that the people of Zarahemla came out from Jerusalem",
+     "at the time that Zedekiah, king of Judah, was carried away captive into Babylon."
+    ],
+    "Omni 1:16": [
+     "And they journeyed in the wilderness,",
+     "and were brought by the hand of the Lord across the great waters, into the land where Mosiah discovered them;",
+     "and they had dwelt there from that time forth."
+    ],
+    "Omni 1:17": [
+     "And at the time that Mosiah discovered them, they had become exceedingly numerous.",
+     "Nevertheless, they had had many wars and serious contentions,",
+     "and had fallen by the sword from time to time;",
+     "and their language had become corrupted;",
+     "and they had brought no records with them;",
+     "and they denied the being of their Creator;",
+     "and Mosiah, nor the people of Mosiah, could understand them."
+    ],
+    "Omni 1:18": [
+     "But it came to pass that Mosiah caused that they should be taught in his language.",
+     "And it came to pass that after they were taught in the language of Mosiah,",
+     "Zarahemla gave a genealogy of his fathers,",
+     "according to his memory;",
+     "and they are written, but not in these plates."
+    ],
+    "Omni 1:19": [
+     "And it came to pass that the people of Zarahemla, and of Mosiah, did unite together;",
+     "and Mosiah was appointed to be their king."
+    ],
+    "Omni 1:2": [
+     "Wherefore, in my days, I would that ye should know",
+     "that I fought much with the sword to preserve my people, the Nephites,",
+     "from falling into the hands of their enemies, the Lamanites.",
+     "But behold, I of myself am a wicked man,",
+     "and I have not kept the statutes and the commandments of the Lord",
+     "as I ought to have done."
+    ],
+    "Omni 1:20": [
+     "And it came to pass in the days of Mosiah, there was a large stone brought unto him with engravings on it;",
+     "and he did interpret the engravings by the gift and power of God."
+    ],
+    "Omni 1:21": [
+     "And they gave an account of one Coriantumr, and the slain of his people.",
+     "And Coriantumr was discovered by the people of Zarahemla;",
+     "and he dwelt with them for the space of nine moons."
+    ],
+    "Omni 1:22": [
+     "It also spake a few words concerning his fathers.",
+     "And his first parents came out from the tower,",
+     "at the time the Lord confounded the language of the people;",
+     "and the severity of the Lord fell upon them",
+     "according to his judgments, which are just;",
+     "and their bones lay scattered in the land northward."
+    ],
+    "Omni 1:23": [
+     "Behold, I, Amaleki, was born in the days of Mosiah;",
+     "and I have lived to see his death;",
+     "and Benjamin, his son, reigneth in his stead."
+    ],
+    "Omni 1:24": [
+     "And behold, I have seen, in the days of king Benjamin, a serious war",
+     "and much bloodshed between the Nephites and the Lamanites.",
+     "But behold, the Nephites did obtain much advantage over them;",
+     "yea, insomuch that king Benjamin did drive them out of the land of Zarahemla."
+    ],
+    "Omni 1:25": [
+     "And it came to pass that I began to be old;",
+     "and, having no seed, and knowing king Benjamin to be a just man before the Lord,",
+     "wherefore, I shall deliver up these plates unto him,",
+     "exhorting all men to come unto God,",
+     "the Holy One of Israel,",
+     "and believe in prophesying, and in revelations,",
+     "and in the ministering of angels,",
+     "and in the gift of speaking with tongues,",
+     "and in the gift of interpreting languages,",
+     "and in all things which are good;",
+     "for there is nothing which is good",
+     "save it comes from the Lord:",
+     "and that which is evil cometh from the devil."
+    ],
+    "Omni 1:26": [
+     "And now, my beloved brethren,",
+     "I would that ye should come unto Christ,",
+     "who is the Holy One of Israel,",
+     "and partake of his salvation, and the power of his redemption.",
+     "Yea, come unto him,",
+     "and offer your whole souls as an offering unto him,",
+     "and continue in fasting and praying,",
+     "and endure to the end;",
+     "and as the Lord liveth ye will be saved."
+    ],
+    "Omni 1:28": [
+     "Wherefore, they went up into the wilderness.",
+     "And their leader being a strong and mighty man, and a stiffnecked man,",
+     "wherefore he caused a contention among them;",
+     "and they were all slain, save fifty, in the wilderness,",
+     "and they returned again to the land of Zarahemla."
+    ],
+    "Omni 1:30": [
+     "And I, Amaleki, had a brother, who also went with them;",
+     "and I have not since known concerning them.",
+     "And I am about to lie down in my grave;",
+     "and these plates are full.",
+     "And I make an end of my speaking."
+    ],
+    "Omni 1:4": [
+     "And now I, Amaron, write the things whatsoever I write,",
+     "which are few,",
+     "in the book of my father."
+    ],
+    "Omni 1:5": [
+     "Behold, it came to pass that three hundred and twenty years had passed away,",
+     "and the more wicked part of the Nephites were destroyed."
+    ],
+    "Omni 1:6": [
+     "For the Lord would not suffer,",
+     "after he had led them out of the land of Jerusalem",
+     "and kept and preserved them from falling into the hands of their enemies,",
+     "yea, he would not suffer that the words should not be verified,",
+     "which he spake unto our fathers, saying that:",
+     "Inasmuch as ye will not keep my commandments",
+     "ye shall not prosper in the land."
+    ],
+    "Omni 1:7": [
+     "Wherefore, the Lord did visit them in great judgment;",
+     "nevertheless, he did spare the righteous that they should not perish,",
+     "but did deliver them out of the hands of their enemies."
+    ],
+    "Omni 1:8": [
+     "And it came to pass that I did deliver the plates unto my brother Chemish."
+    ],
+    "Omni 1:9": [
+     "Now I, Chemish, write what few things I write, in the same book with my brother;",
+     "for behold, I saw the last which he wrote, that he wrote it with his own hand;",
+     "and he wrote it in the day that he delivered them unto me.",
+     "And after this manner we keep the records,",
+     "for it is according to the commandments of our fathers.",
+     "And I make an end."
+    ]
+   },
+   "version": 1
   }
  ]
 }
