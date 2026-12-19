@@ -1,5 +1,7 @@
 # 05 — Build Pipeline & Data Layers
 
+> **Retired engine (2026-12-19).** This describes the earlier, 2020-text edition. Current work: [README](../README.md). Folder names written here as `data/` are now `legacy-data/`.
+
 ## build_book.py
 
 ### Processing Pipeline Per Line

@@ -1,5 +1,7 @@
 # 06 — Deployment & Infrastructure
 
+> **Current (2026-12-19):** publishing is `.github/workflows/pages.yml`, which serves only `.github/site-files.txt` and maps `0-data/1830/pages/` to `/1830/`. The dated updates below are history.
+
 ## Hosting
 - **GitHub Pages** from `main` branch
 - **Domain:** bomreader.com (CNAME file in repo root)

@@ -23,6 +23,15 @@ Stan, to the wiki session, 2026-12-19 (relayed by the wiki): the Lines pill box 
 admin/layers-plan.md, "The layers on the site" (the list of views is Stan's; the rest is the wiki's recommendation).
 The wiki supplies the clause and EDU layers; the paragraph list comes from the 1830 build.
 
+## Now, on the 1830 edition (2026-12-19)
+
+- Three buttons (Modern, Reading, Analysis): waiting on Stan's two choices.
+- Move the 1830 edition into the front page's interface (menu, search, settings), preview first.
+- Three difference notes change with the next text version (Alma 3:7, 26:27, 38:1); no page patches.
+
+**Everything below this section is the retired engine's queue, kept as history.** It is not current work; an item
+comes back only if Stan asks for it on the 1830 edition.
+
 ## How this lane works since m190 (2026-12-13; relayed through atu-method, d95c49b)
 
 Stan, typed in atu-method's session: *"i want to see IT largely/mostly doing things moving the website forward toward

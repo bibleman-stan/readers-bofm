@@ -1,5 +1,7 @@
 # 14 — Operational Protocols
 
+> **Retired engine (2026-12-19).** This describes the earlier, 2020-text edition. Current work: [README](../README.md). Folder names written here as `data/` are now `legacy-data/`.
+
 This file codifies the "work smarter" practices that govern how Claude Code should approach corpus-wide changes, bug fixes, and methodology refinements. These protocols are ported from the Reader's GNT project (`readers-gnt/handoffs/04-editorial-workflow.md`) where they were established through hard experience — every violation of the patterns below has resulted in either a bottleneck, a regression, or a partial fix that had to be redone.
 
 These are not optional. They are the operating discipline of the project.

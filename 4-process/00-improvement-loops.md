@@ -1,5 +1,7 @@
 # The loops in this repo — what actually turns, and what doesn't
 
+> **Retired engine (2026-12-19).** This describes the earlier, 2020-text edition. Current work: [README](../README.md). Folder names written here as `data/` are now `legacy-data/`.
+
 **Summary**: How work here is supposed to get better at itself, honestly assessed.
 Sibling to [`atu-method/4-process/improvement-loops.md`](../../atu-method/4-process/improvement-loops.md),
 which maps the *methodology* loops; this one maps the *corpus* loops, because
