@@ -9,21 +9,21 @@
  },
  "clauses": {
   "table": "layer-clause.tsv",
-  "says": "A new line wherever a clause begins or picks up again after an interruption.",
+  "says": "A new line wherever a clause begins or picks up again after an interruption. A joining word such as \u201cand\u201d that would stand alone is put at the head of the next line; that step is ours.",
   "id": "clause",
   "short": "Clauses",
   "full": "Clauses"
  },
  "discourse-units": {
   "table": "layer-edu_slseg.tsv",
-  "says": "Elementary discourse units found by SLSeg 0.2, the rule-based program of Milan Tofiloski, Julian Brooke and Maite Taboada (\"A Syntactic and Lexical-Based Discourse Segmenter,\" ACL-IJCNLP 2009, pp. 77-80). Their rules are unchanged. The grammar they read comes from a different parser than the one they used. Several rules look for commas, so this view follows the 1830 punctuation closely. Many of these lines follow a mark that is hidden until you switch on Punctuation (the gear).",
+  "says": "Elementary discourse units found by SLSeg 0.2, the rule-based program of Milan Tofiloski, Julian Brooke and Maite Taboada (\"A Syntactic and Lexical-Based Discourse Segmenter,\" ACL-IJCNLP 2009, pp. 77-80). Their rules are unchanged. The grammar they read comes from a different parser than the one they used. Several rules look for commas, so this view follows the 1830 punctuation closely. Many of these lines follow a mark that is hidden until you switch on Punctuation (the gear). A joining word such as \u201cand\u201d that would stand alone is put at the head of the next line; that step is ours.",
   "id": "edu_slseg",
   "short": "EDU rules",
   "full": "Elementary discourse units, by published rules"
  },
  "edu-trained": {
   "table": "layer-edu_trained.tsv",
-  "says": "A computer's prediction of where each elementary discourse unit (EDU) begins, from a parser trained on modern English.",
+  "says": "A computer's prediction of where each elementary discourse unit (EDU) begins, from a parser trained on modern English. A joining word such as \u201cand\u201d that would stand alone is put at the head of the next line; that step is ours.",
   "credit": "EDU breaks predicted by the segmenter of IsaNLP RST Parser v3 (model gumrrg) by Elena Chistova, CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/). Applied to the amended 1830 text; breaks moved to word starts.",
   "id": "edu_trained",
   "short": "EDU trained",
@@ -31,7 +31,7 @@
  },
  "cola": {
   "table": "layer-cola_nasselqvist.tsv",
-  "says": "Lines made by a program after Dan N\u00e4sselqvist's procedure for Greek prose (Public Reading in Early Christianity, Brill, 2015, pp. 128-130). Each line holds at least one verb, and a piece shorter than seven syllables joins a neighbor, up to thirty syllables. Which neighbor it joins, and its use on English, are our additions. He gives no rule for dividing a long piece, so some lines run long. We have found faults in this view and are correcting it (December 2026).",
+  "says": "Lines made by a program after Dan N\u00e4sselqvist's procedure for Greek prose (Public Reading in Early Christianity, Brill, 2015, pp. 128-130). Each line holds at least one verb, and a piece shorter than seven syllables joins a neighbor, up to thirty syllables. Which neighbor it joins, and its use on English, are our additions. He says a longer piece must be divided but not where, so those places are our choice. A joining word such as \u201cand\u201d that would stand alone is put at the head of the next line; that step is ours.",
   "id": "cola_nasselqvist",
   "short": "Cola",
   "full": "Cola"
@@ -45,7 +45,7 @@
  },
  "speech-units": {
   "table": "layer-iu.tsv",
-  "says": "A new line where speakers in one study of spoken English usually started a new unit. We have found faults in this view and are correcting it (December 2026).",
+  "says": "A new line where speakers in one study of spoken English broke a construction in two more than half the time (William Croft, \"Intonation Units and Grammatical Structure,\" Linguistics 33, 1995). Using his counts as rules for a written text is our step, and a few rules go beyond his figures. A joining word such as \u201cand\u201d that would stand alone is put at the head of the next line; that step is ours too.",
   "id": "iu",
   "short": "Speech",
   "full": "Speech units"
