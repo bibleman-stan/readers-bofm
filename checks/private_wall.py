@@ -52,7 +52,7 @@ def faults(path, text, cleared):
 
 
 def calibrate():
-    ok = {"layer-clause.tsv"}
+    ok = {"layer-clause.tsv", "layer-stan.tsv"}
     note = "The 1830 edition prints \u201cxx\u201d, and this text keeps it. Royal Skousen " + "reads \u201c%s\u201d."
     twice = "The 1830 edition prints \u201c%s\u201d twice, and this text keeps it. Royal Skousen " + "reads it once."
     page = "0-data/1830/pages/a.html"
@@ -65,7 +65,7 @@ def calibrate():
            ("a.md", note % "yy"), (page, note % "a b c d e"), (page, "Royal Skousen " + "reads \u201cyy\u201d."),
            ("a.md", "Here Skousen's " + 'reading is "yy".'), (page, (note % "yy").replace("\u201c", "\\u201c") + " Skousen " + 'has "zz".')]
     good = [("private/README.md", ""), ("research/README.md", ""), ("x/readings-public-placed.tsv", ""), ("index.html", "task-list"),
-            (LAYERS + "layer-clause.tsv", ""), ("0-data/1830/pages/alma.html", "golden plates"), ("editions/layers.json", ""),
+            (LAYERS + "layer-clause.tsv", ""), (LAYERS + "layer-stan.tsv", ""), ("0-data/1830/pages/alma.html", "golden plates"), ("editions/layers.json", ""),
             ("a.py", "api_key = os.environ.get('KEY')"),
             ("a.yml", "token: ${{ secrets.X }}"),
             (page, twice % "x y z"), (page, note % "yy"), ("0-data/1830/notes/n.tsv", note % "a b c d"),

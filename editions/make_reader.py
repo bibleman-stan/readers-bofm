@@ -35,6 +35,9 @@ def setup():
         m.WHO[int(r["word"])] = r["modern"]
     layers = json.loads(m.REGISTRY.read_text(encoding="utf-8"))
     cuts = m.breaks_of(m.DATA / "layers" / layers[LINES]["table"], words)
+    for v in layers.values():    # the chapters Stan has finished replace Cola in them (w378, w379)
+        if v.get("reader") == "lines":
+            cuts.update(m.breaks_in(m.DATA / "layers" / v["table"], words, v["sha256"]))
     m.load_parse(m.DATA / "parse", words)    # checks the pin; the parse decides which capitals only open a sentence
     return books, headings, cuts
 
@@ -180,6 +183,28 @@ def book_html(book, verses, headings, cuts):
     return "\n".join(out) + "\n"
 
 
+def by_hand():
+    """where the reader's lines are Stan's: "1 Nephi 1–2", from the tables marked for the reader's Lines"""
+    layers = json.loads(m.REGISTRY.read_text(encoding="utf-8"))
+    chapters = {}
+    for v in layers.values():
+        if v.get("reader") == "lines":
+            for r in m.table_rows(m.DATA / "layers" / v["table"]):
+                chapters.setdefault(r["book"], set()).add(int(r["verse"].split(":")[0]))
+    def span(cs):
+        cs, out, i = sorted(cs), [], 0
+        while i < len(cs):
+            j = i
+            while j + 1 < len(cs) and cs[j + 1] == cs[j] + 1:
+                j += 1
+            out.append(f"{cs[i]}–{cs[j]}" if j > i else str(cs[i]))
+            i = j + 1
+        return ", ".join(out)
+    return "; ".join(f"{b} {span(cs)}" for b, cs in chapters.items())
+
+
+HAND = by_hand()
+HAND_SAYS = f" In {HAND} the lines are divided by hand." if HAND else ""
 # Every change to the reader's page: (what is there, what the preview has instead). Each must be found exactly once.
 ABOUT_TEXT = ("This is the text of the first edition of the Book of Mormon (1830), with printing errors corrected, in "
               "today's chapters and verses.")
@@ -200,9 +225,9 @@ PAGE = [
      "learning English or meeting the Book of Mormon for the first time.",
      "The text is divided into lines by a computer program, after a published procedure for Greek prose: each line holds at "
      "least one verb, very short pieces join a neighbor, and some lines run long. Shorter lines can make the text easier to "
-     "read aloud and to follow. Analysis, in the top bar, shows other ways of dividing it."),
+     "read aloud and to follow." + HAND_SAYS + " Analysis, in the top bar, shows other ways of dividing it."),
     ("Shows the text in thought-unit lines, one complete idea per line, for reading aloud and following easily.",
-     "Shows the text divided into lines by a computer program, for reading aloud and following easily."),
+     "Shows the text divided into lines by a computer program, for reading aloud and following easily." + HAND_SAYS),
     ("title=\"Toggle ATU lines / traditional verses\"", "title=\"Toggle lines / traditional verses\""),
     ("<p class=\"landing-desc\">In this edition, the underlying text of the Book of Mormon remains unchanged, but",
      f"<p class=\"landing-desc\">{ABOUT_TEXT} In this edition the words of that text remain unchanged, but"),
