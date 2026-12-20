@@ -31,14 +31,14 @@
  },
  "cola": {
   "table": "layer-cola_nasselqvist.tsv",
-  "says": "Lines made by a program after Dan N\u00e4sselqvist's procedure for Greek prose (Public Reading in Early Christianity, Brill, 2015, pp. 128-130). Each line holds at least one verb, and a piece shorter than seven syllables joins a neighbor, up to thirty syllables. Which neighbor it joins, and its use on English, are our additions. He gives no rule for dividing a long piece, so some lines run long.",
+  "says": "Lines made by a program after Dan N\u00e4sselqvist's procedure for Greek prose (Public Reading in Early Christianity, Brill, 2015, pp. 128-130). Each line holds at least one verb, and a piece shorter than seven syllables joins a neighbor, up to thirty syllables. Which neighbor it joins, and its use on English, are our additions. He gives no rule for dividing a long piece, so some lines run long. We have found faults in this view and are correcting it (December 2026).",
   "id": "cola_nasselqvist",
   "short": "Cola",
   "full": "Cola"
  },
  "clause-pieces": {
   "table": "layer-etcbc.tsv",
-  "says": "Pieces of clauses found from each word's class by our own English pattern list, without using the links between words. The word classes and the sentence starts come from the same computer parse as the Clauses view. The method is modeled on the ETCBC's database of the Hebrew Bible; the ETCBC did not make or check it.",
+  "says": "Pieces of clauses found from each word's class by our own English pattern list, without using the links between words. The word classes and the sentence starts come from the same computer parse as the Clauses view. The method is modeled on the ETCBC's database of the Hebrew Bible; the ETCBC did not make or check it. We have found faults in this view and are correcting it (December 2026).",
   "id": "etcbc",
   "short": "Atoms",
   "full": "Clause atoms, ETCBC style"
@@ -52,14 +52,14 @@
  },
  "speech-units": {
   "table": "layer-iu.tsv",
-  "says": "A new line where speakers in one study of spoken English usually started a new unit.",
+  "says": "A new line where speakers in one study of spoken English usually started a new unit. We have found faults in this view and are correcting it (December 2026).",
   "id": "iu",
   "short": "Speech",
   "full": "Speech units"
  },
  "predicted-pauses": {
   "table": "layer-pause_lrb.tsv",
-  "says": "A new line where a formula predicts that someone reading aloud would pause.",
+  "says": "A new line where a formula predicts that someone reading aloud would pause. We have found faults in this view and are correcting it (December 2026).",
   "id": "pause_lrb",
   "short": "Pauses",
   "full": "Predicted pauses"
