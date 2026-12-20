@@ -18,8 +18,6 @@ research/*
 
 # the earlier edition's local files: licensed sources and old working copies
 /legacy-data/*
-!/legacy-data/search_index.json
-!/legacy-data/stem_index.json
 /5-machinery/
 /data/
 

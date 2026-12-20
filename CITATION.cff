@@ -5,7 +5,7 @@ title: "The Book of Mormon, 1830: A Reading Edition"
 authors:
   - name: "Stan the Bible Man"
 repository-code: "https://github.com/bibleman-stan/readers-bofm"
-url: "https://bomreader.com/1830/"
+url: "https://bomreader.com/"
 license: MIT
 abstract: >-
   The text of the 1830 Book of Mormon with printing errors corrected, in today's chapters and verses, for readers who are

@@ -1,7 +1,7 @@
 {
   "name": "Book of Mormon — Reading Edition",
   "short_name": "BofM Reader",
-  "description": "The Book of Mormon with two separate helps: thought-unit lines for reading aloud, and modern words for archaic vocabulary",
+  "description": "The Book of Mormon, based on the first edition (1830), with two separate helps: shorter lines for reading aloud, and modern words for old ones",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#1a1a1a",

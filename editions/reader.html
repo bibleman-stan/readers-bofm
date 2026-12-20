@@ -13,7 +13,8 @@
     gtag('event', 'page_view', { page_path: location.hash });
   });
 </script>
-<meta name="description" content="A reading edition of the Book of Mormon with two separate helps: the text set in thought-unit lines for reading aloud, and modern words for archaic vocabulary - each useful on its own.">
+<meta name="description" content="A reading edition of the Book of Mormon based on the first edition (1830), with two separate helps: shorter lines for reading aloud, and modern words for old ones. Each can be used on its own.">
+<style>.heading-1830{font-style:italic;opacity:.65;font-size:.9em;margin:1.2em 0 .8em}body.light-mode .topbar,body.light-mode .layer-bar{background:rgba(245,240,232,.95)}body.light-mode #lines-pill.active-lines,body.light-mode #aid-pill.active-aid{color:#1f4f61}body.light-mode input:not(:checked)+.toggle-track{background:#cfc8bb}body.light-mode.aid-active .swap{color:#3a7a92 !important}</style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1a1a1a">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -2205,7 +2206,7 @@
   </div>
   <div class="topbar-home" id="topbar-home" style="flex:1; text-align:center;"></div>
   <div style="flex:1; display:flex; align-items:center; justify-content:flex-end;" class="topbar-icons">
-    <a class="topbar-icon" href="1830/" title="The 1830 text" style="width:auto; padding:0 8px; font:600 14px system-ui,sans-serif; color:inherit; text-decoration:underline;">1830</a>
+    <a class="topbar-icon" href="1830/compare/" title="Analysis: the other ways of dividing the lines" style="width:auto; padding:0 8px; font:600 14px system-ui,sans-serif; color:inherit; text-decoration:underline;">Analysis</a>
     <button class="topbar-icon" onclick="openSearch()" aria-label="Search" title="Search">
       <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
     </button>
@@ -2228,7 +2229,7 @@
 <!-- Layer pillbox / row 2 — Modern toggle (Listen lives as an icon in the topbar above). -->
 <div class="layer-bar" id="layer-bar">
   <div class="layer-bar-inner">
-    <button id="lines-pill" class="pill active-lines" onclick="toggleLines()" aria-label="Lines" title="Toggle ATU lines / traditional verses">Lines</button>
+    <button id="lines-pill" class="pill active-lines" onclick="toggleLines()" aria-label="Lines" title="Toggle lines / traditional verses">Lines</button>
     <button id="aid-pill" class="pill" onclick="toggleAid()" aria-label="Modern words" title="Toggle modern words">Modern</button>
   </div>
 </div>
@@ -2376,8 +2377,9 @@
       <h2 style="margin:0;">About This Edition</h2>
       <a href="#" onclick="showWelcome(); return false;" style="color:#7cafc2; font-size:0.85em; text-decoration:none; white-space:nowrap;">Home ↗</a>
     </div>
-    <p>This is a reading edition of the Book of Mormon. It offers two separate helps, each useful on its own, and you can turn either one on or off:</p>
-    <p><strong>Lines.</strong> The text is set in atomic thought units (ATUs): short lines that each carry a single complete idea, following natural pauses in speech. This makes it easier to read aloud, easier to follow visually, and more accessible for people who are learning English or meeting the Book of Mormon for the first time. Turn Lines off to read in traditional verses.</p>
+    <p>This is a reading edition of the Book of Mormon. Its text is that of the first edition, printed in 1830, with printing mistakes corrected. Names have their familiar spelling, and chapters and verses are numbered as in today’s editions. The <a href="1830/" style="color:#7cafc2;">Analysis pages</a> mark each place where this text differs from the 1830 printing.</p>
+    <p>It offers two separate helps, each useful on its own, and you can turn either one on or off:</p>
+    <p><strong>Lines.</strong> The text is divided into lines by a computer program, after a published procedure for Greek prose: each line holds at least one verb, very short pieces join a neighbor, and some lines run long. Shorter lines can make the text easier to read aloud and to follow. Analysis, in the top bar, shows other ways of dividing it. Turn Lines off to read in traditional verses.</p>
     <p><strong>Modern words.</strong> Archaic words are shown in modern English, with the original always one tap away.</p>
     <p>The words of the text are never changed: Lines moves only where a line breaks, and Modern words changes only how a word is displayed.</p>
     <p>Tap the menu icon at the top left to open the navigation panel, where you can jump to any book, chapter, or verse. Tap the gear icon at the top right to open reading settings. Everything is designed to stay out of your way until you need it.</p>
@@ -2386,12 +2388,12 @@
 
     <div class="feature-card">
       <div class="feature-name">Lines</div>
-      <div class="feature-desc">Shows the text in thought-unit lines, one complete idea per line, for reading aloud and following easily. Turn it off with the "Lines" button in the top bar to read in traditional verses instead. It works with or without Modern words, and your choice is remembered.</div>
+      <div class="feature-desc">Shows the text divided into lines by a computer program, for reading aloud and following easily. Turn it off with the "Lines" button in the top bar to read in traditional verses instead. It works with or without Modern words, and your choice is remembered.</div>
     </div>
 
     <div class="feature-card">
       <div class="feature-name">Modern words</div>
-      <div class="feature-desc">Old-fashioned or archaic words are swapped for modern equivalents (for example, "wherefore" becomes "so," "unto" becomes "to"). The original word is always preserved underneath — tap any underlined word to see it. Toggle it with the "Modern" button in the top bar. It works in Lines or in traditional verses, and your choice is remembered.</div>
+      <div class="feature-desc">Old-fashioned or archaic words are swapped for modern equivalents (for example, "wherefore" becomes "so," "unto" becomes "to"). The original word is always preserved underneath — tap a blue word to see it. Toggle it with the "Modern" button in the top bar. It works in Lines or in traditional verses, and your choice is remembered.</div>
     </div>
 
     <div class="feature-card" style="display:none"><!-- audio hidden 2026-11-30 (a28) -->
@@ -2426,11 +2428,6 @@
       <div class="feature-desc">Open the navigation panel and tap a book name in the left column to read a brief introduction explaining who the narrator is and what to expect.</div>
     </div>
 
-    <div class="feature-card">
-      <div class="feature-name">Starred notes</div>
-      <div class="feature-desc">A small colored star before a word or phrase means a brief note is available — tap the phrase to read it. Notes cover place names, cultural practices, historical references, and word meanings that modern readers may not recognize.</div>
-    </div>
-
     <p style="margin-top: 2em; font-size: 0.9em; color: #8899aa;">To report bugs, share suggestions, or tell us about your experience with this site, contact <a href="mailto:bom.reader.edition@gmail.com" style="color: #8899aa;">bom.reader.edition@gmail.com</a></p>
 
     <p><a class="about-back-link" href="#" onclick="hideAboutPage(); return false;">← Back to reading</a></p>
@@ -2440,7 +2437,7 @@
   <div class="landing" id="landing" style="display:none;">
     <div class="landing-title">The Book of Mormon <span class="landing-title-sub">Reading Edition</span></div>
     <br>
-    <p class="landing-desc">In this edition, the underlying text of the Book of Mormon remains unchanged, but a number of tools are presented to help a reader better understand the text: old words are replaced with modern ones; and verses are broken into shorter lines at the level of ideas. These features aim to bring the scriptural text alive in new ways.</p>
+    <p class="landing-desc">This is the text of the first edition of the Book of Mormon (1830), with printing errors corrected, in today's chapters and verses. In this edition the words of that text remain unchanged, but a number of tools are presented to help a reader better understand the text: old words are replaced with modern ones; and verses are divided into shorter lines. These features aim to bring the scriptural text alive in new ways.</p>
     <div class="landing-books-label">Start reading</div>
     <div class="landing-books" id="landing-books">
       <!-- Generated dynamically by JS -->
@@ -2456,7 +2453,7 @@
 <hr style="border: none; border-top: 1px solid #555; margin: 1.2em 0;" />
 
 <p style="text-align: center; color: #606060; font-size: 0.72em; font-style: italic; margin-top: 2em; line-height: 1.6;">
-  Text based on the public domain edition of the Book of Mormon. Language modernization, atomic-thought-unit (ATU) formatting, and introductions are editorial choices and are not part of the original text. Verse numbers follow the standard modern edition for cross-reference.
+  This is the text of the first edition of the Book of Mormon (1830), with printing errors corrected, in today's chapters and verses. Corrections to the 1830 printing follow the text-critical work of Royal Skousen where they can also be read in other public sources. Language modernization, line divisions, and introductions are editorial choices and are not part of the original text. Verse numbers follow the standard modern edition for cross-reference.
 </p>
 
 <!-- Back to top button -->
@@ -3020,7 +3017,7 @@
       if (callback) callback(existing);
       return;
     }
-    fetch('books/' + bookId + '.html')
+    fetch('text/' + bookId + '.html?v=STAMP')
       .then(function(response) {
         if (!response.ok) throw new Error('Book not found: ' + bookId);
         return response.text();
@@ -4206,9 +4203,9 @@ if ('serviceWorker' in navigator) {
   });
 
   // Silent auto-refresh: when a new SW activates, it sends SW_UPDATED.
-  // Reload the page so the reader always gets the latest content.
+  // Reload the page so the reader always gets the latest content, unless it is of that release already: a reload would lose the verse.
   navigator.serviceWorker.addEventListener('message', function(event) {
-    if (event.data && event.data.type === 'SW_UPDATED') {
+    if (event.data && event.data.type === 'SW_UPDATED' && event.data.version !== 'STAMP') {
       console.log('New version detected — refreshing');
       window.location.reload();
     }
@@ -4261,10 +4258,8 @@ function downloadAllForOffline() {
     }
     if (event.data.type === 'COMPLETE') {
       bar.style.width = '100%';
-      btn.textContent = 'Saved';
-      btn.style.opacity = '0.5';
-      progressText.textContent = 'Ready for offline reading';
-      document.getElementById('offline-status').textContent = 'All ' + event.data.cached + ' books saved';
+      progressText.textContent = event.data.cached < event.data.total ? 'Some books could not be saved. Please try again.' : 'Ready for offline reading';
+      checkOfflineStatus();
     }
   };
   navigator.serviceWorker.controller.postMessage({ type: 'CACHE_ALL_BOOKS' }, [channel.port2]);
@@ -4460,13 +4455,13 @@ async function flushAndReload() {
       renderRecentSearches();
     }, 260);
     if (!searchIndex) {
-      fetch('data/search_index.json')
+      fetch('data/search_index.json?v=STAMP')
         .then(function(r) { return r.json(); })
         .then(function(data) { searchIndex = data; })
         .catch(function(e) { console.error('Search index load failed', e); });
     }
     if (!stemIndex) {
-      fetch('data/stem_index.json')
+      fetch('data/stem_index.json?v=STAMP')
         .then(function(r) { return r.json(); })
         .then(function(data) { stemIndex = data; })
         .catch(function(e) { console.error('Stem index load failed', e); });
@@ -5299,4 +5294,33 @@ async function flushAndReload() {
   </div>
 </div>
 <!-- narration.js retired 2026-12-01 (a50): audio is off the site until it is regenerated -->
+<style>.line-g{display:contents}body.show-lines .line-g .line{margin-bottom:var(--cola-gap)}
+body.show-lines:not(.hide-verse-num) .line-g:last-child .line:last-child{margin-bottom:0}
+body.show-lines.aid-active .line-g{display:block;line-height:1.45;margin-bottom:var(--cola-gap);padding-left:var(--wrap-indent);text-indent:calc(var(--wrap-indent) * -1)}
+body.show-lines.aid-active:not(.hide-verse-num) .line-g:last-child{margin-bottom:0}body.show-lines.aid-active .line-g .line{display:inline;padding:0}</style>
+<script>(function(){function keep(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+var dark=window.toggleDarkMode,size=window.setSize;
+window.toggleDarkMode=function(){dark();keep('bomreader-light',document.body.classList.contains('light-mode')?'1':'0')};
+function held(change){var v=null,top=0,all=document.querySelectorAll('#book-content-container .verse');
+for(var i=0;i<all.length;i++){var r=all[i].getBoundingClientRect();if(r.height&&r.bottom>108){v=all[i];top=r.top;break}}
+change();if(v&&scrollY>0)scrollBy(0,v.getBoundingClientRect().top-top)}
+var tip=document.createElement('div');tip.style.cssText='position:fixed;left:0;right:0;bottom:0;padding:.7em 1em;'+
+'background:#22262d;color:#d4d0c8;border-top:1px solid #7cafc2;font:15px/1.4 system-ui,sans-serif;z-index:300;display:none';
+document.body.appendChild(tip);document.addEventListener('click',function(e){var w=e.target.closest&&e.target.closest('.aid-active .swap');
+if(w){tip.textContent='1830: “'+w.getAttribute('data-orig')+'”';tip.style.display='block'}else tip.style.display='none'});
+// turning a phone reflows the page: the verse being read stays where it was
+var kept=null,wide=innerWidth;function reading(){if(innerWidth!==wide)return;kept=null;var all=document.querySelectorAll('#book-content-container .verse');
+for(var i=0;i<all.length;i++){var r=all[i].getBoundingClientRect();if(r.height&&r.bottom>108){kept={v:all[i],top:r.top,part:r.top<108?(108-r.top)/r.height:0};break}}}
+addEventListener('scroll',reading,{passive:true});addEventListener('resize',function(){if(innerWidth===wide)return;wide=innerWidth;
+if(!kept||!document.contains(kept.v)||scrollY<=0){reading();return}var r=kept.v.getBoundingClientRect();
+scrollBy(0,r.top-(kept.part?108-kept.part*r.height:kept.top));reading()});
+window.setSize=function(s){held(function(){size(s)});keep('bomreader-size',s)};
+document.addEventListener('DOMContentLoaded',function(){try{if(localStorage.getItem('bomreader-light')==='1'&&
+!document.body.classList.contains('light-mode'))dark();var s=localStorage.getItem('bomreader-size');if(s)size(s)}catch(e){}});
+var a=document.querySelector('.topbar-icons a');function place(){var to='';if(!document.body.classList.contains('welcome-active')){
+var all=document.querySelectorAll('#book-content-container .verse');for(var i=0;i<all.length;i++){var r=all[i].getBoundingClientRect();
+if(r.height&&r.bottom>108){var id=all[i].closest('.book-content').id.slice(5),ref=all[i].querySelector('.verse-num').textContent.trim();
+to=bookMeta[id].name.toLowerCase().replace(/ /g,'-')+
+'.html#v'+ref.replace(':','-');break}}}a.setAttribute('href','1830/compare/'+to)}
+['pointerdown','touchstart','focus','click','contextmenu'].forEach(function(e){a.addEventListener(e,place,{passive:true})})})()</script>
 </body></html>

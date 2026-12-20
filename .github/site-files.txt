@@ -10,12 +10,12 @@ sw.js
 manifest.json
 icon-192.png
 icon-512.png
-books/
+text/
+data/
 1830/
-data/search_index.json
-data/stem_index.json
 
-# The 1830 text in the reader's own interface, for Stan to try before it replaces the front page (2026-12-19).
+# Old addresses (w376): short pages that lead to the front page.
+books/
 preview/1830/
 
 # Not CNAME: under Actions publishing the custom domain lives in the repo's

@@ -1,11 +1,23 @@
 <!DOCTYPE html>
 <html>
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>The Book of Mormon, 1830 — Reading Edition (preview)</title><meta name="robots" content="noindex"><style>.heading-1830{font-style:italic;opacity:.65;font-size:.9em;margin:1.2em 0 .8em}body.light-mode .topbar,body.light-mode .layer-bar{background:rgba(245,240,232,.95)}body.light-mode #lines-pill.active-lines,body.light-mode #aid-pill.active-aid{color:#1f4f61}body.light-mode input:not(:checked)+.toggle-track{background:#cfc8bb}body.light-mode.aid-active .swap{color:#3a7a92 !important}</style>
-
-<meta name="description" content="A reading edition of the Book of Mormon with two separate helps: the text set in thought-unit lines for reading aloud, and modern words for archaic vocabulary - each useful on its own.">
-
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>The Book of Mormon — Reading Edition</title>
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-RZKBGPM7CR"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-RZKBGPM7CR');
+  // Track SPA hash navigation as pageviews
+  window.addEventListener('hashchange', function() {
+    gtag('event', 'page_view', { page_path: location.hash });
+  });
+</script>
+<meta name="description" content="A reading edition of the Book of Mormon based on the first edition (1830), with two separate helps: shorter lines for reading aloud, and modern words for old ones. Each can be used on its own.">
+<style>.heading-1830{font-style:italic;opacity:.65;font-size:.9em;margin:1.2em 0 .8em}body.light-mode .topbar,body.light-mode .layer-bar{background:rgba(245,240,232,.95)}body.light-mode #lines-pill.active-lines,body.light-mode #aid-pill.active-aid{color:#1f4f61}body.light-mode input:not(:checked)+.toggle-track{background:#cfc8bb}body.light-mode.aid-active .swap{color:#3a7a92 !important}</style>
+<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1a1a1a">
-<link rel="apple-touch-icon" href="../../icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,700;1,7..72,400&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -2194,7 +2206,7 @@
   </div>
   <div class="topbar-home" id="topbar-home" style="flex:1; text-align:center;"></div>
   <div style="flex:1; display:flex; align-items:center; justify-content:flex-end;" class="topbar-icons">
-    <a class="topbar-icon" href="../../1830/compare/" title="Analysis: the other ways of dividing the lines" style="width:auto; padding:0 8px; font:600 14px system-ui,sans-serif; color:inherit; text-decoration:underline;">Analysis</a>
+    <a class="topbar-icon" href="1830/compare/" title="Analysis: the other ways of dividing the lines" style="width:auto; padding:0 8px; font:600 14px system-ui,sans-serif; color:inherit; text-decoration:underline;">Analysis</a>
     <button class="topbar-icon" onclick="openSearch()" aria-label="Search" title="Search">
       <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
     </button>
@@ -2316,7 +2328,7 @@
       </div>
       <button id="flush-btn" onclick="flushAndReload()" style="background: #705050; color: #d4d0c8; border: none; border-radius: 12px; padding: 6px 14px; font-size: 0.82em; cursor: pointer; white-space: nowrap;">Refresh</button>
     </div>
-    <div id="offline-section" style="display:none">
+    <div id="offline-section">
       <div class="toggle-row">
         <div class="toggle-info">
           <div class="toggle-name" style="font-size:0.82em;">Save for offline</div>
@@ -2365,7 +2377,8 @@
       <h2 style="margin:0;">About This Edition</h2>
       <a href="#" onclick="showWelcome(); return false;" style="color:#7cafc2; font-size:0.85em; text-decoration:none; white-space:nowrap;">Home ↗</a>
     </div>
-    <p>This is the text of the first edition of the Book of Mormon (1830), with printing errors corrected, in today's chapters and verses. It is a reading edition. It offers two separate helps, each useful on its own, and you can turn either one on or off:</p>
+    <p>This is a reading edition of the Book of Mormon. Its text is that of the first edition, printed in 1830, with printing mistakes corrected. Names have their familiar spelling, and chapters and verses are numbered as in today’s editions. The <a href="1830/" style="color:#7cafc2;">Analysis pages</a> mark each place where this text differs from the 1830 printing.</p>
+    <p>It offers two separate helps, each useful on its own, and you can turn either one on or off:</p>
     <p><strong>Lines.</strong> The text is divided into lines by a computer program, after a published procedure for Greek prose: each line holds at least one verb, very short pieces join a neighbor, and some lines run long. Shorter lines can make the text easier to read aloud and to follow. Analysis, in the top bar, shows other ways of dividing it. Turn Lines off to read in traditional verses.</p>
     <p><strong>Modern words.</strong> Archaic words are shown in modern English, with the original always one tap away.</p>
     <p>The words of the text are never changed: Lines moves only where a line breaks, and Modern words changes only how a word is displayed.</p>
@@ -2424,7 +2437,7 @@
   <div class="landing" id="landing" style="display:none;">
     <div class="landing-title">The Book of Mormon <span class="landing-title-sub">Reading Edition</span></div>
     <br>
-    <p class="landing-desc">This is the text of the first edition of the Book of Mormon (1830), with printing errors corrected, in today's chapters and verses. In this edition the words of that text remain unchanged, but a number of tools are presented to help a reader better understand the text: old words are replaced with modern ones; and verses are broken into shorter lines at the level of ideas. These features aim to bring the scriptural text alive in new ways.</p>
+    <p class="landing-desc">This is the text of the first edition of the Book of Mormon (1830), with printing errors corrected, in today's chapters and verses. In this edition the words of that text remain unchanged, but a number of tools are presented to help a reader better understand the text: old words are replaced with modern ones; and verses are divided into shorter lines. These features aim to bring the scriptural text alive in new ways.</p>
     <div class="landing-books-label">Start reading</div>
     <div class="landing-books" id="landing-books">
       <!-- Generated dynamically by JS -->
@@ -3004,7 +3017,7 @@
       if (callback) callback(existing);
       return;
     }
-    fetch('books/' + bookId + '.html')
+    fetch('text/' + bookId + '.html?v=070a361abd')
       .then(function(response) {
         if (!response.ok) throw new Error('Book not found: ' + bookId);
         return response.text();
@@ -4178,7 +4191,7 @@
 // SERVICE WORKER — offline support
 // =========================================================================
 if ('serviceWorker' in navigator) {
-  Promise.reject('preview').then(function(reg) {
+  navigator.serviceWorker.register('./sw.js').then(function(reg) {
     console.log('Service worker registered');
     // Check cache status when settings panel opens
     checkOfflineStatus();
@@ -4190,9 +4203,9 @@ if ('serviceWorker' in navigator) {
   });
 
   // Silent auto-refresh: when a new SW activates, it sends SW_UPDATED.
-  // Reload the page so the reader always gets the latest content.
+  // Reload the page so the reader always gets the latest content, unless it is of that release already: a reload would lose the verse.
   navigator.serviceWorker.addEventListener('message', function(event) {
-    if (event.data && event.data.type === 'SW_UPDATED') {
+    if (event.data && event.data.type === 'SW_UPDATED' && event.data.version !== '070a361abd') {
       console.log('New version detected — refreshing');
       window.location.reload();
     }
@@ -4245,10 +4258,8 @@ function downloadAllForOffline() {
     }
     if (event.data.type === 'COMPLETE') {
       bar.style.width = '100%';
-      btn.textContent = 'Saved';
-      btn.style.opacity = '0.5';
-      progressText.textContent = 'Ready for offline reading';
-      document.getElementById('offline-status').textContent = 'All ' + event.data.cached + ' books saved';
+      progressText.textContent = event.data.cached < event.data.total ? 'Some books could not be saved. Please try again.' : 'Ready for offline reading';
+      checkOfflineStatus();
     }
   };
   navigator.serviceWorker.controller.postMessage({ type: 'CACHE_ALL_BOOKS' }, [channel.port2]);
@@ -4444,13 +4455,13 @@ async function flushAndReload() {
       renderRecentSearches();
     }, 260);
     if (!searchIndex) {
-      fetch('data/search_index.json?v=c3a9af4b')
+      fetch('data/search_index.json?v=070a361abd')
         .then(function(r) { return r.json(); })
         .then(function(data) { searchIndex = data; })
         .catch(function(e) { console.error('Search index load failed', e); });
     }
     if (!stemIndex) {
-      fetch('data/stem_index.json?v=c3a9af4b')
+      fetch('data/stem_index.json?v=070a361abd')
         .then(function(r) { return r.json(); })
         .then(function(data) { stemIndex = data; })
         .catch(function(e) { console.error('Stem index load failed', e); });
@@ -5310,6 +5321,6 @@ var a=document.querySelector('.topbar-icons a');function place(){var to='';if(!d
 var all=document.querySelectorAll('#book-content-container .verse');for(var i=0;i<all.length;i++){var r=all[i].getBoundingClientRect();
 if(r.height&&r.bottom>108){var id=all[i].closest('.book-content').id.slice(5),ref=all[i].querySelector('.verse-num').textContent.trim();
 to=bookMeta[id].name.toLowerCase().replace(/ /g,'-')+
-'.html#v'+ref.replace(':','-');break}}}a.setAttribute('href','../../1830/compare/'+to)}
+'.html#v'+ref.replace(':','-');break}}}a.setAttribute('href','1830/compare/'+to)}
 ['pointerdown','touchstart','focus','click','contextmenu'].forEach(function(e){a.addEventListener(e,place,{passive:true})})})()</script>
 </body></html>

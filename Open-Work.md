@@ -7,9 +7,6 @@ when removing a completed item.
 
 ## Now, on the 1830 edition (2026-12-19)
 
-- Replace the front page with the 1830 reader: only on Stan's word. The reader is built, with two buttons (Lines, Modern)
-  and an Analysis link (a109), and is live as a preview at https://bomreader.com/preview/1830/. The front page is still
-  the earlier edition.
 - Stan's gold edit will become the Lines view when Stan brings it in; until then Lines shows Cola.
 - In the reader, keep the keyboard inside the settings and books panels while they are open, as the Analysis pages now do
   (CodBM found the fault on those pages, 2026-12-19; the reader has no code for it).
