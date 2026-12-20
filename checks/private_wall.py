@@ -70,7 +70,7 @@ def calibrate():
             ("a.yml", "token: ${{ secrets.X }}"),
             (page, twice % "x y z"), (page, note % "yy"), ("0-data/1830/notes/n.tsv", note % "a b c d"),
             (page, (note % "yy").replace("\u201c", "\\u201c").replace("\u201d", "\\u201d")),
-            ("a.md", "the text-critical work of Royal Skousen")]
+            ("a.md", "Royal Skousen's work pointed to many of the places we checked.")]
     for p, t in bad:
         assert faults(p, t, ok), f"self-test: {p} must be refused"
     for p, t in good:

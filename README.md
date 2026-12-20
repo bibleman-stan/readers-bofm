@@ -6,7 +6,7 @@
 ## Where the work is
 
 The current work is the **1830 edition**, at [bomreader.com/1830](https://bomreader.com/1830/): the text of the first
-edition with printing errors corrected, in today's chapters and verses. It can be read by verse, by the 1830
+edition, in today's chapters and verses; the wording of the 1830 printing is usually kept. It can be read by verse, by the 1830
 paragraphs, or divided into lines in several ways (clauses, discourse units, cola, the 1830 punctuation and others),
 with a switch for modern words.
 
@@ -76,8 +76,8 @@ Turn the commit check on once in each clone with `git config core.hooksPath chec
 
 - **Code** (`*.py`, `*.js`, `*.html`, `*.css`): [MIT](https://opensource.org/license/mit).
 - **Documents**: CC BY 4.0.
-- **1830 text**: the wording of the 1830 edition is in the public domain. Corrections to the 1830 printing follow the
-  text-critical work of Royal Skousen where they can also be read in other public sources.
+- **1830 text**: the wording of the 1830 edition is in the public domain. Where this text differs from the 1830
+  printing, a note says so; Royal Skousen's work pointed to many of the places we checked.
 - **The "EDU trained" view**: EDU breaks predicted by the segmenter of IsaNLP RST Parser v3 (model gumrrg) by Elena
   Chistova, [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Noncommercial use only.
 - **Front page text**: follows the 2020 edition of The Church of Jesus Christ of Latter-day Saints, whose copyright
