@@ -52,7 +52,7 @@
  },
  "predicted-pauses": {
   "table": "layer-pause_lrb.tsv",
-  "says": "A new line where a formula predicts that someone reading aloud would pause. We have found faults in this view and are correcting it (December 2026).",
+  "says": "A new line where a formula predicts that someone reading aloud would pause. The formula is from Duane Watson and Edward Gibson (\"The Relationship between Intonational Phrasing and Syntactic Structure in Language Production,\" Language and Cognitive Processes 19, 2004). It gives each gap between two words a weight, but no weight at which a line must break. That cut-off is our choice, set to give about as many lines as Clauses. A joining word such as \u201cand\u201d that would stand alone is put at the head of the next line; that step is ours.",
   "id": "pause_lrb",
   "short": "Pauses",
   "full": "Predicted pauses"
