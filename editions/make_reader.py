@@ -184,7 +184,7 @@ def book_html(book, verses, headings, cuts):
 
 
 def by_hand():
-    """where the reader's lines are Stan's: "1 Nephi 1–2", from the tables marked for the reader's Lines"""
+    """where the reader's lines are Stan's: "1 Nephi 1–2 and 2 Nephi 1", from the tables marked for the reader's Lines"""
     layers = json.loads(m.REGISTRY.read_text(encoding="utf-8"))
     chapters = {}
     for v in layers.values():
@@ -200,7 +200,8 @@ def by_hand():
             out.append(f"{cs[i]}–{cs[j]}" if j > i else str(cs[i]))
             i = j + 1
         return ", ".join(out)
-    return "; ".join(f"{b} {span(cs)}" for b, cs in chapters.items())
+    named = [f"{b} {span(cs)}" for b, cs in chapters.items()]
+    return ", ".join(named[:-1]) + " and " + named[-1] if len(named) > 1 else "".join(named)
 
 
 HAND = by_hand()
