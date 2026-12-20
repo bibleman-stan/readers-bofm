@@ -16,14 +16,14 @@
  },
  "discourse-units": {
   "table": "layer-edu_slseg.tsv",
-  "says": "Elementary discourse units found by SLSeg 0.2, the rule-based program of Milan Tofiloski, Julian Brooke and Maite Taboada (\"A Syntactic and Lexical-Based Discourse Segmenter,\" ACL-IJCNLP 2009, pp. 77-80). Their rules are unchanged. The grammar they read comes from a different parser than the one they used, which was given modern forms of some old words. Several rules look for commas, so this view follows the 1830 punctuation closely: about 96% of these lines begin at a printed mark. With their own parser the authors report an F score of .83 on modern texts; the accuracy on this text has not been measured yet. Many of these lines follow a mark that is hidden until you switch on Punctuation (the gear). A joining word such as \u201cand\u201d that would stand alone is put at the head of the next line; that step is ours.",
+  "says": "Elementary discourse units found by SLSeg 0.2, the rule-based program of Milan Tofiloski, Julian Brooke and Maite Taboada (\"A Syntactic and Lexical-Based Discourse Segmenter,\" ACL-IJCNLP 2009, pp. 77-80). Their rules are unchanged. The grammar they read comes from a different parser than the one they used, which was given modern forms of some old words. Several rules look for commas, so this view follows the 1830 punctuation closely: about 96% of these lines begin at a printed mark. With their own parser the authors report an F score of .83 on modern texts. On 150 sentences of this text picked at random, 70% of its breaks were right, and it found 82% of the breaks it should have. Many of these lines follow a mark that is hidden until you switch on Punctuation (the gear). A joining word such as \u201cand\u201d that would stand alone is put at the head of the next line; that step is ours. In 15 of the 8,288 sentences their program stops with an error, and the sentence is left whole.",
   "id": "edu_slseg",
   "short": "EDU rules",
   "full": "Elementary discourse units, by published rules"
  },
  "edu-trained": {
   "table": "layer-edu_trained.tsv",
-  "says": "A computer's prediction of where each elementary discourse unit (EDU) begins, from a parser trained on modern English and on a Russian translation of the same texts. On modern English test texts it finds about 93% of the breaks inside sentences, and about 92% of those it makes are right; the accuracy on this text has not been measured yet. A joining word such as \u201cand\u201d that would stand alone is put at the head of the next line; that step is ours.",
+  "says": "A computer's prediction of where each elementary discourse unit (EDU) begins, from a parser trained on modern English and on a Russian translation of the same texts. On modern English test texts it finds about 93% of the breaks inside sentences, and about 92% of those it makes are right. On 150 sentences of this text picked at random, 89% of its breaks were right, and it found 94% of the breaks it should have. A joining word such as \u201cand\u201d that would stand alone is put at the head of the next line; that step is ours.",
   "credit": "EDU breaks predicted by the segmenter of IsaNLP RST Parser v3 (model gumrrg) by Elena Chistova, CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/). Applied to the amended 1830 text; breaks moved to word starts.",
   "id": "edu_trained",
   "short": "EDU trained",
@@ -31,21 +31,21 @@
  },
  "cola": {
   "table": "layer-cola_nasselqvist.tsv",
-  "says": "Lines made by a program after Dan N\u00e4sselqvist's procedure for Greek prose (Public Reading in Early Christianity, Brill, 2015, pp. 128-130). Each line holds at least one verb, and a piece shorter than seven syllables joins a neighbor, up to thirty syllables. Which neighbor it joins, and its use on English, are our additions. He says a longer piece must be divided but not where, so those places are our choice. A joining word such as \u201cand\u201d that would stand alone is put at the head of the next line; that step is ours.",
+  "says": "Lines made by a program after Dan N\u00e4sselqvist's procedure for Greek prose (Public Reading in Early Christianity, Brill, 2015, pp. 128-130). Each line holds at least one verb, and a piece shorter than seven syllables joins a neighbor, up to thirty syllables. Which neighbor it joins, and its use on English, are our additions. He says a longer piece must be divided but not where, so those places are our choice. On 150 sentences of this text picked at random, 88% of its breaks were right, and it found 86% of the breaks it should have. Pieces longer than thirty syllables were left out, because he does not say where to divide them. A joining word such as \u201cand\u201d that would stand alone is put at the head of the next line; that step is ours.",
   "id": "cola_nasselqvist",
   "short": "Cola",
   "full": "Cola"
  },
  "printers-marks": {
   "table": "layer-marks_1830.tsv",
-  "says": "A new line at each punctuation mark the 1830 printer set. The marks these lines follow are hidden until you switch on Punctuation (the gear).",
+  "says": "The 1830 printer's punctuation, laid out in lines. He set running paragraphs; the line breaks are ours. A new line opens after each of his marks, except where a comma only sets off a word or two, such as \u201cyea\u201d or \u201cmy son.\u201d The marks are hidden until you switch on Punctuation (the gear).",
   "id": "marks_1830",
   "short": "1830 marks",
   "full": "The 1830 printer's punctuation"
  },
  "speech-units": {
   "table": "layer-iu.tsv",
-  "says": "A new line where speakers in one study of spoken English broke a construction in two more than half the time (William Croft, \"Intonation Units and Grammatical Structure,\" Linguistics 33, 1995). Using his counts as rules for a written text is our step, and a few rules go beyond his figures. A joining word such as \u201cand\u201d that would stand alone is put at the head of the next line; that step is ours too.",
+  "says": "A new line where speakers in one study of spoken English broke a construction in two more than half the time (William Croft, \"Intonation Units and Grammatical Structure,\" Linguistics 33, 1995). Using his counts as rules for a written text is our step, and a few rules go beyond his figures. A joining word such as \u201cand\u201d that would stand alone is put at the head of the next line; that step is ours too. On 150 sentences of this text picked at random, 80% of its breaks were right, and it found 88% of the breaks it should have. This tests whether the program finds the constructions, not where a speaker would pause.",
   "id": "iu",
   "short": "Speech",
   "full": "Speech units"
