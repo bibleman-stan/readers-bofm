@@ -20,11 +20,7 @@ research/*
 /legacy-data/*
 !/legacy-data/search_index.json
 !/legacy-data/stem_index.json
-/5-machinery/*
-!/5-machinery/scripts/
-/5-machinery/scripts/*
-!/5-machinery/scripts/archaic_normalize.py
-!/5-machinery/parse/
+/5-machinery/
 /data/
 
 # Claude Code: only the skills are shared
