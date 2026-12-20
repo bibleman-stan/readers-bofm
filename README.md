@@ -5,10 +5,10 @@
 
 ## Where the work is
 
-The work is the **1830 edition**: the text of the first edition with printing errors corrected, in today's chapters and
-verses. The front page is the reader. The Analysis pages, at [bomreader.com/1830](https://bomreader.com/1830/), show the
-same text by verse, by the 1830 paragraphs, or divided into lines in several ways (clauses, discourse units, cola, the
-1830 punctuation and others), with a switch for modern words.
+The work is the **1830 edition**: the text of the first edition in today's chapters and verses; the wording of the
+1830 printing is usually kept. The front page is the reader. The Analysis pages, at
+[bomreader.com/1830](https://bomreader.com/1830/), show the same text by verse, by the 1830 paragraphs, or divided into
+lines in several ways (clauses, discourse units, cola, the 1830 punctuation and others), with a switch for modern words.
 
 An earlier edition, based on the 2020 text, was the front page until this one replaced it (w376). It is in Git before
 that commit, and the programs and records that made it are at the tag `before-clean-slate-2026-12-19`. Never move or delete that tag: a privacy check in `atu-method` reads from it.
@@ -74,8 +74,8 @@ Turn the commit check on once in each clone with `git config core.hooksPath chec
 
 - **Code** (`*.py`, `*.js`, `*.html`, `*.css`): [MIT](https://opensource.org/license/mit).
 - **Documents**: CC BY 4.0.
-- **1830 text**: the wording of the 1830 edition is in the public domain. Corrections to the 1830 printing follow the
-  text-critical work of Royal Skousen where they can also be read in other public sources.
+- **1830 text**: the wording of the 1830 edition is in the public domain. Where this text differs from the 1830
+  printing, a note says so; Royal Skousen's work pointed to many of the places we checked.
 - **The "EDU trained" view**: EDU breaks predicted by the segmenter of IsaNLP RST Parser v3 (model gumrrg) by Elena
   Chistova, [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Noncommercial use only.
 
