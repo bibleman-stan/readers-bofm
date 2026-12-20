@@ -198,7 +198,8 @@ PAGE = [
      "pauses in speech. This makes it easier to read aloud, easier to follow visually, and more accessible for people who are "
      "learning English or meeting the Book of Mormon for the first time.",
      "The text is divided into lines by a computer program, after a published procedure for Greek prose: each line holds at "
-     "least one verb, very short pieces join a neighbor, and some lines run long. Shorter lines can make the text easier to "
+     "least one verb, very short pieces join a neighbor, and some lines run long. We have found faults in these lines and are "
+     "correcting them (December 2026). Shorter lines can make the text easier to "
      "read aloud and to follow. Analysis, in the top bar, shows other ways of dividing it."),
     ("Shows the text in thought-unit lines, one complete idea per line, for reading aloud and following easily.",
      "Shows the text divided into lines by a computer program, for reading aloud and following easily."),
