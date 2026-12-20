@@ -1,8 +1,12 @@
-# BOM Reader — Claude Code Instructions
+# BOM Reader: Claude Code instructions
 
-bomreader.com is a reading edition of the Book of Mormon for ESL readers, children and newcomers. The work now is
-the **1830 rebuild** (Stan, 2026-12-19, m220/m221): the amended 1830 text, shown in several versions that divide
-the same words into lines differently. The old engine is retired for this work.
+bomreader.com is a reading edition of the Book of Mormon for ESL readers, children and newcomers. The work is the
+**1830 edition**: the amended 1830 text, shown in several versions that divide the same words into lines differently.
+Stan's own line divisions, made by hand, will become the reader's Lines view when Stan brings them in. No program
+fills, corrects or scores them.
+
+**One plan covers all five readers** (Stan, 2026-12-19, m222): `atu-nlp-wiki/admin/rebuild-plan.md`. What still holds from
+earlier rulings is in `atu-nlp-wiki/admin/rulings-in-force.md`.
 
 ## Who owns what
 
@@ -12,40 +16,37 @@ the same words into lines differently. The old engine is retired for this work.
 | **ClBM** (Claude, this repo) | site integration, display, checks on what the site serves, publication |
 | CodBM | tests and advises on this repo |
 | CodAM | clears obstacles for CodPipe, resolves overlap, challenges designs; no extra approval step |
-| ClAM (`atu-method`) | method and sources |
+| ClAM (`atu-method`) | method, sources and the 1830 text itself |
 | ClWiki (`atu-nlp-wiki`) | research, evaluation, Stan's local comparison viewer (do not build a second one) |
 
-A faulty package goes back to CodPipe with the edition, layer and place. A faulty display is fixed here. Never
-repair a line break by editing HTML.
+A faulty package goes back to CodPipe with the edition, layer and place; a fault in the wording goes to ClAM. A faulty
+display is fixed here. Never repair a line break by editing HTML.
 
 ## The site
 
 | What | Where |
 |---|---|
-| public text (manifest `421c584d69b7`), parse (`807ee3f5`), break tables | `0-data/1830/text/`, `0-data/1830/parse/`, `0-data/1830/layers/` |
-| pages, served at https://bomreader.com/1830/ (mapping in `.github/workflows/pages.yml`) | `0-data/1830/pages/` |
-| page generator: `python editions/make_1830.py`; a new version is `--add` | `editions/` |
+| public text, parse and notes (pinned by hash), and the break tables (checked word by word against the text) | `0-data/1830/` |
+| Analysis pages, served at https://bomreader.com/1830/ | `0-data/1830/pages/`, made by `python editions/make_1830.py` |
+| the 1830 reader, a preview at https://bomreader.com/preview/1830/ | `0-data/1830/reader/`, made by `python editions/make_reader.py` from `index.html` |
+| the front page (the earlier edition, until Stan says to replace it) | `index.html`, `books/`, `sw.js`, `legacy-data/` |
 | what gets published at all | `.github/site-files.txt` |
-| old 2020-text reader (front page), and its data | repo root, `legacy-data/` |
 
-Every verse on every page must read back equal to the text (the generator checks it). After a push, compare the
-live pages with the committed ones. Bump `sw.js` when cached app files change. Changing version keeps the verse
-in view. Commit and push finished work.
+Every verse on every page must read back equal to the text, every letter and mark (the generators check it; spaces are
+compared too, except on the pages that show lines). The reader and the Analysis pages look and behave alike: change
+both. Before a push, read every outgoing commit, a partner's too. After it, compare the live pages with the committed
+ones. Bump `sw.js` when cached app files change. Changing a view or a setting keeps the verse being read in place.
+Commit and push finished work.
 
-## Rules that still hold
+## Rules
 
-- **This repository is public.** Only cleared material goes in, under `0-data/` or anywhere else. Never: the
-  private base text or its parse, the trained-layer tables, uncleared layers, lever 2, or any list of readings
-  other than the one cleared as public.
-- **Gold stays out of the rebuild entirely.** It lives in `6-stan-edits/`; the site must build identically
-  without it. `gold_wall.py` still runs in the commit hook: fix its cause, never skip it.
+- **Everything that stays has to be justified.** A file, rule, check or hook without a reason in `README.md` goes,
+  once nothing that uses it is left.
+- **A change carries its documentation:** documents, checks, paths and links are updated in the same work.
+- **This repository is public.** Only cleared material goes in. Never: Stan's edition before Stan releases it, the private
+  base text or its parse, uncleared layers, or any list of readings other than the one cleared as public.
+  `checks/private_wall.py` runs at every commit. If it refuses, fix the cause; `--no-verify` only if Stan says so.
 - **Skousen and Parry:** their wording and break positions are never committed; counts and yes/no only. The
   About page's credit sentence is the approved mention.
-- Never `--no-verify` without Stan saying so.
+- A licensed layer shows its credit wherever it is shown.
 - Before acting on a decision made in another repo, read it there.
-
-## Old engine
-
-The former instructions are in [4-process/legacy-engine.md](4-process/legacy-engine.md), for maintaining or
-removing the old edition only. Folders `1-`…`5-` hold its method, evidence and code; nothing there is deleted
-without Stan's ruling.
