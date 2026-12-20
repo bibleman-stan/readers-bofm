@@ -343,6 +343,22 @@ def about(layers):
     (OUT / "about.html").write_text(page("About the 1830 pages", "\n".join(body), layers, ""), encoding="utf-8", newline="\n")
 
 
+# a view that left the site -> the view its old addresses lead to, at the same book and verse
+MOVED = {"clause-pieces": "clauses"}    # Atoms (Stan, 2026-12-19, w368: published methods only)
+
+
+def moved():
+    for old, new in MOVED.items():
+        (OUT / old).mkdir(parents=True, exist_ok=True)
+        for name in ["index.html"] + [f"{slug(b)}.html" for b in BOOKS]:
+            to = f"../{new}/{'' if name == 'index.html' else name}"
+            (OUT / old / name).write_text(
+                "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Book of Mormon, 1830</title>"
+                f"<link rel=\"canonical\" href=\"{to}\"><script>location.replace('{to}'+location.hash)</script>"
+                f"<noscript><meta http-equiv=\"refresh\" content=\"0;url={to}\"></noscript></head>"
+                f"<body><a href=\"{to}\">Read on</a></body></html>\n", encoding="utf-8", newline="\n")
+
+
 CLASSES = {"ADJ": "adjective", "ADP": "preposition", "ADV": "adverb", "AUX": "auxiliary", "CCONJ": "conjunction",
            "DET": "determiner", "INTJ": "interjection", "NOUN": "noun", "NUM": "number", "PART": "particle",
            "PRON": "pronoun", "PROPN": "name", "SCONJ": "subordinator", "SYM": "symbol", "VERB": "verb", "X": "other",
@@ -832,6 +848,7 @@ def main():
     parsed = load_parse(DATA / "parse", words)
     write(books, headings, layers, notes, "", {})
     about(layers)
+    moved()
     compare.write(sys.modules[__name__], books, headings, layers, notes, words)
     for key, v in layers.items():
         if v.get("paragraphs"):
