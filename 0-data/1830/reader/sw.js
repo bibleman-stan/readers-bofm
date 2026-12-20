@@ -1,6 +1,6 @@
 // Service worker of bomreader.com: what a reader has opened stays readable offline. make_reader.py writes it out with the
 // release's stamp, so every release has a store of its own and the old one is deleted.
-const VERSION = '798d7d9fc1', STORE = 'bomreader-' + VERSION;
+const VERSION = '1056987d30', STORE = 'bomreader-' + VERSION;
 const SHELL = ['./', './index.html'];
 const BOOKS = ['1nephi', '2nephi', 'jacob', 'enos', 'jarom', 'omni', 'words-of-mormon', 'mosiah', 'alma', 'helaman',
   '3nephi', '4nephi', 'mormon', 'ether', 'moroni'];
@@ -109,6 +109,7 @@ self.addEventListener('message', event => {
   if (type === 'CHECK_CACHE') event.waitUntil((async () => {
     const kept = await caches.open(STORE);
     const have = await Promise.all(BOOKS.map(id => kept.match(bookUrl(id))));
-    say({ type: 'CACHE_STATUS', cached: have.filter(Boolean).length, total: BOOKS.length });
+    const search = (await Promise.all(searchUrls.map(url => kept.match(url)))).every(Boolean);
+    say({ type: 'CACHE_STATUS', cached: have.filter(Boolean).length, total: BOOKS.length, search });
   })());
 });

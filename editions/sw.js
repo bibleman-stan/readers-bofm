@@ -109,6 +109,7 @@ self.addEventListener('message', event => {
   if (type === 'CHECK_CACHE') event.waitUntil((async () => {
     const kept = await caches.open(STORE);
     const have = await Promise.all(BOOKS.map(id => kept.match(bookUrl(id))));
-    say({ type: 'CACHE_STATUS', cached: have.filter(Boolean).length, total: BOOKS.length });
+    const search = (await Promise.all(searchUrls.map(url => kept.match(url)))).every(Boolean);
+    say({ type: 'CACHE_STATUS', cached: have.filter(Boolean).length, total: BOOKS.length, search });
   })());
 });
