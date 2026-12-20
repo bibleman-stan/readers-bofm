@@ -3011,10 +3011,10 @@
   // endless-scroll backward extend; caller is responsible for scroll-anchor adjustment).
   // A file of this release. Its bytes are checked, since an old or wrong answer from the network must never be shown as this
   // text; one that fails is asked for once more, past the caches.
-  var SHA256 = {"1nephi.html": "e77c7ac574caa3ffb409d2c1a2594821518e701c288e5782400cce0c882b2931", "2nephi.html": "310479b7622806676a1e738e8dc29946b0d347d48f964db6d86c9d7e4a6da571", "jacob.html": "97ff73f4e733ec5af9237520e5419ea62e1536b68636f9858f5f98b473ae6e37", "enos.html": "fdc31d9fee560a860032dd05291ee9144a72a63a9d45c2cceb087b4d091240cb", "jarom.html": "5faeb87f944b126c739f050c513f6a6f1c92a5e3d2a314f076cd74b65f22803c", "omni.html": "456cb4acfdb911a3de18fde462dd81d4aff75e74682f4d2ab2c91c71406d71c2", "words-of-mormon.html": "ec0126855e1e5026cd1d46c91a66d4f9ff79a533206553d0aec87dfbf177aa90", "mosiah.html": "b934e1ba16d590b0f9dc8d2e0246f35c702cee6cc7ba64c0eb789d29fc9fc911", "alma.html": "45b998990732da7182139f9311325ef01a4eeec0a98e692a0558ebec87220714", "helaman.html": "21ad779c52bddb395edc40985590c5ca6649f44657bd3956ef264c2df05bee10", "3nephi.html": "e30405930ac6f816a33fdec875354c98aad1c1bf7adf46bf4b0e9700849440c8", "4nephi.html": "621b25d73246c8ba5654c0dbffcc56dcf6e6f61645ecba2c18a6b3dc72309717", "mormon.html": "6430505d947abc8d0d03aa3439f49866cc471256e12a13886c78fd60a1dd213f", "ether.html": "03d6138ab247385abe9796f12dc917b293c1af45239b4ff07e5041ad4cf1396b", "moroni.html": "d91caf9fcfc7b725a816b1b70bae2f9726e08f0483907241c71c14d97dfa0d3d", "search_index.json": "c3a9af4b03c6dea65c346eca715a0c07a5f2460fead306a7022fedb944115ad4", "stem_index.json": "11459ee90c34b8a69d8c0b2ce4d61730f4057cd9087d72d529851543df25b3a9"};
+  var SHA256 = {"1nephi.html": "10930a60703d20da544387fce6b9cbf81100dc99b4e40370deaa8173ff6349c0", "2nephi.html": "310479b7622806676a1e738e8dc29946b0d347d48f964db6d86c9d7e4a6da571", "jacob.html": "97ff73f4e733ec5af9237520e5419ea62e1536b68636f9858f5f98b473ae6e37", "enos.html": "fdc31d9fee560a860032dd05291ee9144a72a63a9d45c2cceb087b4d091240cb", "jarom.html": "5faeb87f944b126c739f050c513f6a6f1c92a5e3d2a314f076cd74b65f22803c", "omni.html": "456cb4acfdb911a3de18fde462dd81d4aff75e74682f4d2ab2c91c71406d71c2", "words-of-mormon.html": "ec0126855e1e5026cd1d46c91a66d4f9ff79a533206553d0aec87dfbf177aa90", "mosiah.html": "b934e1ba16d590b0f9dc8d2e0246f35c702cee6cc7ba64c0eb789d29fc9fc911", "alma.html": "45b998990732da7182139f9311325ef01a4eeec0a98e692a0558ebec87220714", "helaman.html": "21ad779c52bddb395edc40985590c5ca6649f44657bd3956ef264c2df05bee10", "3nephi.html": "e30405930ac6f816a33fdec875354c98aad1c1bf7adf46bf4b0e9700849440c8", "4nephi.html": "621b25d73246c8ba5654c0dbffcc56dcf6e6f61645ecba2c18a6b3dc72309717", "mormon.html": "6430505d947abc8d0d03aa3439f49866cc471256e12a13886c78fd60a1dd213f", "ether.html": "03d6138ab247385abe9796f12dc917b293c1af45239b4ff07e5041ad4cf1396b", "moroni.html": "d91caf9fcfc7b725a816b1b70bae2f9726e08f0483907241c71c14d97dfa0d3d", "search_index.json": "c3a9af4b03c6dea65c346eca715a0c07a5f2460fead306a7022fedb944115ad4", "stem_index.json": "11459ee90c34b8a69d8c0b2ce4d61730f4057cd9087d72d529851543df25b3a9"};
   window.release = function(path) {
     function get(how) {
-      return fetch(path + '?v=c47b43eaa6', { cache: how }).then(function(r) {
+      return fetch(path + '?v=0aab9947c1', { cache: how }).then(function(r) {
         if (!r.ok) throw new Error('not found: ' + path);
         return r.arrayBuffer();
       }).then(function(bytes) {
@@ -3030,10 +3030,14 @@
     return get('default').catch(function() { return get('reload'); });
   };
 
-  // Until the new edition is saved, a reader's offline copy of the earlier one can still be read, and says what it is.
+  // Until the new edition is saved, a reader's offline copy of the earlier one can still be read, and says what it is. It is
+  // taken only from the earlier edition's own store.
+  var EARLIER = 'bomreader-v584';
   function savedBefore(bookId) {
     if (!window.caches) return Promise.resolve(null);
-    return caches.match('books/' + bookId + '.html').then(function(r) { return r && r.text(); }).then(function(html) {
+    return caches.has(EARLIER).then(function(there) {
+      return there && caches.open(EARLIER).then(function(store) { return store.match('books/' + bookId + '.html'); });
+    }).then(function(r) { return r && r.text(); }).then(function(html) {
       var head = '<div id="book-' + bookId + '" class="book-content">';    // that book and no other
       return html && html.indexOf(head) === 0 && html.indexOf('class="verse"') > 0 && html.replace(head,
         '<div id="book-' + bookId + '" class="book-content earlier"><p style="color:#e0915c; padding:1em 0;">This is your saved copy of the earlier edition. The new edition could not be loaded; please try again when you are online.</p>');
@@ -4302,7 +4306,7 @@ if ('serviceWorker' in navigator) {
   // Silent auto-refresh: when a new SW activates, it sends SW_UPDATED.
   // Reload the page so the reader always gets the latest content, unless it is of that release already: a reload would lose the verse.
   navigator.serviceWorker.addEventListener('message', function(event) {
-    if (event.data && event.data.type === 'SW_UPDATED' && event.data.version !== 'c47b43eaa6') {
+    if (event.data && event.data.type === 'SW_UPDATED' && event.data.version !== '0aab9947c1') {
       console.log('New version detected — refreshing');
       window.location.reload();
     }
@@ -4355,7 +4359,8 @@ function downloadAllForOffline() {
     }
     if (event.data.type === 'COMPLETE') {
       bar.style.width = '100%';
-      progressText.textContent = event.data.cached < event.data.total ? 'Some books could not be saved. Please try again.' : 'Ready for offline reading';
+      progressText.textContent = event.data.cached < event.data.total ? 'Some books could not be saved. Please try again.'
+        : event.data.search === false ? 'All books saved; search could not be saved. Please try again.' : 'Ready for offline reading';
       checkOfflineStatus();
     }
   };

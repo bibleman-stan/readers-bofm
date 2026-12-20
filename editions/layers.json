@@ -65,5 +65,13 @@
   "id": "parse",
   "short": "Tags",
   "full": "Grammar tags (UD)"
+ },
+ "stan": {
+  "table": "layer-stan.tsv",
+  "reader": "lines",
+  "short": "Lines",
+  "full": "Lines divided by hand",
+  "says": "The reader's Lines in the chapters Stan has finished; Cola elsewhere (w378, w379). Not an Analysis view.",
+  "sha256": "240d9247f4c8706abce8740db4be5b94ec6ac805dd9964deb6ecc07f9d56d17d"
  }
 }
