@@ -1,6 +1,6 @@
 // Service worker of bomreader.com: what a reader has opened stays readable offline. make_reader.py writes it out with the
 // release's stamp, so every release has a store of its own and the old one is deleted.
-const VERSION = '070a361abd', STORE = 'bomreader-' + VERSION;
+const VERSION = 'abbe80c554', STORE = 'bomreader-' + VERSION;
 const SHELL = ['./', './index.html'];
 const BOOKS = ['1nephi', '2nephi', 'jacob', 'enos', 'jarom', 'omni', 'words-of-mormon', 'mosiah', 'alma', 'helaman',
   '3nephi', '4nephi', 'mormon', 'ether', 'moroni'];
@@ -54,6 +54,8 @@ async function keptBefore() {
 }
 
 self.addEventListener('install', event => event.waitUntil((async () => {
+  // an earlier try that broke off may have left entries that Chrome will not write over ("Entry already exists")
+  await caches.delete(STORE);
   const store = await caches.open(STORE);
   for (const url of SHELL) {
     const response = await fetch(fresh(url));

@@ -3017,7 +3017,7 @@
       if (callback) callback(existing);
       return;
     }
-    fetch('text/' + bookId + '.html?v=070a361abd')
+    fetch('text/' + bookId + '.html?v=abbe80c554')
       .then(function(response) {
         if (!response.ok) throw new Error('Book not found: ' + bookId);
         return response.text();
@@ -4205,7 +4205,7 @@ if ('serviceWorker' in navigator) {
   // Silent auto-refresh: when a new SW activates, it sends SW_UPDATED.
   // Reload the page so the reader always gets the latest content, unless it is of that release already: a reload would lose the verse.
   navigator.serviceWorker.addEventListener('message', function(event) {
-    if (event.data && event.data.type === 'SW_UPDATED' && event.data.version !== '070a361abd') {
+    if (event.data && event.data.type === 'SW_UPDATED' && event.data.version !== 'abbe80c554') {
       console.log('New version detected — refreshing');
       window.location.reload();
     }
@@ -4455,13 +4455,13 @@ async function flushAndReload() {
       renderRecentSearches();
     }, 260);
     if (!searchIndex) {
-      fetch('data/search_index.json?v=070a361abd')
+      fetch('data/search_index.json?v=abbe80c554')
         .then(function(r) { return r.json(); })
         .then(function(data) { searchIndex = data; })
         .catch(function(e) { console.error('Search index load failed', e); });
     }
     if (!stemIndex) {
-      fetch('data/stem_index.json?v=070a361abd')
+      fetch('data/stem_index.json?v=abbe80c554')
         .then(function(r) { return r.json(); })
         .then(function(data) { stemIndex = data; })
         .catch(function(e) { console.error('Stem index load failed', e); });
