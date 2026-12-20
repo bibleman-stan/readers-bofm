@@ -2422,7 +2422,7 @@
 
     <div class="feature-card">
       <div class="feature-name">Book introductions</div>
-      <div class="feature-desc">Tap a book’s name in the menu.</div>
+      <div class="feature-desc">In the menu, tap a book’s name, then Intro. All the introductions are on one page, the one-chapter books’ too.</div>
     </div>
 
     <p style="margin-top: 2em; font-size: 0.9em; color: #8899aa;">Problems or ideas: <a href="mailto:bom.reader.edition@gmail.com" style="color: #8899aa;">bom.reader.edition@gmail.com</a></p>
@@ -3046,18 +3046,25 @@
 
   // While any part of a saved earlier copy is being read, a label says so, wherever the reader came in or scrolled to.
   (function() {
-    var flag = document.createElement('div'), queued = false;
+    var flag = document.createElement('div'), queued = false, PLAIN = 'Saved copy of the earlier edition';
     flag.id = 'earlier-flag';
     flag.setAttribute('role', 'status');
-    flag.textContent = 'Saved copy of the earlier edition';
+    flag.textContent = PLAIN;
     flag.style.cssText = 'position:fixed; left:50%; bottom:12px; transform:translateX(-50%); z-index:120; display:none;' +
-      'background:#3a2a1e; color:#f0c8a8; border:1px solid #e0915c; border-radius:999px; padding:5px 14px; font:13px system-ui,sans-serif;';
+      'background:#3a2a1e; color:#f0c8a8; border:1px solid #e0915c; border-radius:999px; padding:5px 14px; font:13px system-ui,sans-serif; max-width:calc(100% - 24px); box-sizing:border-box; text-align:center;';
     document.body.appendChild(flag);
     function check() {
       queued = false;
       var at = document.elementFromPoint(innerWidth / 2, innerHeight / 2), book = at && at.closest && at.closest('.book-content');
-      flag.style.display = book && book.classList.contains('earlier') && book.style.display !== 'none' ? 'block' : 'none';
+      var shown = book && book.classList.contains('earlier') && book.style.display !== 'none';
+      flag.style.display = shown ? 'block' : 'none';
+      if (!shown) flag.textContent = PLAIN;
     }
+    // a search result opened in the earlier copy: search reads the new edition, so its words may not be there
+    window.searchedEarlier = function() {
+      flag.textContent = PLAIN + '. Search used the new edition; the words may differ here.';
+      flag.style.display = 'block';
+    };
     window.checkEarlier = function() { if (!queued) { queued = true; requestAnimationFrame(check); } };
     addEventListener('scroll', checkEarlier, { passive: true });
     addEventListener('resize', checkEarlier);
@@ -3669,10 +3676,11 @@
           closeVersePopover();
           closeNavPanel();
           // Navigate to book-chapter then scroll to verse
-          window._pendingVerseScroll = { bookId: bk, chapter: ch, verse: verse };
+          var mine = window._pendingVerseScroll = { bookId: bk, chapter: ch, verse: verse };    // a newer jump replaces it, and this one stops
           switchBook(bk, ch);
           var attempts = 0;
           var checker = setInterval(function() {
+            if (window._pendingVerseScroll !== mine) { clearInterval(checker); return; }
             attempts++;
             if (scrollToVerse(bk, ch, verse) || attempts >= 40) {
               clearInterval(checker);
@@ -3682,7 +3690,7 @@
               // Delay clearing so onScrollUpdateChapter stays gated until the
               // smooth scroll has settled (otherwise the handler overwrites
               // the chapter mid-animation).
-              whenStill(function() { window._pendingVerseScroll = null; });
+              whenStill(function() { if (window._pendingVerseScroll === mine) window._pendingVerseScroll = null; });
             }
           }, 100);
         };
@@ -3956,10 +3964,11 @@
     if (bookMeta[bookId]) {
       if (verse) {
         // Navigate to chapter, then scroll to verse
-        window._pendingVerseScroll = { bookId: bookId, chapter: chapter, verse: verse };
+        var mine = window._pendingVerseScroll = { bookId: bookId, chapter: chapter, verse: verse };    // a newer jump replaces it, and this one stops
         switchBook(bookId, chapter);
         var attempts = 0;
         var checker = setInterval(function() {
+          if (window._pendingVerseScroll !== mine) { clearInterval(checker); return; }
           attempts++;
           if (scrollToVerse(bookId, chapter, verse) || attempts >= 40) {
             clearInterval(checker);
@@ -3968,7 +3977,7 @@
             window.location.hash = lastHashWeSet;
             // Delay clearing so onScrollUpdateChapter stays gated until the
             // smooth scroll has settled.
-            whenStill(function() { window._pendingVerseScroll = null; });
+            whenStill(function() { if (window._pendingVerseScroll === mine) window._pendingVerseScroll = null; });
           }
         }, 100);
       } else {
@@ -4324,7 +4333,10 @@ function checkOfflineStatus() {
     if (event.data.type === 'CACHE_STATUS') {
       var status = document.getElementById('offline-status');
       var btn = document.getElementById('offline-btn');
-      if (event.data.cached >= event.data.total) {
+      if (event.data.cached >= event.data.total && event.data.search === false) {    // books saved, search not yet: keep retry
+        if (status) status.textContent = 'All ' + event.data.total + ' books saved; search not saved';
+        if (btn) { btn.textContent = 'Download All'; btn.style.opacity = '1'; btn.disabled = false; }
+      } else if (event.data.cached >= event.data.total) {
         if (status) status.textContent = 'All ' + event.data.total + ' books saved';
         if (btn) { btn.textContent = 'Saved'; btn.style.opacity = '0.5'; btn.disabled = true; }
       } else {
@@ -5363,22 +5375,24 @@ async function flushAndReload() {
       if (typeof hideWelcome === 'function') hideWelcome();
       if (typeof hideAboutPage === 'function') hideAboutPage();
       // Set a flag so we can scroll after showChapter's scrollTo(top:0) settles
-      window._pendingVerseScroll = { bookId: bookId, chapter: chapter, verse: verse };
+      var mine = window._pendingVerseScroll = { bookId: bookId, chapter: chapter, verse: verse };    // a newer jump replaces it, and this one stops
       switchBook(bookId, chapter);
       // Poll until the verse element exists (handles async book loading)
       var attempts = 0;
       var maxAttempts = 40;  // 40 * 100ms = 4s max
       var checker = setInterval(function() {
+        if (window._pendingVerseScroll !== mine) { clearInterval(checker); return; }
         attempts++;
         if (scrollToVerse(bookId, chapter, verse) || attempts >= maxAttempts) {
           clearInterval(checker);
           setVerseHash(bookId, chapter, verse);    // as the Books picker does
-          checkEarlier();
+          var opened = document.getElementById('book-' + bookId);
+          if (opened && opened.classList.contains('earlier')) searchedEarlier(); else checkEarlier();
           // Show return button after navigation completes
           showReturnButton();
           // Delay clearing so onScrollUpdateChapter stays gated until the
           // smooth scroll has settled.
-          whenStill(function() { window._pendingVerseScroll = null; });
+          whenStill(function() { if (window._pendingVerseScroll === mine) window._pendingVerseScroll = null; });
         }
       }, 100);
     }

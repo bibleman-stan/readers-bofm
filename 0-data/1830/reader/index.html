@@ -2422,7 +2422,7 @@
 
     <div class="feature-card">
       <div class="feature-name">Book introductions</div>
-      <div class="feature-desc">Tap a book’s name in the menu.</div>
+      <div class="feature-desc">In the menu, tap a book’s name, then Intro. All the introductions are on one page, the one-chapter books’ too.</div>
     </div>
 
     <p style="margin-top: 2em; font-size: 0.9em; color: #8899aa;">Problems or ideas: <a href="mailto:bom.reader.edition@gmail.com" style="color: #8899aa;">bom.reader.edition@gmail.com</a></p>
@@ -3014,7 +3014,7 @@
   var SHA256 = {"1nephi.html": "10930a60703d20da544387fce6b9cbf81100dc99b4e40370deaa8173ff6349c0", "2nephi.html": "db1765223367c34d2bd748a3918812c82e682d61720fa5e0337a48d4d7f1f368", "jacob.html": "97ff73f4e733ec5af9237520e5419ea62e1536b68636f9858f5f98b473ae6e37", "enos.html": "fdc31d9fee560a860032dd05291ee9144a72a63a9d45c2cceb087b4d091240cb", "jarom.html": "5faeb87f944b126c739f050c513f6a6f1c92a5e3d2a314f076cd74b65f22803c", "omni.html": "456cb4acfdb911a3de18fde462dd81d4aff75e74682f4d2ab2c91c71406d71c2", "words-of-mormon.html": "ec0126855e1e5026cd1d46c91a66d4f9ff79a533206553d0aec87dfbf177aa90", "mosiah.html": "b934e1ba16d590b0f9dc8d2e0246f35c702cee6cc7ba64c0eb789d29fc9fc911", "alma.html": "45b998990732da7182139f9311325ef01a4eeec0a98e692a0558ebec87220714", "helaman.html": "21ad779c52bddb395edc40985590c5ca6649f44657bd3956ef264c2df05bee10", "3nephi.html": "e30405930ac6f816a33fdec875354c98aad1c1bf7adf46bf4b0e9700849440c8", "4nephi.html": "621b25d73246c8ba5654c0dbffcc56dcf6e6f61645ecba2c18a6b3dc72309717", "mormon.html": "6430505d947abc8d0d03aa3439f49866cc471256e12a13886c78fd60a1dd213f", "ether.html": "03d6138ab247385abe9796f12dc917b293c1af45239b4ff07e5041ad4cf1396b", "moroni.html": "d91caf9fcfc7b725a816b1b70bae2f9726e08f0483907241c71c14d97dfa0d3d", "search_index.json": "c3a9af4b03c6dea65c346eca715a0c07a5f2460fead306a7022fedb944115ad4", "stem_index.json": "11459ee90c34b8a69d8c0b2ce4d61730f4057cd9087d72d529851543df25b3a9"};
   window.release = function(path) {
     function get(how) {
-      return fetch(path + '?v=798d7d9fc1', { cache: how }).then(function(r) {
+      return fetch(path + '?v=1056987d30', { cache: how }).then(function(r) {
         if (!r.ok) throw new Error('not found: ' + path);
         return r.arrayBuffer();
       }).then(function(bytes) {
@@ -3046,18 +3046,25 @@
 
   // While any part of a saved earlier copy is being read, a label says so, wherever the reader came in or scrolled to.
   (function() {
-    var flag = document.createElement('div'), queued = false;
+    var flag = document.createElement('div'), queued = false, PLAIN = 'Saved copy of the earlier edition';
     flag.id = 'earlier-flag';
     flag.setAttribute('role', 'status');
-    flag.textContent = 'Saved copy of the earlier edition';
+    flag.textContent = PLAIN;
     flag.style.cssText = 'position:fixed; left:50%; bottom:12px; transform:translateX(-50%); z-index:120; display:none;' +
-      'background:#3a2a1e; color:#f0c8a8; border:1px solid #e0915c; border-radius:999px; padding:5px 14px; font:13px system-ui,sans-serif;';
+      'background:#3a2a1e; color:#f0c8a8; border:1px solid #e0915c; border-radius:999px; padding:5px 14px; font:13px system-ui,sans-serif; max-width:calc(100% - 24px); box-sizing:border-box; text-align:center;';
     document.body.appendChild(flag);
     function check() {
       queued = false;
       var at = document.elementFromPoint(innerWidth / 2, innerHeight / 2), book = at && at.closest && at.closest('.book-content');
-      flag.style.display = book && book.classList.contains('earlier') && book.style.display !== 'none' ? 'block' : 'none';
+      var shown = book && book.classList.contains('earlier') && book.style.display !== 'none';
+      flag.style.display = shown ? 'block' : 'none';
+      if (!shown) flag.textContent = PLAIN;
     }
+    // a search result opened in the earlier copy: search reads the new edition, so its words may not be there
+    window.searchedEarlier = function() {
+      flag.textContent = PLAIN + '. Search used the new edition; the words may differ here.';
+      flag.style.display = 'block';
+    };
     window.checkEarlier = function() { if (!queued) { queued = true; requestAnimationFrame(check); } };
     addEventListener('scroll', checkEarlier, { passive: true });
     addEventListener('resize', checkEarlier);
@@ -3669,10 +3676,11 @@
           closeVersePopover();
           closeNavPanel();
           // Navigate to book-chapter then scroll to verse
-          window._pendingVerseScroll = { bookId: bk, chapter: ch, verse: verse };
+          var mine = window._pendingVerseScroll = { bookId: bk, chapter: ch, verse: verse };    // a newer jump replaces it, and this one stops
           switchBook(bk, ch);
           var attempts = 0;
           var checker = setInterval(function() {
+            if (window._pendingVerseScroll !== mine) { clearInterval(checker); return; }
             attempts++;
             if (scrollToVerse(bk, ch, verse) || attempts >= 40) {
               clearInterval(checker);
@@ -3682,7 +3690,7 @@
               // Delay clearing so onScrollUpdateChapter stays gated until the
               // smooth scroll has settled (otherwise the handler overwrites
               // the chapter mid-animation).
-              whenStill(function() { window._pendingVerseScroll = null; });
+              whenStill(function() { if (window._pendingVerseScroll === mine) window._pendingVerseScroll = null; });
             }
           }, 100);
         };
@@ -3956,10 +3964,11 @@
     if (bookMeta[bookId]) {
       if (verse) {
         // Navigate to chapter, then scroll to verse
-        window._pendingVerseScroll = { bookId: bookId, chapter: chapter, verse: verse };
+        var mine = window._pendingVerseScroll = { bookId: bookId, chapter: chapter, verse: verse };    // a newer jump replaces it, and this one stops
         switchBook(bookId, chapter);
         var attempts = 0;
         var checker = setInterval(function() {
+          if (window._pendingVerseScroll !== mine) { clearInterval(checker); return; }
           attempts++;
           if (scrollToVerse(bookId, chapter, verse) || attempts >= 40) {
             clearInterval(checker);
@@ -3968,7 +3977,7 @@
             window.location.hash = lastHashWeSet;
             // Delay clearing so onScrollUpdateChapter stays gated until the
             // smooth scroll has settled.
-            whenStill(function() { window._pendingVerseScroll = null; });
+            whenStill(function() { if (window._pendingVerseScroll === mine) window._pendingVerseScroll = null; });
           }
         }, 100);
       } else {
@@ -4306,7 +4315,7 @@ if ('serviceWorker' in navigator) {
   // Silent auto-refresh: when a new SW activates, it sends SW_UPDATED.
   // Reload the page so the reader always gets the latest content, unless it is of that release already: a reload would lose the verse.
   navigator.serviceWorker.addEventListener('message', function(event) {
-    if (event.data && event.data.type === 'SW_UPDATED' && event.data.version !== '798d7d9fc1') {
+    if (event.data && event.data.type === 'SW_UPDATED' && event.data.version !== '1056987d30') {
       console.log('New version detected — refreshing');
       window.location.reload();
     }
@@ -4324,7 +4333,10 @@ function checkOfflineStatus() {
     if (event.data.type === 'CACHE_STATUS') {
       var status = document.getElementById('offline-status');
       var btn = document.getElementById('offline-btn');
-      if (event.data.cached >= event.data.total) {
+      if (event.data.cached >= event.data.total && event.data.search === false) {    // books saved, search not yet: keep retry
+        if (status) status.textContent = 'All ' + event.data.total + ' books saved; search not saved';
+        if (btn) { btn.textContent = 'Download All'; btn.style.opacity = '1'; btn.disabled = false; }
+      } else if (event.data.cached >= event.data.total) {
         if (status) status.textContent = 'All ' + event.data.total + ' books saved';
         if (btn) { btn.textContent = 'Saved'; btn.style.opacity = '0.5'; btn.disabled = true; }
       } else {
@@ -5363,22 +5375,24 @@ async function flushAndReload() {
       if (typeof hideWelcome === 'function') hideWelcome();
       if (typeof hideAboutPage === 'function') hideAboutPage();
       // Set a flag so we can scroll after showChapter's scrollTo(top:0) settles
-      window._pendingVerseScroll = { bookId: bookId, chapter: chapter, verse: verse };
+      var mine = window._pendingVerseScroll = { bookId: bookId, chapter: chapter, verse: verse };    // a newer jump replaces it, and this one stops
       switchBook(bookId, chapter);
       // Poll until the verse element exists (handles async book loading)
       var attempts = 0;
       var maxAttempts = 40;  // 40 * 100ms = 4s max
       var checker = setInterval(function() {
+        if (window._pendingVerseScroll !== mine) { clearInterval(checker); return; }
         attempts++;
         if (scrollToVerse(bookId, chapter, verse) || attempts >= maxAttempts) {
           clearInterval(checker);
           setVerseHash(bookId, chapter, verse);    // as the Books picker does
-          checkEarlier();
+          var opened = document.getElementById('book-' + bookId);
+          if (opened && opened.classList.contains('earlier')) searchedEarlier(); else checkEarlier();
           // Show return button after navigation completes
           showReturnButton();
           // Delay clearing so onScrollUpdateChapter stays gated until the
           // smooth scroll has settled.
-          whenStill(function() { window._pendingVerseScroll = null; });
+          whenStill(function() { if (window._pendingVerseScroll === mine) window._pendingVerseScroll = null; });
         }
       }, 100);
     }
