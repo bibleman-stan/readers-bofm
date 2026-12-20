@@ -40,6 +40,7 @@ html.light article{border-color:rgba(0,0,0,.1)}
 .cols h3{font:600 12px system-ui,sans-serif;letter-spacing:0;border-bottom:2px solid var(--k);padding-bottom:3px;margin:0 0 6px}
 .cols h3 a{color:var(--k);text-decoration:none}.cols h3 a:hover{text-decoration:underline}
 .cols div div{padding-left:1.1em;text-indent:-1.1em;margin-bottom:.3em}.both .cols .nt{display:none}
+.aid .cols .g{line-height:inherit;margin-bottom:.3em;padding-left:1.1em;text-indent:-1.1em}.aid .cols .g>div:not([hidden]){display:inline;padding:0}
 .turn{display:flex;justify-content:space-between;margin:1.6em 0}.turn a{font-size:.9em}#credit:empty{display:none}
 @media(max-width:600px){body,header .bar,.ver .bar{padding-left:14px;padding-right:14px}article{padding:12px 13px}}"""
 SCRIPT = """<script>(function(){var $=function(i){return document.getElementById(i)},D=JSON.parse($('verses').textContent),L=__LAYERS__,
@@ -65,8 +66,10 @@ if(show!=='lines'||!use.length)h+='<div class="flow">'+v.pieces.map(function(t,i
 (a.length===use.length&&a.length>1?' all':'')+'" title="New line in: '+a.map(function(x){return x.name}).join(', ')+'">'+
 a.map(function(x){return'<i class="k k'+x.letter+'">'+x.letter+'</i>'}).join('')+'</span>':'')+t}).join('')+'</div>';
 if(show!=='marks'&&use.length)h+='<div class="cols">'+use.map(function(x){var s=[0].concat(v.opens[x.i],[v.pieces.length]);
+var ls=(v.own&&v.own[x.i]||s.slice(0,-1).map(function(a,i){return v.pieces.slice(a,s[i+1]).join('')})).map(function(t){return'<div>'+t+'</div>'});
+(v.join&&v.join[x.i]||[]).slice().reverse().forEach(function(q){ls.splice(q[0],q[1],'<div class="g">'+ls.slice(q[0],q[0]+q[1]).join(' ')+'</div>')});
 return'<div class="k'+x.letter+'"><h3><a href="../'+x.key+'/'+BOOK+'.html#'+id+'" title="Read the whole book this way">'+x.name+'</a></h3>'+
-(v.own&&v.own[x.i]||s.slice(0,-1).map(function(a,i){return v.pieces.slice(a,s[i+1]).join('')})).map(function(t){return'<div>'+t+'</div>'}).join('')+'</div>'}).join('')+'</div>';h+='</article>'});
+ls.join('')+'</div>'}).join('')+'</div>';h+='</article>'});
 if(c===D.chapters[D.chapters.length-1]&&D.end)h+='<p class="h">'+D.end+'</p>';
 if(!n)h+='<p class="label">The chosen versions agree in every verse of this chapter.</p>';
 var k=$('chapter').selectedIndex,to=function(i,t){return D.chapters[i]?'<a href="#c'+D.chapters[i].n+'">'+t(D.chapters[i].n)+'</a>':'<span></span>'};
@@ -130,6 +133,10 @@ def pieces_of(m, book, ref, text, cuts, mine):
         own = [m.marked(p, a, mine, sw, low) for a, p, sw in zip(s, parts, swaps(parts))]
         if any(read(x, True).split() != read(y, True).split() for x, y in zip(own, divided(verse, i))):
             verse.setdefault("own", {})[str(i)] = own
+    join = {str(i): [[a, z - a + 1] for a, z in groups] for i, parts in enumerate(lines)
+            if (groups := m.joined(parts, swaps(parts)))}
+    if join:
+        verse["join"] = join    # lines shown as one while Modern is on: [first, how many]
     return verse
 
 

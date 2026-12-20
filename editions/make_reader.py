@@ -140,13 +140,14 @@ def verse(book, ref, text, cuts):
     c, v = map(int, ref.split(":"))
     para = line_html(text, m.modern_at([text], book, ref, text)[0])
     pieces = m.lines_of(text, cuts.get((book, ref), []))
-    lines = [line_html(p, s) for p, s in zip(pieces, m.modern_at(pieces, book, ref, text))]
+    swaps = m.modern_at(pieces, book, ref, text)
+    lines = [line_html(p, s) for p, s in zip(pieces, swaps)]
     lines = sentence_caps.wrap_html(lines, sentence_caps.decide(pieces, bid, c, v))
     want = text.replace("--", "\u2014")
     assert plain(para) == want, f"{bid} {ref}: {plain(para)!r}"
     assert "".join("".join(map(plain, lines)).split()) == "".join(want.split()), f"{bid} {ref}: lines"
     out = [f"<div class=\"verse\"><span class=\"verse-num\">{ref}</span>", f"  <span class=\"line-para\">{para}</span>"]
-    out += [f"  <span class=\"line\">{x}</span>" for x in lines]
+    out += [f"  {x}" for x in m.grouped([f"<span class=\"line\">{x}</span>" for x in lines], m.joined(pieces, swaps), "line-g")]
     return "\n".join(out + ["</div>"])
 
 
@@ -218,7 +219,12 @@ PAGE = [
 
 # Added to the reader's page: light mode and text size are remembered (the Analysis pages read them too), and Analysis
 # opens the Compare page at the verse being read
-SHARED = """<script>(function(){function keep(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+# and lines that are one while Modern is on are drawn as one (make_1830.joined)
+SHARED = """<style>.line-g{display:contents}body.show-lines .line-g .line{margin-bottom:var(--cola-gap)}
+body.show-lines:not(.hide-verse-num) .line-g:last-child .line:last-child{margin-bottom:0}
+body.show-lines.aid-active .line-g{display:block;line-height:1.45;margin-bottom:var(--cola-gap);padding-left:var(--wrap-indent);text-indent:calc(var(--wrap-indent) * -1)}
+body.show-lines.aid-active:not(.hide-verse-num) .line-g:last-child{margin-bottom:0}body.show-lines.aid-active .line-g .line{display:inline;padding:0}</style>
+<script>(function(){function keep(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 var dark=window.toggleDarkMode,size=window.setSize;
 window.toggleDarkMode=function(){dark();keep('bomreader-light',document.body.classList.contains('light-mode')?'1':'0')};
 function held(change){var v=null,top=0,all=document.querySelectorAll('#book-content-container .verse');

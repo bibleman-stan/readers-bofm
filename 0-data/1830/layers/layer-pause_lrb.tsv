@@ -45223,7 +45223,7 @@ word	book	verse	form	break	by	opens
 45222	2 Nephi	24:30	And	1	verse	sentence start
 45223	2 Nephi	24:30	the	0	none	resumes after a conjunction
 45224	2 Nephi	24:30	first	0	none	resumes after det
-45225	2 Nephi	24:30	born	1	pause_lrb	resumes after compound
+45225	2 Nephi	24:30	born	0	none	resumes after compound
 45226	2 Nephi	24:30	of	0	none	prepositional phrase (obl)
 45227	2 Nephi	24:30	the	0	none	resumes after case
 45228	2 Nephi	24:30	poor	0	none	resumes after det

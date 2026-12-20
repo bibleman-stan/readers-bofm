@@ -55,7 +55,10 @@ p{margin:0 0 .8em}.label a{overflow-wrap:anywhere}.label{font-size:.72em;line-he
 .h{font-style:italic;opacity:.65;font-size:.9em}
 .n{color:var(--num);font-size:.6em;vertical-align:super;margin-right:3px}@media(min-resolution:2dppx){html:not(.light) .n{color:#55585d}}
 .l{display:block;line-height:1.45;margin-bottom:1em;padding-left:.75em;text-indent:-.75em}
-p.v>.n+.l{margin-top:.2em}p.v>.l:last-child{margin-bottom:0}
+p.v>.n+.l,p.v>.n+.g>.l:first-child,.aid p.v>.n+.g{margin-top:.2em}p.v>.l:last-child,p.v>.g:last-child>.l:last-child{margin-bottom:0}
+/* lines that are one while Modern is on (joined()) */
+.g{display:contents}.aid .g{display:block;line-height:1.45;margin-bottom:1em;padding-left:.75em;text-indent:-.75em}.aid p.v>.g:last-child{margin-bottom:0}
+.aid .g>.l:not([hidden]){display:inline;padding:0}
 u.sw{text-decoration:underline dotted rgba(124,175,194,.55);text-underline-offset:3px}u.sw.q{text-decoration:none}
 html.light u.sw{text-decoration-color:rgba(58,122,146,.4)}.aid u.sw{color:#7cafc2;text-decoration:none;cursor:pointer}
 html.light .aid u.sw{color:#3a7a92}.aid u.sw.on{background:#f4e3b2;color:#1f1d1a}
