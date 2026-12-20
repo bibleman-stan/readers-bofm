@@ -57,7 +57,6 @@ Everything that stays has a reason; a file without one goes.
 | `CNAME` | keeps the address if publishing is ever switched back to the branch |
 | `checks/` | the one commit check: without it a private, licensed or secret file could be published, and deleting it later would not take it back |
 | `audio/`, `narration.js` | Stan's ruling (a28, a50): the recordings are off the site and stay here until Stan decides; see [audio/README.md](audio/README.md) |
-| `5-machinery/` (two files) | programs in other repositories read them until they use `atu-pipeline`'s copy; then they go |
 | `private/README.md`, `research/README.md` | say what those local folders hold and that their contents may never be committed |
 | `.claude/skills/jsonl/` | reading a session's own record back after a break |
 | `.obsidian/`, `.vscode/` | Stan's editor settings |
