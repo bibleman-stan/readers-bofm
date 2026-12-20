@@ -47,6 +47,7 @@ Commit and push finished work.
   base text or its parse, uncleared layers, or any list of readings other than the one cleared as public.
   `checks/private_wall.py` runs at every commit. If it refuses, fix the cause; `--no-verify` only if Stan says so.
 - **Skousen and Parry:** their wording and break positions are never committed; counts and yes/no only. The
-  About page's credit sentence is the approved mention.
+  approved mentions are the About page's credit sentence, and a short note wherever Stan has ruled that the 1830
+  wording is kept, giving only the few words in question.
 - A licensed layer shows its credit wherever it is shown.
 - Before acting on a decision made in another repo, read it there.

@@ -55,7 +55,7 @@ Everything that stays has a reason; a file without one goes.
 | `legacy-data/search_index.json`, `legacy-data/stem_index.json` | the front page's search |
 | `.github/` | publishes the site, and only the listed paths |
 | `CNAME` | keeps the address if publishing is ever switched back to the branch |
-| `checks/` | the one commit check: without it a private, licensed or secret file could be published, and deleting it later would not take it back |
+| `checks/` | the one commit check: without it a private, licensed or secret file could be published, and deleting it later would not take it back. It also refuses a quoted reading of Royal Skousen's outside the notes that say the 1830 wording is kept |
 | `audio/`, `narration.js` | Stan's ruling (a28, a50): the recordings are off the site and stay here until Stan decides; see [audio/README.md](audio/README.md) |
 | `private/README.md`, `research/README.md` | say what those local folders hold and that their contents may never be committed |
 | `.claude/skills/jsonl/` | reading a session's own record back after a break |

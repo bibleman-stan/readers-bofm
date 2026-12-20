@@ -6,7 +6,8 @@
 Why it stays: a file pushed here is published, and deleting it later does not take it back. It refuses
  1. private folders and files by name (Stan's edition, the private base text, licensed sources, uncleared line tables);
  2. a line table in 0-data/1830/layers that no version in editions/layers.json names;
- 3. keys and passwords in the text of a file.
+ 3. keys and passwords in the text of a file;
+ 4. a quoted reading of Royal Skousen's, but for the short notes where the 1830 wording is kept (Stan, 2026-12-20).
 It tests itself on known cases first and refuses to run if one comes out wrong.
 """
 import json, re, subprocess, sys
@@ -23,6 +24,12 @@ SECRETS = re.compile(r"AIza[0-9A-Za-z_\-]{35}|\bsk[-_](?:ant-|live_|proj-)?[0-9A
 PASSWORD = re.compile(r"""^\s*["']?(?:\w+[_-])?(?:password|passwd|pwd|secret|api[_-]?key|token)["']?\s*[:=]\s*["']?"""
                       r"""(?=[^\s"']*\d)[^\s"'<>{}$();]{8,}["']?,?\s*$""", re.I | re.M)
 LAYERS = "0-data/1830/layers/"
+# his reading in quotation marks, and the one form and the places in which it may stand: at most four words each
+READING = re.compile(r"Skousen(?:['\u2019]s)?\s+(?:\w+\s+){0,3}?(?:reads?|readings?|has|prints|accepts|adopts|prefers)(?:\s+is)?:?\s*"
+                     r"(?:[\"\u201c]|&quot;|&ldquo;)", re.I)
+KEPT = re.compile(r"The 1830 edition prints \u201c(?:[^\s\u201d]+ ?){1,4}\u201d, and this text keeps it\. "
+                  r"Royal Skousen[ ]reads \u201c(?:[^\s\u201d]+ ?){1,4}\u201d\.")
+KEPT_IN = ("0-data/1830/notes/", "0-data/1830/pages/", "0-data/1830/reader/")
 
 # in a file that holds only settings no program line can be meant, so there the value needs no digit
 SETTINGS = re.compile(r"\.(ini|cfg|conf|toml|ya?ml|properties)$", re.I)
@@ -35,20 +42,31 @@ def faults(path, text, cleared):
         out.append("a line table that no version in editions/layers.json names")
     if SECRETS.search(text) or (PASSWORD_THERE if SETTINGS.search(path) else PASSWORD).search(text):
         out.append("a key or password")
+    if "skousen" in text.lower():
+        plain = text.replace("\\u201c", "\u201c").replace("\\u201d", "\u201d")
+        if READING.search(KEPT.sub("", plain) if path.startswith(KEPT_IN) else plain):
+            out.append("a quoted reading of Skousen's outside the notes where the 1830 is kept")
     return out
 
 
 def calibrate():
     ok = {"layer-clause.tsv"}
+    note = "The 1830 edition prints \u201cxx\u201d, and this text keeps it. Royal Skousen " + "reads \u201c%s\u201d."
+    page = "0-data/1830/pages/a.html"
     bad = [("6-stan-edits/a.txt", ""), ("private/x.md", ""), ("a/gold.json", ""), ("0-data/1830-base/1.txt", ""), (".env", ""),
            ("x/layer-sentence.tsv", ""), ("x/readings-private.tsv", ""), ("research/a.pdf", ""), ("x/v1.tsv", ""),
            (LAYERS + "layer-new.tsv", ""), ("a.js", "k='AIza" + "a" * 35 + "'"), ("a.py", "sk-ant-" + "b" * 40),
            ("backup/private/a.txt", ""), (".env.local", ""), (LAYERS + "layer-new.TSV", ""), ("a.tf", "k=AIza" + "a" * 35),
-           ("a.ini", "[db]\npassword" + " = hunter22x9\n"), ("b.ini", "password" + "=synthetic-only\n")]
+           ("a.ini", "[db]\npassword" + " = hunter22x9\n"), ("b.ini", "password" + "=synthetic-only\n"),
+           ("a.md", note % "yy"), (page, note % "a b c d e"), (page, "Royal Skousen " + "reads \u201cyy\u201d."),
+           ("a.md", "Here Skousen's " + 'reading is "yy".'), (page, (note % "yy").replace("\u201c", "\\u201c") + " Skousen " + 'has "zz".')]
     good = [("private/README.md", ""), ("research/README.md", ""), ("x/readings-public-placed.tsv", ""), ("index.html", "task-list"),
             (LAYERS + "layer-clause.tsv", ""), ("0-data/1830/pages/alma.html", "golden plates"), ("editions/layers.json", ""),
             ("a.py", "api_key = os.environ.get('KEY')"),
-            ("a.yml", "token: ${{ secrets.X }}")]
+            ("a.yml", "token: ${{ secrets.X }}"),
+            (page, note % "yy"), ("0-data/1830/notes/n.tsv", note % "a b c d"),
+            (page, (note % "yy").replace("\u201c", "\\u201c").replace("\u201d", "\\u201d")),
+            ("a.md", "the text-critical work of Royal Skousen")]
     for p, t in bad:
         assert faults(p, t, ok), f"self-test: {p} must be refused"
     for p, t in good:
