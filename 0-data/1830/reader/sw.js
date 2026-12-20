@@ -1,6 +1,6 @@
 // Service worker of bomreader.com: what a reader has opened stays readable offline. make_reader.py writes it out with the
 // release's stamp, so every release has a store of its own and the old one is deleted.
-const VERSION = 'd9fa72c9e0', STORE = 'bomreader-' + VERSION;
+const VERSION = '655d742b76', STORE = 'bomreader-' + VERSION;
 const SHELL = ['./', './index.html'];
 const BOOKS = ['1nephi', '2nephi', 'jacob', 'enos', 'jarom', 'omni', 'words-of-mormon', 'mosiah', 'alma', 'helaman',
   '3nephi', '4nephi', 'mormon', 'ether', 'moroni'];

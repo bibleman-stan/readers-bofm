@@ -14,8 +14,7 @@ KEY = "compare"
 LETTERS = {"clauses": "C", "discourse-units": "E", "edu-trained": "G", "cola": "O", "speech-units": "S",
            "printers-marks": "M", "predicted-pauses": "P"}
 FIRST = ["clauses", "discourse-units", "edu-trained", "cola", "speech-units"]    # on until the visitor chooses
-SAYS = ("Each verse with the lines of several versions side by side. A letter marks a place where that version starts a new "
-        "line; an outline means every chosen version does.")
+SAYS = "Versions side by side. A letter shows where each starts a line; an outline, where all do."
 CSS = """body{max-width:calc(var(--size)*76);padding-top:148px}header .bar,.ver .bar{max-width:calc(var(--size)*76);padding-left:26px;padding-right:26px}
 .ver .bar.two{padding-top:0;gap:14px;font:500 13px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:var(--dim);
 overflow-x:auto;scrollbar-width:none;white-space:nowrap}.two label{display:inline-flex;align-items:center;gap:6px;flex:none;cursor:pointer}
@@ -179,7 +178,7 @@ def write(m, books, headings, layers, notes, words):
         body = [f"<style>{CSS}</style><h1 id=\"title\">{b}</h1>",
                 f"<p class=\"label whole\">Read the whole book one way: {whole}</p><p class=\"label\" id=\"credit\"></p>",
                 f"<noscript><p>This page needs JavaScript. <a href=\"../{name}\">Read {b} by verse</a>.</p></noscript>",
-                f"<div id=\"out\"></div><p class=\"label\">{m.esc(m.GUIDED)} {m.esc(m.MADE)} <a href=\"../about.html\">About</a></p>",
+                f"<div id=\"out\"></div>",
                 f"<script type=\"application/json\" id=\"verses\">{safe(data)}</script>",
                 m.INFO_SCRIPT.replace("__ABOUT__", "../about.html"), script.replace("__BOOK__", m.slug(b)), m.HOLD_SCRIPT]
         (out / name).write_text(m.page(f"{b} (1830, Compare)", "\n".join(body), known, KEY, name, bar(m, layers, chapters),
