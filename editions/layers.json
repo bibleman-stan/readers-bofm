@@ -9,21 +9,21 @@
  },
  "clauses": {
   "table": "layer-clause.tsv",
-  "says": "A new line wherever a clause begins or picks up again after an interruption. On 175 sentences of this text picked at random, 90% of its breaks were right, and it found 92% of the breaks it should have. A joining word such as \u201cand\u201d that would stand alone is put at the head of the next line; that step is ours.",
+  "says": "A new line wherever a clause begins or picks up again after an interruption. On 175 sentences of this text picked at random, 90% of its breaks were right, and it found 92% of the breaks it should have. These figures were measured before the step that moves a joining word. A joining word such as \u201cand\u201d that would stand alone is put at the head of the next line; that step is ours. The program that worked out the grammar could see the 1830 printer's punctuation, so his marks had some influence on these lines.",
   "id": "clause",
   "short": "Clauses",
   "full": "Clauses"
  },
  "discourse-units": {
   "table": "layer-edu_slseg.tsv",
-  "says": "Elementary discourse units found by SLSeg 0.2, the rule-based program of Milan Tofiloski, Julian Brooke and Maite Taboada (\"A Syntactic and Lexical-Based Discourse Segmenter,\" ACL-IJCNLP 2009, pp. 77-80). Their rules are unchanged. The grammar they read comes from a different parser than the one they used, which was given modern forms of some old words. Several rules look for commas, so this view follows the 1830 punctuation closely: about 96% of these lines begin at a printed mark. With their own parser the authors report an F score of .83 on modern texts. On 150 sentences of this text picked at random, 70% of its breaks were right, and it found 82% of the breaks it should have. Many of these lines follow a mark that is hidden until you switch on Punctuation (the gear). A joining word such as \u201cand\u201d that would stand alone is put at the head of the next line; that step is ours. In 15 of the 8,288 sentences their program stops with an error, and the sentence is left whole.",
+  "says": "Elementary discourse units found by SLSeg 0.2, the rule-based program of Milan Tofiloski, Julian Brooke and Maite Taboada (\"A Syntactic and Lexical-Based Discourse Segmenter,\" ACL-IJCNLP 2009, pp. 77-80). Their rules are unchanged. The grammar they read comes from a different parser than the one they used, which was given modern forms of some old words. Several rules look for commas, so this view follows the 1830 punctuation closely: about 96% of these lines begin at a printed mark. With their own parser the authors report an F score of .83 on modern texts. On 150 sentences of this text picked at random, 70% of its breaks were right, and it found 82% of the breaks it should have. These figures were measured before the step that moves a joining word. Many of these lines follow a mark that is hidden until you switch on Punctuation (the gear). A joining word such as \u201cand\u201d that would stand alone is put at the head of the next line; that step is ours. In 15 of the 8,288 sentences their program stops with an error, and the sentence is left whole.",
   "id": "edu_slseg",
   "short": "EDU rules",
   "full": "Elementary discourse units, by published rules"
  },
  "edu-trained": {
   "table": "layer-edu_trained.tsv",
-  "says": "A computer's prediction of where each elementary discourse unit (EDU) begins, from a parser trained on modern English and on a Russian translation of the same texts. On modern English test texts it finds about 93% of the breaks inside sentences, and about 92% of those it makes are right. On 150 sentences of this text picked at random, 89% of its breaks were right, and it found 94% of the breaks it should have. A joining word such as \u201cand\u201d that would stand alone is put at the head of the next line; that step is ours.",
+  "says": "A computer's prediction of where each elementary discourse unit (EDU) begins, from a parser trained on modern English and on a Russian translation of the same texts. On modern English test texts it finds about 93% of the breaks inside sentences, and about 92% of those it makes are right. On 150 sentences of this text picked at random, 89% of its breaks were right, and it found 94% of the breaks it should have. The figures for this text were measured before the step that moves a joining word. A joining word such as \u201cand\u201d that would stand alone is put at the head of the next line; that step is ours. The program reads the words and the 1830 printer's punctuation together, so his marks had some influence on these lines.",
   "credit": "EDU breaks predicted by the segmenter of IsaNLP RST Parser v3 (model gumrrg) by Elena Chistova, CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/). Applied to the amended 1830 text; breaks moved to word starts.",
   "id": "edu_trained",
   "short": "EDU trained",
@@ -31,7 +31,7 @@
  },
  "cola": {
   "table": "layer-cola_nasselqvist.tsv",
-  "says": "Lines made by a program after Dan N\u00e4sselqvist's procedure for Greek prose (Public Reading in Early Christianity, Brill, 2015, pp. 128-130). Each line holds at least one verb, and a piece shorter than seven syllables joins a neighbor, up to thirty syllables. Which neighbor it joins, and its use on English, are our additions. He says a longer piece must be divided but not where, so those places are our choice. On 150 sentences of this text picked at random, 88% of its breaks were right, and it found 86% of the breaks it should have. Pieces longer than thirty syllables were left out, because he does not say where to divide them. A joining word such as \u201cand\u201d that would stand alone is put at the head of the next line; that step is ours.",
+  "says": "Lines made by a program after Dan N\u00e4sselqvist's procedure for Greek prose (Public Reading in Early Christianity, Brill, 2015, pp. 128-133). Nearly every line holds at least one verb, and a piece shorter than seven syllables joins a neighbor, up to thirty syllables. Which neighbor it joins, and its use on English, are our additions. He says a longer piece must be divided but not where, so those places are our choice. On 150 sentences of this text picked at random, 88% of its breaks were right, and it found 86% of the breaks it should have. Pieces longer than thirty syllables were left out, because he does not say where to divide them. These figures were measured before the step that moves a joining word. A joining word such as \u201cand\u201d that would stand alone is put at the head of the next line; that step is ours. The program that worked out the grammar could see the 1830 printer's punctuation, so his marks had some influence on these lines.",
   "id": "cola_nasselqvist",
   "short": "Cola",
   "full": "Cola"
@@ -45,21 +45,21 @@
  },
  "speech-units": {
   "table": "layer-iu.tsv",
-  "says": "A new line where speakers in one study of spoken English broke a construction in two more than half the time (William Croft, \"Intonation Units and Grammatical Structure,\" Linguistics 33, 1995). Using his counts as rules for a written text is our step, and a few rules go beyond his figures. A joining word such as \u201cand\u201d that would stand alone is put at the head of the next line; that step is ours too. On 150 sentences of this text picked at random, 80% of its breaks were right, and it found 88% of the breaks it should have. This tests whether the program finds the constructions, not where a speaker would pause.",
+  "says": "A new line where speakers in one study of spoken English broke a construction in two more than half the time (William Croft, \"Intonation Units and Grammatical Structure,\" Linguistics 33, 1995). Using his counts as rules for a written text is our step, and a few rules go beyond his figures. A joining word such as \u201cand\u201d that would stand alone is put at the head of the next line; that step is ours too. On 150 sentences of this text picked at random, 80% of its breaks were right, and it found 88% of the breaks it should have. This tests whether the program finds the constructions, not where a speaker would pause. These figures were measured before the step that moves a joining word. The program that worked out the grammar could see the 1830 printer's punctuation, so his marks had some influence on these lines.",
   "id": "iu",
   "short": "Speech",
   "full": "Speech units"
  },
  "predicted-pauses": {
   "table": "layer-pause_lrb.tsv",
-  "says": "A new line where a formula predicts that someone reading aloud would pause. The formula is from Duane Watson and Edward Gibson (\"The Relationship between Intonational Phrasing and Syntactic Structure in Language Production,\" Language and Cognitive Processes 19, 2004). It gives each gap between two words a weight, but no weight at which a line must break. That cut-off is our choice, set to give about as many lines as Clauses. A joining word such as \u201cand\u201d that would stand alone is put at the head of the next line; that step is ours.",
+  "says": "A new line where a formula predicts that a speaker would be likely to end one phrase of speech and begin another. There is often, but not always, a pause at such a place. The formula is from Duane Watson and Edward Gibson (\"The Relationship between Intonational Phrasing and Syntactic Structure in Language Production,\" Language and Cognitive Processes 19, 2004). It gives each gap between two words a weight, but no weight at which a line must break. That cut-off is our choice, set to come as near as it can to the number of lines in Clauses; it gives about a tenth more. A joining word such as \u201cand\u201d that would stand alone is put at the head of the next line; that step is ours. The program that worked out the grammar could see the 1830 printer's punctuation, so his marks had some influence on these lines.",
   "id": "pause_lrb",
   "short": "Pauses",
   "full": "Predicted pauses"
  },
  "grammar-tags": {
   "table": "layer-clause.tsv",
-  "says": "Each word with its word class under it, in the lines of Clauses; tap or point at a word to see how it connects to another word.",
+  "says": "Each word with its word class under it, in the lines of Clauses; tap or point at a word to see how it connects to another word. The program that worked out the grammar could see the 1830 printer's punctuation, so his marks may have had some influence on these tags. The tags are made by a program and not corrected. On 250 sentences picked at random, the program connected about 76% of the clauses to the right word; that test did not cover the word classes.",
   "tags": true,
   "id": "parse",
   "short": "Tags",
