@@ -36,13 +36,6 @@
   "short": "Cola",
   "full": "Cola"
  },
- "clause-pieces": {
-  "table": "layer-etcbc.tsv",
-  "says": "Pieces of clauses found from each word's class by our own English pattern list, without using the links between words. The word classes and the sentence starts come from the same computer parse as the Clauses view. The method is modeled on the ETCBC's database of the Hebrew Bible; the ETCBC did not make or check it. We have found faults in this view and are correcting it (December 2026).",
-  "id": "etcbc",
-  "short": "Atoms",
-  "full": "Clause atoms, ETCBC style"
- },
  "printers-marks": {
   "table": "layer-marks_1830.tsv",
   "says": "A new line at each punctuation mark the 1830 printer set. The marks these lines follow are hidden until you switch on Punctuation (the gear).",

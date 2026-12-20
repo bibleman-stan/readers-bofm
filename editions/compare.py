@@ -12,7 +12,7 @@ import html, json, re
 KEY = "compare"
 # version (layers.json) -> its letter; the order is the order on the page. Paragraphs and Tags are not line divisions.
 LETTERS = {"clauses": "C", "discourse-units": "E", "edu-trained": "G", "cola": "O", "speech-units": "S",
-           "clause-pieces": "A", "printers-marks": "M", "predicted-pauses": "P"}
+           "printers-marks": "M", "predicted-pauses": "P"}
 FIRST = ["clauses", "discourse-units", "edu-trained", "cola", "speech-units"]    # on until the visitor chooses
 SAYS = ("Each verse with the lines of several versions side by side. A letter marks a place where that version starts a new "
         "line; an outline means every chosen version does.")
@@ -25,9 +25,9 @@ overflow-x:auto;scrollbar-width:none;white-space:nowrap}.two label{display:inlin
 border-radius:999px;padding:5px 12px 5px 7px;font:500 13px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;cursor:pointer}
 .tg[aria-pressed=true]{color:var(--text);background:rgba(124,175,194,.12);border-color:rgba(124,175,194,.35)}
 .tg:not([aria-pressed=true]) .k{opacity:.5}
-.kC{--k:#7cafc2}.kE{--k:#dd9a6a}.kG{--k:#c895bd}.kO{--k:#74bfa6}.kS{--k:#cdb56a}.kA{--k:#9fa6e0}.kM{--k:#98c17c}.kP{--k:#dc8f94}
+.kC{--k:#7cafc2}.kE{--k:#dd9a6a}.kG{--k:#c895bd}.kO{--k:#74bfa6}.kS{--k:#cdb56a}.kM{--k:#98c17c}.kP{--k:#dc8f94}
 html.light .kC{--k:#2c6c85}html.light .kE{--k:#a04f1a}html.light .kG{--k:#8a4a7d}html.light .kO{--k:#1d7059}
-html.light .kS{--k:#7a6212}html.light .kA{--k:#4c55a8}html.light .kM{--k:#4a7030}html.light .kP{--k:#a3424a}
+html.light .kS{--k:#7a6212}html.light html.light .kM{--k:#4a7030}html.light .kP{--k:#a3424a}
 .k{display:inline-block;min-width:17px;border-radius:4px;font:700 11px/17px system-ui,sans-serif;font-style:normal;letter-spacing:0;
 text-align:center;color:var(--k);background:var(--border);background:color-mix(in srgb,var(--k) 20%,transparent)}
 .v{scroll-margin-top:150px}article{border:1px solid var(--border);border-radius:12px;background:rgba(124,175,194,.035);padding:14px 18px 16px;margin:0 0 16px}
