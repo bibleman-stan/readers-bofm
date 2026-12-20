@@ -28,13 +28,13 @@ PARSE_PINNED = "e78f0f5d0e0ef054643838ca4677ddb479140e16c0d5ba100a35ab5c4c23ac3d
 DATA = Path(__file__).resolve().parents[1] / "0-data" / "1830"
 OUT = DATA / "pages"
 NOTES_PINNED = "52448612"
-GUIDED = "Royal Skousen's work on the text guided these choices."
 REGISTRY = Path(__file__).resolve().parent / "layers.json"
 BOOKS = ["1 Nephi", "2 Nephi", "Jacob", "Enos", "Jarom", "Omni", "Words of Mormon", "Mosiah", "Alma", "Helaman",
          "3 Nephi", "4 Nephi", "Mormon", "Ether", "Moroni"]
 SHORT = ["1 Ne", "2 Ne", "Jac", "Eno", "Jar", "Omn", "WoM", "Mos", "Alm", "Hel", "3 Ne", "4 Ne", "Morm", "Eth", "Moro"]
-LABEL = "The text of the first edition (1830), with printing errors corrected, in today's chapters and verses."
-MADE = "Made by a computer program from the 1830 text. Not edited by hand."
+# the notes on the pages: atu-nlp-wiki admin/page-notes.md (Stan, 2026-12-20: one short sentence where one will do)
+LABEL = "The 1830 text in today's verses."    # the note of Verses
+MARKS = "\u00b0 marks a note; tap it."
 # The look is the reader's own (index.html): its colors, typeface, top bar, pill buttons and line spacing; dark unless the
 # reader's light mode is on, at the reader's text size
 CSS = """:root{color-scheme:dark;--bg:#1c1f24;--bar:rgba(28,31,36,.95);--text:#d4d0c8;--dim:#8899aa;--faint:#556;
@@ -94,7 +94,8 @@ font:13px Literata,Georgia,serif;cursor:pointer}.sizes button[aria-pressed=true]
 html.bare :is(.l,#out) .cap{text-transform:lowercase}html.nonum .n{display:none}.l[hidden]{display:none}
 .v,h2,.ch{scroll-margin-top:6em}h1{font-weight:400;font-size:1.6em;line-height:1.2;margin:.6em 0 .5em}
 h2{font-size:.88em;font-weight:600;color:var(--dim);border-bottom:1px solid var(--border);margin:2.2em 0 1em;padding-bottom:6px}
-p{margin:0 0 .8em}.label a{overflow-wrap:anywhere}.label{font-size:.72em;line-height:1.6;color:var(--dim);margin:.6em 0 1.4em}
+p{margin:0 0 .8em}.table{overflow-x:auto;margin:1em 0}table{border-collapse:collapse;font-size:.8em;line-height:1.4}
+th,td{text-align:left;vertical-align:top;padding:5px 8px;border-bottom:1px solid var(--border)}th{color:var(--dim);font-weight:600}.label a{overflow-wrap:anywhere}.label{font-size:.72em;line-height:1.6;color:var(--dim);margin:.6em 0 1.4em}
 .ch{font:600 13px system-ui,sans-serif;color:var(--dim);margin-right:.6em}
 .h{font-style:italic;opacity:.65;font-size:.9em}
 .n{color:var(--num);font-size:.6em;vertical-align:super;margin-right:3px}@media(min-resolution:2dppx){html:not(.light) .n{color:#55585d}}
@@ -381,34 +382,39 @@ def lines_of(text, cuts):
     return out
 
 
-CREDIT = ("Corrections to the 1830 printing follow the text-critical work of Royal Skousen where they can also be read "
-          "in other public sources.")
-
-
 def credit(layer):
-    """a layer's licence credit, with its addresses as links"""
+    """a layer's licence credit, the licence's name a link to it"""
     if "credit" not in layer:
         return ""
-    return re.sub(r"(https://[^\s()]+?)(?=[).\s]|\. |$)(?=\))", r'<a href="\1">\1</a>', esc(layer["credit"]))
+    name = "CC BY-NC 4.0"
+    assert name in layer["credit"], "the credit names its licence"
+    return esc(layer["credit"]).replace(name, f"<a href=\"{layer['licence']}\">{name}</a>")
+
+
+# the About page; its sources and figures are said here once, not on each page
+ABOUT = ("<p><b>The text.</b> The first edition (1830), in today’s verses. The wording of the 1830 printing is usually "
+         "kept. The few exceptions have a note on the Analysis pages. Royal Skousen’s work pointed to many of the places "
+         "we checked.</p><p><b>Marks.</b> ° marks a note; a pale one, a slip of a letter.</p>"
+         "<p><b>Modern</b> shows old words in today’s English. Tap a blue word for the original.</p>"
+         "<p><b>The lines.</b> Programs made every version but Verses and Paragraphs, with no hand corrections. A lone "
+         "“and” moves to the next line; that step is ours. The 1830 punctuation had some influence.</p>")
+# version, its source, breaks right, breaks found
+SOURCES = [("clauses", "a grammar program", "90%", "92%"),
+           ("discourse-units", "SLSeg 0.2: Tofiloski, Brooke and Taboada, 2009", "70%", "82%"),
+           ("edu-trained", "IsaNLP RST Parser v3: Elena Chistova", "89%", "94%"),
+           ("cola", "Nässelqvist, <i>Public Reading in Early Christianity</i>, 2015, pp. 128–133", "88%", "86%"),
+           ("speech-units", "Croft, “Intonation Units and Grammatical Structure,” <i>Linguistics</i> 33, 1995", "80%", "88%"),
+           ("predicted-pauses", "Watson and Gibson, <i>Language and Cognitive Processes</i> 19, 2004", "not tested", "")]
+MEASURED = ("AI readers checked 150 to 175 sentences of each version against its own definition, so the figures do not rank "
+            "the versions. In Tags, 76% of clauses link to the right word.")
 
 
 def about(layers):
-    body = [f"<h1>About the 1830 pages</h1><p>{esc(CREDIT)}</p>",
-            "<p>A mark (\u00b0) follows each word where this text differs from the 1830 printing; a paler mark is a slip of "
-            "a letter. Royal Skousen's work on the text guided these choices.</p>",
-            "<p><b>Modern</b> shows some old words in today's English. Those choices are editorial and are not part of the "
-            "text; tap a blue word to see the 1830 wording. While Modern is on, a line left with only a joining word such as "
-            "\u201cand\u201d is shown together with the next line.</p><h2>The versions</h2>",
-            "<p>Where a note gives a test on 150, 175 or 250 sentences, AI readers marked each sentence by that version's own definition, "
-            "without seeing the program's lines. For Clauses and Tags they marked the grammar instead, and the breaks "
-            "in Clauses follow from it by that version's rule. Each version has its own test, so the figures do not rank the versions.</p>",
-            f"<p><a href=\"compare/\"><b>Compare</b></a><br>{esc(compare.SAYS)}</p>",
-            f"<p><b>Verses</b><br>{esc(LABEL)}</p>"]
-    body.insert(1, "<p>An <i>elementary discourse unit</i> (EDU) is the smallest piece that makes a statement of its "
-                   "own.</p>")
-    body += [f"<p><a href=\"{k}/\"><b>{esc(v['full'])}</b></a> (on the pages: {esc(v['short'])})<br>{esc(v['says'])}"
-             + (f"<br>{credit(v)}" if "credit" in v else "") + "</p>" for k, v in layers.items()]
-    body.append(f"<p>Each version other than Verses and Paragraphs: {MADE[0].lower()}{MADE[1:]}</p>")
+    rows = "".join(f"<tr><td><a href=\"{k}/\">{esc(layers[k]['short'])}</a></td><td>{source}</td><td>{right}</td><td>{found}</td></tr>"
+                   for k, source, right, found in SOURCES)
+    body = [f"<h1>About the 1830 pages</h1>{ABOUT}",
+            "<div class=\"table\"><table><tr><th>Version</th><th>Source</th><th>Breaks right</th><th>Breaks found</th></tr>"
+            f"{rows}</table></div><p>{esc(MEASURED)}</p>"]
     (OUT / "about.html").write_text(page("About the 1830 pages", "\n".join(body), layers, ""), encoding="utf-8", newline="\n")
 
 
@@ -749,9 +755,7 @@ def page(title, body, layers, here, book="", bar="", head="", chapters=None):
     """head: what stands above the label; chapters: {book: [verses in each]}, for the books panel of a book's page"""
     top, up = "../../" if here else "../", "../" if here else ""
     layer = layers.get(here, {})
-    note = (f"<br>{esc(layer['says'])}" + ("" if layer.get("paragraphs") else f"<br>{MADE}")) if here else ""
-    if here and "credit" in layer:
-        note += f"<br>{credit(layer)}"
+    note = esc(layer["says"] if here else LABEL) + " " + MARKS + (f"<br>{credit(layer)}" if "credit" in layer else "")
     name = book[:-5]    # "1-nephi.html" -> the reader's "1nephi"
     bid = name if name == "words-of-mormon" else name.replace("-", "")
     where = (f"<a class=\"ic\" id=\"books\" href=\"./\" role=\"button\" aria-expanded=\"false\" title=\"Books and chapters\">{MENU}"
@@ -767,8 +771,7 @@ def page(title, body, layers, here, book="", bar="", head="", chapters=None):
             f"<button class=\"ic\" id=\"gear\" type=\"button\" aria-label=\"Settings\" aria-expanded=\"false\" title=\"Reading settings\">{GEAR}</button>"
             f"<a class=\"ic\" href=\"{up}about.html\" aria-label=\"About\" title=\"About these pages\">{HELP}</a></div></div></header>\n"
             f"{bar or nav(layers, here, book)}\n{head}"
-            f"<div class=\"label\">{esc(LABEL)}{note}<br>A mark (\u00b0) shows where this text differs from the 1830 "
-            "printing; tap it to see how.</div>\n"
+            f"<div class=\"label\">{note}</div>\n"
             f"{body}\n" + (f"<div id=\"toc\" role=\"dialog\" aria-modal=\"true\" tabindex=\"-1\" aria-label=\"Books\">{books_grid(chapters)}</div>" if chapters else "")
             + sheet(compared or (here and not layer.get("paragraphs")) or not book, not compared or not book)
             + f"{CONTROLS}{BACK_SCRIPT}</body></html>\n")
@@ -844,9 +847,6 @@ def write(books, headings, layers, notes, here, cuts, tags=None, paragraphs=None
             body.append(f"<p class=\"h\">{esc(headings[b, 'end'])}</p>")
         if tags:
             body = [TAG_STYLE] + body
-        body.append(f"<p class=\"label\">{esc(GUIDED)} <a href=\"{'../' if here else ''}about.html\">About</a></p>")
-        if here and "credit" in layers[here]:
-            body.append(f"<p class=\"label\">{credit(layers[here])}</p>")
         body.append(INFO_SCRIPT.replace("__ABOUT__", ("../" if here else "") + "about.html"))
         body.append(MODERN_SCRIPT)
         body.append(PLACE_SCRIPT)
