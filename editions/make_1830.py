@@ -252,6 +252,8 @@ def modern_at(pieces, book, ref, text):
         words, have = new.split(), [len(text[p:q].split()) for _, p, q in parts]
         if len(parts) == 1:
             shares = [new]
+        elif not re.search(r"\w", new):    # only a mark is left (", that" -> ","): it closes the line before
+            shares = [new] + [""] * (len(parts) - 1)
         elif len(words) == sum(have):    # word for word
             shares = [" ".join(words[sum(have[:i]):sum(have[:i + 1])]) for i in range(len(parts))]
         else:    # fewer or more words: first to lines that are wholly part of the phrase, so none is left empty
