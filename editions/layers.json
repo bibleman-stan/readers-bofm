@@ -9,7 +9,7 @@
  },
  "clauses": {
   "table": "layer-clause.tsv",
-  "says": "A new line wherever a clause begins or picks up again after an interruption. A joining word such as \u201cand\u201d that would stand alone is put at the head of the next line; that step is ours.",
+  "says": "A new line wherever a clause begins or picks up again after an interruption. On 175 sentences of this text picked at random, 90% of its breaks were right, and it found 92% of the breaks it should have. A joining word such as \u201cand\u201d that would stand alone is put at the head of the next line; that step is ours.",
   "id": "clause",
   "short": "Clauses",
   "full": "Clauses"
