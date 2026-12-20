@@ -185,7 +185,7 @@ word	book	verse	form	break	by	opens
 184	1 Nephi	1:5	my	0	none	resumes after a subordinator
 185	1 Nephi	1:5	father	0	none	resumes after nmod
 186	1 Nephi	1:5	Lehi	0	none	appositive
-187	1 Nephi	1:5	as	1	edu_slseg	resumes between subject and verb
+187	1 Nephi	1:5	as	0	none	resumes between subject and verb
 188	1 Nephi	1:5	he	0	none	resumes after a subordinator
 189	1 Nephi	1:5	went	0	none	resumes between subject and verb
 190	1 Nephi	1:5	forth	0	none	other dependent: advmod
@@ -1364,7 +1364,7 @@ word	book	verse	form	break	by	opens
 1363	1 Nephi	2:12	Laman	0	none	resumes after an adverb
 1364	1 Nephi	2:12	and	0	none	conj phrase (noun, adj., prep.)
 1365	1 Nephi	2:12	Lemuel	0	none	resumes after a conjunction
-1366	1 Nephi	2:12	being	1	edu_slseg	noun-complement or participle (acl)
+1366	1 Nephi	2:12	being	0	none	noun-complement or participle (acl)
 1367	1 Nephi	2:12	the	0	none	resumes after cop
 1368	1 Nephi	2:12	eldest	0	none	resumes after det
 1369	1 Nephi	2:12	did	1	edu_slseg	resumes between subject and verb
@@ -2737,7 +2737,7 @@ word	book	verse	form	break	by	opens
 2736	1 Nephi	3:29	with	0	none	prepositional phrase (obl)
 2737	1 Nephi	3:29	a	0	none	resumes after case
 2738	1 Nephi	3:29	rod	0	none	resumes after det
-2739	1 Nephi	3:29	behold	1	edu_slseg	parataxis
+2739	1 Nephi	3:29	behold	0	none	parataxis
 2740	1 Nephi	3:29	an	0	none	resumes after a conjoined part
 2741	1 Nephi	3:29	angel	0	none	resumes after det
 2742	1 Nephi	3:29	of	0	none	prepositional phrase (nmod)
@@ -3673,7 +3673,7 @@ word	book	verse	form	break	by	opens
 3672	1 Nephi	4:25	me	0	none	other dependent: obj
 3673	1 Nephi	4:26	And	1	verse	sentence start
 3674	1 Nephi	4:26	he	0	none	resumes after a conjunction
-3675	1 Nephi	4:26	supposing	1	edu_slseg	resumes between subject and verb
+3675	1 Nephi	4:26	supposing	0	none	resumes between subject and verb
 3676	1 Nephi	4:26	that	0	none	content clause (that/whether)
 3677	1 Nephi	4:26	I	0	none	resumes after a subordinator
 3678	1 Nephi	4:26	spake	0	none	resumes between subject and verb
@@ -15521,7 +15521,7 @@ word	book	verse	form	break	by	opens
 15520	1 Nephi	16:3	now	0	none	resumes after a conjunction
 15521	1 Nephi	16:3	my	0	none	resumes after an adverb
 15522	1 Nephi	16:3	brethren	0	none	resumes after nmod
-15523	1 Nephi	16:3	if	1	edu_slseg	resumes after a dislocated phrase
+15523	1 Nephi	16:3	if	0	none	resumes after a dislocated phrase
 15524	1 Nephi	16:3	ye	0	none	resumes after a subordinator
 15525	1 Nephi	16:3	were	0	none	resumes between subject and verb
 15526	1 Nephi	16:3	righteous	0	none	resumes after cop
@@ -18088,9 +18088,9 @@ word	book	verse	form	break	by	opens
 18087	1 Nephi	17:23	ye	0	none	resumes after aux
 18088	1 Nephi	17:23	believe	0	none	resumes between subject and verb
 18089	1 Nephi	17:23	that	0	none	content clause (that/whether)
-18090	1 Nephi	17:23	our	1	edu_slseg	resumes after a subordinator
+18090	1 Nephi	17:23	our	0	none	resumes after a subordinator
 18091	1 Nephi	17:23	fathers	0	none	resumes after nmod
-18092	1 Nephi	17:23	which	1	edu_slseg	relative clause
+18092	1 Nephi	17:23	which	0	none	relative clause
 18093	1 Nephi	17:23	were	0	none	resumes between subject and verb
 18094	1 Nephi	17:23	the	0	none	resumes after cop
 18095	1 Nephi	17:23	children	0	none	resumes after det
@@ -20127,9 +20127,9 @@ word	book	verse	form	break	by	opens
 20126	1 Nephi	18:12	could	0	none	resumes between subject and verb
 20127	1 Nephi	18:12	not	0	none	resumes after aux
 20128	1 Nephi	18:12	move	0	none	resumes after an adverb
-20129	1 Nephi	18:12	the	1	edu_slseg	resumes after an adverb
+20129	1 Nephi	18:12	the	0	none	resumes after an adverb
 20130	1 Nephi	18:12	compass	0	none	resumes after det
-20131	1 Nephi	18:12	which	1	edu_slseg	relative clause
+20131	1 Nephi	18:12	which	0	none	relative clause
 20132	1 Nephi	18:12	had	0	none	resumes between subject and verb
 20133	1 Nephi	18:12	been	0	none	resumes after aux
 20134	1 Nephi	18:12	prepared	0	none	resumes after aux
@@ -21063,7 +21063,7 @@ word	book	verse	form	break	by	opens
 21062	1 Nephi	19:4	have	0	none	resumes between subject and verb
 21063	1 Nephi	19:4	I	0	none	resumes after aux
 21064	1 Nephi	19:4	done	0	none	resumes between subject and verb
-21065	1 Nephi	19:4	and	0	none	conj verb, shared subject
+21065	1 Nephi	19:4	and	1	edu_slseg	conj verb, shared subject
 21066	1 Nephi	19:4	commanded	0	none	resumes after a conjunction
 21067	1 Nephi	19:4	my	0	none	other dependent: obj
 21068	1 Nephi	19:4	people	0	none	resumes after nmod
@@ -23280,7 +23280,7 @@ word	book	verse	form	break	by	opens
 23279	1 Nephi	21:13	shall	0	none	resumes after a fronted phrase
 23280	1 Nephi	21:13	be	0	none	resumes after aux
 23281	1 Nephi	21:13	established	0	none	resumes after aux
-23282	1 Nephi	21:13	and	0	none	conj verb, shared subject
+23282	1 Nephi	21:13	and	1	edu_slseg	conj verb, shared subject
 23283	1 Nephi	21:13	break	0	none	resumes after a conjunction
 23284	1 Nephi	21:13	forth	0	none	other dependent: advmod
 23285	1 Nephi	21:13	into	0	none	advcl other
@@ -23488,7 +23488,7 @@ word	book	verse	form	break	by	opens
 23487	1 Nephi	21:20	thou	0	none	resumes after obj
 23488	1 Nephi	21:20	shalt	0	none	resumes between subject and verb
 23489	1 Nephi	21:20	have	0	none	resumes after aux
-23490	1 Nephi	21:20	after	1	edu_slseg	resumes between subject and verb
+23490	1 Nephi	21:20	after	0	none	resumes between subject and verb
 23491	1 Nephi	21:20	thou	0	none	resumes after a subordinator
 23492	1 Nephi	21:20	hast	0	none	resumes between subject and verb
 23493	1 Nephi	21:20	lost	0	none	resumes after aux
@@ -23671,7 +23671,7 @@ word	book	verse	form	break	by	opens
 23670	1 Nephi	21:25	saith	0	none	resumes after an adverb
 23671	1 Nephi	21:25	the	1	edu_slseg	other dependent: obj
 23672	1 Nephi	21:25	Lord	0	none	resumes after det
-23673	1 Nephi	21:25	Even	1	edu_slseg	content clause (no subordinator: speech, etc.)
+23673	1 Nephi	21:25	Even	0	none	content clause (no subordinator: speech, etc.)
 23674	1 Nephi	21:25	the	0	none	resumes after an adverb
 23675	1 Nephi	21:25	captives	0	none	resumes after det
 23676	1 Nephi	21:25	of	0	none	prepositional phrase (nmod)
@@ -28357,7 +28357,7 @@ word	book	verse	form	break	by	opens
 28356	2 Nephi	3:3	my	0	none	noun-complement or participle (acl)
 28357	2 Nephi	3:3	last	0	none	resumes after nmod
 28358	2 Nephi	3:3	born	0	none	resumes after amod
-28359	2 Nephi	3:3	whom	1	edu_slseg	relative clause
+28359	2 Nephi	3:3	whom	0	none	relative clause
 28360	2 Nephi	3:3	I	0	none	resumes after obj
 28361	2 Nephi	3:3	have	0	none	resumes between subject and verb
 28362	2 Nephi	3:3	brought	0	none	resumes after aux
@@ -29740,7 +29740,7 @@ word	book	verse	form	break	by	opens
 29739	2 Nephi	4:9	them	0	none	resumes after case
 29740	2 Nephi	4:9	saying	1	edu_slseg	advcl participle
 29741	2 Nephi	4:9	Behold	0	none	parataxis
-29742	2 Nephi	4:9	my	1	edu_slseg	resumes after yea, behold, etc.
+29742	2 Nephi	4:9	my	0	none	resumes after yea, behold, etc.
 29743	2 Nephi	4:9	sons	0	none	resumes after nmod
 29744	2 Nephi	4:9	and	0	none	conj phrase (noun, adj., prep.)
 29745	2 Nephi	4:9	my	0	none	resumes after a conjunction
@@ -29756,7 +29756,7 @@ word	book	verse	form	break	by	opens
 29755	2 Nephi	4:9	my	0	none	resumes after case
 29756	2 Nephi	4:9	second	0	none	resumes after nmod
 29757	2 Nephi	4:9	son	0	none	resumes after amod
-29758	2 Nephi	4:9	behold	1	edu_slseg	resumes between subject and verb
+29758	2 Nephi	4:9	behold	0	none	resumes between subject and verb
 29759	2 Nephi	4:9	I	1	edu_slseg	resumes after yea, behold, etc.
 29760	2 Nephi	4:9	leave	0	none	resumes between subject and verb
 29761	2 Nephi	4:9	unto	0	none	prepositional phrase (obl)
@@ -29998,11 +29998,11 @@ word	book	verse	form	break	by	opens
 29997	2 Nephi	4:14	before	0	none	resumes between subject and verb
 29998	2 Nephi	4:14	his	0	none	resumes after case
 29999	2 Nephi	4:14	death	0	none	resumes after nmod
-30000	2 Nephi	4:14	many	0	none	resumes after a fronted phrase
+30000	2 Nephi	4:14	many	1	edu_slseg	resumes after a fronted phrase
 30001	2 Nephi	4:14	of	0	none	prepositional phrase (nmod)
 30002	2 Nephi	4:14	which	0	none	resumes after case
 30003	2 Nephi	4:14	sayings	0	none	resumes after det
-30004	2 Nephi	4:14	are	1	edu_slseg	resumes between subject and verb
+30004	2 Nephi	4:14	are	0	none	resumes between subject and verb
 30005	2 Nephi	4:14	written	0	none	resumes after aux
 30006	2 Nephi	4:14	upon	0	none	prepositional phrase (obl)
 30007	2 Nephi	4:14	mine	0	none	resumes after case
@@ -30635,7 +30635,7 @@ word	book	verse	form	break	by	opens
 30634	2 Nephi	4:33	enemy	0	none	resumes after nmod
 30635	2 Nephi	4:34	O	1	verse	sentence start
 30636	2 Nephi	4:34	Lord	0	none	other dependent: flat
-30637	2 Nephi	4:34	I	1	edu_slseg	resumes after a vocative
+30637	2 Nephi	4:34	I	0	none	resumes after a vocative
 30638	2 Nephi	4:34	have	0	none	resumes between subject and verb
 30639	2 Nephi	4:34	trusted	0	none	resumes after aux
 30640	2 Nephi	4:34	in	0	none	prepositional phrase (obl)
@@ -33157,7 +33157,7 @@ word	book	verse	form	break	by	opens
 33156	2 Nephi	7:9	shall	0	none	resumes between subject and verb
 33157	2 Nephi	7:9	condemn	0	none	resumes after aux
 33158	2 Nephi	7:9	me	0	none	other dependent: obj
-33159	2 Nephi	7:9	behold	1	edu_slseg	resumes between subject and verb
+33159	2 Nephi	7:9	behold	0	none	resumes between subject and verb
 33160	2 Nephi	7:9	all	1	edu_slseg	other dependent: obj
 33161	2 Nephi	7:9	they	0	none	relative clause
 33162	2 Nephi	7:9	shall	0	none	resumes between subject and verb
@@ -34572,7 +34572,7 @@ word	book	verse	form	break	by	opens
 34571	2 Nephi	9:11	of	0	none	prepositional phrase (nmod)
 34572	2 Nephi	9:11	our	0	none	resumes after case
 34573	2 Nephi	9:11	God	0	none	resumes after nmod
-34574	2 Nephi	9:11	the	1	edu_slseg	resumes after a fronted phrase
+34574	2 Nephi	9:11	the	0	none	resumes after a fronted phrase
 34575	2 Nephi	9:11	Holy	0	none	resumes after det
 34576	2 Nephi	9:11	One	0	none	resumes after amod
 34577	2 Nephi	9:11	of	0	none	prepositional phrase (nmod)
@@ -34584,7 +34584,7 @@ word	book	verse	form	break	by	opens
 34583	2 Nephi	9:11	I	0	none	resumes after a fronted phrase
 34584	2 Nephi	9:11	have	0	none	resumes between subject and verb
 34585	2 Nephi	9:11	spoken	0	none	resumes after aux
-34586	2 Nephi	9:11	which	1	edu_slseg	advcl other
+34586	2 Nephi	9:11	which	0	none	advcl other
 34587	2 Nephi	9:11	is	0	none	resumes between subject and verb
 34588	2 Nephi	9:11	the	0	none	resumes after cop
 34589	2 Nephi	9:11	temporal	0	none	resumes after det
@@ -34606,7 +34606,7 @@ word	book	verse	form	break	by	opens
 34605	2 Nephi	9:12	I	0	none	resumes after a fronted phrase
 34606	2 Nephi	9:12	have	0	none	resumes between subject and verb
 34607	2 Nephi	9:12	spoken	0	none	resumes after aux
-34608	2 Nephi	9:12	which	1	edu_slseg	relative clause
+34608	2 Nephi	9:12	which	0	none	relative clause
 34609	2 Nephi	9:12	is	0	none	resumes between subject and verb
 34610	2 Nephi	9:12	the	0	none	resumes after cop
 34611	2 Nephi	9:12	spiritual	0	none	resumes after det
@@ -35967,7 +35967,7 @@ word	book	verse	form	break	by	opens
 35966	2 Nephi	9:44	All	0	none	resumes after nmod
 35967	2 Nephi	9:44	searching	0	none	resumes after det
 35968	2 Nephi	9:44	eye	0	none	resumes after compound
-35969	2 Nephi	9:44	wherefore	0	none	parataxis
+35969	2 Nephi	9:44	wherefore	1	edu_slseg	parataxis
 35970	2 Nephi	9:44	ye	0	none	resumes after an adverb
 35971	2 Nephi	9:44	shall	0	none	resumes between subject and verb
 35972	2 Nephi	9:44	know	0	none	resumes after aux
@@ -36017,7 +36017,7 @@ word	book	verse	form	break	by	opens
 36016	2 Nephi	9:45	my	0	none	resumes after case
 36017	2 Nephi	9:45	beloved	0	none	resumes after nmod
 36018	2 Nephi	9:45	brethren	0	none	resumes after amod
-36019	2 Nephi	9:45	turn	1	edu_slseg	resumes after a fronted phrase
+36019	2 Nephi	9:45	turn	0	none	resumes after a fronted phrase
 36020	2 Nephi	9:45	away	0	none	other dependent: advmod
 36021	2 Nephi	9:45	from	0	none	prepositional phrase (obl)
 36022	2 Nephi	9:45	your	0	none	resumes after case
@@ -36545,7 +36545,7 @@ word	book	verse	form	break	by	opens
 36544	2 Nephi	10:3	expedient	0	none	resumes after cop
 36545	2 Nephi	10:3	that	0	none	content clause (that/whether)
 36546	2 Nephi	10:3	Christ	0	none	resumes after a subordinator
-36547	2 Nephi	10:3	for	1	edu_slseg	resumes between subject and verb
+36547	2 Nephi	10:3	for	0	none	resumes between subject and verb
 36548	2 Nephi	10:3	in	0	none	resumes after case
 36549	2 Nephi	10:3	the	0	none	resumes after case
 36550	2 Nephi	10:3	last	0	none	resumes after det
@@ -36561,7 +36561,7 @@ word	book	verse	form	break	by	opens
 36560	2 Nephi	10:3	be	0	none	resumes after aux
 36561	2 Nephi	10:3	his	0	none	resumes after cop
 36562	2 Nephi	10:3	name	0	none	resumes after nmod
-36563	2 Nephi	10:3	should	1	edu_slseg	resumes after a fronted or inserted adverbial clause
+36563	2 Nephi	10:3	should	0	none	resumes after a fronted or inserted adverbial clause
 36564	2 Nephi	10:3	come	0	none	resumes after aux
 36565	2 Nephi	10:3	among	0	none	prepositional phrase (obl)
 36566	2 Nephi	10:3	the	0	none	resumes after case
@@ -37143,7 +37143,7 @@ word	book	verse	form	break	by	opens
 37142	2 Nephi	10:20	my	0	none	resumes after an adverb
 37143	2 Nephi	10:20	beloved	0	none	resumes after nmod
 37144	2 Nephi	10:20	brethren	0	none	resumes after amod
-37145	2 Nephi	10:20	seeing	1	edu_slseg	resumes between subject and verb
+37145	2 Nephi	10:20	seeing	0	none	resumes between subject and verb
 37146	2 Nephi	10:20	that	0	none	content clause (that/whether)
 37147	2 Nephi	10:20	our	0	none	resumes after a subordinator
 37148	2 Nephi	10:20	merciful	0	none	resumes after nmod
@@ -37892,7 +37892,7 @@ word	book	verse	form	break	by	opens
 37891	2 Nephi	12:4	into	0	none	prepositional phrase (nmod)
 37892	2 Nephi	12:4	pruning	0	none	resumes after case
 37893	2 Nephi	12:4	hooks	0	none	resumes after compound
-37894	2 Nephi	12:4	nation	0	none	parataxis
+37894	2 Nephi	12:4	nation	1	edu_slseg	parataxis
 37895	2 Nephi	12:4	shall	0	none	resumes between subject and verb
 37896	2 Nephi	12:4	not	0	none	resumes after aux
 37897	2 Nephi	12:4	lift	0	none	resumes after an adverb
@@ -38165,7 +38165,7 @@ word	book	verse	form	break	by	opens
 38164	2 Nephi	12:13	and	0	none	conj verb, shared subject
 38165	2 Nephi	12:13	lifted	0	none	resumes after a conjunction
 38166	2 Nephi	12:13	up	0	none	other dependent: compound
-38167	2 Nephi	12:13	and	1	edu_slseg	conj phrase (noun, adj., prep.)
+38167	2 Nephi	12:13	and	0	none	conj phrase (noun, adj., prep.)
 38168	2 Nephi	12:13	upon	0	none	resumes after a conjunction
 38169	2 Nephi	12:13	all	0	none	resumes after case
 38170	2 Nephi	12:13	the	0	none	resumes after det
@@ -38681,7 +38681,7 @@ word	book	verse	form	break	by	opens
 38680	2 Nephi	13:12	And	1	verse	sentence start
 38681	2 Nephi	13:12	my	0	none	resumes after a conjunction
 38682	2 Nephi	13:12	people	0	none	resumes after nmod
-38683	2 Nephi	13:12	children	1	edu_slseg	resumes between subject and verb
+38683	2 Nephi	13:12	children	0	none	resumes between subject and verb
 38684	2 Nephi	13:12	are	0	none	resumes between subject and verb
 38685	2 Nephi	13:12	their	0	none	resumes after cop
 38686	2 Nephi	13:12	oppressors	0	none	resumes after nmod
@@ -39249,7 +39249,7 @@ word	book	verse	form	break	by	opens
 39248	2 Nephi	15:2	wine	0	none	resumes after det
 39249	2 Nephi	15:2	press	0	none	resumes after compound
 39250	2 Nephi	15:2	therein	0	none	other dependent: advmod
-39251	2 Nephi	15:2	and	0	none	conj clause, own subject
+39251	2 Nephi	15:2	and	1	edu_slseg	conj clause, own subject
 39252	2 Nephi	15:2	he	0	none	resumes after a conjunction
 39253	2 Nephi	15:2	looked	0	none	resumes between subject and verb
 39254	2 Nephi	15:2	that	0	none	content clause (that/whether)
@@ -40388,7 +40388,7 @@ word	book	verse	form	break	by	opens
 40387	2 Nephi	16:13	a	0	none	resumes after case
 40388	2 Nephi	16:13	teil	0	none	resumes after det
 40389	2 Nephi	16:13	tree	0	none	resumes after compound
-40390	2 Nephi	16:13	and	0	none	conj phrase (noun, adj., prep.)
+40390	2 Nephi	16:13	and	1	edu_slseg	conj phrase (noun, adj., prep.)
 40391	2 Nephi	16:13	as	0	none	resumes after a conjunction
 40392	2 Nephi	16:13	an	0	none	resumes after case
 40393	2 Nephi	16:13	oak	0	none	resumes after det
@@ -40464,11 +40464,11 @@ word	book	verse	form	break	by	opens
 40463	2 Nephi	17:2	it	0	none	resumes after a conjunction
 40464	2 Nephi	17:2	was	0	none	resumes between subject and verb
 40465	2 Nephi	17:2	told	0	none	resumes after aux
-40466	2 Nephi	17:2	the	1	edu_slseg	other dependent: obj
+40466	2 Nephi	17:2	the	0	none	other dependent: obj
 40467	2 Nephi	17:2	house	0	none	resumes after det
 40468	2 Nephi	17:2	of	0	none	prepositional phrase (nmod)
 40469	2 Nephi	17:2	David	0	none	resumes after case
-40470	2 Nephi	17:2	saying	1	edu_slseg	advcl participle
+40470	2 Nephi	17:2	saying	0	none	advcl participle
 40471	2 Nephi	17:2	Syria	1	edu_slseg	content clause (no subordinator: speech, etc.)
 40472	2 Nephi	17:2	is	0	none	resumes between subject and verb
 40473	2 Nephi	17:2	confederate	0	none	resumes after cop
@@ -42105,7 +42105,7 @@ word	book	verse	form	break	by	opens
 42104	2 Nephi	19:17	an	0	none	resumes after a conjunction
 42105	2 Nephi	19:17	evil	0	none	resumes after det
 42106	2 Nephi	19:17	doer	0	none	resumes after amod
-42107	2 Nephi	19:17	and	0	none	conj clause, own subject
+42107	2 Nephi	19:17	and	1	edu_slseg	conj clause, own subject
 42108	2 Nephi	19:17	every	0	none	resumes after a conjunction
 42109	2 Nephi	19:17	mouth	0	none	resumes after det
 42110	2 Nephi	19:17	speaketh	0	none	resumes between subject and verb
@@ -46856,9 +46856,9 @@ word	book	verse	form	break	by	opens
 46855	2 Nephi	25:28	And	1	verse	sentence start
 46856	2 Nephi	25:28	now	0	none	resumes after a conjunction
 46857	2 Nephi	25:28	behold	0	none	resumes after an adverb
-46858	2 Nephi	25:28	my	1	edu_slseg	resumes after yea, behold, etc.
+46858	2 Nephi	25:28	my	0	none	resumes after yea, behold, etc.
 46859	2 Nephi	25:28	people	0	none	resumes after nmod
-46860	2 Nephi	25:28	ye	1	edu_slseg	resumes after a vocative
+46860	2 Nephi	25:28	ye	0	none	resumes after a vocative
 46861	2 Nephi	25:28	are	0	none	resumes between subject and verb
 46862	2 Nephi	25:28	a	0	none	resumes after cop
 46863	2 Nephi	25:28	stiffnecked	0	none	resumes after det
@@ -48245,7 +48245,7 @@ word	book	verse	form	break	by	opens
 48244	2 Nephi	26:29	no	0	none	subject after its verb
 48245	2 Nephi	26:29	priest	0	none	resumes after det
 48246	2 Nephi	26:29	crafts	0	none	resumes after compound
-48247	2 Nephi	26:29	for	0	none	content clause (that/whether)
+48247	2 Nephi	26:29	for	1	edu_slseg	content clause (that/whether)
 48248	2 Nephi	26:29	behold	0	none	resumes after a subordinator
 48249	2 Nephi	26:29	priest	0	none	resumes after yea, behold, etc.
 48250	2 Nephi	26:29	crafts	0	none	resumes after compound
@@ -48555,8 +48555,8 @@ word	book	verse	form	break	by	opens
 48554	2 Nephi	27:1	of	0	none	prepositional phrase (nmod)
 48555	2 Nephi	27:1	the	0	none	resumes after case
 48556	2 Nephi	27:1	earth	0	none	resumes after det
-48557	2 Nephi	27:1	behold	0	none	resumes after a fronted phrase
-48558	2 Nephi	27:1	they	1	edu_slseg	resumes after yea, behold, etc.
+48557	2 Nephi	27:1	behold	1	edu_slseg	resumes after a fronted phrase
+48558	2 Nephi	27:1	they	0	none	resumes after yea, behold, etc.
 48559	2 Nephi	27:1	will	0	none	resumes between subject and verb
 48560	2 Nephi	27:1	be	0	none	resumes after aux
 48561	2 Nephi	27:1	drunken	0	none	resumes after cop
@@ -48988,7 +48988,7 @@ word	book	verse	form	break	by	opens
 48987	2 Nephi	27:11	the	0	none	resumes after case
 48988	2 Nephi	27:11	house	0	none	resumes after det
 48989	2 Nephi	27:11	tops	0	none	resumes after compound
-48990	2 Nephi	27:11	and	0	none	conj clause, own subject
+48990	2 Nephi	27:11	and	1	edu_slseg	conj clause, own subject
 48991	2 Nephi	27:11	they	0	none	resumes after a conjunction
 48992	2 Nephi	27:11	shall	0	none	resumes between subject and verb
 48993	2 Nephi	27:11	be	0	none	resumes after aux
@@ -49347,13 +49347,13 @@ word	book	verse	form	break	by	opens
 49346	2 Nephi	27:19	learned	0	none	resumes after an adverb
 49347	2 Nephi	27:20	Then	1	verse	sentence start
 49348	2 Nephi	27:20	shall	0	none	resumes after an adverb
-49349	2 Nephi	27:20	the	1	edu_slseg	resumes after aux
+49349	2 Nephi	27:20	the	0	none	resumes after aux
 49350	2 Nephi	27:20	Lord	0	none	resumes after det
 49351	2 Nephi	27:20	God	0	none	resumes after compound
 49352	2 Nephi	27:20	say	0	none	resumes between subject and verb
 49353	2 Nephi	27:20	unto	0	none	prepositional phrase (obl)
 49354	2 Nephi	27:20	him	0	none	resumes after case
-49355	2 Nephi	27:20	The	1	edu_slseg	parataxis
+49355	2 Nephi	27:20	The	0	none	parataxis
 49356	2 Nephi	27:20	learned	0	none	resumes after det
 49357	2 Nephi	27:20	shall	0	none	resumes between subject and verb
 49358	2 Nephi	27:20	not	0	none	resumes after aux
@@ -49515,7 +49515,7 @@ word	book	verse	form	break	by	opens
 49514	2 Nephi	27:23	day	0	none	resumes after case
 49515	2 Nephi	27:23	and	0	none	conj phrase (noun, adj., prep.)
 49516	2 Nephi	27:23	forever	0	none	resumes after a conjunction
-49517	2 Nephi	27:23	and	0	none	conj clause, own subject
+49517	2 Nephi	27:23	and	1	edu_slseg	conj clause, own subject
 49518	2 Nephi	27:23	I	0	none	resumes after a conjunction
 49519	2 Nephi	27:23	work	0	none	resumes between subject and verb
 49520	2 Nephi	27:23	not	0	none	prepositional phrase (obl)
@@ -50227,7 +50227,7 @@ word	book	verse	form	break	by	opens
 50226	2 Nephi	28:7	for	0	none	prepositional phrase (obl)
 50227	2 Nephi	28:7	to	0	none	resumes after case
 50228	2 Nephi	28:7	morrow	0	none	resumes after case
-50229	2 Nephi	28:7	we	0	none	parataxis
+50229	2 Nephi	28:7	we	1	edu_slseg	parataxis
 50230	2 Nephi	28:7	die	0	none	resumes between subject and verb
 50231	2 Nephi	28:7	and	1	edu_slseg	conj clause, own subject
 50232	2 Nephi	28:7	it	0	none	resumes after a conjunction
@@ -51663,7 +51663,7 @@ word	book	verse	form	break	by	opens
 51662	2 Nephi	29:9	day	0	none	resumes after case
 51663	2 Nephi	29:9	and	0	none	conj phrase (noun, adj., prep.)
 51664	2 Nephi	29:9	forever	0	none	resumes after a conjunction
-51665	2 Nephi	29:9	and	0	none	conj clause, own subject
+51665	2 Nephi	29:9	and	1	edu_slseg	conj clause, own subject
 51666	2 Nephi	29:9	that	0	none	resumes after a conjunction
 51667	2 Nephi	29:9	I	0	none	resumes after a subordinator
 51668	2 Nephi	29:9	speak	0	none	resumes between subject and verb
@@ -53161,9 +53161,9 @@ word	book	verse	form	break	by	opens
 53160	2 Nephi	31:13	God	0	none	resumes after case
 53161	2 Nephi	31:13	but	1	edu_slseg	conj verb, shared subject
 53162	2 Nephi	31:13	with	0	none	resumes after a conjunction
-53163	2 Nephi	31:13	real	1	edu_slseg	resumes after case
+53163	2 Nephi	31:13	real	0	none	resumes after case
 53164	2 Nephi	31:13	intent	0	none	resumes after amod
-53165	2 Nephi	31:13	repenting	1	edu_slseg	conj verb, shared subject
+53165	2 Nephi	31:13	repenting	0	none	conj verb, shared subject
 53166	2 Nephi	31:13	of	0	none	prepositional phrase (obl)
 53167	2 Nephi	31:13	your	0	none	resumes after case
 53168	2 Nephi	31:13	sins	0	none	resumes after nmod
@@ -53991,7 +53991,7 @@ word	book	verse	form	break	by	opens
 53990	2 Nephi	32:7	neckedness	0	none	resumes after amod
 53991	2 Nephi	32:7	of	0	none	prepositional phrase (nmod)
 53992	2 Nephi	32:7	men	0	none	resumes after case
-53993	2 Nephi	32:7	for	0	none	parataxis
+53993	2 Nephi	32:7	for	1	edu_slseg	parataxis
 53994	2 Nephi	32:7	they	0	none	resumes after a subordinator
 53995	2 Nephi	32:7	will	0	none	resumes between subject and verb
 53996	2 Nephi	32:7	not	0	none	resumes after aux
@@ -54742,7 +54742,7 @@ word	book	verse	form	break	by	opens
 54741	2 Nephi	33:14	Lamb	0	none	resumes after det
 54742	2 Nephi	33:14	of	0	none	prepositional phrase (nmod)
 54743	2 Nephi	33:14	God	0	none	resumes after case
-54744	2 Nephi	33:14	behold	1	edu_slseg	parataxis
+54744	2 Nephi	33:14	behold	0	none	parataxis
 54745	2 Nephi	33:14	I	1	edu_slseg	resumes after yea, behold, etc.
 54746	2 Nephi	33:14	bid	0	none	resumes between subject and verb
 54747	2 Nephi	33:14	you	0	none	other dependent: iobj
@@ -55576,7 +55576,7 @@ word	book	verse	form	break	by	opens
 55575	Jacob	2:3	ye	0	none	resumes after a conjunction
 55576	Jacob	2:3	yourselves	0	none	resumes after reparandum
 55577	Jacob	2:3	know	0	none	resumes between subject and verb
-55578	Jacob	2:3	that	1	edu_slseg	resumes after a parenthesis
+55578	Jacob	2:3	that	0	none	resumes after a parenthesis
 55579	Jacob	2:3	I	0	none	resumes after a subordinator
 55580	Jacob	2:3	have	0	none	resumes between subject and verb
 55581	Jacob	2:3	hitherto	0	none	resumes after aux
@@ -56267,7 +56267,7 @@ word	book	verse	form	break	by	opens
 56266	Jacob	2:20	now	0	none	resumes after a conjunction
 56267	Jacob	2:20	my	0	none	resumes after an adverb
 56268	Jacob	2:20	brethren	0	none	resumes after nmod
-56269	Jacob	2:20	I	1	edu_slseg	resumes after a vocative
+56269	Jacob	2:20	I	0	none	resumes after a vocative
 56270	Jacob	2:20	have	0	none	resumes between subject and verb
 56271	Jacob	2:20	spoken	0	none	resumes after aux
 56272	Jacob	2:20	unto	0	none	prepositional phrase (obl)
@@ -56996,7 +56996,7 @@ word	book	verse	form	break	by	opens
 56995	Jacob	3:3	like	0	none	prepositional phrase (obl)
 56996	Jacob	3:3	unto	0	none	resumes after case
 56997	Jacob	3:3	you	0	none	resumes after case
-56998	Jacob	3:3	nevertheless	1	edu_slseg	parataxis
+56998	Jacob	3:3	nevertheless	0	none	parataxis
 56999	Jacob	3:3	they	0	none	resumes after an adverb
 57000	Jacob	3:3	are	0	none	resumes between subject and verb
 57001	Jacob	3:3	cursed	0	none	resumes after aux
@@ -57004,7 +57004,7 @@ word	book	verse	form	break	by	opens
 57003	Jacob	3:3	a	0	none	resumes after case
 57004	Jacob	3:3	sore	0	none	resumes after det
 57005	Jacob	3:3	cursing	0	none	resumes after amod
-57006	Jacob	3:3	shall	1	edu_slseg	resumes between subject and verb
+57006	Jacob	3:3	shall	0	none	resumes between subject and verb
 57007	Jacob	3:3	scourge	0	none	resumes after aux
 57008	Jacob	3:3	you	0	none	other dependent: obj
 57009	Jacob	3:3	even	0	none	prepositional phrase (obl)
@@ -57041,11 +57041,11 @@ word	book	verse	form	break	by	opens
 57040	Jacob	3:4	among	0	none	resumes after case
 57041	Jacob	3:4	you	0	none	resumes after case
 57042	Jacob	3:5	Behold	1	verse	sentence start
-57043	Jacob	3:5	the	1	edu_slseg	resumes after yea, behold, etc.
+57043	Jacob	3:5	the	0	none	resumes after yea, behold, etc.
 57044	Jacob	3:5	Lamanites	0	none	resumes after det
 57045	Jacob	3:5	your	0	none	resumes between subject and verb
 57046	Jacob	3:5	brethren	0	none	resumes after nmod
-57047	Jacob	3:5	whom	1	edu_slseg	relative clause
+57047	Jacob	3:5	whom	0	none	relative clause
 57048	Jacob	3:5	ye	0	none	resumes after obj
 57049	Jacob	3:5	hate	0	none	resumes between subject and verb
 57050	Jacob	3:5	because	1	edu_slseg	prepositional phrase (nmod)
@@ -57509,7 +57509,7 @@ word	book	verse	form	break	by	opens
 57508	Jacob	4:1	people	0	none	resumes after nmod
 57509	Jacob	4:1	in	0	none	prepositional phrase (obl)
 57510	Jacob	4:1	word	0	none	resumes after case
-57511	Jacob	4:1	and	1	edu_slseg	conj clause, own subject
+57511	Jacob	4:1	and	0	none	conj clause, own subject
 57512	Jacob	4:1	I	0	none	resumes after a conjunction
 57513	Jacob	4:1	cannot	0	none	resumes between subject and verb
 57514	Jacob	4:1	write	0	none	resumes after an adverb
@@ -58388,10 +58388,10 @@ word	book	verse	form	break	by	opens
 58387	Jacob	4:17	their	0	none	resumes after case
 58388	Jacob	4:17	corner	0	none	resumes after nmod
 58389	Jacob	4:18	Behold	1	verse	sentence start
-58390	Jacob	4:18	my	1	edu_slseg	resumes after yea, behold, etc.
+58390	Jacob	4:18	my	0	none	resumes after yea, behold, etc.
 58391	Jacob	4:18	beloved	0	none	resumes after nmod
 58392	Jacob	4:18	brethren	0	none	resumes after amod
-58393	Jacob	4:18	I	1	edu_slseg	resumes after a vocative
+58393	Jacob	4:18	I	0	none	resumes after a vocative
 58394	Jacob	4:18	will	0	none	resumes between subject and verb
 58395	Jacob	4:18	unfold	0	none	resumes after aux
 58396	Jacob	4:18	this	0	none	other dependent: obj
@@ -60851,7 +60851,7 @@ word	book	verse	form	break	by	opens
 60850	Jacob	5:52	whence	0	none	resumes after case
 60851	Jacob	5:52	they	0	none	advcl other
 60852	Jacob	5:52	came	0	none	resumes between subject and verb
-60853	Jacob	5:52	and	0	none	conj verb, shared subject
+60853	Jacob	5:52	and	1	edu_slseg	conj verb, shared subject
 60854	Jacob	5:52	let	0	none	resumes after a conjunction
 60855	Jacob	5:52	us	0	none	other dependent: obj
 60856	Jacob	5:52	pluck	0	none	infinitive or -ing complement (xcomp)
@@ -61132,7 +61132,7 @@ word	book	verse	form	break	by	opens
 61131	Jacob	5:59	this	0	none	resumes after a conjunction
 61132	Jacob	5:59	I	0	none	resumes after reparandum
 61133	Jacob	5:59	do	0	none	resumes between subject and verb
-61134	Jacob	5:59	that	0	none	resumes after reparandum
+61134	Jacob	5:59	that	1	edu_slseg	resumes after reparandum
 61135	Jacob	5:59	perhaps	0	none	resumes after a subordinator
 61136	Jacob	5:59	the	0	none	resumes after an adverb
 61137	Jacob	5:59	roots	0	none	resumes after det
@@ -61152,7 +61152,7 @@ word	book	verse	form	break	by	opens
 61151	Jacob	5:59	of	0	none	prepositional phrase (nmod)
 61152	Jacob	5:59	the	0	none	resumes after case
 61153	Jacob	5:59	branches	0	none	resumes after det
-61154	Jacob	5:59	that	0	none	conj clause, own subject
+61154	Jacob	5:59	that	1	edu_slseg	conj clause, own subject
 61155	Jacob	5:59	the	0	none	resumes after a subordinator
 61156	Jacob	5:59	good	0	none	resumes after det
 61157	Jacob	5:59	may	0	none	resumes between subject and verb
@@ -62192,9 +62192,9 @@ word	book	verse	form	break	by	opens
 62191	Jacob	6:1	And	1	verse	sentence start
 62192	Jacob	6:1	now	0	none	resumes after a conjunction
 62193	Jacob	6:1	behold	0	none	resumes after an adverb
-62194	Jacob	6:1	my	1	edu_slseg	resumes after yea, behold, etc.
+62194	Jacob	6:1	my	0	none	resumes after yea, behold, etc.
 62195	Jacob	6:1	brethren	0	none	resumes after nmod
-62196	Jacob	6:1	as	1	edu_slseg	resumes after a dislocated phrase
+62196	Jacob	6:1	as	0	none	resumes after a dislocated phrase
 62197	Jacob	6:1	I	0	none	resumes after a subordinator
 62198	Jacob	6:1	said	0	none	resumes between subject and verb
 62199	Jacob	6:1	unto	0	none	prepositional phrase (obl)
@@ -64039,7 +64039,7 @@ word	book	verse	form	break	by	opens
 64038	Enos	1:3	my	0	none	other dependent: obj
 64039	Enos	1:3	father	0	none	resumes after nmod
 64040	Enos	1:3	speak	0	none	resumes between subject and verb
-64041	Enos	1:3	concerning	1	edu_slseg	prepositional phrase (obl)
+64041	Enos	1:3	concerning	0	none	prepositional phrase (obl)
 64042	Enos	1:3	eternal	0	none	resumes after case
 64043	Enos	1:3	life	0	none	resumes after amod
 64044	Enos	1:3	and	1	edu_slseg	conj phrase (noun, adj., prep.)
@@ -64730,7 +64730,7 @@ word	book	verse	form	break	by	opens
 64729	Enos	1:20	idolatry	0	none	resumes after case
 64730	Enos	1:20	and	0	none	conj phrase (noun, adj., prep.)
 64731	Enos	1:20	filthiness	0	none	resumes after a conjunction
-64732	Enos	1:20	feeding	0	none	advcl participle
+64732	Enos	1:20	feeding	1	edu_slseg	advcl participle
 64733	Enos	1:20	upon	0	none	prepositional phrase (obl)
 64734	Enos	1:20	beasts	0	none	resumes after case
 64735	Enos	1:20	of	0	none	prepositional phrase (nmod)
@@ -69095,7 +69095,7 @@ word	book	verse	form	break	by	opens
 69094	Mosiah	2:1	Mosiah	0	none	resumes after a subordinator
 69095	Mosiah	2:1	had	0	none	resumes between subject and verb
 69096	Mosiah	2:1	done	0	none	resumes after aux
-69097	Mosiah	2:1	as	1	edu_slseg	resumes after a fronted or inserted adverbial clause
+69097	Mosiah	2:1	as	0	none	resumes after a fronted or inserted adverbial clause
 69098	Mosiah	2:1	his	0	none	resumes after a subordinator
 69099	Mosiah	2:1	father	0	none	resumes after nmod
 69100	Mosiah	2:1	had	0	none	resumes between subject and verb
@@ -69961,7 +69961,7 @@ word	book	verse	form	break	by	opens
 69960	Mosiah	2:18	and	1	edu_slseg	conj clause, own subject
 69961	Mosiah	2:18	if	0	none	resumes after a conjunction
 69962	Mosiah	2:18	I	0	none	resumes after a subordinator
-69963	Mosiah	2:18	whom	1	edu_slseg	resumes between subject and verb
+69963	Mosiah	2:18	whom	0	none	resumes between subject and verb
 69964	Mosiah	2:18	ye	0	none	resumes after obj
 69965	Mosiah	2:18	call	0	none	resumes between subject and verb
 69966	Mosiah	2:18	your	0	none	other dependent: obj
@@ -69986,13 +69986,13 @@ word	book	verse	form	break	by	opens
 69985	Mosiah	2:19	behold	0	none	resumes after a conjunction
 69986	Mosiah	2:19	also	0	none	resumes after yea, behold, etc.
 69987	Mosiah	2:19	if	0	none	resumes after an adverb
-69988	Mosiah	2:19	I	1	edu_slseg	resumes after a subordinator
+69988	Mosiah	2:19	I	0	none	resumes after a subordinator
 69989	Mosiah	2:19	who	0	none	resumes after reparandum
 69990	Mosiah	2:19	ye	0	none	resumes after obj
 69991	Mosiah	2:19	call	0	none	resumes between subject and verb
 69992	Mosiah	2:19	your	0	none	other dependent: obj
 69993	Mosiah	2:19	king	0	none	resumes after nmod
-69994	Mosiah	2:19	who	1	edu_slseg	relative clause
+69994	Mosiah	2:19	who	0	none	relative clause
 69995	Mosiah	2:19	has	0	none	resumes between subject and verb
 69996	Mosiah	2:19	spent	0	none	resumes after aux
 69997	Mosiah	2:19	his	0	none	other dependent: obj
@@ -71105,7 +71105,7 @@ word	book	verse	form	break	by	opens
 71104	Mosiah	2:40	ye	0	none	resumes after a subordinator
 71105	Mosiah	2:40	might	0	none	resumes between subject and verb
 71106	Mosiah	2:40	understand	0	none	resumes after aux
-71107	Mosiah	2:40	I	1	edu_slseg	resumes after a fronted or inserted adverbial clause
+71107	Mosiah	2:40	I	0	none	resumes after a fronted or inserted adverbial clause
 71108	Mosiah	2:40	pray	0	none	resumes between subject and verb
 71109	Mosiah	2:40	that	0	none	content clause (that/whether)
 71110	Mosiah	2:40	ye	0	none	resumes after a subordinator
@@ -73582,7 +73582,7 @@ word	book	verse	form	break	by	opens
 73581	Mosiah	4:24	unto	0	none	prepositional phrase (obl)
 73582	Mosiah	4:24	the	0	none	resumes after case
 73583	Mosiah	4:24	poor	0	none	resumes after det
-73584	Mosiah	4:24	ye	1	edu_slseg	conj clause, own subject
+73584	Mosiah	4:24	ye	0	none	conj clause, own subject
 73585	Mosiah	4:24	that	0	none	resumes between subject and verb
 73586	Mosiah	4:24	have	0	none	resumes between subject and verb
 73587	Mosiah	4:24	not	0	none	resumes after aux
@@ -73877,7 +73877,7 @@ word	book	verse	form	break	by	opens
 73876	Mosiah	4:30	can	0	none	resumes between subject and verb
 73877	Mosiah	4:30	tell	0	none	resumes after aux
 73878	Mosiah	4:30	you	0	none	other dependent: iobj
-73879	Mosiah	4:30	that	1	edu_slseg	parataxis
+73879	Mosiah	4:30	that	0	none	parataxis
 73880	Mosiah	4:30	if	0	none	resumes after a subordinator
 73881	Mosiah	4:30	ye	0	none	resumes after a subordinator
 73882	Mosiah	4:30	do	0	none	resumes between subject and verb
@@ -75077,7 +75077,7 @@ word	book	verse	form	break	by	opens
 75076	Mosiah	7:2	of	0	none	prepositional phrase (nmod)
 75077	Mosiah	7:2	Lehi	0	none	resumes after case
 75078	Mosiah	7:2	Nephi	0	none	other dependent: flat
-75079	Mosiah	7:2	to	0	none	advcl infinitive (to)
+75079	Mosiah	7:2	to	1	edu_slseg	advcl infinitive (to)
 75080	Mosiah	7:2	inquire	0	none	resumes after a subordinator
 75081	Mosiah	7:2	concerning	0	none	prepositional phrase (obl)
 75082	Mosiah	7:2	their	0	none	resumes after case
@@ -75141,7 +75141,7 @@ word	book	verse	form	break	by	opens
 75140	Mosiah	7:4	of	0	none	prepositional phrase (nmod)
 75141	Mosiah	7:4	Lehi	0	none	resumes after case
 75142	Mosiah	7:4	Nephi	0	none	other dependent: flat
-75143	Mosiah	7:4	therefore	0	none	parataxis
+75143	Mosiah	7:4	therefore	1	edu_slseg	parataxis
 75144	Mosiah	7:4	they	0	none	resumes after an adverb
 75145	Mosiah	7:4	wandered	0	none	resumes between subject and verb
 75146	Mosiah	7:4	many	0	none	other dependent: obj
@@ -75259,7 +75259,7 @@ word	book	verse	form	break	by	opens
 75258	Mosiah	7:8	prison	0	none	resumes after case
 75259	Mosiah	7:8	two	0	none	prepositional phrase (obl)
 75260	Mosiah	7:8	days	0	none	resumes after nummod
-75261	Mosiah	7:8	they	1	edu_slseg	parataxis
+75261	Mosiah	7:8	they	0	none	parataxis
 75262	Mosiah	7:8	were	0	none	resumes between subject and verb
 75263	Mosiah	7:8	again	0	none	resumes after aux
 75264	Mosiah	7:8	brought	0	none	resumes after an adverb
@@ -75957,7 +75957,7 @@ word	book	verse	form	break	by	opens
 75956	Mosiah	7:21	day	0	none	resumes after det
 75957	Mosiah	7:21	that	1	edu_slseg	parataxis
 75958	Mosiah	7:21	Zeniff	0	none	resumes after a subordinator
-75959	Mosiah	7:21	who	1	edu_slseg	relative clause
+75959	Mosiah	7:21	who	0	none	relative clause
 75960	Mosiah	7:21	was	0	none	resumes between subject and verb
 75961	Mosiah	7:21	made	0	none	resumes after aux
 75962	Mosiah	7:21	king	0	none	infinitive or -ing complement (xcomp)
@@ -76924,7 +76924,7 @@ word	book	verse	form	break	by	opens
 76923	Mosiah	8:9	twenty	0	none	other dependent: obj
 76924	Mosiah	8:9	four	0	none	resumes after compound
 76925	Mosiah	8:9	plates	0	none	resumes after nummod
-76926	Mosiah	8:9	which	0	none	relative clause
+76926	Mosiah	8:9	which	1	edu_slseg	relative clause
 76927	Mosiah	8:9	are	0	none	resumes between subject and verb
 76928	Mosiah	8:9	filled	0	none	resumes after aux
 76929	Mosiah	8:9	with	0	none	prepositional phrase (obl)
@@ -76943,7 +76943,7 @@ word	book	verse	form	break	by	opens
 76942	Mosiah	8:10	brought	0	none	resumes after aux
 76943	Mosiah	8:10	breast	0	none	other dependent: obj
 76944	Mosiah	8:10	plates	0	none	resumes after compound
-76945	Mosiah	8:10	which	0	none	relative clause
+76945	Mosiah	8:10	which	1	edu_slseg	relative clause
 76946	Mosiah	8:10	are	0	none	resumes between subject and verb
 76947	Mosiah	8:10	large	0	none	resumes after cop
 76948	Mosiah	8:10	and	1	edu_slseg	conj clause, own subject
@@ -78300,7 +78300,7 @@ word	book	verse	form	break	by	opens
 78299	Mosiah	9:18	and	0	none	conj phrase (noun, adj., prep.)
 78300	Mosiah	9:18	forty	0	none	resumes after a conjunction
 78301	Mosiah	9:18	three	0	none	resumes after compound
-78302	Mosiah	9:18	we	0	none	parataxis
+78302	Mosiah	9:18	we	1	edu_slseg	parataxis
 78303	Mosiah	9:18	did	0	none	resumes between subject and verb
 78304	Mosiah	9:18	slay	0	none	resumes after aux
 78305	Mosiah	9:18	them	0	none	other dependent: obj
@@ -78863,7 +78863,7 @@ word	book	verse	form	break	by	opens
 78862	Mosiah	10:12	blood	0	none	resumes after det
 78863	Mosiah	10:12	thirsty	0	none	resumes after compound
 78864	Mosiah	10:12	people	0	none	resumes after amod
-78865	Mosiah	10:12	believing	0	none	noun-complement or participle (acl)
+78865	Mosiah	10:12	believing	1	edu_slseg	noun-complement or participle (acl)
 78866	Mosiah	10:12	in	0	none	prepositional phrase (obl)
 78867	Mosiah	10:12	the	0	none	resumes after case
 78868	Mosiah	10:12	tradition	0	none	resumes after det
@@ -81209,7 +81209,7 @@ word	book	verse	form	break	by	opens
 81208	Mosiah	12:16	Behold	1	verse	sentence start
 81209	Mosiah	12:16	here	0	none	resumes after yea, behold, etc.
 81210	Mosiah	12:16	is	0	none	other dependent: cop
-81211	Mosiah	12:16	the	1	edu_slseg	subject after its verb
+81211	Mosiah	12:16	the	0	none	subject after its verb
 81212	Mosiah	12:16	man	0	none	resumes after det
 81213	Mosiah	12:16	we	1	edu_slseg	parataxis
 81214	Mosiah	12:16	deliver	0	none	resumes between subject and verb
@@ -81405,7 +81405,7 @@ word	book	verse	form	break	by	opens
 81404	Mosiah	12:21	sayeth	0	none	resumes between subject and verb
 81405	Mosiah	12:21	unto	0	none	prepositional phrase (obl)
 81406	Mosiah	12:21	Zion	0	none	resumes after case
-81407	Mosiah	12:21	Thy	1	edu_slseg	parataxis
+81407	Mosiah	12:21	Thy	0	none	parataxis
 81408	Mosiah	12:21	God	0	none	resumes after nmod
 81409	Mosiah	12:21	reigneth	0	none	resumes between subject and verb
 81410	Mosiah	12:22	thy	1	verse	sentence start
@@ -82435,7 +82435,7 @@ word	book	verse	form	break	by	opens
 82434	Mosiah	13:19	the	0	none	other dependent: obj
 82435	Mosiah	13:19	sabbath	0	none	resumes after det
 82436	Mosiah	13:19	day	0	none	resumes after compound
-82437	Mosiah	13:19	and	0	none	conj verb, shared subject
+82437	Mosiah	13:19	and	1	edu_slseg	conj verb, shared subject
 82438	Mosiah	13:19	hallowed	0	none	resumes after a conjunction
 82439	Mosiah	13:19	it	0	none	other dependent: obj
 82440	Mosiah	13:20	Honor	1	verse	sentence start
@@ -83390,7 +83390,7 @@ word	book	verse	form	break	by	opens
 83389	Mosiah	15:2	Son	0	none	resumes after det
 83390	Mosiah	15:3	the	1	verse	sentence start
 83391	Mosiah	15:3	Father	0	none	resumes after det
-83392	Mosiah	15:3	because	0	none	advcl: because
+83392	Mosiah	15:3	because	1	edu_slseg	advcl: because
 83393	Mosiah	15:3	he	0	none	resumes after a subordinator
 83394	Mosiah	15:3	was	0	none	resumes between subject and verb
 83395	Mosiah	15:3	conceived	0	none	resumes after aux
@@ -83406,7 +83406,7 @@ word	book	verse	form	break	by	opens
 83405	Mosiah	15:3	of	0	none	other dependent: fixed
 83406	Mosiah	15:3	the	0	none	resumes after case
 83407	Mosiah	15:3	flesh	0	none	resumes after det
-83408	Mosiah	15:3	thus	0	none	parataxis
+83408	Mosiah	15:3	thus	1	edu_slseg	parataxis
 83409	Mosiah	15:3	becoming	0	none	resumes after an adverb
 83410	Mosiah	15:3	the	0	none	infinitive or -ing complement (xcomp)
 83411	Mosiah	15:3	Father	0	none	resumes after det
@@ -85094,7 +85094,7 @@ word	book	verse	form	break	by	opens
 85093	Mosiah	17:4	not	0	none	other dependent: advmod
 85094	Mosiah	17:4	And	1	edu_slseg	sentence start
 85095	Mosiah	17:4	he	0	none	resumes after a conjunction
-85096	Mosiah	17:4	being	1	edu_slseg	noun-complement or participle (acl)
+85096	Mosiah	17:4	being	0	none	noun-complement or participle (acl)
 85097	Mosiah	17:4	concealed	0	none	resumes after aux
 85098	Mosiah	17:4	for	0	none	prepositional phrase (obl)
 85099	Mosiah	17:4	many	0	none	resumes after case
@@ -85826,7 +85826,7 @@ word	book	verse	form	break	by	opens
 85825	Mosiah	18:7	after	0	none	prepositional phrase (obl)
 85826	Mosiah	18:7	many	0	none	resumes after case
 85827	Mosiah	18:7	days	0	none	resumes after amod
-85828	Mosiah	18:7	there	1	edu_slseg	parataxis
+85828	Mosiah	18:7	there	0	none	parataxis
 85829	Mosiah	18:7	were	0	none	resumes after expl
 85830	Mosiah	18:7	a	0	none	subject after its verb
 85831	Mosiah	18:7	goodly	0	none	resumes after det
@@ -86216,7 +86216,7 @@ word	book	verse	form	break	by	opens
 86215	Mosiah	18:14	Alma	0	none	resumes after a subordinator
 86216	Mosiah	18:14	had	0	none	resumes between subject and verb
 86217	Mosiah	18:14	said	0	none	resumes after aux
-86218	Mosiah	18:14	these	1	edu_slseg	other dependent: obj
+86218	Mosiah	18:14	these	0	none	other dependent: obj
 86219	Mosiah	18:14	words	0	none	resumes after det
 86220	Mosiah	18:14	both	1	edu_slseg	resumes after a fronted or inserted adverbial clause
 86221	Mosiah	18:14	Alma	0	none	resumes after a conjunction
@@ -86873,9 +86873,9 @@ word	book	verse	form	break	by	opens
 86872	Mosiah	18:32	to	0	none	infinitive or -ing complement (xcomp)
 86873	Mosiah	18:32	pass	0	none	resumes after a subordinator
 86874	Mosiah	18:32	that	0	none	content clause (that/whether)
-86875	Mosiah	18:32	the	1	edu_slseg	resumes after a subordinator
+86875	Mosiah	18:32	the	0	none	resumes after a subordinator
 86876	Mosiah	18:32	king	0	none	resumes after det
-86877	Mosiah	18:32	having	1	edu_slseg	noun-complement or participle (acl)
+86877	Mosiah	18:32	having	0	none	noun-complement or participle (acl)
 86878	Mosiah	18:32	discovered	0	none	resumes after aux
 86879	Mosiah	18:32	a	0	none	other dependent: obj
 86880	Mosiah	18:32	movement	0	none	resumes after det
@@ -90419,7 +90419,7 @@ word	book	verse	form	break	by	opens
 90418	Mosiah	22:4	now	0	none	resumes after a conjunction
 90419	Mosiah	22:4	O	0	none	resumes after an adverb
 90420	Mosiah	22:4	king	0	none	resumes after yea, behold, etc.
-90421	Mosiah	22:4	if	1	edu_slseg	resumes after yea, behold, etc.
+90421	Mosiah	22:4	if	0	none	resumes after yea, behold, etc.
 90422	Mosiah	22:4	thou	0	none	resumes after a subordinator
 90423	Mosiah	22:4	hast	0	none	resumes between subject and verb
 90424	Mosiah	22:4	not	0	none	resumes after aux
@@ -90879,7 +90879,7 @@ word	book	verse	form	break	by	opens
 90878	Mosiah	22:16	wilderness	0	none	resumes after det
 90879	Mosiah	23:1	Now	1	verse	sentence start
 90880	Mosiah	23:1	Alma	0	none	resumes after an adverb
-90881	Mosiah	23:1	having	1	edu_slseg	resumes after a vocative
+90881	Mosiah	23:1	having	0	none	resumes after a vocative
 90882	Mosiah	23:1	been	0	none	resumes after aux
 90883	Mosiah	23:1	warned	0	none	resumes after aux
 90884	Mosiah	23:1	of	0	none	prepositional phrase (obl)
@@ -93747,7 +93747,7 @@ word	book	verse	form	break	by	opens
 93746	Mosiah	25:20	this	0	none	resumes after an adverb
 93747	Mosiah	25:20	was	0	none	resumes between subject and verb
 93748	Mosiah	25:20	done	0	none	resumes after aux
-93749	Mosiah	25:20	because	1	edu_slseg	advcl: because
+93749	Mosiah	25:20	because	0	none	advcl: because
 93750	Mosiah	25:20	there	0	none	resumes after a subordinator
 93751	Mosiah	25:20	was	0	none	resumes after expl
 93752	Mosiah	25:20	so	0	none	subject after its verb
@@ -94540,7 +94540,7 @@ word	book	verse	form	break	by	opens
 94539	Mosiah	26:22	that	0	none	relative clause
 94540	Mosiah	26:22	is	0	none	resumes between subject and verb
 94541	Mosiah	26:22	baptized	0	none	resumes after aux
-94542	Mosiah	26:22	shall	1	edu_slseg	resumes between subject and verb
+94542	Mosiah	26:22	shall	0	none	resumes between subject and verb
 94543	Mosiah	26:22	be	0	none	resumes after aux
 94544	Mosiah	26:22	baptized	0	none	resumes after aux
 94545	Mosiah	26:22	unto	0	none	prepositional phrase (obl)
@@ -94961,7 +94961,7 @@ word	book	verse	form	break	by	opens
 94960	Mosiah	26:36	of	0	none	prepositional phrase (nmod)
 94961	Mosiah	26:36	their	0	none	resumes after case
 94962	Mosiah	26:36	iniquity	0	none	resumes after nmod
-94963	Mosiah	26:36	the	1	edu_slseg	resumes between subject and verb
+94963	Mosiah	26:36	the	0	none	resumes between subject and verb
 94964	Mosiah	26:36	same	0	none	resumes after det
 94965	Mosiah	26:36	were	0	none	resumes between subject and verb
 94966	Mosiah	26:36	not	0	none	resumes after aux
@@ -96129,7 +96129,7 @@ word	book	verse	form	break	by	opens
 96128	Mosiah	27:23	and	0	none	conj phrase (noun, adj., prep.)
 96129	Mosiah	27:23	two	0	none	resumes after a conjunction
 96130	Mosiah	27:23	nights	0	none	resumes after nummod
-96131	Mosiah	27:23	the	1	edu_slseg	parataxis
+96131	Mosiah	27:23	the	0	none	parataxis
 96132	Mosiah	27:23	limbs	0	none	resumes after det
 96133	Mosiah	27:23	of	0	none	prepositional phrase (nmod)
 96134	Mosiah	27:23	Alma	0	none	resumes after case
@@ -98249,7 +98249,7 @@ word	book	verse	form	break	by	opens
 98248	Mosiah	29:19	their	0	none	resumes after case
 98249	Mosiah	29:19	sincere	0	none	resumes after nmod
 98250	Mosiah	29:19	repentance	0	none	resumes after amod
-98251	Mosiah	29:19	they	0	none	resumes after a fronted phrase
+98251	Mosiah	29:19	they	1	edu_slseg	resumes after a fronted phrase
 98252	Mosiah	29:19	must	0	none	resumes between subject and verb
 98253	Mosiah	29:19	unavoidably	0	none	resumes after aux
 98254	Mosiah	29:19	have	0	none	resumes after an adverb
@@ -100192,7 +100192,7 @@ word	book	verse	form	break	by	opens
 100191	Alma	1:18	such	0	none	resumes after case
 100192	Alma	1:18	were	0	none	resumes after a fronted phrase
 100193	Alma	1:18	punished	0	none	resumes after aux
-100194	Alma	1:18	neither	0	none	parataxis
+100194	Alma	1:18	neither	1	edu_slseg	parataxis
 100195	Alma	1:18	durst	0	none	resumes after a conjunction
 100196	Alma	1:18	they	0	none	other dependent: obj
 100197	Alma	1:18	rob	0	none	resumes between subject and verb
@@ -100303,9 +100303,9 @@ word	book	verse	form	break	by	opens
 100302	Alma	1:21	there	0	none	resumes after a subordinator
 100303	Alma	1:21	should	0	none	resumes after expl
 100304	Alma	1:21	not	0	none	resumes after aux
-100305	Alma	1:21	any	1	edu_slseg	resumes after an adverb
+100305	Alma	1:21	any	0	none	resumes after an adverb
 100306	Alma	1:21	man	0	none	resumes after det
-100307	Alma	1:21	belonging	1	edu_slseg	noun-complement or participle (acl)
+100307	Alma	1:21	belonging	0	none	noun-complement or participle (acl)
 100308	Alma	1:21	to	0	none	prepositional phrase (obl)
 100309	Alma	1:21	the	0	none	resumes after case
 100310	Alma	1:21	Church	0	none	resumes after det
@@ -101472,7 +101472,7 @@ word	book	verse	form	break	by	opens
 101471	Alma	2:15	Nephites	0	none	resumes after det
 101472	Alma	2:16	Now	1	verse	sentence start
 101473	Alma	2:16	Alma	0	none	resumes after an adverb
-101474	Alma	2:16	he	1	edu_slseg	resumes after a vocative
+101474	Alma	2:16	he	0	none	resumes after a vocative
 101475	Alma	2:16	being	0	none	resumes between subject and verb
 101476	Alma	2:16	the	0	none	resumes after cop
 101477	Alma	2:16	chief	0	none	resumes after det
@@ -102364,9 +102364,9 @@ word	book	verse	form	break	by	opens
 102363	Alma	3:1	to	0	none	infinitive or -ing complement (xcomp)
 102364	Alma	3:1	pass	0	none	resumes after a subordinator
 102365	Alma	3:1	that	0	none	parataxis
-102366	Alma	3:1	the	1	edu_slseg	resumes after a subordinator
+102366	Alma	3:1	the	0	none	resumes after a subordinator
 102367	Alma	3:1	Nephites	0	none	resumes after det
-102368	Alma	3:1	which	1	edu_slseg	relative clause
+102368	Alma	3:1	which	0	none	relative clause
 102369	Alma	3:1	were	0	none	resumes between subject and verb
 102370	Alma	3:1	not	0	none	resumes after aux
 102371	Alma	3:1	slain	0	none	resumes after an adverb
@@ -103454,7 +103454,7 @@ word	book	verse	form	break	by	opens
 103453	Alma	4:3	so	0	none	resumes after a conjunction
 103454	Alma	4:3	great	0	none	resumes after an adverb
 103455	Alma	4:3	was	0	none	other dependent: cop
-103456	Alma	4:3	their	1	edu_slseg	subject after its verb
+103456	Alma	4:3	their	0	none	subject after its verb
 103457	Alma	4:3	afflictions	0	none	resumes after nmod
 103458	Alma	4:3	that	1	edu_slseg	relative clause
 103459	Alma	4:3	every	0	none	resumes after a subordinator
@@ -104106,8 +104106,8 @@ word	book	verse	form	break	by	opens
 104105	Alma	4:15	to	0	none	infinitive or -ing complement (xcomp)
 104106	Alma	4:15	pass	0	none	resumes after a subordinator
 104107	Alma	4:15	that	0	none	conj clause, own subject
-104108	Alma	4:15	Alma	1	edu_slseg	resumes after a subordinator
-104109	Alma	4:15	having	1	edu_slseg	resumes between subject and verb
+104108	Alma	4:15	Alma	0	none	resumes after a subordinator
+104109	Alma	4:15	having	0	none	resumes between subject and verb
 104110	Alma	4:15	seen	0	none	resumes after aux
 104111	Alma	4:15	the	0	none	other dependent: obj
 104112	Alma	4:15	afflictions	0	none	resumes after det
@@ -107288,7 +107288,7 @@ word	book	verse	form	break	by	opens
 107287	Alma	6:3	to	0	none	infinitive or -ing complement (xcomp)
 107288	Alma	6:3	pass	0	none	resumes after a subordinator
 107289	Alma	6:3	that	0	none	content clause (that/whether)
-107290	Alma	6:3	whomsoever	1	edu_slseg	resumes after a subordinator
+107290	Alma	6:3	whomsoever	0	none	resumes after a subordinator
 107291	Alma	6:3	did	0	none	resumes between subject and verb
 107292	Alma	6:3	belong	0	none	resumes after aux
 107293	Alma	6:3	to	0	none	prepositional phrase (obl)
@@ -107968,7 +107968,7 @@ word	book	verse	form	break	by	opens
 107967	Alma	7:7	things	0	none	resumes after amod
 107968	Alma	7:7	to	0	none	noun-complement or participle (acl)
 107969	Alma	7:7	come	0	none	resumes after a subordinator
-107970	Alma	7:7	and	0	none	parataxis
+107970	Alma	7:7	and	1	edu_slseg	parataxis
 107971	Alma	7:7	behold	0	none	resumes after a conjunction
 107972	Alma	7:7	there	1	edu_slseg	conj clause, own subject
 107973	Alma	7:7	is	0	none	resumes after expl
@@ -108767,7 +108767,7 @@ word	book	verse	form	break	by	opens
 108766	Alma	7:22	my	0	none	resumes after an adverb
 108767	Alma	7:22	beloved	0	none	resumes after nmod
 108768	Alma	7:22	brethren	0	none	resumes after amod
-108769	Alma	7:22	I	1	edu_slseg	resumes after a vocative
+108769	Alma	7:22	I	0	none	resumes after a vocative
 108770	Alma	7:22	have	0	none	resumes between subject and verb
 108771	Alma	7:22	said	0	none	resumes after aux
 108772	Alma	7:22	these	0	none	other dependent: obj
@@ -109733,12 +109733,12 @@ word	book	verse	form	break	by	opens
 109732	Alma	8:17	of	0	none	prepositional phrase (nmod)
 109733	Alma	8:17	thy	0	none	resumes after case
 109734	Alma	8:17	people	0	none	resumes after nmod
-109735	Alma	8:17	for	1	edu_slseg	advcl: for
+109735	Alma	8:17	for	0	none	advcl: for
 109736	Alma	8:17	thus	0	none	resumes after a subordinator
 109737	Alma	8:17	saith	0	none	resumes after an adverb
 109738	Alma	8:17	the	0	none	other dependent: obj
 109739	Alma	8:17	Lord	0	none	resumes after det
-109740	Alma	8:17	which	1	edu_slseg	relative clause
+109740	Alma	8:17	which	0	none	relative clause
 109741	Alma	8:17	is	0	none	resumes between subject and verb
 109742	Alma	8:17	contrary	0	none	resumes after cop
 109743	Alma	8:17	to	0	none	prepositional phrase (obl)
@@ -110070,7 +110070,7 @@ word	book	verse	form	break	by	opens
 110069	Alma	8:26	And	1	verse	sentence start
 110070	Alma	8:26	now	0	none	resumes after a conjunction
 110071	Alma	8:26	Amulek	0	none	resumes after an adverb
-110072	Alma	8:26	because	1	edu_slseg	resumes after a vocative
+110072	Alma	8:26	because	0	none	resumes after a vocative
 110073	Alma	8:26	thou	0	none	resumes after a subordinator
 110074	Alma	8:26	hast	0	none	resumes between subject and verb
 110075	Alma	8:26	fed	0	none	resumes after aux
@@ -111311,7 +111311,7 @@ word	book	verse	form	break	by	opens
 111310	Alma	9:23	if	0	none	resumes after a subordinator
 111311	Alma	9:23	this	0	none	resumes after a subordinator
 111312	Alma	9:23	people	0	none	resumes after det
-111313	Alma	9:23	who	1	edu_slseg	relative clause
+111313	Alma	9:23	who	0	none	relative clause
 111314	Alma	9:23	have	0	none	resumes between subject and verb
 111315	Alma	9:23	received	0	none	resumes after aux
 111316	Alma	9:23	so	0	none	other dependent: obj
@@ -114838,7 +114838,7 @@ word	book	verse	form	break	by	opens
 114837	Alma	12:2	wise	0	none	resumes after det
 114838	Alma	12:3	Now	1	verse	sentence start
 114839	Alma	12:3	Zeezrom	0	none	resumes after an adverb
-114840	Alma	12:3	seeing	1	edu_slseg	resumes after a vocative
+114840	Alma	12:3	seeing	0	none	resumes after a vocative
 114841	Alma	12:3	that	0	none	content clause (that/whether)
 114842	Alma	12:3	thou	0	none	resumes after a subordinator
 114843	Alma	12:3	hast	0	none	resumes between subject and verb
@@ -116367,7 +116367,7 @@ word	book	verse	form	break	by	opens
 116366	Alma	12:33	of	0	none	prepositional phrase (nmod)
 116367	Alma	12:33	his	0	none	resumes after case
 116368	Alma	12:33	Son	0	none	resumes after nmod
-116369	Alma	12:33	this	1	edu_slseg	parataxis
+116369	Alma	12:33	this	0	none	parataxis
 116370	Alma	12:33	being	0	none	resumes between subject and verb
 116371	Alma	12:33	the	0	none	resumes after cop
 116372	Alma	12:33	plan	0	none	resumes after det
@@ -116376,7 +116376,7 @@ word	book	verse	form	break	by	opens
 116375	Alma	12:33	which	0	none	relative clause
 116376	Alma	12:33	was	0	none	resumes between subject and verb
 116377	Alma	12:33	laid	0	none	resumes after aux
-116378	Alma	12:33	saying	1	edu_slseg	advcl participle
+116378	Alma	12:33	saying	0	none	advcl participle
 116379	Alma	12:33	If	1	edu_slseg	sentence start
 116380	Alma	12:33	ye	0	none	resumes after a subordinator
 116381	Alma	12:33	will	0	none	resumes between subject and verb
@@ -117279,7 +117279,7 @@ word	book	verse	form	break	by	opens
 117278	Alma	13:16	order	0	none	resumes after nmod
 117279	Alma	13:16	and	1	edu_slseg	conj clause, own subject
 117280	Alma	13:16	this	0	none	resumes after a conjunction
-117281	Alma	13:16	that	1	edu_slseg	resumes after reparandum
+117281	Alma	13:16	that	0	none	resumes after reparandum
 117282	Alma	13:16	they	0	none	resumes after a subordinator
 117283	Alma	13:16	might	0	none	resumes between subject and verb
 117284	Alma	13:16	look	0	none	resumes after aux
@@ -119068,7 +119068,7 @@ word	book	verse	form	break	by	opens
 119067	Alma	14:23	for	0	none	prepositional phrase (obl)
 119068	Alma	14:23	many	0	none	resumes after case
 119069	Alma	14:23	days	0	none	resumes after amod
-119070	Alma	14:23	and	1	edu_slseg	conj clause, own subject
+119070	Alma	14:23	and	0	none	conj clause, own subject
 119071	Alma	14:23	it	0	none	resumes after a conjunction
 119072	Alma	14:23	was	0	none	resumes between subject and verb
 119073	Alma	14:23	on	0	none	resumes after cop
@@ -119094,7 +119094,7 @@ word	book	verse	form	break	by	opens
 119093	Alma	14:23	people	0	none	resumes after det
 119094	Alma	14:23	of	0	none	prepositional phrase (nmod)
 119095	Alma	14:23	Nephi	0	none	resumes after case
-119096	Alma	14:23	that	1	edu_slseg	conj clause, own subject
+119096	Alma	14:23	that	0	none	conj clause, own subject
 119097	Alma	14:23	the	0	none	resumes after a subordinator
 119098	Alma	14:23	Chief	0	none	resumes after det
 119099	Alma	14:23	Judge	0	none	resumes after amod
@@ -120417,7 +120417,7 @@ word	book	verse	form	break	by	opens
 120416	Alma	16:5	of	0	none	prepositional phrase (nmod)
 120417	Alma	16:5	the	0	none	resumes after case
 120418	Alma	16:5	Nephites	0	none	resumes after det
-120419	Alma	16:5	and	1	edu_slseg	conj clause, own subject
+120419	Alma	16:5	and	0	none	conj clause, own subject
 120420	Alma	16:5	his	0	none	resumes after a conjunction
 120421	Alma	16:5	name	0	none	resumes after nmod
 120422	Alma	16:5	was	0	none	resumes between subject and verb
@@ -120430,7 +120430,7 @@ word	book	verse	form	break	by	opens
 120429	Alma	16:5	Lehi	0	none	conj phrase (noun, adj., prep.)
 120430	Alma	16:5	and	0	none	conj phrase (noun, adj., prep.)
 120431	Alma	16:5	Aha	0	none	resumes after a conjunction
-120432	Alma	16:5	Now	1	edu_slseg	appositive
+120432	Alma	16:5	Now	0	none	appositive
 120433	Alma	16:5	Zoram	0	none	resumes after an adverb
 120434	Alma	16:5	and	0	none	conj phrase (noun, adj., prep.)
 120435	Alma	16:5	his	0	none	resumes after a conjunction
@@ -120699,12 +120699,12 @@ word	book	verse	form	break	by	opens
 120698	Alma	16:9	Ammonihahites	0	none	resumes after det
 120699	Alma	16:9	were	0	none	resumes between subject and verb
 120700	Alma	16:9	destroyed	0	none	resumes after aux
-120701	Alma	16:9	and	1	edu_slseg	conj phrase (noun, adj., prep.)
+120701	Alma	16:9	and	0	none	conj phrase (noun, adj., prep.)
 120702	Alma	16:9	also	0	none	resumes after a conjunction
 120703	Alma	16:9	their	0	none	resumes after an adverb
 120704	Alma	16:9	great	0	none	resumes after nmod
 120705	Alma	16:9	city	0	none	resumes after amod
-120706	Alma	16:9	which	1	edu_slseg	relative clause
+120706	Alma	16:9	which	0	none	relative clause
 120707	Alma	16:9	they	0	none	resumes after obj
 120708	Alma	16:9	said	0	none	resumes between subject and verb
 120709	Alma	16:9	God	0	none	resumes after a relative clause on the subject
@@ -122397,7 +122397,7 @@ word	book	verse	form	break	by	opens
 122396	Alma	17:26	waters	0	none	resumes after det
 122397	Alma	17:26	of	0	none	prepositional phrase (nmod)
 122398	Alma	17:26	Sebus	0	none	resumes after case
-122399	Alma	17:26	and	1	edu_slseg	conj clause, own subject
+122399	Alma	17:26	and	0	none	conj clause, own subject
 122400	Alma	17:26	all	0	none	resumes after a conjunction
 122401	Alma	17:26	the	0	none	resumes after det
 122402	Alma	17:26	Lamanites	0	none	resumes after det
@@ -122933,7 +122933,7 @@ word	book	verse	form	break	by	opens
 122932	Alma	17:36	him	0	none	other dependent: obj
 122933	Alma	17:37	But	1	verse	sentence start
 122934	Alma	17:37	behold	0	none	resumes after a conjunction
-122935	Alma	17:37	every	1	edu_slseg	resumes after yea, behold, etc.
+122935	Alma	17:37	every	0	none	resumes after yea, behold, etc.
 122936	Alma	17:37	man	0	none	resumes after det
 122937	Alma	17:37	that	0	none	relative clause
 122938	Alma	17:37	lifted	0	none	resumes between subject and verb
@@ -124193,10 +124193,10 @@ word	book	verse	form	break	by	opens
 124192	Alma	18:28	Believest	1	edu_slseg	parataxis
 124193	Alma	18:28	thou	0	none	other dependent: iobj
 124194	Alma	18:28	that	0	none	content clause (that/whether)
-124195	Alma	18:28	this	1	edu_slseg	resumes after a subordinator
+124195	Alma	18:28	this	0	none	resumes after a subordinator
 124196	Alma	18:28	Great	0	none	resumes after det
 124197	Alma	18:28	Spirit	0	none	resumes after amod
-124198	Alma	18:28	which	1	edu_slseg	relative clause
+124198	Alma	18:28	which	0	none	relative clause
 124199	Alma	18:28	is	0	none	resumes between subject and verb
 124200	Alma	18:28	God	0	none	resumes after cop
 124201	Alma	18:28	created	1	edu_slseg	resumes between subject and verb
@@ -124463,7 +124463,7 @@ word	book	verse	form	break	by	opens
 124462	Alma	18:37	rehearsed	0	none	resumes after an adverb
 124463	Alma	18:37	unto	0	none	prepositional phrase (obl)
 124464	Alma	18:37	them	0	none	resumes after case
-124465	Alma	18:37	for	1	edu_slseg	advcl: for
+124465	Alma	18:37	for	0	none	advcl: for
 124466	Alma	18:37	it	0	none	resumes after a subordinator
 124467	Alma	18:37	was	0	none	resumes between subject and verb
 124468	Alma	18:37	unto	0	none	resumes after cop
@@ -124473,7 +124473,7 @@ word	book	verse	form	break	by	opens
 124472	Alma	18:37	to	0	none	resumes after a conjunction
 124473	Alma	18:37	his	0	none	resumes after case
 124474	Alma	18:37	servants	0	none	resumes after nmod
-124475	Alma	18:37	all	1	edu_slseg	conj phrase (noun, adj., prep.)
+124475	Alma	18:37	all	0	none	conj phrase (noun, adj., prep.)
 124476	Alma	18:37	the	0	none	resumes after det
 124477	Alma	18:37	journeyings	0	none	resumes after det
 124478	Alma	18:37	of	0	none	prepositional phrase (nmod)
@@ -125784,7 +125784,7 @@ word	book	verse	form	break	by	opens
 125783	Alma	19:22	one	0	none	resumes after an adverb
 125784	Alma	19:22	of	0	none	prepositional phrase (nmod)
 125785	Alma	19:22	them	0	none	resumes after case
-125786	Alma	19:22	whose	1	edu_slseg	relative clause
+125786	Alma	19:22	whose	0	none	relative clause
 125787	Alma	19:22	brother	0	none	resumes after nmod
 125788	Alma	19:22	had	0	none	resumes between subject and verb
 125789	Alma	19:22	been	0	none	resumes after aux
@@ -126303,7 +126303,7 @@ word	book	verse	form	break	by	opens
 126302	Alma	19:33	self	0	none	resumes after det
 126303	Alma	19:33	same	0	none	resumes after compound
 126304	Alma	19:33	thing	0	none	resumes after amod
-126305	Alma	19:33	that	0	none	relative clause
+126305	Alma	19:33	that	1	edu_slseg	relative clause
 126306	Alma	19:33	their	0	none	resumes after a subordinator
 126307	Alma	19:33	hearts	0	none	resumes after nmod
 126308	Alma	19:33	had	0	none	resumes between subject and verb
@@ -127114,12 +127114,12 @@ word	book	verse	form	break	by	opens
 127113	Alma	20:18	slay	0	none	resumes after aux
 127114	Alma	20:18	thy	0	none	other dependent: obj
 127115	Alma	20:18	son	0	none	resumes after nmod
-127116	Alma	20:18	he	1	edu_slseg	parataxis
+127116	Alma	20:18	he	0	none	parataxis
 127117	Alma	20:18	being	0	none	resumes between subject and verb
 127118	Alma	20:18	and	0	none	conj phrase (noun, adj., prep.)
 127119	Alma	20:18	innocent	0	none	resumes after a conjunction
 127120	Alma	20:18	man	0	none	resumes after cop
-127121	Alma	20:18	his	1	edu_slseg	resumes after a fronted or inserted adverbial clause
+127121	Alma	20:18	his	0	none	resumes after a fronted or inserted adverbial clause
 127122	Alma	20:18	blood	0	none	resumes after nmod
 127123	Alma	20:18	would	0	none	resumes between subject and verb
 127124	Alma	20:18	cry	0	none	resumes after aux
@@ -127261,7 +127261,7 @@ word	book	verse	form	break	by	opens
 127260	Alma	20:23	Now	1	verse	sentence start
 127261	Alma	20:23	the	0	none	resumes after an adverb
 127262	Alma	20:23	king	0	none	resumes after det
-127263	Alma	20:23	fearing	1	edu_slseg	noun-complement or participle (acl)
+127263	Alma	20:23	fearing	0	none	noun-complement or participle (acl)
 127264	Alma	20:23	that	0	none	content clause (that/whether)
 127265	Alma	20:23	he	0	none	resumes after a subordinator
 127266	Alma	20:23	should	0	none	resumes between subject and verb
@@ -128798,7 +128798,7 @@ word	book	verse	form	break	by	opens
 128797	Alma	22:3	now	0	none	resumes after a conjunction
 128798	Alma	22:3	O	0	none	resumes after an adverb
 128799	Alma	22:3	king	0	none	resumes after yea, behold, etc.
-128800	Alma	22:3	if	1	edu_slseg	resumes after a vocative
+128800	Alma	22:3	if	0	none	resumes after a vocative
 128801	Alma	22:3	thou	0	none	resumes after a subordinator
 128802	Alma	22:3	wilt	0	none	resumes between subject and verb
 128803	Alma	22:3	spare	0	none	resumes after aux
@@ -129385,8 +129385,8 @@ word	book	verse	form	break	by	opens
 129384	Alma	22:15	day	0	none	resumes after amod
 129385	Alma	22:15	Behold	1	edu_slseg	sentence start
 129386	Alma	22:15	saith	0	none	resumes after yea, behold, etc.
-129387	Alma	22:15	he	1	edu_slseg	content clause (no subordinator: speech, etc.)
-129388	Alma	22:15	I	1	edu_slseg	resumes after a vocative
+129387	Alma	22:15	he	0	none	content clause (no subordinator: speech, etc.)
+129388	Alma	22:15	I	0	none	resumes after a vocative
 129389	Alma	22:15	will	0	none	resumes between subject and verb
 129390	Alma	22:15	give	0	none	resumes after aux
 129391	Alma	22:15	up	0	none	other dependent: compound
@@ -131274,7 +131274,7 @@ word	book	verse	form	break	by	opens
 131273	Alma	23:17	Anti	0	none	infinitive or -ing complement (xcomp)
 131274	Alma	23:17	Nephi	0	none	
 131275	Alma	23:17	Lehies	0	none	other dependent: flat
-131276	Alma	23:17	and	0	none	conj clause, own subject
+131276	Alma	23:17	and	1	edu_slseg	conj clause, own subject
 131277	Alma	23:17	they	0	none	resumes after a conjunction
 131278	Alma	23:17	were	0	none	resumes between subject and verb
 131279	Alma	23:17	called	0	none	resumes after aux
@@ -131546,7 +131546,7 @@ word	book	verse	form	break	by	opens
 131545	Alma	24:5	Anti	0	none	appositive
 131546	Alma	24:5	Nephi	0	none	
 131547	Alma	24:5	Lehi	0	none	other dependent: flat
-131548	Alma	24:5	what	0	none	appositive
+131548	Alma	24:5	what	1	edu_slseg	appositive
 131549	Alma	24:5	they	0	none	relative clause
 131550	Alma	24:5	should	0	none	resumes between subject and verb
 131551	Alma	24:5	do	0	none	resumes after aux
@@ -131771,9 +131771,9 @@ word	book	verse	form	break	by	opens
 131770	Alma	24:11	And	1	verse	sentence start
 131771	Alma	24:11	now	0	none	resumes after a conjunction
 131772	Alma	24:11	behold	0	none	resumes after an adverb
-131773	Alma	24:11	my	1	edu_slseg	resumes after yea, behold, etc.
+131773	Alma	24:11	my	0	none	resumes after yea, behold, etc.
 131774	Alma	24:11	brethren	0	none	resumes after nmod
-131775	Alma	24:11	since	1	edu_slseg	resumes after reparandum
+131775	Alma	24:11	since	0	none	resumes after reparandum
 131776	Alma	24:11	it	0	none	resumes after a subordinator
 131777	Alma	24:11	has	0	none	resumes between subject and verb
 131778	Alma	24:11	been	0	none	resumes after aux
@@ -131791,7 +131791,7 @@ word	book	verse	form	break	by	opens
 131790	Alma	24:11	of	0	none	prepositional phrase (obl)
 131791	Alma	24:11	all	0	none	resumes after case
 131792	Alma	24:11	mankind	0	none	resumes after det
-131793	Alma	24:11	to	1	edu_slseg	resumes after a fronted or inserted adverbial clause
+131793	Alma	24:11	to	0	none	resumes after a fronted or inserted adverbial clause
 131794	Alma	24:11	repent	0	none	resumes after a subordinator
 131795	Alma	24:11	of	0	none	prepositional phrase (obl)
 131796	Alma	24:11	all	0	none	resumes after case
@@ -131840,7 +131840,7 @@ word	book	verse	form	break	by	opens
 131839	Alma	24:12	best	0	none	resumes after nmod
 131840	Alma	24:12	beloved	0	none	resumes after amod
 131841	Alma	24:12	brethren	0	none	resumes after amod
-131842	Alma	24:12	since	1	edu_slseg	resumes between subject and verb
+131842	Alma	24:12	since	0	none	resumes between subject and verb
 131843	Alma	24:12	God	0	none	resumes after a subordinator
 131844	Alma	24:12	hath	0	none	resumes between subject and verb
 131845	Alma	24:12	taken	0	none	resumes after aux
@@ -132097,7 +132097,7 @@ word	book	verse	form	break	by	opens
 132096	Alma	24:16	now	0	none	resumes after a conjunction
 132097	Alma	24:16	my	0	none	resumes after an adverb
 132098	Alma	24:16	brethren	0	none	resumes after nmod
-132099	Alma	24:16	if	1	edu_slseg	resumes after a vocative
+132099	Alma	24:16	if	0	none	resumes after a vocative
 132100	Alma	24:16	our	0	none	resumes after a subordinator
 132101	Alma	24:16	brethren	0	none	resumes after nmod
 132102	Alma	24:16	seek	0	none	resumes between subject and verb
@@ -133769,7 +133769,7 @@ word	book	verse	form	break	by	opens
 133768	Alma	26:5	did	1	edu_slseg	resumes after an adverb
 133769	Alma	26:5	ye	0	none	resumes after aux
 133770	Alma	26:5	labor	0	none	resumes between subject and verb
-133771	Alma	26:5	and	0	none	conj verb, shared subject
+133771	Alma	26:5	and	1	edu_slseg	conj verb, shared subject
 133772	Alma	26:5	behold	0	none	resumes after a conjunction
 133773	Alma	26:5	the	0	none	other dependent: obj
 133774	Alma	26:5	number	0	none	resumes after det
@@ -133922,7 +133922,7 @@ word	book	verse	form	break	by	opens
 133921	Alma	26:9	dearly	0	none	resumes after nmod
 133922	Alma	26:9	beloved	0	none	resumes after an adverb
 133923	Alma	26:9	brethren	0	none	resumes after amod
-133924	Alma	26:9	which	1	edu_slseg	relative clause
+133924	Alma	26:9	which	0	none	relative clause
 133925	Alma	26:9	have	0	none	resumes between subject and verb
 133926	Alma	26:9	so	0	none	resumes after aux
 133927	Alma	26:9	dearly	0	none	resumes after an adverb
@@ -134337,9 +134337,9 @@ word	book	verse	form	break	by	opens
 134336	Alma	26:19	eternal	0	none	resumes after case
 134337	Alma	26:19	despair	0	none	resumes after amod
 134338	Alma	26:20	O	1	verse	sentence start
-134339	Alma	26:20	my	1	edu_slseg	resumes after yea, behold, etc.
+134339	Alma	26:20	my	0	none	resumes after yea, behold, etc.
 134340	Alma	26:20	soul	0	none	resumes after nmod
-134341	Alma	26:20	almost	1	edu_slseg	resumes between subject and verb
+134341	Alma	26:20	almost	0	none	resumes between subject and verb
 134342	Alma	26:20	as	0	none	resumes after an adverb
 134343	Alma	26:20	it	0	none	resumes after a subordinator
 134344	Alma	26:20	were	0	none	resumes between subject and verb
@@ -134382,9 +134382,9 @@ word	book	verse	form	break	by	opens
 134381	Alma	26:21	And	1	verse	sentence start
 134382	Alma	26:21	now	0	none	resumes after a conjunction
 134383	Alma	26:21	behold	0	none	resumes after an adverb
-134384	Alma	26:21	my	1	edu_slseg	resumes after yea, behold, etc.
+134384	Alma	26:21	my	0	none	resumes after yea, behold, etc.
 134385	Alma	26:21	brethren	0	none	resumes after nmod
-134386	Alma	26:21	what	1	edu_slseg	resumes after root
+134386	Alma	26:21	what	0	none	resumes after root
 134387	Alma	26:21	natural	0	none	resumes after det
 134388	Alma	26:21	man	0	none	resumes after amod
 134389	Alma	26:21	is	0	none	resumes between subject and verb
@@ -134636,10 +134636,10 @@ word	book	verse	form	break	by	opens
 134635	Alma	26:25	us	0	none	other dependent: obj
 134636	Alma	26:26	But	1	verse	sentence start
 134637	Alma	26:26	behold	0	none	resumes after a conjunction
-134638	Alma	26:26	my	1	edu_slseg	resumes after yea, behold, etc.
+134638	Alma	26:26	my	0	none	resumes after yea, behold, etc.
 134639	Alma	26:26	beloved	0	none	resumes after nmod
 134640	Alma	26:26	brethren	0	none	resumes after amod
-134641	Alma	26:26	we	1	edu_slseg	resumes after a vocative
+134641	Alma	26:26	we	0	none	resumes after a vocative
 134642	Alma	26:26	came	0	none	resumes between subject and verb
 134643	Alma	26:26	into	0	none	prepositional phrase (obl)
 134644	Alma	26:26	the	0	none	resumes after case
@@ -135208,7 +135208,7 @@ word	book	verse	form	break	by	opens
 135207	Alma	26:37	Now	1	verse	sentence start
 135208	Alma	26:37	my	0	none	resumes after an adverb
 135209	Alma	26:37	brethren	0	none	resumes after nmod
-135210	Alma	26:37	we	1	edu_slseg	resumes after a vocative
+135210	Alma	26:37	we	0	none	resumes after a vocative
 135211	Alma	26:37	see	0	none	resumes between subject and verb
 135212	Alma	26:37	that	0	none	content clause (that/whether)
 135213	Alma	26:37	God	0	none	resumes after a subordinator
@@ -135349,7 +135349,7 @@ word	book	verse	form	break	by	opens
 135348	Alma	27:2	Anti	0	none	resumes after case
 135349	Alma	27:2	Nephi	0	none	
 135350	Alma	27:2	Lehi	0	none	other dependent: flat
-135351	Alma	27:2	therefore	0	none	parataxis
+135351	Alma	27:2	therefore	1	edu_slseg	parataxis
 135352	Alma	27:2	they	0	none	resumes after an adverb
 135353	Alma	27:2	began	0	none	resumes between subject and verb
 135354	Alma	27:2	again	0	none	other dependent: advmod
@@ -136282,7 +136282,7 @@ word	book	verse	form	break	by	opens
 136281	Alma	27:25	into	0	none	other dependent: orphan
 136282	Alma	27:25	the	0	none	resumes after case
 136283	Alma	27:25	wilderness	0	none	resumes after det
-136284	Alma	27:25	where	0	none	relative clause
+136284	Alma	27:25	where	1	edu_slseg	relative clause
 136285	Alma	27:25	they	0	none	resumes after an adverb
 136286	Alma	27:25	had	0	none	resumes between subject and verb
 136287	Alma	27:25	pitched	0	none	resumes after aux
@@ -137910,7 +137910,7 @@ word	book	verse	form	break	by	opens
 137909	Alma	30:2	mourning	0	none	resumes after a conjunction
 137910	Alma	30:2	and	0	none	conj phrase (noun, adj., prep.)
 137911	Alma	30:2	prayer	0	none	resumes after a conjunction
-137912	Alma	30:2	and	1	edu_slseg	conj clause, own subject
+137912	Alma	30:2	and	0	none	conj clause, own subject
 137913	Alma	30:2	it	0	none	resumes after a conjunction
 137914	Alma	30:2	was	0	none	resumes between subject and verb
 137915	Alma	30:2	in	0	none	resumes after cop
@@ -137928,7 +137928,7 @@ word	book	verse	form	break	by	opens
 137927	Alma	30:2	people	0	none	resumes after det
 137928	Alma	30:2	of	0	none	prepositional phrase (nmod)
 137929	Alma	30:2	Nephi	0	none	resumes after case
-137930	Alma	30:2	there	1	edu_slseg	resumes after a fronted or inserted adverbial clause
+137930	Alma	30:2	there	0	none	resumes after a fronted or inserted adverbial clause
 137931	Alma	30:2	began	0	none	resumes after expl
 137932	Alma	30:2	to	0	none	infinitive or -ing complement (xcomp)
 137933	Alma	30:2	be	0	none	resumes after a subordinator
@@ -139947,7 +139947,7 @@ word	book	verse	form	break	by	opens
 139946	Alma	30:49	name	0	none	resumes after det
 139947	Alma	30:49	of	0	none	prepositional phrase (nmod)
 139948	Alma	30:49	God	0	none	resumes after case
-139949	Alma	30:49	that	1	edu_slseg	content clause (that/whether)
+139949	Alma	30:49	that	0	none	content clause (that/whether)
 139950	Alma	30:49	ye	0	none	resumes after a subordinator
 139951	Alma	30:49	shall	0	none	resumes between subject and verb
 139952	Alma	30:49	be	0	none	resumes after aux
@@ -140071,8 +140071,8 @@ word	book	verse	form	break	by	opens
 140070	Alma	30:52	I	0	none	resumes after a conjunction
 140071	Alma	30:52	know	0	none	resumes between subject and verb
 140072	Alma	30:52	that	0	none	content clause (that/whether)
-140073	Alma	30:52	nothing	1	edu_slseg	resumes after a subordinator
-140074	Alma	30:52	save	1	edu_slseg	content clause (that/whether)
+140073	Alma	30:52	nothing	0	none	resumes after a subordinator
+140074	Alma	30:52	save	0	none	content clause (that/whether)
 140075	Alma	30:52	it	0	none	prepositional phrase (nmod)
 140076	Alma	30:52	were	0	none	resumes between subject and verb
 140077	Alma	30:52	the	0	none	resumes after cop
@@ -141160,7 +141160,7 @@ word	book	verse	form	break	by	opens
 141159	Alma	31:17	day	0	none	resumes after case
 141160	Alma	31:17	and	0	none	conj phrase (noun, adj., prep.)
 141161	Alma	31:17	forever	0	none	resumes after a conjunction
-141162	Alma	31:17	and	0	none	conj clause, own subject
+141162	Alma	31:17	and	1	edu_slseg	conj clause, own subject
 141163	Alma	31:17	thou	0	none	resumes after a conjunction
 141164	Alma	31:17	hast	0	none	resumes between subject and verb
 141165	Alma	31:17	elected	0	none	resumes after aux
@@ -141301,8 +141301,8 @@ word	book	verse	form	break	by	opens
 141300	Alma	31:21	called	0	none	resumes after aux
 141301	Alma	31:21	by	0	none	prepositional phrase (obl)
 141302	Alma	31:21	them	0	none	resumes after case
-141303	Alma	31:21	Rameumptom	1	edu_slseg	conj clause, own subject
-141304	Alma	31:21	which	1	edu_slseg	relative clause
+141303	Alma	31:21	Rameumptom	0	none	conj clause, own subject
+141304	Alma	31:21	which	0	none	relative clause
 141305	Alma	31:21	being	0	none	resumes between subject and verb
 141306	Alma	31:21	interpreted	0	none	resumes after aux
 141307	Alma	31:21	is	1	edu_slseg	resumes between subject and verb
@@ -143452,7 +143452,7 @@ word	book	verse	form	break	by	opens
 143451	Alma	32:36	say	0	none	resumes between subject and verb
 143452	Alma	32:36	unto	0	none	prepositional phrase (obl)
 143453	Alma	32:36	you	0	none	resumes after case
-143454	Alma	32:36	Nay	1	edu_slseg	parataxis
+143454	Alma	32:36	Nay	0	none	parataxis
 143455	Alma	32:36	neither	1	edu_slseg	resumes after yea, behold, etc.
 143456	Alma	32:36	must	0	none	resumes after an adverb
 143457	Alma	32:36	ye	0	none	resumes after aux
@@ -144616,7 +144616,7 @@ word	book	verse	form	break	by	opens
 144615	Alma	33:23	now	0	none	resumes after a conjunction
 144616	Alma	33:23	my	0	none	resumes after an adverb
 144617	Alma	33:23	brethren	0	none	resumes after nmod
-144618	Alma	33:23	I	1	edu_slseg	resumes after a vocative
+144618	Alma	33:23	I	0	none	resumes after a vocative
 144619	Alma	33:23	desire	0	none	resumes between subject and verb
 144620	Alma	33:23	that	0	none	content clause (that/whether)
 144621	Alma	33:23	ye	0	none	resumes after a subordinator
@@ -145667,7 +145667,7 @@ word	book	verse	form	break	by	opens
 145666	Alma	34:29	of	0	none	resumes after cop
 145667	Alma	34:29	no	0	none	resumes after case
 145668	Alma	34:29	worth	0	none	resumes after det
-145669	Alma	34:29	and	1	edu_slseg	conj verb, shared subject
+145669	Alma	34:29	and	0	none	conj verb, shared subject
 145670	Alma	34:29	is	0	none	resumes after a conjunction
 145671	Alma	34:29	trodden	0	none	resumes after aux
 145672	Alma	34:29	under	0	none	prepositional phrase (obl)
@@ -146043,7 +146043,7 @@ word	book	verse	form	break	by	opens
 146042	Alma	34:37	my	0	none	resumes after an adverb
 146043	Alma	34:37	beloved	0	none	resumes after nmod
 146044	Alma	34:37	brethren	0	none	resumes after amod
-146045	Alma	34:37	I	1	edu_slseg	resumes after a vocative
+146045	Alma	34:37	I	0	none	resumes after a vocative
 146046	Alma	34:37	desire	0	none	resumes between subject and verb
 146047	Alma	34:37	that	0	none	content clause (that/whether)
 146048	Alma	34:37	ye	0	none	resumes after a subordinator
@@ -146195,7 +146195,7 @@ word	book	verse	form	break	by	opens
 146194	Alma	34:40	my	0	none	resumes after an adverb
 146195	Alma	34:40	beloved	0	none	resumes after nmod
 146196	Alma	34:40	brethren	0	none	resumes after amod
-146197	Alma	34:40	I	1	edu_slseg	resumes after a vocative
+146197	Alma	34:40	I	0	none	resumes after a vocative
 146198	Alma	34:40	would	0	none	resumes between subject and verb
 146199	Alma	34:40	exhort	0	none	resumes after aux
 146200	Alma	34:40	you	0	none	other dependent: obj
@@ -146295,7 +146295,7 @@ word	book	verse	form	break	by	opens
 146294	Alma	35:2	of	0	none	prepositional phrase (nmod)
 146295	Alma	35:2	the	0	none	resumes after case
 146296	Alma	35:2	brethren	0	none	resumes after det
-146297	Alma	35:2	after	1	edu_slseg	resumes between subject and verb
+146297	Alma	35:2	after	0	none	resumes between subject and verb
 146298	Alma	35:2	they	0	none	resumes after a subordinator
 146299	Alma	35:2	had	0	none	resumes between subject and verb
 146300	Alma	35:2	preached	0	none	resumes after aux
@@ -146841,7 +146841,7 @@ word	book	verse	form	break	by	opens
 146840	Alma	35:14	lands	0	none	resumes after nmod
 146841	Alma	35:15	Now	1	verse	sentence start
 146842	Alma	35:15	Alma	0	none	resumes after an adverb
-146843	Alma	35:15	being	1	edu_slseg	resumes after a vocative
+146843	Alma	35:15	being	0	none	resumes after a vocative
 146844	Alma	35:15	grieved	0	none	resumes after aux
 146845	Alma	35:15	for	0	none	prepositional phrase (obl)
 146846	Alma	35:15	the	0	none	resumes after case
@@ -148845,7 +148845,7 @@ word	book	verse	form	break	by	opens
 148844	Alma	37:16	doth	0	none	resumes between subject and verb
 148845	Alma	37:16	command	0	none	resumes after aux
 148846	Alma	37:16	you	0	none	other dependent: obj
-148847	Alma	37:16	for	1	edu_slseg	parataxis
+148847	Alma	37:16	for	0	none	parataxis
 148848	Alma	37:16	you	0	none	resumes after a subordinator
 148849	Alma	37:16	must	0	none	resumes between subject and verb
 148850	Alma	37:16	appeal	0	none	resumes after aux
@@ -148861,7 +148861,7 @@ word	book	verse	form	break	by	opens
 148860	Alma	37:16	do	0	none	resumes after aux
 148861	Alma	37:16	with	0	none	prepositional phrase (obl)
 148862	Alma	37:16	them	0	none	resumes after case
-148863	Alma	37:16	behold	1	edu_slseg	resumes after a fronted or inserted adverbial clause
+148863	Alma	37:16	behold	0	none	resumes after a fronted or inserted adverbial clause
 148864	Alma	37:16	no	0	none	resumes after root
 148865	Alma	37:16	power	0	none	resumes after det
 148866	Alma	37:16	of	0	none	prepositional phrase (nmod)
@@ -149032,7 +149032,7 @@ word	book	verse	form	break	by	opens
 149031	Alma	37:21	twenty	0	none	resumes after det
 149032	Alma	37:21	four	0	none	resumes after compound
 149033	Alma	37:21	plates	0	none	resumes after nummod
-149034	Alma	37:21	that	0	none	relative clause
+149034	Alma	37:21	that	1	edu_slseg	relative clause
 149035	Alma	37:21	ye	0	none	resumes after a subordinator
 149036	Alma	37:21	keep	0	none	resumes between subject and verb
 149037	Alma	37:21	them	0	none	other dependent: obj
@@ -150011,7 +150011,7 @@ word	book	verse	form	break	by	opens
 150010	Alma	37:43	things	0	none	resumes after det
 150011	Alma	37:43	were	0	none	resumes between subject and verb
 150012	Alma	37:43	temporal	0	none	resumes after cop
-150013	Alma	37:43	they	1	edu_slseg	resumes after a fronted or inserted adverbial clause
+150013	Alma	37:43	they	0	none	resumes after a fronted or inserted adverbial clause
 150014	Alma	37:43	did	0	none	resumes between subject and verb
 150015	Alma	37:43	not	0	none	resumes after aux
 150016	Alma	37:43	prosper	0	none	resumes after an adverb
@@ -150105,11 +150105,11 @@ word	book	verse	form	break	by	opens
 150104	Alma	37:45	promised	0	none	resumes after det
 150105	Alma	37:45	land	0	none	resumes after amod
 150106	Alma	37:45	shall	0	none	resumes after a fronted phrase
-150107	Alma	37:45	the	1	edu_slseg	resumes after aux
+150107	Alma	37:45	the	0	none	resumes after aux
 150108	Alma	37:45	words	0	none	resumes after det
 150109	Alma	37:45	of	0	none	prepositional phrase (nmod)
 150110	Alma	37:45	Christ	0	none	resumes after case
-150111	Alma	37:45	if	1	edu_slseg	resumes between subject and verb
+150111	Alma	37:45	if	0	none	resumes between subject and verb
 150112	Alma	37:45	we	0	none	resumes after a subordinator
 150113	Alma	37:45	follow	0	none	resumes between subject and verb
 150114	Alma	37:45	its	0	none	other dependent: obj
@@ -150278,7 +150278,7 @@ word	book	verse	form	break	by	opens
 150277	Alma	38:2	now	0	none	resumes after a conjunction
 150278	Alma	38:2	my	0	none	resumes after an adverb
 150279	Alma	38:2	son	0	none	resumes after nmod
-150280	Alma	38:2	I	1	edu_slseg	resumes after a vocative
+150280	Alma	38:2	I	0	none	resumes after a vocative
 150281	Alma	38:2	trust	0	none	resumes between subject and verb
 150282	Alma	38:2	that	0	none	content clause (that/whether)
 150283	Alma	38:2	I	0	none	resumes after a subordinator
@@ -150419,7 +150419,7 @@ word	book	verse	form	break	by	opens
 150418	Alma	38:5	my	0	none	resumes after an adverb
 150419	Alma	38:5	son	0	none	resumes after nmod
 150420	Alma	38:5	Shiblon	0	none	other dependent: flat
-150421	Alma	38:5	I	1	edu_slseg	resumes after a vocative
+150421	Alma	38:5	I	0	none	resumes after a vocative
 150422	Alma	38:5	would	0	none	resumes between subject and verb
 150423	Alma	38:5	that	0	none	resumes after reparandum
 150424	Alma	38:5	ye	0	none	resumes after a subordinator
@@ -150466,7 +150466,7 @@ word	book	verse	form	break	by	opens
 150465	Alma	38:6	Now	1	verse	sentence start
 150466	Alma	38:6	my	0	none	resumes after an adverb
 150467	Alma	38:6	son	0	none	resumes after nmod
-150468	Alma	38:6	I	1	edu_slseg	resumes after a vocative
+150468	Alma	38:6	I	0	none	resumes after a vocative
 150469	Alma	38:6	would	0	none	resumes between subject and verb
 150470	Alma	38:6	not	0	none	resumes after reparandum
 150471	Alma	38:6	that	0	none	resumes after an adverb
@@ -151510,7 +151510,7 @@ word	book	verse	form	break	by	opens
 151509	Alma	39:16	now	0	none	resumes after a conjunction
 151510	Alma	39:16	my	0	none	resumes after an adverb
 151511	Alma	39:16	son	0	none	resumes after nmod
-151512	Alma	39:16	this	1	edu_slseg	resumes after a vocative
+151512	Alma	39:16	this	0	none	resumes after a vocative
 151513	Alma	39:16	was	0	none	resumes between subject and verb
 151514	Alma	39:16	the	0	none	resumes after cop
 151515	Alma	39:16	ministry	0	none	resumes after det
@@ -152097,7 +152097,7 @@ word	book	verse	form	break	by	opens
 152096	Alma	40:11	of	0	none	prepositional phrase (nmod)
 152097	Alma	40:11	all	0	none	resumes after case
 152098	Alma	40:11	men	0	none	resumes after det
-152099	Alma	40:11	whether	1	edu_slseg	resumes between subject and verb
+152099	Alma	40:11	whether	0	none	resumes between subject and verb
 152100	Alma	40:11	they	0	none	resumes after a subordinator
 152101	Alma	40:11	be	0	none	resumes between subject and verb
 152102	Alma	40:11	good	0	none	resumes after cop
@@ -152170,7 +152170,7 @@ word	book	verse	form	break	by	opens
 152169	Alma	40:13	to	0	none	infinitive or -ing complement (xcomp)
 152170	Alma	40:13	pass	0	none	resumes after a subordinator
 152171	Alma	40:13	that	0	none	parataxis
-152172	Alma	40:13	the	1	edu_slseg	resumes after a subordinator
+152172	Alma	40:13	the	0	none	resumes after a subordinator
 152173	Alma	40:13	spirits	0	none	resumes after det
 152174	Alma	40:13	of	0	none	prepositional phrase (nmod)
 152175	Alma	40:13	the	0	none	resumes after case
@@ -153003,7 +153003,7 @@ word	book	verse	form	break	by	opens
 153002	Alma	41:4	works	0	none	resumes after nmod
 153003	Alma	41:4	are	0	none	resumes between subject and verb
 153004	Alma	41:4	evil	0	none	resumes after cop
-153005	Alma	41:4	they	0	none	resumes after a fronted or inserted adverbial clause
+153005	Alma	41:4	they	1	edu_slseg	resumes after a fronted or inserted adverbial clause
 153006	Alma	41:4	shall	0	none	resumes between subject and verb
 153007	Alma	41:4	be	0	none	resumes after aux
 153008	Alma	41:4	restored	0	none	resumes after aux
@@ -153011,7 +153011,7 @@ word	book	verse	form	break	by	opens
 153010	Alma	41:4	him	0	none	resumes after case
 153011	Alma	41:4	for	0	none	prepositional phrase (obl)
 153012	Alma	41:4	evil	0	none	resumes after case
-153013	Alma	41:4	therefore	0	none	parataxis
+153013	Alma	41:4	therefore	1	edu_slseg	parataxis
 153014	Alma	41:4	all	0	none	resumes after an adverb
 153015	Alma	41:4	things	0	none	resumes after det
 153016	Alma	41:4	shall	0	none	resumes between subject and verb
@@ -153027,18 +153027,18 @@ word	book	verse	form	break	by	opens
 153026	Alma	41:4	its	0	none	resumes after case
 153027	Alma	41:4	natural	0	none	resumes after nmod
 153028	Alma	41:4	frame	0	none	resumes after amod
-153029	Alma	41:4	mortality	0	none	conj phrase (noun, adj., prep.)
+153029	Alma	41:4	mortality	1	edu_slseg	conj phrase (noun, adj., prep.)
 153030	Alma	41:4	raised	0	none	noun-complement or participle (acl)
 153031	Alma	41:4	to	0	none	prepositional phrase (obl)
 153032	Alma	41:4	immortality	0	none	resumes after case
 153033	Alma	41:4	corruption	0	none	conj phrase (noun, adj., prep.)
 153034	Alma	41:4	to	0	none	prepositional phrase (nmod)
 153035	Alma	41:4	incorruption	0	none	resumes after case
-153036	Alma	41:4	raised	0	none	conj verb, shared subject
+153036	Alma	41:4	raised	1	edu_slseg	conj verb, shared subject
 153037	Alma	41:4	to	0	none	prepositional phrase (obl)
 153038	Alma	41:4	endless	0	none	resumes after case
 153039	Alma	41:4	happiness	0	none	resumes after amod
-153040	Alma	41:4	to	0	none	advcl infinitive (to)
+153040	Alma	41:4	to	1	edu_slseg	advcl infinitive (to)
 153041	Alma	41:4	inherit	0	none	resumes after a subordinator
 153042	Alma	41:4	the	0	none	other dependent: obj
 153043	Alma	41:4	Kingdom	0	none	resumes after det
@@ -153048,7 +153048,7 @@ word	book	verse	form	break	by	opens
 153047	Alma	41:4	to	0	none	resumes after a conjunction
 153048	Alma	41:4	endless	0	none	resumes after case
 153049	Alma	41:4	misery	0	none	resumes after amod
-153050	Alma	41:4	to	0	none	advcl infinitive (to)
+153050	Alma	41:4	to	1	edu_slseg	advcl infinitive (to)
 153051	Alma	41:4	inherit	0	none	resumes after a subordinator
 153052	Alma	41:4	the	0	none	other dependent: obj
 153053	Alma	41:4	kingdom	0	none	resumes after det
@@ -155165,7 +155165,7 @@ word	book	verse	form	break	by	opens
 155164	Alma	43:11	Anti	0	none	resumes after case
 155165	Alma	43:11	Nephi	0	none	
 155166	Alma	43:11	Lehi	0	none	other dependent: flat
-155167	Alma	43:11	which	0	none	relative clause
+155167	Alma	43:11	which	1	edu_slseg	relative clause
 155168	Alma	43:11	were	0	none	resumes between subject and verb
 155169	Alma	43:11	called	0	none	resumes after aux
 155170	Alma	43:11	the	0	none	infinitive or -ing complement (xcomp)
@@ -155573,7 +155573,7 @@ word	book	verse	form	break	by	opens
 155572	Alma	43:21	plates	0	none	resumes after compound
 155573	Alma	43:21	nor	0	none	conj phrase (noun, adj., prep.)
 155574	Alma	43:21	shields	0	none	resumes after a conjunction
-155575	Alma	43:21	therefore	0	none	parataxis
+155575	Alma	43:21	therefore	1	edu_slseg	parataxis
 155576	Alma	43:21	they	0	none	resumes after an adverb
 155577	Alma	43:21	were	0	none	resumes between subject and verb
 155578	Alma	43:21	exceeding	0	none	resumes after cop
@@ -155808,7 +155808,7 @@ word	book	verse	form	break	by	opens
 155807	Alma	43:24	Moroni	0	none	resumes after case
 155808	Alma	43:25	Now	1	verse	sentence start
 155809	Alma	43:25	Moroni	0	none	resumes after an adverb
-155810	Alma	43:25	leaving	1	edu_slseg	resumes between subject and verb
+155810	Alma	43:25	leaving	0	none	resumes between subject and verb
 155811	Alma	43:25	a	0	none	other dependent: obj
 155812	Alma	43:25	part	0	none	resumes after det
 155813	Alma	43:25	of	0	none	prepositional phrase (nmod)
@@ -156213,9 +156213,9 @@ word	book	verse	form	break	by	opens
 156212	Alma	43:36	to	0	none	infinitive or -ing complement (xcomp)
 156213	Alma	43:36	pass	0	none	resumes after a subordinator
 156214	Alma	43:36	that	0	none	content clause (that/whether)
-156215	Alma	43:36	the	1	edu_slseg	resumes after a subordinator
+156215	Alma	43:36	the	0	none	resumes after a subordinator
 156216	Alma	43:36	Lamanites	0	none	resumes after det
-156217	Alma	43:36	when	1	edu_slseg	resumes between subject and verb
+156217	Alma	43:36	when	0	none	resumes between subject and verb
 156218	Alma	43:36	they	0	none	resumes after an adverb
 156219	Alma	43:36	saw	0	none	resumes between subject and verb
 156220	Alma	43:36	the	0	none	other dependent: obj
@@ -156346,7 +156346,7 @@ word	book	verse	form	break	by	opens
 156345	Alma	43:38	their	0	none	resumes after a conjunction
 156346	Alma	43:38	head	0	none	resumes after nmod
 156347	Alma	43:38	plates	0	none	resumes after compound
-156348	Alma	43:38	and	0	none	conj clause, own subject
+156348	Alma	43:38	and	1	edu_slseg	conj clause, own subject
 156349	Alma	43:38	thus	0	none	resumes after a conjunction
 156350	Alma	43:38	the	0	none	resumes after an adverb
 156351	Alma	43:38	Nephites	0	none	resumes after det
@@ -156593,7 +156593,7 @@ word	book	verse	form	break	by	opens
 156592	Alma	43:44	their	0	none	resumes after case
 156593	Alma	43:44	head	0	none	resumes after nmod
 156594	Alma	43:44	plates	0	none	resumes after compound
-156595	Alma	43:44	and	0	none	conj clause, own subject
+156595	Alma	43:44	and	1	edu_slseg	conj clause, own subject
 156596	Alma	43:44	they	0	none	resumes after a conjunction
 156597	Alma	43:44	did	0	none	resumes between subject and verb
 156598	Alma	43:44	pierce	0	none	resumes after aux
@@ -156798,7 +156798,7 @@ word	book	verse	form	break	by	opens
 156797	Alma	43:48	them	0	none	resumes after case
 156798	Alma	43:48	And	1	edu_slseg	sentence start
 156799	Alma	43:48	Moroni	0	none	resumes after a conjunction
-156800	Alma	43:48	perceiving	1	edu_slseg	resumes between subject and verb
+156800	Alma	43:48	perceiving	0	none	resumes between subject and verb
 156801	Alma	43:48	their	0	none	other dependent: obj
 156802	Alma	43:48	intent	0	none	resumes after nmod
 156803	Alma	43:48	sent	1	edu_slseg	resumes after a fronted or inserted adverbial clause
@@ -157001,7 +157001,7 @@ word	book	verse	form	break	by	opens
 157000	Alma	43:53	terror	0	none	resumes after case
 157001	Alma	43:54	Now	1	verse	sentence start
 157002	Alma	43:54	Moroni	0	none	resumes after an adverb
-157003	Alma	43:54	when	1	edu_slseg	resumes after a vocative
+157003	Alma	43:54	when	0	none	resumes after a vocative
 157004	Alma	43:54	he	0	none	resumes after an adverb
 157005	Alma	43:54	saw	0	none	resumes between subject and verb
 157006	Alma	43:54	their	0	none	other dependent: obj
@@ -157776,12 +157776,12 @@ word	book	verse	form	break	by	opens
 157775	Alma	44:13	to	0	none	infinitive or -ing complement (xcomp)
 157776	Alma	44:13	pass	0	none	resumes after a subordinator
 157777	Alma	44:13	that	0	none	content clause (that/whether)
-157778	Alma	44:13	the	1	edu_slseg	resumes after a subordinator
+157778	Alma	44:13	the	0	none	resumes after a subordinator
 157779	Alma	44:13	soldier	0	none	resumes after det
 157780	Alma	44:13	which	0	none	relative clause
 157781	Alma	44:13	stood	0	none	resumes between subject and verb
 157782	Alma	44:13	by	0	none	prepositional phrase (obl)
-157783	Alma	44:13	which	1	edu_slseg	relative clause
+157783	Alma	44:13	which	0	none	relative clause
 157784	Alma	44:13	smote	0	none	resumes between subject and verb
 157785	Alma	44:13	off	0	none	prepositional phrase (obl)
 157786	Alma	44:13	the	0	none	resumes after case
@@ -158054,7 +158054,7 @@ word	book	verse	form	break	by	opens
 158053	Alma	44:18	prophesied	0	none	resumes after aux
 158054	Alma	44:19	Now	1	verse	sentence start
 158055	Alma	44:19	Zerahemnah	0	none	resumes after an adverb
-158056	Alma	44:19	when	1	edu_slseg	resumes after a vocative
+158056	Alma	44:19	when	0	none	resumes after a vocative
 158057	Alma	44:19	he	0	none	resumes after an adverb
 158058	Alma	44:19	saw	0	none	resumes between subject and verb
 158059	Alma	44:19	that	0	none	content clause (that/whether)
@@ -159473,8 +159473,8 @@ word	book	verse	form	break	by	opens
 159472	Alma	46:10	we	0	none	resumes after yea, behold, etc.
 159473	Alma	46:10	see	0	none	resumes between subject and verb
 159474	Alma	46:10	that	0	none	advcl: that
-159475	Alma	46:10	Amalickiah	1	edu_slseg	resumes after a subordinator
-159476	Alma	46:10	because	1	edu_slseg	resumes after a vocative
+159475	Alma	46:10	Amalickiah	0	none	resumes after a subordinator
+159476	Alma	46:10	because	0	none	resumes after a vocative
 159477	Alma	46:10	he	0	none	resumes after a subordinator
 159478	Alma	46:10	was	0	none	resumes between subject and verb
 159479	Alma	46:10	a	0	none	resumes after cop
@@ -159548,8 +159548,8 @@ word	book	verse	form	break	by	opens
 159547	Alma	46:11	pass	0	none	resumes after a subordinator
 159548	Alma	46:11	that	0	none	content clause (that/whether)
 159549	Alma	46:11	when	0	none	content clause (no subordinator: speech, etc.)
-159550	Alma	46:11	Moroni	1	edu_slseg	resumes after an adverb
-159551	Alma	46:11	which	1	edu_slseg	relative clause
+159550	Alma	46:11	Moroni	0	none	resumes after an adverb
+159551	Alma	46:11	which	0	none	relative clause
 159552	Alma	46:11	was	0	none	resumes between subject and verb
 159553	Alma	46:11	the	0	none	resumes after cop
 159554	Alma	46:11	chief	0	none	resumes after det
@@ -159654,7 +159654,7 @@ word	book	verse	form	break	by	opens
 159653	Alma	46:13	his	0	none	resumes after case
 159654	Alma	46:13	rent	0	none	resumes after nmod
 159655	Alma	46:13	coat	0	none	resumes after compound
-159656	Alma	46:13	and	1	edu_slseg	conj clause, own subject
+159656	Alma	46:13	and	0	none	conj clause, own subject
 159657	Alma	46:13	he	0	none	resumes after a conjunction
 159658	Alma	46:13	called	0	none	resumes between subject and verb
 159659	Alma	46:13	it	0	none	other dependent: obj
@@ -159849,8 +159849,8 @@ word	book	verse	form	break	by	opens
 159848	Alma	46:18	not	0	none	resumes after aux
 159849	Alma	46:18	suffer	0	none	resumes after an adverb
 159850	Alma	46:18	that	0	none	content clause (that/whether)
-159851	Alma	46:18	we	1	edu_slseg	resumes after a subordinator
-159852	Alma	46:18	who	1	edu_slseg	relative clause
+159851	Alma	46:18	we	0	none	resumes after a subordinator
+159852	Alma	46:18	who	0	none	relative clause
 159853	Alma	46:18	are	0	none	resumes between subject and verb
 159854	Alma	46:18	despised	0	none	resumes after aux
 159855	Alma	46:18	because	1	edu_slseg	advcl: because
@@ -160587,7 +160587,7 @@ word	book	verse	form	break	by	opens
 160586	Alma	46:31	keep	0	none	resumes after a subordinator
 160587	Alma	46:31	the	0	none	other dependent: obj
 160588	Alma	46:31	peace	0	none	resumes after det
-160589	Alma	46:31	And	1	edu_slseg	conj clause, own subject
+160589	Alma	46:31	And	0	none	conj clause, own subject
 160590	Alma	46:31	it	0	none	resumes after a conjunction
 160591	Alma	46:31	came	0	none	resumes after expl
 160592	Alma	46:31	to	0	none	infinitive or -ing complement (xcomp)
@@ -161845,13 +161845,13 @@ word	book	verse	form	break	by	opens
 161844	Alma	47:20	with	0	none	prepositional phrase (obl)
 161845	Alma	47:20	his	0	none	resumes after case
 161846	Alma	47:20	armies	0	none	resumes after nmod
-161847	Alma	47:20	for	1	edu_slseg	advcl: for
+161847	Alma	47:20	for	0	none	advcl: for
 161848	Alma	47:20	he	0	none	resumes after a subordinator
 161849	Alma	47:20	had	0	none	resumes between subject and verb
 161850	Alma	47:20	gained	0	none	resumes after aux
 161851	Alma	47:20	his	0	none	other dependent: obj
 161852	Alma	47:20	desires	0	none	resumes after nmod
-161853	Alma	47:20	to	1	edu_slseg	prepositional phrase (obl)
+161853	Alma	47:20	to	0	none	prepositional phrase (obl)
 161854	Alma	47:20	the	0	none	resumes after case
 161855	Alma	47:20	land	0	none	resumes after det
 161856	Alma	47:20	of	0	none	prepositional phrase (nmod)
@@ -163901,7 +163901,7 @@ word	book	verse	form	break	by	opens
 163900	Alma	49:6	with	0	none	resumes after a conjunction
 163901	Alma	49:6	breast	0	none	resumes after case
 163902	Alma	49:6	plates	0	none	resumes after compound
-163903	Alma	49:6	and	0	none	conj clause, own subject
+163903	Alma	49:6	and	1	edu_slseg	conj clause, own subject
 163904	Alma	49:6	they	0	none	resumes after a conjunction
 163905	Alma	49:6	had	0	none	resumes between subject and verb
 163906	Alma	49:6	also	0	none	resumes after aux
@@ -164205,11 +164205,11 @@ word	book	verse	form	break	by	opens
 164204	Alma	49:14	to	0	none	resumes after yea, behold, etc.
 164205	Alma	49:14	their	0	none	resumes after case
 164206	Alma	49:14	astonishment	0	none	resumes after nmod
-164207	Alma	49:14	the	1	edu_slseg	resumes after a fronted phrase
+164207	Alma	49:14	the	0	none	resumes after a fronted phrase
 164208	Alma	49:14	city	0	none	resumes after det
 164209	Alma	49:14	of	0	none	prepositional phrase (nmod)
 164210	Alma	49:14	Noah	0	none	resumes after case
-164211	Alma	49:14	which	1	edu_slseg	relative clause
+164211	Alma	49:14	which	0	none	relative clause
 164212	Alma	49:14	had	0	none	resumes between subject and verb
 164213	Alma	49:14	hitherto	0	none	resumes after aux
 164214	Alma	49:14	been	0	none	resumes after an adverb
@@ -166189,7 +166189,7 @@ word	book	verse	form	break	by	opens
 166188	Alma	50:30	into	0	none	prepositional phrase (obl)
 166189	Alma	50:30	an	0	none	resumes after case
 166190	Alma	50:30	effect	0	none	resumes after det
-166191	Alma	50:30	which	1	edu_slseg	relative clause
+166191	Alma	50:30	which	0	none	relative clause
 166192	Alma	50:30	would	0	none	resumes between subject and verb
 166193	Alma	50:30	have	0	none	resumes after aux
 166194	Alma	50:30	been	0	none	resumes after aux
@@ -166199,7 +166199,7 @@ word	book	verse	form	break	by	opens
 166198	Alma	50:30	have	0	none	resumes after a subordinator
 166199	Alma	50:30	been	0	none	resumes after aux
 166200	Alma	50:30	lamented	0	none	resumes after aux
-166201	Alma	50:30	but	1	edu_slseg	parataxis
+166201	Alma	50:30	but	0	none	parataxis
 166202	Alma	50:30	behold	0	none	other dependent: discourse
 166203	Alma	50:30	Morianton	0	none	conj clause, own subject
 166204	Alma	50:30	being	1	edu_slseg	resumes between subject and verb
@@ -166436,7 +166436,7 @@ word	book	verse	form	break	by	opens
 166435	Alma	50:35	people	0	none	resumes after det
 166436	Alma	50:35	of	0	none	prepositional phrase (nmod)
 166437	Alma	50:35	Morianton	0	none	resumes after case
-166438	Alma	50:35	being	1	edu_slseg	advcl other
+166438	Alma	50:35	being	0	none	advcl other
 166439	Alma	50:35	inspired	0	none	resumes after aux
 166440	Alma	50:35	by	0	none	prepositional phrase (obl)
 166441	Alma	50:35	his	0	none	resumes after case
@@ -166445,7 +166445,7 @@ word	book	verse	form	break	by	opens
 166444	Alma	50:35	his	0	none	resumes after a conjunction
 166445	Alma	50:35	flattering	0	none	resumes after nmod
 166446	Alma	50:35	words	0	none	resumes after amod
-166447	Alma	50:35	that	1	edu_slseg	advcl: that
+166447	Alma	50:35	that	0	none	advcl: that
 166448	Alma	50:35	a	0	none	resumes after a subordinator
 166449	Alma	50:35	battle	0	none	resumes after det
 166450	Alma	50:35	commenced	0	none	resumes between subject and verb
@@ -166935,7 +166935,7 @@ word	book	verse	form	break	by	opens
 166934	Alma	51:5	called	0	none	resumes after aux
 166935	Alma	51:5	king	0	none	infinitive or -ing complement (xcomp)
 166936	Alma	51:5	men	0	none	resumes after compound
-166937	Alma	51:5	for	0	none	advcl: for
+166937	Alma	51:5	for	1	edu_slseg	advcl: for
 166938	Alma	51:5	they	0	none	resumes after a subordinator
 166939	Alma	51:5	were	0	none	resumes between subject and verb
 166940	Alma	51:5	desirous	0	none	resumes after cop
@@ -167562,7 +167562,7 @@ word	book	verse	form	break	by	opens
 167561	Alma	51:17	those	0	none	resumes after case
 167562	Alma	51:17	king	0	none	resumes after det
 167563	Alma	51:17	men	0	none	resumes after compound
-167564	Alma	51:17	to	0	none	advcl infinitive (to)
+167564	Alma	51:17	to	1	edu_slseg	advcl infinitive (to)
 167565	Alma	51:17	pull	0	none	resumes after a subordinator
 167566	Alma	51:17	down	0	none	other dependent: compound
 167567	Alma	51:17	their	0	none	other dependent: obj
@@ -167745,7 +167745,7 @@ word	book	verse	form	break	by	opens
 167744	Alma	51:21	those	0	none	resumes after case
 167745	Alma	51:21	king	0	none	resumes after det
 167746	Alma	51:21	men	0	none	resumes after compound
-167747	Alma	51:21	that	0	none	advcl: that
+167747	Alma	51:21	that	1	edu_slseg	advcl: that
 167748	Alma	51:21	there	0	none	resumes after a subordinator
 167749	Alma	51:21	were	0	none	resumes after expl
 167750	Alma	51:21	not	0	none	other dependent: advmod
@@ -169391,8 +169391,8 @@ word	book	verse	form	break	by	opens
 169390	Alma	52:20	cities	0	none	resumes after nummod
 169391	Alma	52:20	But	1	edu_slseg	sentence start
 169392	Alma	52:20	behold	0	none	resumes after a conjunction
-169393	Alma	52:20	Jacob	1	edu_slseg	resumes after yea, behold, etc.
-169394	Alma	52:20	which	1	edu_slseg	relative clause
+169393	Alma	52:20	Jacob	0	none	resumes after yea, behold, etc.
+169394	Alma	52:20	which	0	none	relative clause
 169395	Alma	52:20	was	0	none	resumes between subject and verb
 169396	Alma	52:20	a	0	none	resumes after cop
 169397	Alma	52:20	Zoramite	0	none	resumes after det
@@ -169415,8 +169415,8 @@ word	book	verse	form	break	by	opens
 169414	Alma	52:21	to	0	none	infinitive or -ing complement (xcomp)
 169415	Alma	52:21	pass	0	none	resumes after a subordinator
 169416	Alma	52:21	that	0	none	parataxis
-169417	Alma	52:21	Moroni	1	edu_slseg	resumes after a subordinator
-169418	Alma	52:21	having	1	edu_slseg	content clause (no subordinator: speech, etc.)
+169417	Alma	52:21	Moroni	0	none	resumes after a subordinator
+169418	Alma	52:21	having	0	none	content clause (no subordinator: speech, etc.)
 169419	Alma	52:21	no	0	none	other dependent: obj
 169420	Alma	52:21	hopes	0	none	resumes after det
 169421	Alma	52:21	of	0	none	noun-complement or participle (acl)
@@ -169890,8 +169890,8 @@ word	book	verse	form	break	by	opens
 169889	Alma	52:33	to	0	none	infinitive or -ing complement (xcomp)
 169890	Alma	52:33	pass	0	none	resumes after a subordinator
 169891	Alma	52:33	that	0	none	content clause (that/whether)
-169892	Alma	52:33	Jacob	1	edu_slseg	resumes after a subordinator
-169893	Alma	52:33	being	1	edu_slseg	appositive
+169892	Alma	52:33	Jacob	0	none	resumes after a subordinator
+169893	Alma	52:33	being	0	none	appositive
 169894	Alma	52:33	their	0	none	resumes after cop
 169895	Alma	52:33	leader	0	none	resumes after nmod
 169896	Alma	52:33	being	1	edu_slseg	content clause (no subordinator: speech, etc.)
@@ -170018,7 +170018,7 @@ word	book	verse	form	break	by	opens
 170017	Alma	52:36	remainder	0	none	resumes after det
 170018	Alma	52:36	of	0	none	prepositional phrase (nmod)
 170019	Alma	52:36	them	0	none	resumes after case
-170020	Alma	52:36	being	1	edu_slseg	resumes between subject and verb
+170020	Alma	52:36	being	0	none	resumes between subject and verb
 170021	Alma	52:36	much	0	none	resumes after aux
 170022	Alma	52:36	confused	0	none	resumes after an adverb
 170023	Alma	52:36	knew	1	edu_slseg	resumes after a fronted or inserted adverbial clause
@@ -170934,7 +170934,7 @@ word	book	verse	form	break	by	opens
 170933	Alma	53:15	and	1	verse	sentence start
 170934	Alma	53:15	Helaman	0	none	resumes after a conjunction
 170935	Alma	53:15	feared	0	none	resumes between subject and verb
-170936	Alma	53:15	lest	0	none	other dependent: advmod
+170936	Alma	53:15	lest	1	edu_slseg	other dependent: advmod
 170937	Alma	53:15	by	0	none	advcl other
 170938	Alma	53:15	so	0	none	resumes after a subordinator
 170939	Alma	53:15	doing	0	none	resumes after an adverb
@@ -172310,8 +172310,8 @@ word	book	verse	form	break	by	opens
 172309	Alma	55:2	And	1	verse	sentence start
 172310	Alma	55:2	he	0	none	resumes after a conjunction
 172311	Alma	55:2	said	0	none	resumes between subject and verb
-172312	Alma	55:2	Behold	1	edu_slseg	content clause (no subordinator: speech, etc.)
-172313	Alma	55:2	I	1	edu_slseg	resumes after yea, behold, etc.
+172312	Alma	55:2	Behold	0	none	content clause (no subordinator: speech, etc.)
+172313	Alma	55:2	I	0	none	resumes after yea, behold, etc.
 172314	Alma	55:2	will	0	none	resumes between subject and verb
 172315	Alma	55:2	not	0	none	resumes after aux
 172316	Alma	55:2	exchange	0	none	resumes after an adverb
@@ -172567,7 +172567,7 @@ word	book	verse	form	break	by	opens
 172566	Alma	55:8	and	1	edu_slseg	conj clause, own subject
 172567	Alma	55:8	they	0	none	resumes after a conjunction
 172568	Alma	55:8	sleepeth	0	none	resumes between subject and verb
-172569	Alma	55:8	and	0	none	conj verb, shared subject
+172569	Alma	55:8	and	1	edu_slseg	conj verb, shared subject
 172570	Alma	55:8	behold	0	none	resumes after a conjunction
 172571	Alma	55:8	we	1	edu_slseg	conj clause, own subject
 172572	Alma	55:8	have	0	none	resumes between subject and verb
@@ -173842,7 +173842,7 @@ word	book	verse	form	break	by	opens
 173841	Alma	56:10	two	0	none	resumes after nmod
 173842	Alma	56:10	thousand	0	none	resumes after compound
 173843	Alma	56:10	sons	0	none	resumes after nummod
-173844	Alma	56:10	for	1	edu_slseg	advcl: for
+173844	Alma	56:10	for	0	none	advcl: for
 173845	Alma	56:10	they	0	none	resumes after a subordinator
 173846	Alma	56:10	are	0	none	resumes between subject and verb
 173847	Alma	56:10	worthy	0	none	resumes after cop
@@ -173850,7 +173850,7 @@ word	book	verse	form	break	by	opens
 173849	Alma	56:10	be	0	none	resumes after a subordinator
 173850	Alma	56:10	called	0	none	resumes after aux
 173851	Alma	56:10	sons	0	none	infinitive or -ing complement (xcomp)
-173852	Alma	56:10	to	1	edu_slseg	prepositional phrase (obl)
+173852	Alma	56:10	to	0	none	prepositional phrase (obl)
 173853	Alma	56:10	the	0	none	resumes after case
 173854	Alma	56:10	army	0	none	resumes after det
 173855	Alma	56:10	of	0	none	prepositional phrase (nmod)
@@ -174503,7 +174503,7 @@ word	book	verse	form	break	by	opens
 174502	Alma	56:29	And	1	verse	sentence start
 174503	Alma	56:29	the	0	none	resumes after a conjunction
 174504	Alma	56:29	Lamanites	0	none	resumes after det
-174505	Alma	56:29	thus	1	edu_slseg	noun-complement or participle (acl)
+174505	Alma	56:29	thus	0	none	noun-complement or participle (acl)
 174506	Alma	56:29	seeing	0	none	resumes after an adverb
 174507	Alma	56:29	our	0	none	other dependent: obj
 174508	Alma	56:29	forces	0	none	resumes after nmod
@@ -174817,7 +174817,7 @@ word	book	verse	form	break	by	opens
 174816	Alma	56:38	And	1	verse	sentence start
 174817	Alma	56:38	now	0	none	resumes after a conjunction
 174818	Alma	56:38	Antipus	0	none	resumes after an adverb
-174819	Alma	56:38	beholding	1	edu_slseg	noun-complement or participle (acl)
+174819	Alma	56:38	beholding	0	none	noun-complement or participle (acl)
 174820	Alma	56:38	our	0	none	other dependent: obj
 174821	Alma	56:38	danger	0	none	resumes after nmod
 174822	Alma	56:38	did	1	edu_slseg	resumes between subject and verb
@@ -175122,7 +175122,7 @@ word	book	verse	form	break	by	opens
 175121	Alma	56:46	them	0	none	resumes after case
 175122	Alma	56:46	very	0	none	parataxis
 175123	Alma	56:46	young	0	none	resumes after an adverb
-175124	Alma	56:46	even	1	edu_slseg	resumes after a fronted or inserted adverbial clause
+175124	Alma	56:46	even	0	none	resumes after a fronted or inserted adverbial clause
 175125	Alma	56:46	so	0	none	resumes after an adverb
 175126	Alma	56:46	they	0	none	resumes after an adverb
 175127	Alma	56:46	said	0	none	resumes between subject and verb
@@ -178880,7 +178880,7 @@ word	book	verse	form	break	by	opens
 178879	Alma	58:41	beloved	0	none	resumes after nmod
 178880	Alma	58:41	brother	0	none	resumes after amod
 178881	Alma	58:41	Moroni	0	none	other dependent: flat
-178882	Alma	58:41	that	1	edu_slseg	appositive
+178882	Alma	58:41	that	0	none	appositive
 178883	Alma	58:41	the	0	none	resumes after a subordinator
 178884	Alma	58:41	Lord	0	none	resumes after det
 178885	Alma	58:41	our	0	none	resumes after an appositive
@@ -179095,7 +179095,7 @@ word	book	verse	form	break	by	opens
 179094	Alma	59:4	land	0	none	resumes after det
 179095	Alma	59:4	of	0	none	prepositional phrase (nmod)
 179096	Alma	59:4	Zarahemla	0	none	resumes after case
-179097	Alma	59:4	he	1	edu_slseg	parataxis
+179097	Alma	59:4	he	0	none	parataxis
 179098	Alma	59:4	began	0	none	resumes between subject and verb
 179099	Alma	59:4	again	0	none	other dependent: advmod
 179100	Alma	59:4	to	0	none	advcl infinitive (to)
@@ -180128,7 +180128,7 @@ word	book	verse	form	break	by	opens
 180127	Alma	60:16	these	0	none	resumes after case
 180128	Alma	60:16	king	0	none	resumes after det
 180129	Alma	60:16	men	0	none	resumes after compound
-180130	Alma	60:16	which	0	none	relative clause
+180130	Alma	60:16	which	1	edu_slseg	relative clause
 180131	Alma	60:16	caused	0	none	resumes between subject and verb
 180132	Alma	60:16	so	0	none	other dependent: obj
 180133	Alma	60:16	much	0	none	resumes after an adverb
@@ -181252,7 +181252,7 @@ word	book	verse	form	break	by	opens
 181251	Alma	61:1	received	0	none	resumes between subject and verb
 181252	Alma	61:2	I	1	verse	sentence start
 181253	Alma	61:2	Pahoran	0	none	appositive
-181254	Alma	61:2	which	1	edu_slseg	relative clause
+181254	Alma	61:2	which	0	none	relative clause
 181255	Alma	61:2	art	0	none	resumes between subject and verb
 181256	Alma	61:2	the	0	none	resumes after cop
 181257	Alma	61:2	Chief	0	none	resumes after det
@@ -182627,10 +182627,10 @@ word	book	verse	form	break	by	opens
 182626	Alma	62:14	to	0	none	infinitive or -ing complement (xcomp)
 182627	Alma	62:14	pass	0	none	resumes after a subordinator
 182628	Alma	62:14	that	0	none	content clause (that/whether)
-182629	Alma	62:14	Moroni	1	edu_slseg	resumes after a subordinator
+182629	Alma	62:14	Moroni	0	none	resumes after a subordinator
 182630	Alma	62:14	and	0	none	conj phrase (noun, adj., prep.)
 182631	Alma	62:14	Pahoran	0	none	resumes after a conjunction
-182632	Alma	62:14	leaving	1	edu_slseg	noun-complement or participle (acl)
+182632	Alma	62:14	leaving	0	none	noun-complement or participle (acl)
 182633	Alma	62:14	a	0	none	other dependent: obj
 182634	Alma	62:14	large	0	none	resumes after det
 182635	Alma	62:14	body	0	none	resumes after amod
@@ -182711,7 +182711,7 @@ word	book	verse	form	break	by	opens
 182710	Alma	62:16	had	0	none	resumes between subject and verb
 182711	Alma	62:16	took	0	none	resumes after aux
 182712	Alma	62:16	them	0	none	other dependent: obj
-182713	Alma	62:16	they	1	edu_slseg	parataxis
+182713	Alma	62:16	they	0	none	parataxis
 182714	Alma	62:16	caused	0	none	resumes between subject and verb
 182715	Alma	62:16	them	0	none	other dependent: obj
 182716	Alma	62:16	to	0	none	infinitive or -ing complement (xcomp)
@@ -183265,8 +183265,8 @@ word	book	verse	form	break	by	opens
 183264	Alma	62:30	to	0	none	infinitive or -ing complement (xcomp)
 183265	Alma	62:30	pass	0	none	resumes after a subordinator
 183266	Alma	62:30	that	0	none	advcl: that
-183267	Alma	62:30	Moroni	1	edu_slseg	resumes after a subordinator
-183268	Alma	62:30	after	1	edu_slseg	resumes between subject and verb
+183267	Alma	62:30	Moroni	0	none	resumes after a subordinator
+183268	Alma	62:30	after	0	none	resumes between subject and verb
 183269	Alma	62:30	he	0	none	resumes after a subordinator
 183270	Alma	62:30	had	0	none	resumes between subject and verb
 183271	Alma	62:30	obtained	0	none	resumes after aux
@@ -184452,8 +184452,8 @@ word	book	verse	form	break	by	opens
 184451	Alma	63:5	to	0	none	infinitive or -ing complement (xcomp)
 184452	Alma	63:5	pass	0	none	resumes after a subordinator
 184453	Alma	63:5	that	0	none	content clause (that/whether)
-184454	Alma	63:5	Hagoth	1	edu_slseg	resumes after a subordinator
-184455	Alma	63:5	he	1	edu_slseg	content clause (no subordinator: speech, etc.)
+184454	Alma	63:5	Hagoth	0	none	resumes after a subordinator
+184455	Alma	63:5	he	0	none	content clause (no subordinator: speech, etc.)
 184456	Alma	63:5	being	0	none	resumes between subject and verb
 184457	Alma	63:5	an	0	none	resumes after cop
 184458	Alma	63:5	exceeding	0	none	resumes after det
@@ -185081,8 +185081,8 @@ word	book	verse	form	break	by	opens
 185080	Helaman	1:6	to	0	none	infinitive or -ing complement (xcomp)
 185081	Helaman	1:6	pass	0	none	resumes after a subordinator
 185082	Helaman	1:6	that	0	none	content clause (that/whether)
-185083	Helaman	1:6	Pacumeni	1	edu_slseg	resumes after a subordinator
-185084	Helaman	1:6	when	1	edu_slseg	resumes after a vocative
+185083	Helaman	1:6	Pacumeni	0	none	resumes after a subordinator
+185084	Helaman	1:6	when	0	none	resumes after a vocative
 185085	Helaman	1:6	he	0	none	resumes after an adverb
 185086	Helaman	1:6	saw	0	none	resumes between subject and verb
 185087	Helaman	1:6	that	0	none	content clause (that/whether)
@@ -185760,8 +185760,8 @@ word	book	verse	form	break	by	opens
 185759	Helaman	1:21	to	0	none	infinitive or -ing complement (xcomp)
 185760	Helaman	1:21	pass	0	none	resumes after a subordinator
 185761	Helaman	1:21	that	0	none	content clause (that/whether)
-185762	Helaman	1:21	Pacumeni	1	edu_slseg	resumes after a subordinator
-185763	Helaman	1:21	which	1	edu_slseg	relative clause
+185762	Helaman	1:21	Pacumeni	0	none	resumes after a subordinator
+185763	Helaman	1:21	which	0	none	relative clause
 185764	Helaman	1:21	was	0	none	resumes between subject and verb
 185765	Helaman	1:21	the	0	none	resumes after cop
 185766	Helaman	1:21	Chief	0	none	resumes after det
@@ -186400,8 +186400,8 @@ word	book	verse	form	break	by	opens
 186399	Helaman	2:2	to	0	none	infinitive or -ing complement (xcomp)
 186400	Helaman	2:2	pass	0	none	resumes after a subordinator
 186401	Helaman	2:2	that	0	none	content clause (that/whether)
-186402	Helaman	2:2	Helaman	1	edu_slseg	resumes after a subordinator
-186403	Helaman	2:2	which	1	edu_slseg	relative clause
+186402	Helaman	2:2	Helaman	0	none	resumes after a subordinator
+186403	Helaman	2:2	which	0	none	relative clause
 186404	Helaman	2:2	was	0	none	resumes between subject and verb
 186405	Helaman	2:2	the	0	none	resumes after cop
 186406	Helaman	2:2	son	0	none	resumes after det
@@ -186422,8 +186422,8 @@ word	book	verse	form	break	by	opens
 186421	Helaman	2:2	people	0	none	resumes after det
 186422	Helaman	2:3	but	1	verse	sentence start
 186423	Helaman	2:3	behold	0	none	resumes after a conjunction
-186424	Helaman	2:3	Kishkumen	1	edu_slseg	resumes after yea, behold, etc.
-186425	Helaman	2:3	who	1	edu_slseg	relative clause
+186424	Helaman	2:3	Kishkumen	0	none	resumes after yea, behold, etc.
+186425	Helaman	2:3	who	0	none	relative clause
 186426	Helaman	2:3	had	0	none	resumes between subject and verb
 186427	Helaman	2:3	murdered	0	none	resumes after aux
 186428	Helaman	2:3	Pahoran	0	none	other dependent: obj
@@ -186679,7 +186679,7 @@ word	book	verse	form	break	by	opens
 186678	Helaman	2:8	to	0	none	resumes after a conjunction
 186679	Helaman	2:8	gain	0	none	resumes after a subordinator
 186680	Helaman	2:8	power	0	none	other dependent: obj
-186681	Helaman	2:8	and	1	edu_slseg	conj clause, own subject
+186681	Helaman	2:8	and	0	none	conj clause, own subject
 186682	Helaman	2:8	this	0	none	resumes after a conjunction
 186683	Helaman	2:8	was	0	none	resumes between subject and verb
 186684	Helaman	2:8	their	0	none	resumes after cop
@@ -186688,7 +186688,7 @@ word	book	verse	form	break	by	opens
 186687	Helaman	2:8	and	0	none	conj phrase (noun, adj., prep.)
 186688	Helaman	2:8	their	0	none	resumes after a conjunction
 186689	Helaman	2:8	combination	0	none	resumes after nmod
-186690	Helaman	2:8	the	1	edu_slseg	resumes after a conjoined part
+186690	Helaman	2:8	the	0	none	resumes after a conjoined part
 186691	Helaman	2:8	servant	0	none	resumes after det
 186692	Helaman	2:8	of	0	none	prepositional phrase (nmod)
 186693	Helaman	2:8	Helaman	0	none	resumes after case
@@ -186725,7 +186725,7 @@ word	book	verse	form	break	by	opens
 186724	Helaman	2:9	servant	0	none	resumes after det
 186725	Helaman	2:9	of	0	none	prepositional phrase (nmod)
 186726	Helaman	2:9	Helaman	0	none	resumes after case
-186727	Helaman	2:9	as	1	edu_slseg	resumes between subject and verb
+186727	Helaman	2:9	as	0	none	resumes between subject and verb
 186728	Helaman	2:9	they	0	none	resumes after a subordinator
 186729	Helaman	2:9	were	0	none	resumes between subject and verb
 186730	Helaman	2:9	going	0	none	resumes after aux
@@ -189053,7 +189053,7 @@ word	book	verse	form	break	by	opens
 189052	Helaman	4:14	Nephi	0	none	resumes after an adverb
 189053	Helaman	4:14	and	0	none	conj phrase (noun, adj., prep.)
 189054	Helaman	4:14	Lehi	0	none	resumes after a conjunction
-189055	Helaman	4:14	which	1	edu_slseg	relative clause
+189055	Helaman	4:14	which	0	none	relative clause
 189056	Helaman	4:14	were	0	none	resumes between subject and verb
 189057	Helaman	4:14	the	0	none	resumes after cop
 189058	Helaman	4:14	sons	0	none	resumes after det
@@ -189707,9 +189707,9 @@ word	book	verse	form	break	by	opens
 189706	Helaman	5:5	he	0	none	resumes after obj
 189707	Helaman	5:5	spake	0	none	resumes between subject and verb
 189708	Helaman	5:6	Behold	1	verse	sentence start
-189709	Helaman	5:6	my	1	edu_slseg	resumes after yea, behold, etc.
+189709	Helaman	5:6	my	0	none	resumes after yea, behold, etc.
 189710	Helaman	5:6	sons	0	none	resumes after nmod
-189711	Helaman	5:6	I	1	edu_slseg	resumes after a vocative
+189711	Helaman	5:6	I	0	none	resumes after a vocative
 189712	Helaman	5:6	desire	0	none	resumes between subject and verb
 189713	Helaman	5:6	that	0	none	content clause (that/whether)
 189714	Helaman	5:6	ye	0	none	resumes after a subordinator
@@ -189758,7 +189758,7 @@ word	book	verse	form	break	by	opens
 189757	Helaman	5:6	I	0	none	resumes after obj
 189758	Helaman	5:6	have	0	none	resumes between subject and verb
 189759	Helaman	5:6	done	0	none	resumes after aux
-189760	Helaman	5:6	that	1	edu_slseg	parataxis
+189760	Helaman	5:6	that	0	none	parataxis
 189761	Helaman	5:6	when	0	none	resumes after a subordinator
 189762	Helaman	5:6	you	0	none	resumes after an adverb
 189763	Helaman	5:6	remember	0	none	resumes between subject and verb
@@ -192261,7 +192261,7 @@ word	book	verse	form	break	by	opens
 192260	Helaman	6:15	that	1	edu_slseg	resumes after a fronted phrase
 192261	Helaman	6:15	his	0	none	resumes after a subordinator
 192262	Helaman	6:15	son	0	none	resumes after nmod
-192263	Helaman	6:15	which	1	edu_slseg	relative clause
+192263	Helaman	6:15	which	0	none	relative clause
 192264	Helaman	6:15	had	0	none	resumes between subject and verb
 192265	Helaman	6:15	been	0	none	resumes after aux
 192266	Helaman	6:15	appointed	0	none	resumes after aux
@@ -194273,7 +194273,7 @@ word	book	verse	form	break	by	opens
 194272	Helaman	7:22	are	0	none	resumes between subject and verb
 194273	Helaman	7:22	round	0	none	resumes after cop
 194274	Helaman	7:22	about	0	none	prepositional phrase (obl)
-194275	Helaman	7:22	which	1	edu_slseg	relative clause
+194275	Helaman	7:22	which	0	none	relative clause
 194276	Helaman	7:22	are	0	none	resumes between subject and verb
 194277	Helaman	7:22	in	0	none	resumes after cop
 194278	Helaman	7:22	the	0	none	resumes after case
@@ -195038,9 +195038,9 @@ word	book	verse	form	break	by	opens
 195037	Helaman	8:11	thither	0	none	resumes after a conjunction
 195038	Helaman	8:11	insomuch	0	none	other dependent: advmod
 195039	Helaman	8:11	that	0	none	advcl: that
-195040	Helaman	8:11	the	1	edu_slseg	resumes after a subordinator
+195040	Helaman	8:11	the	0	none	resumes after a subordinator
 195041	Helaman	8:11	Israelites	0	none	resumes after det
-195042	Helaman	8:11	which	1	edu_slseg	relative clause
+195042	Helaman	8:11	which	0	none	relative clause
 195043	Helaman	8:11	were	0	none	resumes between subject and verb
 195044	Helaman	8:11	our	0	none	resumes after cop
 195045	Helaman	8:11	fathers	0	none	resumes after nmod
@@ -195390,7 +195390,7 @@ word	book	verse	form	break	by	opens
 195389	Helaman	8:20	Isaiah	0	none	resumes after an adverb
 195390	Helaman	8:20	and	0	none	conj phrase (noun, adj., prep.)
 195391	Helaman	8:20	Jeremiah	0	none	resumes after a conjunction
-195392	Helaman	8:20	Jeremiah	1	edu_slseg	parataxis
+195392	Helaman	8:20	Jeremiah	0	none	parataxis
 195393	Helaman	8:20	being	0	none	resumes between subject and verb
 195394	Helaman	8:20	that	0	none	resumes after cop
 195395	Helaman	8:20	same	0	none	resumes after det
@@ -195738,7 +195738,7 @@ word	book	verse	form	break	by	opens
 195737	Helaman	8:27	seat	0	none	resumes after compound
 195738	Helaman	8:27	and	1	edu_slseg	conj verb, shared subject
 195739	Helaman	8:27	search	0	none	resumes after a conjunction
-195740	Helaman	8:27	and	0	none	parataxis
+195740	Helaman	8:27	and	1	edu_slseg	parataxis
 195741	Helaman	8:27	behold	0	none	resumes after a conjunction
 195742	Helaman	8:27	your	1	edu_slseg	resumes after a conjoined part
 195743	Helaman	8:27	Judge	0	none	resumes after nmod
@@ -196308,7 +196308,7 @@ word	book	verse	form	break	by	opens
 196307	Helaman	9:13	which	0	none	relative clause
 196308	Helaman	9:13	were	0	none	resumes between subject and verb
 196309	Helaman	9:13	sent	0	none	resumes after aux
-196310	Helaman	9:13	and	0	none	conj verb, shared subject
+196310	Helaman	9:13	and	1	edu_slseg	conj verb, shared subject
 196311	Helaman	9:13	behold	0	none	resumes after a conjunction
 196312	Helaman	9:13	the	0	none	content clause (no subordinator: speech, etc.)
 196313	Helaman	9:13	Judges	0	none	resumes after det
@@ -197132,7 +197132,7 @@ word	book	verse	form	break	by	opens
 197131	Helaman	9:37	he	0	none	resumes after a fronted phrase
 197132	Helaman	9:37	did	0	none	resumes between subject and verb
 197133	Helaman	9:37	deny	0	none	resumes after aux
-197134	Helaman	9:37	and	0	none	conj clause, own subject
+197134	Helaman	9:37	and	1	edu_slseg	conj clause, own subject
 197135	Helaman	9:37	also	0	none	resumes after a conjunction
 197136	Helaman	9:37	according	0	none	resumes after an adverb
 197137	Helaman	9:37	to	0	none	other dependent: fixed
@@ -199440,7 +199440,7 @@ word	book	verse	form	break	by	opens
 199439	Helaman	11:34	this	0	none	resumes after an adverb
 199440	Helaman	11:34	great	0	none	resumes after det
 199441	Helaman	11:34	evil	0	none	resumes after amod
-199442	Helaman	11:34	which	1	edu_slseg	relative clause
+199442	Helaman	11:34	which	0	none	relative clause
 199443	Helaman	11:34	came	0	none	resumes between subject and verb
 199444	Helaman	11:34	unto	0	none	prepositional phrase (obl)
 199445	Helaman	11:34	the	0	none	resumes after case
@@ -199873,11 +199873,11 @@ word	book	verse	form	break	by	opens
 199872	Helaman	12:6	not	0	none	resumes after aux
 199873	Helaman	12:6	desire	0	none	resumes after an adverb
 199874	Helaman	12:6	that	0	none	content clause (that/whether)
-199875	Helaman	12:6	the	1	edu_slseg	resumes after a subordinator
+199875	Helaman	12:6	the	0	none	resumes after a subordinator
 199876	Helaman	12:6	Lord	0	none	resumes after det
 199877	Helaman	12:6	their	0	none	resumes between subject and verb
 199878	Helaman	12:6	God	0	none	resumes after nmod
-199879	Helaman	12:6	who	1	edu_slseg	relative clause
+199879	Helaman	12:6	who	0	none	relative clause
 199880	Helaman	12:6	hath	0	none	resumes between subject and verb
 199881	Helaman	12:6	created	0	none	resumes after aux
 199882	Helaman	12:6	them	0	none	other dependent: obj
@@ -200519,7 +200519,7 @@ word	book	verse	form	break	by	opens
 200518	Helaman	13:2	unto	0	none	prepositional phrase (obl)
 200519	Helaman	13:2	the	0	none	resumes after case
 200520	Helaman	13:2	people	0	none	resumes after det
-200521	Helaman	13:2	and	0	none	conj clause, own subject
+200521	Helaman	13:2	and	1	edu_slseg	conj clause, own subject
 200522	Helaman	13:2	they	0	none	resumes after a conjunction
 200523	Helaman	13:2	did	0	none	resumes between subject and verb
 200524	Helaman	13:2	cast	0	none	resumes after aux
@@ -200933,7 +200933,7 @@ word	book	verse	form	break	by	opens
 200932	Helaman	13:11	saith	0	none	resumes after an adverb
 200933	Helaman	13:11	the	1	edu_slseg	other dependent: obj
 200934	Helaman	13:11	Lord	0	none	resumes after det
-200935	Helaman	13:11	Blessed	1	edu_slseg	parataxis
+200935	Helaman	13:11	Blessed	0	none	parataxis
 200936	Helaman	13:11	are	0	none	relative clause
 200937	Helaman	13:11	they	0	none	resumes after cop
 200938	Helaman	13:11	who	0	none	resumes between subject and verb
@@ -209269,7 +209269,7 @@ word	book	verse	form	break	by	opens
 209268	3 Nephi	4:7	about	0	none	prepositional phrase (obl)
 209269	3 Nephi	4:7	their	0	none	resumes after case
 209270	3 Nephi	4:7	loins	0	none	resumes after nmod
-209271	3 Nephi	4:7	and	0	none	conj clause, own subject
+209271	3 Nephi	4:7	and	1	edu_slseg	conj clause, own subject
 209272	3 Nephi	4:7	they	0	none	resumes after a conjunction
 209273	3 Nephi	4:7	were	0	none	resumes between subject and verb
 209274	3 Nephi	4:7	dyed	0	none	resumes after aux
@@ -209317,12 +209317,12 @@ word	book	verse	form	break	by	opens
 209316	3 Nephi	4:8	to	0	none	infinitive or -ing complement (xcomp)
 209317	3 Nephi	4:8	pass	0	none	resumes after a subordinator
 209318	3 Nephi	4:8	that	0	none	content clause (that/whether)
-209319	3 Nephi	4:8	the	1	edu_slseg	resumes after a subordinator
+209319	3 Nephi	4:8	the	0	none	resumes after a subordinator
 209320	3 Nephi	4:8	armies	0	none	resumes after det
 209321	3 Nephi	4:8	of	0	none	prepositional phrase (nmod)
 209322	3 Nephi	4:8	the	0	none	resumes after case
 209323	3 Nephi	4:8	Nephites	0	none	resumes after det
-209324	3 Nephi	4:8	when	1	edu_slseg	resumes between subject and verb
+209324	3 Nephi	4:8	when	0	none	resumes between subject and verb
 209325	3 Nephi	4:8	they	0	none	resumes after an adverb
 209326	3 Nephi	4:8	saw	0	none	resumes between subject and verb
 209327	3 Nephi	4:8	the	0	none	other dependent: obj
@@ -209600,8 +209600,8 @@ word	book	verse	form	break	by	opens
 209599	3 Nephi	4:14	to	0	none	infinitive or -ing complement (xcomp)
 209600	3 Nephi	4:14	pass	0	none	resumes after a subordinator
 209601	3 Nephi	4:14	that	0	none	content clause (that/whether)
-209602	3 Nephi	4:14	Giddianhi	1	edu_slseg	resumes after a subordinator
-209603	3 Nephi	4:14	who	1	edu_slseg	relative clause
+209602	3 Nephi	4:14	Giddianhi	0	none	resumes after a subordinator
+209603	3 Nephi	4:14	who	0	none	relative clause
 209604	3 Nephi	4:14	had	0	none	resumes between subject and verb
 209605	3 Nephi	4:14	stood	0	none	resumes after aux
 209606	3 Nephi	4:14	and	0	none	conj verb, shared subject
@@ -209974,7 +209974,7 @@ word	book	verse	form	break	by	opens
 209973	3 Nephi	4:24	And	1	verse	sentence start
 209974	3 Nephi	4:24	now	0	none	resumes after a conjunction
 209975	3 Nephi	4:24	Gidgiddoni	0	none	resumes after an adverb
-209976	3 Nephi	4:24	being	1	edu_slseg	resumes between subject and verb
+209976	3 Nephi	4:24	being	0	none	resumes between subject and verb
 209977	3 Nephi	4:24	aware	0	none	resumes after cop
 209978	3 Nephi	4:24	of	0	none	prepositional phrase (obl)
 209979	3 Nephi	4:24	their	0	none	resumes after case
@@ -210040,7 +210040,7 @@ word	book	verse	form	break	by	opens
 210039	3 Nephi	4:25	the	0	none	resumes after case
 210040	3 Nephi	4:25	night	0	none	resumes after det
 210041	3 Nephi	4:25	time	0	none	resumes after compound
-210042	3 Nephi	4:25	and	0	none	conj verb, shared subject
+210042	3 Nephi	4:25	and	1	edu_slseg	conj verb, shared subject
 210043	3 Nephi	4:25	got	0	none	resumes after a conjunction
 210044	3 Nephi	4:25	on	0	none	prepositional phrase (obl)
 210045	3 Nephi	4:25	their	0	none	resumes after case
@@ -210048,7 +210048,7 @@ word	book	verse	form	break	by	opens
 210047	3 Nephi	4:25	beyond	0	none	prepositional phrase (obl)
 210048	3 Nephi	4:25	the	0	none	resumes after case
 210049	3 Nephi	4:25	robbers	0	none	resumes after det
-210050	3 Nephi	4:25	so	0	none	advcl other
+210050	3 Nephi	4:25	so	1	edu_slseg	advcl other
 210051	3 Nephi	4:25	that	0	none	other dependent: fixed
 210052	3 Nephi	4:25	on	0	none	resumes after a subordinator
 210053	3 Nephi	4:25	the	0	none	resumes after case
@@ -211081,7 +211081,7 @@ word	book	verse	form	break	by	opens
 211080	3 Nephi	5:20	land	0	none	resumes after det
 211081	3 Nephi	5:20	of	0	none	prepositional phrase (nmod)
 211082	3 Nephi	5:20	Jerusalem	0	none	resumes after case
-211083	3 Nephi	5:20	and	1	edu_slseg	conj clause, own subject
+211083	3 Nephi	5:20	and	0	none	conj clause, own subject
 211084	3 Nephi	5:20	no	0	none	resumes after a conjunction
 211085	3 Nephi	5:20	one	0	none	resumes after det
 211086	3 Nephi	5:20	knew	0	none	resumes between subject and verb
@@ -212953,7 +212953,7 @@ word	book	verse	form	break	by	opens
 212952	3 Nephi	7:12	joined	0	none	resumes after aux
 212953	3 Nephi	7:12	by	0	none	prepositional phrase (obl)
 212954	3 Nephi	7:12	dissenters	0	none	resumes after case
-212955	3 Nephi	7:12	for	1	edu_slseg	conj clause, own subject
+212955	3 Nephi	7:12	for	0	none	conj clause, own subject
 212956	3 Nephi	7:12	he	0	none	resumes after a subordinator
 212957	3 Nephi	7:12	flattered	0	none	resumes between subject and verb
 212958	3 Nephi	7:12	them	0	none	other dependent: obj
@@ -214661,7 +214661,7 @@ word	book	verse	form	break	by	opens
 214660	3 Nephi	9:5	the	0	none	resumes after a conjunction
 214661	3 Nephi	9:5	inhabitants	0	none	resumes after det
 214662	3 Nephi	9:5	thereof	0	none	other dependent: advmod
-214663	3 Nephi	9:5	to	1	edu_slseg	advcl infinitive (to)
+214663	3 Nephi	9:5	to	0	none	advcl infinitive (to)
 214664	3 Nephi	9:5	hide	0	none	resumes after a subordinator
 214665	3 Nephi	9:5	their	0	none	other dependent: obj
 214666	3 Nephi	9:5	iniquities	0	none	resumes after nmod
@@ -214868,11 +214868,11 @@ word	book	verse	form	break	by	opens
 214867	3 Nephi	9:8	them	0	none	resumes after case
 214868	3 Nephi	9:9	And	1	verse	sentence start
 214869	3 Nephi	9:9	behold	0	none	resumes after a conjunction
-214870	3 Nephi	9:9	that	1	edu_slseg	resumes after yea, behold, etc.
+214870	3 Nephi	9:9	that	0	none	resumes after yea, behold, etc.
 214871	3 Nephi	9:9	great	0	none	resumes after det
 214872	3 Nephi	9:9	city	0	none	resumes after amod
 214873	3 Nephi	9:9	Jacobugath	0	none	resumes between subject and verb
-214874	3 Nephi	9:9	which	1	edu_slseg	relative clause
+214874	3 Nephi	9:9	which	0	none	relative clause
 214875	3 Nephi	9:9	was	0	none	resumes between subject and verb
 214876	3 Nephi	9:9	inhabited	0	none	resumes after aux
 214877	3 Nephi	9:9	by	0	none	prepositional phrase (obl)
@@ -215175,7 +215175,7 @@ word	book	verse	form	break	by	opens
 215174	3 Nephi	9:14	will	0	none	resumes after obj
 215175	3 Nephi	9:14	I	0	none	resumes after aux
 215176	3 Nephi	9:14	receive	0	none	resumes between subject and verb
-215177	3 Nephi	9:14	and	0	none	conj verb, shared subject
+215177	3 Nephi	9:14	and	1	edu_slseg	conj verb, shared subject
 215178	3 Nephi	9:14	blessed	0	none	resumes after a conjunction
 215179	3 Nephi	9:14	are	0	none	other dependent: aux
 215180	3 Nephi	9:14	they	0	none	advcl other
@@ -215247,7 +215247,7 @@ word	book	verse	form	break	by	opens
 215246	3 Nephi	9:16	And	1	edu_slseg	sentence start
 215247	3 Nephi	9:16	the	0	none	resumes after a conjunction
 215248	3 Nephi	9:16	scriptures	0	none	resumes after det
-215249	3 Nephi	9:16	concerning	1	edu_slseg	prepositional phrase (nmod)
+215249	3 Nephi	9:16	concerning	0	none	prepositional phrase (nmod)
 215250	3 Nephi	9:16	my	0	none	resumes after case
 215251	3 Nephi	9:16	coming	0	none	resumes after nmod
 215252	3 Nephi	9:16	are	1	edu_slseg	resumes between subject and verb
@@ -216028,7 +216028,7 @@ word	book	verse	form	break	by	opens
 216027	3 Nephi	10:13	the	0	none	resumes after case
 216028	3 Nephi	10:13	whirl	0	none	resumes after det
 216029	3 Nephi	10:13	wind	0	none	resumes after compound
-216030	3 Nephi	10:13	neither	0	none	parataxis
+216030	3 Nephi	10:13	neither	1	edu_slseg	parataxis
 216031	3 Nephi	10:13	were	0	none	resumes after an adverb
 216032	3 Nephi	10:13	they	0	none	resumes after aux
 216033	3 Nephi	10:13	overpowered	0	none	resumes between subject and verb
@@ -216247,7 +216247,7 @@ word	book	verse	form	break	by	opens
 216246	3 Nephi	10:18	been	0	none	resumes after aux
 216247	3 Nephi	10:18	called	0	none	resumes after aux
 216248	3 Nephi	10:18	Lamanites	0	none	infinitive or -ing complement (xcomp)
-216249	3 Nephi	10:18	which	1	edu_slseg	relative clause
+216249	3 Nephi	10:18	which	0	none	relative clause
 216250	3 Nephi	10:18	had	0	none	resumes between subject and verb
 216251	3 Nephi	10:18	been	0	none	resumes after aux
 216252	3 Nephi	10:18	spared	0	none	resumes after aux
@@ -216589,7 +216589,7 @@ word	book	verse	form	break	by	opens
 216588	3 Nephi	11:8	as	1	edu_slseg	advcl: as
 216589	3 Nephi	11:8	they	0	none	resumes after a subordinator
 216590	3 Nephi	11:8	understood	0	none	resumes between subject and verb
-216591	3 Nephi	11:8	they	1	edu_slseg	parataxis
+216591	3 Nephi	11:8	they	0	none	parataxis
 216592	3 Nephi	11:8	cast	0	none	resumes between subject and verb
 216593	3 Nephi	11:8	their	0	none	other dependent: obj
 216594	3 Nephi	11:8	eyes	0	none	resumes after nmod
@@ -217795,7 +217795,7 @@ word	book	verse	form	break	by	opens
 217794	3 Nephi	12:1	baptize	0	none	resumes after a subordinator
 217795	3 Nephi	12:1	were	0	none	conj verb, shared subject
 217796	3 Nephi	12:1	twelve	0	none	resumes after cop
-217797	3 Nephi	12:1	and	1	edu_slseg	resumes after a relative clause on the subject
+217797	3 Nephi	12:1	and	0	none	resumes after a relative clause on the subject
 217798	3 Nephi	12:1	behold	0	none	resumes after a conjunction
 217799	3 Nephi	12:1	he	0	none	resumes after a conjoined part
 217800	3 Nephi	12:1	stretched	0	none	resumes between subject and verb
@@ -218061,7 +218061,7 @@ word	book	verse	form	break	by	opens
 218060	3 Nephi	12:9	the	0	none	resumes after det
 218061	3 Nephi	12:9	peace	0	none	resumes after det
 218062	3 Nephi	12:9	makers	0	none	resumes after compound
-218063	3 Nephi	12:9	for	0	none	advcl: for
+218063	3 Nephi	12:9	for	1	edu_slseg	advcl: for
 218064	3 Nephi	12:9	they	0	none	resumes after a subordinator
 218065	3 Nephi	12:9	shall	0	none	resumes between subject and verb
 218066	3 Nephi	12:9	be	0	none	resumes after aux
@@ -219215,7 +219215,7 @@ word	book	verse	form	break	by	opens
 219214	3 Nephi	13:5	reward	0	none	resumes after nmod
 219215	3 Nephi	13:6	But	1	verse	sentence start
 219216	3 Nephi	13:6	thou	0	none	resumes after a conjunction
-219217	3 Nephi	13:6	when	1	edu_slseg	resumes after a vocative
+219217	3 Nephi	13:6	when	0	none	resumes after a vocative
 219218	3 Nephi	13:6	thou	0	none	resumes after an adverb
 219219	3 Nephi	13:6	prayest	0	none	resumes between subject and verb
 219220	3 Nephi	13:6	enter	1	edu_slseg	resumes after a fronted or inserted adverbial clause
@@ -219240,7 +219240,7 @@ word	book	verse	form	break	by	opens
 219239	3 Nephi	13:6	and	1	edu_slseg	conj clause, own subject
 219240	3 Nephi	13:6	thy	0	none	resumes after a conjunction
 219241	3 Nephi	13:6	Father	0	none	resumes after nmod
-219242	3 Nephi	13:6	which	1	edu_slseg	relative clause
+219242	3 Nephi	13:6	which	0	none	relative clause
 219243	3 Nephi	13:6	seeth	0	none	resumes between subject and verb
 219244	3 Nephi	13:6	in	0	none	prepositional phrase (obl)
 219245	3 Nephi	13:6	secret	0	none	resumes after case
@@ -219314,7 +219314,7 @@ word	book	verse	form	break	by	opens
 219313	3 Nephi	13:10	done	0	none	resumes after aux
 219314	3 Nephi	13:10	in	0	none	prepositional phrase (obl)
 219315	3 Nephi	13:10	earth	0	none	resumes after case
-219316	3 Nephi	13:10	as	1	edu_slseg	advcl: as
+219316	3 Nephi	13:10	as	0	none	advcl: as
 219317	3 Nephi	13:10	it	0	none	resumes after a subordinator
 219318	3 Nephi	13:10	is	0	none	resumes between subject and verb
 219319	3 Nephi	13:10	in	0	none	resumes after cop
@@ -219449,7 +219449,7 @@ word	book	verse	form	break	by	opens
 219448	3 Nephi	13:18	and	1	edu_slseg	resumes after a fronted phrase
 219449	3 Nephi	13:18	thy	0	none	resumes after a conjunction
 219450	3 Nephi	13:18	Father	0	none	resumes after nmod
-219451	3 Nephi	13:18	which	1	edu_slseg	relative clause
+219451	3 Nephi	13:18	which	0	none	relative clause
 219452	3 Nephi	13:18	seeth	0	none	resumes between subject and verb
 219453	3 Nephi	13:18	in	0	none	prepositional phrase (obl)
 219454	3 Nephi	13:18	secret	0	none	resumes after case
@@ -219788,7 +219788,7 @@ word	book	verse	form	break	by	opens
 219787	3 Nephi	13:30	to	0	none	resumes after det
 219788	3 Nephi	13:30	day	0	none	resumes after case
 219789	3 Nephi	13:30	is	0	none	resumes between subject and verb
-219790	3 Nephi	13:30	and	0	none	resumes after cop
+219790	3 Nephi	13:30	and	1	edu_slseg	resumes after cop
 219791	3 Nephi	13:30	to	0	none	resumes after a conjunction
 219792	3 Nephi	13:30	morrow	0	none	resumes after case
 219793	3 Nephi	13:30	is	0	none	resumes between subject and verb
@@ -222251,7 +222251,7 @@ word	book	verse	form	break	by	opens
 222250	3 Nephi	17:3	ye	0	none	resumes after a subordinator
 222251	3 Nephi	17:3	may	0	none	resumes between subject and verb
 222252	3 Nephi	17:3	understand	0	none	resumes after aux
-222253	3 Nephi	17:3	and	0	none	conj verb, shared subject
+222253	3 Nephi	17:3	and	1	edu_slseg	conj verb, shared subject
 222254	3 Nephi	17:3	prepare	0	none	resumes after a conjunction
 222255	3 Nephi	17:3	your	0	none	other dependent: obj
 222256	3 Nephi	17:3	minds	0	none	resumes after nmod
@@ -224818,7 +224818,7 @@ word	book	verse	form	break	by	opens
 224817	3 Nephi	19:13	of	0	none	resumes after case
 224818	3 Nephi	19:13	the	0	none	resumes after case
 224819	3 Nephi	19:13	water	0	none	resumes after det
-224820	3 Nephi	19:13	the	1	edu_slseg	parataxis
+224820	3 Nephi	19:13	the	0	none	parataxis
 224821	3 Nephi	19:13	Holy	0	none	resumes after det
 224822	3 Nephi	19:13	Ghost	0	none	resumes after amod
 224823	3 Nephi	19:13	did	0	none	resumes between subject and verb
@@ -227461,7 +227461,7 @@ word	book	verse	form	break	by	opens
 227460	3 Nephi	21:6	that	1	edu_slseg	conj clause, own subject
 227461	3 Nephi	21:6	the	0	none	resumes after a subordinator
 227462	3 Nephi	21:6	Gentiles	0	none	resumes after det
-227463	3 Nephi	21:6	if	1	edu_slseg	resumes after a dislocated phrase
+227463	3 Nephi	21:6	if	0	none	resumes after a dislocated phrase
 227464	3 Nephi	21:6	they	0	none	resumes after a subordinator
 227465	3 Nephi	21:6	will	0	none	resumes between subject and verb
 227466	3 Nephi	21:6	not	0	none	resumes after aux
@@ -227737,11 +227737,11 @@ word	book	verse	form	break	by	opens
 227736	3 Nephi	21:11	shall	0	none	resumes between subject and verb
 227737	3 Nephi	21:11	be	0	none	resumes after aux
 227738	3 Nephi	21:11	done	0	none	resumes after aux
-227739	3 Nephi	21:11	even	1	edu_slseg	advcl: as
+227739	3 Nephi	21:11	even	0	none	advcl: as
 227740	3 Nephi	21:11	as	0	none	resumes after an adverb
 227741	3 Nephi	21:11	Moses	0	none	resumes after a subordinator
 227742	3 Nephi	21:11	said	0	none	resumes between subject and verb
-227743	3 Nephi	21:11	they	1	edu_slseg	parataxis
+227743	3 Nephi	21:11	they	0	none	parataxis
 227744	3 Nephi	21:11	shall	0	none	resumes between subject and verb
 227745	3 Nephi	21:11	be	0	none	resumes after aux
 227746	3 Nephi	21:11	cut	0	none	resumes after aux
@@ -229124,7 +229124,7 @@ word	book	verse	form	break	by	opens
 229123	3 Nephi	23:10	said	0	none	resumes after a conjunction
 229124	3 Nephi	23:10	Yea	1	edu_slseg	content clause (no subordinator: speech, etc.)
 229125	3 Nephi	23:10	Lord	0	none	resumes after yea, behold, etc.
-229126	3 Nephi	23:10	Samuel	1	edu_slseg	resumes after a vocative
+229126	3 Nephi	23:10	Samuel	0	none	resumes after a vocative
 229127	3 Nephi	23:10	did	0	none	resumes between subject and verb
 229128	3 Nephi	23:10	prophesy	0	none	other dependent: obj
 229129	3 Nephi	23:10	according	0	none	prepositional phrase (obl)
@@ -229312,7 +229312,7 @@ word	book	verse	form	break	by	opens
 229311	3 Nephi	24:1	and	1	edu_slseg	conj clause, own subject
 229312	3 Nephi	24:1	the	0	none	resumes after a conjunction
 229313	3 Nephi	24:1	Lord	0	none	resumes after det
-229314	3 Nephi	24:1	whom	1	edu_slseg	relative clause
+229314	3 Nephi	24:1	whom	0	none	relative clause
 229315	3 Nephi	24:1	ye	0	none	resumes after obj
 229316	3 Nephi	24:1	seek	0	none	resumes between subject and verb
 229317	3 Nephi	24:1	shall	1	edu_slseg	resumes between subject and verb
@@ -229696,7 +229696,7 @@ word	book	verse	form	break	by	opens
 229695	3 Nephi	24:13	saith	0	none	parataxis
 229696	3 Nephi	24:13	the	0	none	other dependent: obj
 229697	3 Nephi	24:13	Lord	0	none	resumes after det
-229698	3 Nephi	24:13	Yet	1	edu_slseg	conj clause, own subject
+229698	3 Nephi	24:13	Yet	0	none	conj clause, own subject
 229699	3 Nephi	24:13	ye	0	none	resumes after a conjunction
 229700	3 Nephi	24:13	say	0	none	resumes between subject and verb
 229701	3 Nephi	24:13	What	1	edu_slseg	content clause (no subordinator: speech, etc.)
@@ -232178,7 +232178,7 @@ word	book	verse	form	break	by	opens
 232177	3 Nephi	28:2	that	1	edu_slseg	resumes after a fronted or inserted adverbial clause
 232178	3 Nephi	28:2	our	0	none	resumes after a subordinator
 232179	3 Nephi	28:2	ministry	0	none	resumes after nmod
-232180	3 Nephi	28:2	wherein	1	edu_slseg	resumes between subject and verb
+232180	3 Nephi	28:2	wherein	0	none	resumes between subject and verb
 232181	3 Nephi	28:2	thou	0	none	resumes after a subordinator
 232182	3 Nephi	28:2	hast	0	none	resumes between subject and verb
 232183	3 Nephi	28:2	called	0	none	resumes after aux
@@ -232305,10 +232305,10 @@ word	book	verse	form	break	by	opens
 232304	3 Nephi	28:6	the	0	none	other dependent: obj
 232305	3 Nephi	28:6	thing	0	none	resumes after det
 232306	3 Nephi	28:6	which	0	none	relative clause
-232307	3 Nephi	28:6	John	1	edu_slseg	subject after its verb
+232307	3 Nephi	28:6	John	0	none	subject after its verb
 232308	3 Nephi	28:6	my	0	none	conj phrase (noun, adj., prep.)
 232309	3 Nephi	28:6	beloved	0	none	resumes after nmod
-232310	3 Nephi	28:6	which	1	edu_slseg	resumes between subject and verb
+232310	3 Nephi	28:6	which	0	none	resumes between subject and verb
 232311	3 Nephi	28:6	was	0	none	resumes between subject and verb
 232312	3 Nephi	28:6	with	0	none	resumes after cop
 232313	3 Nephi	28:6	me	0	none	resumes after case
@@ -233603,7 +233603,7 @@ word	book	verse	form	break	by	opens
 233602	3 Nephi	29:1	may	0	none	resumes between subject and verb
 233603	3 Nephi	29:1	know	0	none	resumes after aux
 233604	3 Nephi	29:1	that	0	none	resumes after a parenthesis
-233605	3 Nephi	29:1	the	1	edu_slseg	resumes after a subordinator
+233605	3 Nephi	29:1	the	0	none	resumes after a subordinator
 233606	3 Nephi	29:1	covenant	0	none	resumes after det
 233607	3 Nephi	29:1	which	0	none	relative clause
 233608	3 Nephi	29:1	the	0	none	resumes after obj
@@ -233615,7 +233615,7 @@ word	book	verse	form	break	by	opens
 233614	3 Nephi	29:1	children	0	none	resumes after det
 233615	3 Nephi	29:1	of	0	none	prepositional phrase (nmod)
 233616	3 Nephi	29:1	Israel	0	none	resumes after case
-233617	3 Nephi	29:1	concerning	1	edu_slseg	prepositional phrase (nmod)
+233617	3 Nephi	29:1	concerning	0	none	prepositional phrase (nmod)
 233618	3 Nephi	29:1	their	0	none	resumes after case
 233619	3 Nephi	29:1	restoration	0	none	resumes after nmod
 233620	3 Nephi	29:1	to	0	none	prepositional phrase (nmod)
@@ -234840,7 +234840,7 @@ word	book	verse	form	break	by	opens
 234839	4 Nephi	1:19	this	0	none	other dependent: obj
 234840	4 Nephi	1:19	last	0	none	resumes after det
 234841	4 Nephi	1:19	record	0	none	resumes after amod
-234842	4 Nephi	1:19	and	1	edu_slseg	resumes after xcomp
+234842	4 Nephi	1:19	and	0	none	resumes after xcomp
 234843	4 Nephi	1:19	he	0	none	resumes after a conjunction
 234844	4 Nephi	1:19	kept	0	none	resumes between subject and verb
 234845	4 Nephi	1:19	it	0	none	other dependent: obj
@@ -234849,7 +234849,7 @@ word	book	verse	form	break	by	opens
 234848	4 Nephi	1:19	plates	0	none	resumes after det
 234849	4 Nephi	1:19	of	0	none	prepositional phrase (nmod)
 234850	4 Nephi	1:19	Nephi	0	none	resumes after case
-234851	4 Nephi	1:19	died	1	edu_slseg	resumes after a fronted or inserted adverbial clause
+234851	4 Nephi	1:19	died	0	none	resumes after a fronted or inserted adverbial clause
 234852	4 Nephi	1:19	and	1	edu_slseg	conj clause, own subject
 234853	4 Nephi	1:19	his	0	none	resumes after a conjunction
 234854	4 Nephi	1:19	son	0	none	resumes after nmod
@@ -234927,7 +234927,7 @@ word	book	verse	form	break	by	opens
 234926	4 Nephi	1:21	Amos	0	none	resumes after a subordinator
 234927	4 Nephi	1:21	died	0	none	resumes between subject and verb
 234928	4 Nephi	1:21	also	0	none	other dependent: advmod
-234929	4 Nephi	1:21	and	1	edu_slseg	conj clause, own subject
+234929	4 Nephi	1:21	and	0	none	conj clause, own subject
 234930	4 Nephi	1:21	it	0	none	resumes after a conjunction
 234931	4 Nephi	1:21	was	0	none	resumes between subject and verb
 234932	4 Nephi	1:21	an	0	none	resumes after cop
@@ -235553,7 +235553,7 @@ word	book	verse	form	break	by	opens
 235552	4 Nephi	1:37	worshippers	0	none	resumes after amod
 235553	4 Nephi	1:37	of	0	none	prepositional phrase (nmod)
 235554	4 Nephi	1:37	Christ	0	none	resumes after case
-235555	4 Nephi	1:37	among	1	edu_slseg	resumes between subject and verb
+235555	4 Nephi	1:37	among	0	none	resumes between subject and verb
 235556	4 Nephi	1:37	whom	0	none	resumes after case
 235557	4 Nephi	1:37	were	0	none	resumes after nmod
 235558	4 Nephi	1:37	the	0	none	resumes after cop
@@ -235564,7 +235564,7 @@ word	book	verse	form	break	by	opens
 235563	4 Nephi	1:37	which	0	none	relative clause
 235564	4 Nephi	1:37	should	0	none	resumes between subject and verb
 235565	4 Nephi	1:37	tarry	0	none	resumes after aux
-235566	4 Nephi	1:37	were	1	edu_slseg	resumes between subject and verb
+235566	4 Nephi	1:37	were	0	none	resumes between subject and verb
 235567	4 Nephi	1:37	called	0	none	resumes after aux
 235568	4 Nephi	1:37	Nephites	0	none	infinitive or -ing complement (xcomp)
 235569	4 Nephi	1:37	and	0	none	conj phrase (noun, adj., prep.)
@@ -235923,7 +235923,7 @@ word	book	verse	form	break	by	opens
 235922	4 Nephi	1:47	had	0	none	resumes between subject and verb
 235923	4 Nephi	1:47	passed	0	none	resumes after aux
 235924	4 Nephi	1:47	away	0	none	other dependent: advmod
-235925	4 Nephi	1:47	and	1	edu_slseg	conj clause, own subject
+235925	4 Nephi	1:47	and	0	none	conj clause, own subject
 235926	4 Nephi	1:47	the	0	none	resumes after a conjunction
 235927	4 Nephi	1:47	people	0	none	resumes after det
 235928	4 Nephi	1:47	did	0	none	resumes between subject and verb
@@ -235960,7 +235960,7 @@ word	book	verse	form	break	by	opens
 235959	4 Nephi	1:48	passed	0	none	resumes after aux
 235960	4 Nephi	1:48	away	0	none	other dependent: advmod
 235961	4 Nephi	1:48	Ammaron	1	edu_slseg	resumes after a fronted or inserted adverbial clause
-235962	4 Nephi	1:48	being	1	edu_slseg	noun-complement or participle (acl)
+235962	4 Nephi	1:48	being	0	none	noun-complement or participle (acl)
 235963	4 Nephi	1:48	constrained	0	none	resumes after aux
 235964	4 Nephi	1:48	by	0	none	prepositional phrase (obl)
 235965	4 Nephi	1:48	the	0	none	resumes after case
@@ -236246,7 +236246,7 @@ word	book	verse	form	break	by	opens
 236245	Mormon	1:5	name	0	none	resumes after nmod
 236246	Mormon	1:5	was	0	none	resumes between subject and verb
 236247	Mormon	1:5	Mormon	0	none	resumes after cop
-236248	Mormon	1:5	I	1	edu_slseg	resumes after a fronted or inserted adverbial clause
+236248	Mormon	1:5	I	0	none	resumes after a fronted or inserted adverbial clause
 236249	Mormon	1:5	remembered	0	none	resumes between subject and verb
 236250	Mormon	1:5	the	0	none	other dependent: obj
 236251	Mormon	1:5	things	0	none	resumes after det
@@ -236260,8 +236260,8 @@ word	book	verse	form	break	by	opens
 236259	Mormon	1:6	to	0	none	infinitive or -ing complement (xcomp)
 236260	Mormon	1:6	pass	0	none	resumes after a subordinator
 236261	Mormon	1:6	that	0	none	content clause (that/whether)
-236262	Mormon	1:6	I	1	edu_slseg	resumes after a subordinator
-236263	Mormon	1:6	being	1	edu_slseg	resumes between subject and verb
+236262	Mormon	1:6	I	0	none	resumes after a subordinator
+236263	Mormon	1:6	being	0	none	resumes between subject and verb
 236264	Mormon	1:6	eleven	0	none	resumes after cop
 236265	Mormon	1:6	years	0	none	resumes after nummod
 236266	Mormon	1:6	old	0	none	resumes after a fronted phrase
@@ -236551,7 +236551,7 @@ word	book	verse	form	break	by	opens
 236550	Mormon	1:14	unbelief	0	none	resumes after a conjunction
 236551	Mormon	1:15	And	1	verse	sentence start
 236552	Mormon	1:15	I	0	none	resumes after a conjunction
-236553	Mormon	1:15	being	1	edu_slseg	resumes between subject and verb
+236553	Mormon	1:15	being	0	none	resumes between subject and verb
 236554	Mormon	1:15	fifteen	0	none	resumes after cop
 236555	Mormon	1:15	years	0	none	resumes after nummod
 236556	Mormon	1:15	of	0	none	prepositional phrase (nmod)
@@ -236669,7 +236669,7 @@ word	book	verse	form	break	by	opens
 236668	Mormon	1:18	these	0	none	resumes after a conjunction
 236669	Mormon	1:18	Gadianton	0	none	resumes after det
 236670	Mormon	1:18	robbers	0	none	resumes after compound
-236671	Mormon	1:18	which	1	edu_slseg	relative clause
+236671	Mormon	1:18	which	0	none	relative clause
 236672	Mormon	1:18	were	0	none	resumes between subject and verb
 236673	Mormon	1:18	among	0	none	resumes after cop
 236674	Mormon	1:18	the	0	none	resumes after case
@@ -238925,7 +238925,7 @@ word	book	verse	form	break	by	opens
 238924	Mormon	3:21	heard	0	none	resumes after a conjunction
 238925	Mormon	3:21	that	1	edu_slseg	content clause (that/whether)
 238926	Mormon	3:21	Jesus	0	none	resumes after a subordinator
-238927	Mormon	3:21	whom	1	edu_slseg	relative clause
+238927	Mormon	3:21	whom	0	none	relative clause
 238928	Mormon	3:21	they	0	none	resumes after obj
 238929	Mormon	3:21	slew	0	none	resumes between subject and verb
 238930	Mormon	3:21	was	1	edu_slseg	resumes between subject and verb
@@ -239197,7 +239197,7 @@ word	book	verse	form	break	by	opens
 239196	Mormon	4:7	and	0	none	conj phrase (noun, adj., prep.)
 239197	Mormon	4:7	fourth	0	none	resumes after a conjunction
 239198	Mormon	4:7	year	0	none	resumes after nummod
-239199	Mormon	4:7	the	1	edu_slseg	parataxis
+239199	Mormon	4:7	the	0	none	parataxis
 239200	Mormon	4:7	Lamanites	0	none	resumes after det
 239201	Mormon	4:7	did	0	none	resumes between subject and verb
 239202	Mormon	4:7	come	0	none	resumes after aux
@@ -239327,7 +239327,7 @@ word	book	verse	form	break	by	opens
 239326	Mormon	4:10	they	0	none	resumes after obj
 239327	Mormon	4:10	had	0	none	resumes between subject and verb
 239328	Mormon	4:10	done	0	none	resumes after aux
-239329	Mormon	4:10	but	0	none	conj verb, shared subject
+239329	Mormon	4:10	but	1	edu_slseg	conj verb, shared subject
 239330	Mormon	4:10	persisted	0	none	resumes after a conjunction
 239331	Mormon	4:10	in	0	none	prepositional phrase (obl)
 239332	Mormon	4:10	their	0	none	resumes after case
@@ -241102,13 +241102,13 @@ word	book	verse	form	break	by	opens
 241101	Mormon	6:6	of	0	none	prepositional phrase (nmod)
 241102	Mormon	6:6	the	0	none	resumes after case
 241103	Mormon	6:6	Lamanites	0	none	resumes after det
-241104	Mormon	6:6	for	1	edu_slseg	advcl: for
+241104	Mormon	6:6	for	0	none	advcl: for
 241105	Mormon	6:6	the	0	none	resumes after a subordinator
 241106	Mormon	6:6	Lamanites	0	none	resumes after det
 241107	Mormon	6:6	would	0	none	resumes between subject and verb
 241108	Mormon	6:6	destroy	0	none	resumes after aux
 241109	Mormon	6:6	them	0	none	other dependent: obj
-241110	Mormon	6:6	therefore	1	edu_slseg	resumes between subject and verb
+241110	Mormon	6:6	therefore	0	none	resumes between subject and verb
 241111	Mormon	6:6	I	0	none	resumes after an adverb
 241112	Mormon	6:6	made	0	none	resumes between subject and verb
 241113	Mormon	6:6	this	0	none	other dependent: obj
@@ -241324,7 +241324,7 @@ word	book	verse	form	break	by	opens
 241323	Mormon	6:11	four	0	none	resumes after a conjunction
 241324	Mormon	6:11	of	0	none	prepositional phrase (nmod)
 241325	Mormon	6:11	us	0	none	resumes after case
-241326	Mormon	6:11	among	1	edu_slseg	parataxis
+241326	Mormon	6:11	among	0	none	parataxis
 241327	Mormon	6:11	whom	0	none	resumes after case
 241328	Mormon	6:11	was	0	none	resumes after nmod
 241329	Mormon	6:11	my	0	none	resumes after cop
@@ -243114,7 +243114,7 @@ word	book	verse	form	break	by	opens
 243113	Mormon	8:23	gone	0	none	resumes after aux
 243114	Mormon	8:23	before	0	none	prepositional phrase (obl)
 243115	Mormon	8:23	me	0	none	resumes after case
-243116	Mormon	8:23	which	1	edu_slseg	relative clause
+243116	Mormon	8:23	which	0	none	relative clause
 243117	Mormon	8:23	have	0	none	resumes between subject and verb
 243118	Mormon	8:23	possessed	0	none	resumes after aux
 243119	Mormon	8:23	this	0	none	other dependent: obj
@@ -243211,7 +243211,7 @@ word	book	verse	form	break	by	opens
 243210	Mormon	8:24	not	0	none	resumes after aux
 243211	Mormon	8:24	harm	0	none	resumes after an adverb
 243212	Mormon	8:24	them	0	none	other dependent: obj
-243213	Mormon	8:24	neither	1	edu_slseg	subject after its verb
+243213	Mormon	8:24	neither	0	none	subject after its verb
 243214	Mormon	8:24	wild	0	none	resumes after a conjunction
 243215	Mormon	8:24	beasts	0	none	resumes after amod
 243216	Mormon	8:24	nor	0	none	conj phrase (noun, adj., prep.)
@@ -244295,7 +244295,7 @@ word	book	verse	form	break	by	opens
 244294	Mormon	9:9	day	0	none	resumes after case
 244295	Mormon	9:9	and	0	none	conj clause, own subject
 244296	Mormon	9:9	forever	0	none	conj phrase (noun, adj., prep.)
-244297	Mormon	9:9	and	0	none	resumes after ccomp
+244297	Mormon	9:9	and	1	edu_slseg	resumes after ccomp
 244298	Mormon	9:9	in	0	none	resumes after a conjunction
 244299	Mormon	9:9	him	0	none	resumes after case
 244300	Mormon	9:9	there	0	none	resumes after a fronted phrase
@@ -246460,7 +246460,7 @@ word	book	verse	form	break	by	opens
 246459	Ether	2:1	which	0	none	relative clause
 246460	Ether	2:1	was	0	none	resumes between subject and verb
 246461	Ether	2:1	northward	0	none	resumes after cop
-246462	Ether	2:1	and	1	edu_slseg	conj clause, own subject
+246462	Ether	2:1	and	0	none	conj clause, own subject
 246463	Ether	2:1	the	0	none	resumes after a conjunction
 246464	Ether	2:1	name	0	none	resumes after det
 246465	Ether	2:1	of	0	none	prepositional phrase (nmod)
@@ -246474,7 +246474,7 @@ word	book	verse	form	break	by	opens
 246473	Ether	2:1	the	0	none	resumes after case
 246474	Ether	2:1	mighty	0	none	resumes after det
 246475	Ether	2:1	hunter	0	none	resumes after amod
-246476	Ether	2:1	with	1	edu_slseg	prepositional phrase (obl)
+246476	Ether	2:1	with	0	none	prepositional phrase (obl)
 246477	Ether	2:1	their	0	none	resumes after case
 246478	Ether	2:1	flocks	0	none	resumes after nmod
 246479	Ether	2:1	which	0	none	relative clause
@@ -247402,7 +247402,7 @@ word	book	verse	form	break	by	opens
 247401	Ether	2:17	the	0	none	resumes after a conjunction
 247402	Ether	2:17	door	0	none	resumes after det
 247403	Ether	2:17	thereof	0	none	resumes between subject and verb
-247404	Ether	2:17	when	1	edu_slseg	resumes after an adverb
+247404	Ether	2:17	when	0	none	resumes after an adverb
 247405	Ether	2:17	it	0	none	resumes after an adverb
 247406	Ether	2:17	was	0	none	resumes between subject and verb
 247407	Ether	2:17	shut	0	none	resumes after cop
@@ -247589,7 +247589,7 @@ word	book	verse	form	break	by	opens
 247588	Ether	2:22	I	0	none	resumes after yea, behold, etc.
 247589	Ether	2:22	have	0	none	resumes between subject and verb
 247590	Ether	2:22	done	0	none	resumes after aux
-247591	Ether	2:22	even	1	edu_slseg	advcl: as
+247591	Ether	2:22	even	0	none	advcl: as
 247592	Ether	2:22	as	0	none	resumes after an adverb
 247593	Ether	2:22	thou	0	none	resumes after a subordinator
 247594	Ether	2:22	hast	0	none	resumes between subject and verb
@@ -247813,7 +247813,7 @@ word	book	verse	form	break	by	opens
 247812	Ether	3:1	brother	0	none	resumes after det
 247813	Ether	3:1	of	0	none	prepositional phrase (nmod)
 247814	Ether	3:1	Jared	0	none	resumes after case
-247815	Ether	3:1	now	1	edu_slseg	appositive
+247815	Ether	3:1	now	0	none	appositive
 247816	Ether	3:1	the	0	none	resumes after an adverb
 247817	Ether	3:1	number	0	none	resumes after det
 247818	Ether	3:1	of	0	none	prepositional phrase (nmod)
@@ -247825,7 +247825,7 @@ word	book	verse	form	break	by	opens
 247824	Ether	3:1	prepared	0	none	resumes after aux
 247825	Ether	3:1	was	0	none	content clause (no subordinator: speech, etc.)
 247826	Ether	3:1	eight	0	none	resumes after cop
-247827	Ether	3:1	went	1	edu_slseg	resumes between subject and verb
+247827	Ether	3:1	went	0	none	resumes between subject and verb
 247828	Ether	3:1	forth	0	none	other dependent: advmod
 247829	Ether	3:1	unto	0	none	prepositional phrase (obl)
 247830	Ether	3:1	the	0	none	resumes after case
@@ -247969,9 +247969,9 @@ word	book	verse	form	break	by	opens
 247968	Ether	3:2	our	0	none	resumes after case
 247969	Ether	3:2	desires	0	none	resumes after nmod
 247970	Ether	3:3	Behold	1	verse	sentence start
-247971	Ether	3:3	O	1	edu_slseg	resumes after yea, behold, etc.
+247971	Ether	3:3	O	0	none	resumes after yea, behold, etc.
 247972	Ether	3:3	Lord	0	none	other dependent: flat
-247973	Ether	3:3	thou	1	edu_slseg	resumes after a vocative
+247973	Ether	3:3	thou	0	none	resumes after a vocative
 247974	Ether	3:3	hast	0	none	resumes between subject and verb
 247975	Ether	3:3	smitten	0	none	resumes after aux
 247976	Ether	3:3	us	0	none	other dependent: obj
@@ -248518,9 +248518,9 @@ word	book	verse	form	break	by	opens
 248517	Ether	3:15	own	0	none	resumes after nmod
 248518	Ether	3:15	image	0	none	resumes after amod
 248519	Ether	3:16	Behold	1	verse	sentence start
-248520	Ether	3:16	this	1	edu_slseg	resumes after yea, behold, etc.
+248520	Ether	3:16	this	0	none	resumes after yea, behold, etc.
 248521	Ether	3:16	body	0	none	resumes after det
-248522	Ether	3:16	which	1	edu_slseg	relative clause
+248522	Ether	3:16	which	0	none	relative clause
 248523	Ether	3:16	ye	0	none	resumes after obj
 248524	Ether	3:16	now	0	none	resumes between subject and verb
 248525	Ether	3:16	behold	0	none	resumes after an adverb
@@ -248861,7 +248861,7 @@ word	book	verse	form	break	by	opens
 248860	Ether	3:23	write	0	none	resumes after aux
 248861	Ether	3:24	For	1	verse	sentence start
 248862	Ether	3:24	behold	0	none	resumes after case
-248863	Ether	3:24	the	1	edu_slseg	resumes after a fronted phrase
+248863	Ether	3:24	the	0	none	resumes after a fronted phrase
 248864	Ether	3:24	language	0	none	resumes after det
 248865	Ether	3:24	which	0	none	relative clause
 248866	Ether	3:24	ye	0	none	resumes after obj
@@ -253688,12 +253688,12 @@ word	book	verse	form	break	by	opens
 253687	Ether	9:8	that	0	none	relative clause
 253688	Ether	9:8	suffered	0	none	resumes between subject and verb
 253689	Ether	9:8	death	0	none	other dependent: obj
-253690	Ether	9:8	and	1	edu_slseg	conj clause, own subject
+253690	Ether	9:8	and	0	none	conj clause, own subject
 253691	Ether	9:8	his	0	none	resumes after a conjunction
 253692	Ether	9:8	name	0	none	resumes after nmod
 253693	Ether	9:8	was	0	none	resumes between subject and verb
 253694	Ether	9:8	Nimrah	0	none	resumes after cop
-253695	Ether	9:8	was	1	edu_slseg	resumes between subject and verb
+253695	Ether	9:8	was	0	none	resumes between subject and verb
 253696	Ether	9:8	angry	0	none	resumes after cop
 253697	Ether	9:8	with	0	none	prepositional phrase (obl)
 253698	Ether	9:8	his	0	none	resumes after case
@@ -254819,8 +254819,8 @@ word	book	verse	form	break	by	opens
 254818	Ether	10:1	to	0	none	infinitive or -ing complement (xcomp)
 254819	Ether	10:1	pass	0	none	resumes after a subordinator
 254820	Ether	10:1	that	0	none	content clause (that/whether)
-254821	Ether	10:1	Shez	1	edu_slseg	resumes after a subordinator
-254822	Ether	10:1	which	1	edu_slseg	relative clause
+254821	Ether	10:1	Shez	0	none	resumes after a subordinator
+254822	Ether	10:1	which	0	none	relative clause
 254823	Ether	10:1	was	0	none	resumes between subject and verb
 254824	Ether	10:1	a	0	none	resumes after cop
 254825	Ether	10:1	descendant	0	none	resumes after det
@@ -254910,7 +254910,7 @@ word	book	verse	form	break	by	opens
 254909	Ether	10:3	his	0	none	resumes after a conjunction
 254910	Ether	10:3	eldest	0	none	resumes after nmod
 254911	Ether	10:3	son	0	none	resumes after amod
-254912	Ether	10:3	whose	1	edu_slseg	relative clause
+254912	Ether	10:3	whose	0	none	relative clause
 254913	Ether	10:3	name	0	none	resumes after nmod
 254914	Ether	10:3	was	0	none	resumes between subject and verb
 254915	Ether	10:3	Shez	0	none	resumes after cop
@@ -255229,13 +255229,13 @@ word	book	verse	form	break	by	opens
 255228	Ether	10:9	many	0	none	resumes after case
 255229	Ether	10:9	years	0	none	resumes after amod
 255230	Ether	10:9	Morianton	1	edu_slseg	parataxis
-255231	Ether	10:9	he	1	edu_slseg	appositive
+255231	Ether	10:9	he	0	none	appositive
 255232	Ether	10:9	being	0	none	resumes between subject and verb
 255233	Ether	10:9	a	0	none	resumes after cop
 255234	Ether	10:9	descendant	0	none	resumes after det
 255235	Ether	10:9	of	0	none	prepositional phrase (nmod)
 255236	Ether	10:9	Riplakish	0	none	resumes after case
-255237	Ether	10:9	gathered	1	edu_slseg	resumes between subject and verb
+255237	Ether	10:9	gathered	0	none	resumes between subject and verb
 255238	Ether	10:9	together	0	none	other dependent: compound
 255239	Ether	10:9	an	0	none	other dependent: obj
 255240	Ether	10:9	army	0	none	resumes after det
@@ -256616,7 +256616,7 @@ word	book	verse	form	break	by	opens
 256615	Ether	11:10	days	0	none	resumes after nmod
 256616	Ether	11:11	And	1	verse	sentence start
 256617	Ether	11:11	Ethem	0	none	resumes after a conjunction
-256618	Ether	11:11	being	1	edu_slseg	noun-complement or participle (acl)
+256618	Ether	11:11	being	0	none	noun-complement or participle (acl)
 256619	Ether	11:11	a	0	none	resumes after cop
 256620	Ether	11:11	descendant	0	none	resumes after det
 256621	Ether	11:11	of	0	none	prepositional phrase (nmod)
@@ -259222,7 +259222,7 @@ word	book	verse	form	break	by	opens
 259221	Ether	13:16	And	1	verse	sentence start
 259222	Ether	13:16	now	0	none	resumes after a conjunction
 259223	Ether	13:16	Coriantumr	0	none	resumes after an adverb
-259224	Ether	13:16	having	1	edu_slseg	resumes between subject and verb
+259224	Ether	13:16	having	0	none	resumes between subject and verb
 259225	Ether	13:16	studied	0	none	resumes after aux
 259226	Ether	13:16	himself	0	none	other dependent: obj
 259227	Ether	13:16	in	0	none	prepositional phrase (obl)
@@ -260503,7 +260503,7 @@ word	book	verse	form	break	by	opens
 260502	Ether	14:22	was	0	none	resumes between subject and verb
 260503	Ether	14:22	the	1	edu_slseg	resumes after cop
 260504	Ether	14:22	war	0	none	resumes after det
-260505	Ether	14:22	that	1	edu_slseg	parataxis
+260505	Ether	14:22	that	0	none	parataxis
 260506	Ether	14:22	there	0	none	resumes after a subordinator
 260507	Ether	14:22	was	0	none	resumes after expl
 260508	Ether	14:22	none	0	none	subject after its verb
@@ -262497,9 +262497,9 @@ word	book	verse	form	break	by	opens
 262496	Moroni	3:1	The	1	verse	sentence start
 262497	Moroni	3:1	manner	0	none	resumes after det
 262498	Moroni	3:1	which	0	none	relative clause
-262499	Moroni	3:1	the	1	edu_slseg	resumes between subject and verb
+262499	Moroni	3:1	the	0	none	resumes between subject and verb
 262500	Moroni	3:1	disciples	0	none	resumes after det
-262501	Moroni	3:1	which	1	edu_slseg	resumes between subject and verb
+262501	Moroni	3:1	which	0	none	resumes between subject and verb
 262502	Moroni	3:1	were	0	none	resumes between subject and verb
 262503	Moroni	3:1	called	0	none	resumes after aux
 262504	Moroni	3:1	the	0	none	infinitive or -ing complement (xcomp)
@@ -262544,13 +262544,13 @@ word	book	verse	form	break	by	opens
 262543	Moroni	3:3	be	0	none	resumes after a subordinator
 262544	Moroni	3:3	a	0	none	resumes after cop
 262545	Moroni	3:3	priest	0	none	resumes after det
-262546	Moroni	3:3	or	1	edu_slseg	conj clause, own subject
+262546	Moroni	3:3	or	0	none	conj clause, own subject
 262547	Moroni	3:3	if	0	none	resumes after a conjunction
 262548	Moroni	3:3	he	0	none	resumes after a subordinator
 262549	Moroni	3:3	be	0	none	resumes between subject and verb
 262550	Moroni	3:3	a	0	none	resumes after cop
 262551	Moroni	3:3	teacher	0	none	resumes after det
-262552	Moroni	3:3	I	1	edu_slseg	resumes after a fronted or inserted adverbial clause
+262552	Moroni	3:3	I	0	none	resumes after a fronted or inserted adverbial clause
 262553	Moroni	3:3	ordain	0	none	resumes between subject and verb
 262554	Moroni	3:3	you	0	none	other dependent: obj
 262555	Moroni	3:3	to	1	edu_slseg	infinitive or -ing complement (xcomp)
@@ -263680,9 +263680,9 @@ word	book	verse	form	break	by	opens
 263679	Moroni	7:14	Devil	0	none	resumes after det
 263680	Moroni	7:15	For	1	verse	sentence start
 263681	Moroni	7:15	behold	0	none	resumes after case
-263682	Moroni	7:15	my	1	edu_slseg	resumes after a fronted phrase
+263682	Moroni	7:15	my	0	none	resumes after a fronted phrase
 263683	Moroni	7:15	brethren	0	none	resumes after nmod
-263684	Moroni	7:15	it	1	edu_slseg	resumes after a vocative
+263684	Moroni	7:15	it	0	none	resumes after a vocative
 263685	Moroni	7:15	is	0	none	resumes between subject and verb
 263686	Moroni	7:15	given	0	none	resumes after aux
 263687	Moroni	7:15	unto	0	none	prepositional phrase (obl)
@@ -264060,10 +264060,10 @@ word	book	verse	form	break	by	opens
 264059	Moroni	7:24	which	0	none	relative clause
 264060	Moroni	7:24	are	0	none	resumes between subject and verb
 264061	Moroni	7:24	good	0	none	resumes after cop
-264062	Moroni	7:24	cometh	1	edu_slseg	resumes between subject and verb
+264062	Moroni	7:24	cometh	0	none	resumes between subject and verb
 264063	Moroni	7:24	of	0	none	prepositional phrase (obl)
 264064	Moroni	7:24	Christ	0	none	resumes after case
-264065	Moroni	7:24	otherwise	1	edu_slseg	parataxis
+264065	Moroni	7:24	otherwise	0	none	parataxis
 264066	Moroni	7:24	men	0	none	resumes after an adverb
 264067	Moroni	7:24	were	0	none	resumes between subject and verb
 264068	Moroni	7:24	fallen	0	none	resumes after aux
@@ -264517,7 +264517,7 @@ word	book	verse	form	break	by	opens
 264516	Moroni	7:35	my	0	none	resumes after an adverb
 264517	Moroni	7:35	beloved	0	none	resumes after nmod
 264518	Moroni	7:35	brethren	0	none	resumes after amod
-264519	Moroni	7:35	if	1	edu_slseg	resumes after a dislocated phrase
+264519	Moroni	7:35	if	0	none	resumes after a dislocated phrase
 264520	Moroni	7:35	this	0	none	resumes after a subordinator
 264521	Moroni	7:35	be	0	none	resumes between subject and verb
 264522	Moroni	7:35	the	0	none	resumes after cop
@@ -264714,10 +264714,10 @@ word	book	verse	form	break	by	opens
 264713	Moroni	7:38	made	0	none	noun-complement or participle (acl)
 264714	Moroni	7:39	But	1	verse	sentence start
 264715	Moroni	7:39	behold	0	none	resumes after a conjunction
-264716	Moroni	7:39	my	1	edu_slseg	resumes after yea, behold, etc.
+264716	Moroni	7:39	my	0	none	resumes after yea, behold, etc.
 264717	Moroni	7:39	beloved	0	none	resumes after nmod
 264718	Moroni	7:39	brethren	0	none	resumes after amod
-264719	Moroni	7:39	I	1	edu_slseg	resumes after a vocative
+264719	Moroni	7:39	I	0	none	resumes after a vocative
 264720	Moroni	7:39	judge	0	none	resumes between subject and verb
 264721	Moroni	7:39	better	0	none	other dependent: obj
 264722	Moroni	7:39	things	0	none	resumes after amod
@@ -264991,7 +264991,7 @@ word	book	verse	form	break	by	opens
 264990	Moroni	7:46	my	0	none	resumes after yea, behold, etc.
 264991	Moroni	7:46	beloved	0	none	resumes after nmod
 264992	Moroni	7:46	brethren	0	none	resumes after amod
-264993	Moroni	7:46	if	1	edu_slseg	resumes after a dislocated phrase
+264993	Moroni	7:46	if	0	none	resumes after a dislocated phrase
 264994	Moroni	7:46	ye	0	none	resumes after a subordinator
 264995	Moroni	7:46	have	0	none	resumes between subject and verb
 264996	Moroni	7:46	not	0	none	resumes after aux
@@ -265283,7 +265283,7 @@ word	book	verse	form	break	by	opens
 265282	Moroni	8:6	now	0	none	resumes after a conjunction
 265283	Moroni	8:6	my	0	none	resumes after an adverb
 265284	Moroni	8:6	son	0	none	resumes after nmod
-265285	Moroni	8:6	I	1	edu_slseg	resumes after a vocative
+265285	Moroni	8:6	I	0	none	resumes after a vocative
 265286	Moroni	8:6	desire	0	none	resumes between subject and verb
 265287	Moroni	8:6	that	0	none	content clause (that/whether)
 265288	Moroni	8:6	ye	0	none	resumes after a subordinator
@@ -266937,9 +266937,9 @@ word	book	verse	form	break	by	opens
 266936	Moroni	9:20	the	0	none	resumes after case
 266937	Moroni	9:20	Lamanites	0	none	resumes after det
 266938	Moroni	9:21	Behold	1	verse	sentence start
-266939	Moroni	9:21	my	1	edu_slseg	resumes after yea, behold, etc.
+266939	Moroni	9:21	my	0	none	resumes after yea, behold, etc.
 266940	Moroni	9:21	son	0	none	resumes after nmod
-266941	Moroni	9:21	I	1	edu_slseg	resumes after a vocative
+266941	Moroni	9:21	I	0	none	resumes after a vocative
 266942	Moroni	9:21	cannot	0	none	resumes between subject and verb
 266943	Moroni	9:21	recommend	0	none	resumes after an adverb
 266944	Moroni	9:21	them	0	none	other dependent: obj
@@ -267712,7 +267712,7 @@ word	book	verse	form	break	by	opens
 267711	Moroni	10:19	day	0	none	resumes after case
 267712	Moroni	10:19	and	0	none	conj phrase (noun, adj., prep.)
 267713	Moroni	10:19	forever	0	none	resumes after a conjunction
-267714	Moroni	10:19	and	0	none	conj clause, own subject
+267714	Moroni	10:19	and	1	edu_slseg	conj clause, own subject
 267715	Moroni	10:19	that	0	none	resumes after a conjunction
 267716	Moroni	10:19	all	0	none	resumes after a subordinator
 267717	Moroni	10:19	these	0	none	resumes after det
