@@ -24,12 +24,16 @@ PASSWORD = re.compile(r"""^\s*["']?(?:\w+[_-])?(?:password|passwd|pwd|secret|api
                       r"""(?=[^\s"']*\d)[^\s"'<>{}$();]{8,}["']?,?\s*$""", re.I | re.M)
 LAYERS = "0-data/1830/layers/"
 
+# in a file that holds only settings no program line can be meant, so there the value needs no digit
+SETTINGS = re.compile(r"\.(ini|cfg|conf|toml|ya?ml|properties)$", re.I)
+PASSWORD_THERE = re.compile(PASSWORD.pattern.replace(r"""(?=[^\s"']*\d)""", ""), re.I | re.M)
+
 
 def faults(path, text, cleared):
     out = [f"private by name ({p.pattern})" for p in NAMES if p.search(path)]
     if path.lower().startswith(LAYERS) and path.lower().endswith(".tsv") and path[len(LAYERS):] not in cleared:
         out.append("a line table that no version in editions/layers.json names")
-    if SECRETS.search(text) or PASSWORD.search(text):
+    if SECRETS.search(text) or (PASSWORD_THERE if SETTINGS.search(path) else PASSWORD).search(text):
         out.append("a key or password")
     return out
 
@@ -40,10 +44,11 @@ def calibrate():
            ("x/layer-sentence.tsv", ""), ("x/readings-private.tsv", ""), ("research/a.pdf", ""), ("x/v1.tsv", ""),
            (LAYERS + "layer-new.tsv", ""), ("a.js", "k='AIza" + "a" * 35 + "'"), ("a.py", "sk-ant-" + "b" * 40),
            ("backup/private/a.txt", ""), (".env.local", ""), (LAYERS + "layer-new.TSV", ""), ("a.tf", "k=AIza" + "a" * 35),
-           ("a.ini", "[db]\npassword" + " = hunter22x9\n")]
+           ("a.ini", "[db]\npassword" + " = hunter22x9\n"), ("b.ini", "password" + "=synthetic-only\n")]
     good = [("private/README.md", ""), ("research/README.md", ""), ("x/readings-public-placed.tsv", ""), ("index.html", "task-list"),
             (LAYERS + "layer-clause.tsv", ""), ("0-data/1830/pages/alma.html", "golden plates"), ("editions/layers.json", ""),
-            ("a.py", "api_key = os.environ.get('KEY')")]
+            ("a.py", "api_key = os.environ.get('KEY')"),
+            ("a.yml", "token: ${{ secrets.X }}")]
     for p, t in bad:
         assert faults(p, t, ok), f"self-test: {p} must be refused"
     for p, t in good:
