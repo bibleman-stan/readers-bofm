@@ -35,6 +35,9 @@ def setup():
         m.WHO[int(r["word"])] = r["modern"]
     layers = json.loads(m.REGISTRY.read_text(encoding="utf-8"))
     cuts = m.breaks_of(m.DATA / "layers" / layers[LINES]["table"], words)
+    for v in layers.values():    # the chapters Stan has finished replace Cola in them (w378, w379)
+        if v.get("reader") == "lines":
+            cuts.update(m.breaks_in(m.DATA / "layers" / v["table"], words, v["sha256"]))
     m.load_parse(m.DATA / "parse", words)    # checks the pin; the parse decides which capitals only open a sentence
     return books, headings, cuts
 

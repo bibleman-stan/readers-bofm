@@ -1,13 +1,13 @@
 // Service worker of bomreader.com: what a reader has opened stays readable offline. make_reader.py writes it out with the
 // release's stamp, so every release has a store of its own and the old one is deleted.
-const VERSION = 'c47b43eaa6', STORE = 'bomreader-' + VERSION;
+const VERSION = '0aab9947c1', STORE = 'bomreader-' + VERSION;
 const SHELL = ['./', './index.html'];
 const BOOKS = ['1nephi', '2nephi', 'jacob', 'enos', 'jarom', 'omni', 'words-of-mormon', 'mosiah', 'alma', 'helaman',
   '3nephi', '4nephi', 'mormon', 'ether', 'moroni'];
 const bookUrl = id => `./text/${id}.html?v=${VERSION}`;
 const searchUrls = ['search', 'stem'].map(n => `./data/${n}_index.json?v=${VERSION}`);
 // the sha256 of each of those files: nothing is kept under this release's address unless it is this release's file
-const SHA256 = {"1nephi.html": "e77c7ac574caa3ffb409d2c1a2594821518e701c288e5782400cce0c882b2931", "2nephi.html": "310479b7622806676a1e738e8dc29946b0d347d48f964db6d86c9d7e4a6da571", "jacob.html": "97ff73f4e733ec5af9237520e5419ea62e1536b68636f9858f5f98b473ae6e37", "enos.html": "fdc31d9fee560a860032dd05291ee9144a72a63a9d45c2cceb087b4d091240cb", "jarom.html": "5faeb87f944b126c739f050c513f6a6f1c92a5e3d2a314f076cd74b65f22803c", "omni.html": "456cb4acfdb911a3de18fde462dd81d4aff75e74682f4d2ab2c91c71406d71c2", "words-of-mormon.html": "ec0126855e1e5026cd1d46c91a66d4f9ff79a533206553d0aec87dfbf177aa90", "mosiah.html": "b934e1ba16d590b0f9dc8d2e0246f35c702cee6cc7ba64c0eb789d29fc9fc911", "alma.html": "45b998990732da7182139f9311325ef01a4eeec0a98e692a0558ebec87220714", "helaman.html": "21ad779c52bddb395edc40985590c5ca6649f44657bd3956ef264c2df05bee10", "3nephi.html": "e30405930ac6f816a33fdec875354c98aad1c1bf7adf46bf4b0e9700849440c8", "4nephi.html": "621b25d73246c8ba5654c0dbffcc56dcf6e6f61645ecba2c18a6b3dc72309717", "mormon.html": "6430505d947abc8d0d03aa3439f49866cc471256e12a13886c78fd60a1dd213f", "ether.html": "03d6138ab247385abe9796f12dc917b293c1af45239b4ff07e5041ad4cf1396b", "moroni.html": "d91caf9fcfc7b725a816b1b70bae2f9726e08f0483907241c71c14d97dfa0d3d", "search_index.json": "c3a9af4b03c6dea65c346eca715a0c07a5f2460fead306a7022fedb944115ad4", "stem_index.json": "11459ee90c34b8a69d8c0b2ce4d61730f4057cd9087d72d529851543df25b3a9"};
+const SHA256 = {"1nephi.html": "10930a60703d20da544387fce6b9cbf81100dc99b4e40370deaa8173ff6349c0", "2nephi.html": "310479b7622806676a1e738e8dc29946b0d347d48f964db6d86c9d7e4a6da571", "jacob.html": "97ff73f4e733ec5af9237520e5419ea62e1536b68636f9858f5f98b473ae6e37", "enos.html": "fdc31d9fee560a860032dd05291ee9144a72a63a9d45c2cceb087b4d091240cb", "jarom.html": "5faeb87f944b126c739f050c513f6a6f1c92a5e3d2a314f076cd74b65f22803c", "omni.html": "456cb4acfdb911a3de18fde462dd81d4aff75e74682f4d2ab2c91c71406d71c2", "words-of-mormon.html": "ec0126855e1e5026cd1d46c91a66d4f9ff79a533206553d0aec87dfbf177aa90", "mosiah.html": "b934e1ba16d590b0f9dc8d2e0246f35c702cee6cc7ba64c0eb789d29fc9fc911", "alma.html": "45b998990732da7182139f9311325ef01a4eeec0a98e692a0558ebec87220714", "helaman.html": "21ad779c52bddb395edc40985590c5ca6649f44657bd3956ef264c2df05bee10", "3nephi.html": "e30405930ac6f816a33fdec875354c98aad1c1bf7adf46bf4b0e9700849440c8", "4nephi.html": "621b25d73246c8ba5654c0dbffcc56dcf6e6f61645ecba2c18a6b3dc72309717", "mormon.html": "6430505d947abc8d0d03aa3439f49866cc471256e12a13886c78fd60a1dd213f", "ether.html": "03d6138ab247385abe9796f12dc917b293c1af45239b4ff07e5041ad4cf1396b", "moroni.html": "d91caf9fcfc7b725a816b1b70bae2f9726e08f0483907241c71c14d97dfa0d3d", "search_index.json": "c3a9af4b03c6dea65c346eca715a0c07a5f2460fead306a7022fedb944115ad4", "stem_index.json": "11459ee90c34b8a69d8c0b2ce4d61730f4057cd9087d72d529851543df25b3a9"};
 // past the browser's own cache, which may still hold the last release for some minutes
 const fresh = url => new Request(url, { cache: 'reload' });
 
@@ -103,8 +103,8 @@ self.addEventListener('message', event => {
       if (await save(url)) cached++;
       say({ type: 'PROGRESS', done: ++done, total: BOOKS.length });
     }
-    await Promise.all(searchUrls.map(save));
-    say({ type: 'COMPLETE', cached, total: BOOKS.length });
+    const search = (await Promise.all(searchUrls.map(save))).every(Boolean);    // said apart from the books
+    say({ type: 'COMPLETE', cached, total: BOOKS.length, search });
   })());
   if (type === 'CHECK_CACHE') event.waitUntil((async () => {
     const kept = await caches.open(STORE);

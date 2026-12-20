@@ -359,6 +359,23 @@ def breaks_of(table, words):
     return cuts
 
 
+def breaks_in(table, words, pinned):
+    """breaks_of for a table of some verses only: its hash is the pinned one, each verse is whole, each row is that word"""
+    assert hashlib.sha256(table.read_bytes()).hexdigest() == pinned, f"{table.name} is not the pinned file"
+    at, whole, verses = {w["word"]: w for w in words}, {}, {}
+    for w in words:
+        whole.setdefault((w["book"], w["verse"]), []).append(w["word"])
+    for r in table_rows(table):
+        w = at.get(r["word"])
+        assert w and (r["book"], r["verse"], r["form"]) == (w["book"], w["verse"], w["form"]), f"{table.name}: row {r['word']} is not that word"
+        verses.setdefault((w["book"], w["verse"]), []).append((r, w))
+    cuts = {}
+    for key, pairs in verses.items():
+        assert [w["word"] for _, w in pairs] == whole[key] and pairs[0][0]["break"] == "1", f"{table.name}: {key} is not whole"
+        cuts[key] = [(int(a["end"]), int(w["start"])) for (_, a), (r, w) in zip(pairs, pairs[1:]) if r["break"] == "1"]
+    return cuts
+
+
 def load_paragraphs(path, books):
     """{(book, ref): [offsets in the verse where a paragraph of the 1830 printing opens]}"""
     opens = {}
@@ -899,6 +916,7 @@ def main():
         layers[key] = {"table": table, "short": name, "full": name, "says": says}
         REGISTRY.write_text(json.dumps(layers, indent=1) + "\n", encoding="utf-8", newline="\n")
     assert not args, "arguments are only taken with --add"
+    layers = {k: v for k, v in layers.items() if not v.get("reader")}    # lines only the reader shows are no Analysis view
     src, tables = DATA / "text", DATA / "layers"
     books, headings = load(src)
     words = table_rows(src / "words.tsv")

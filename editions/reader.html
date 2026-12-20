@@ -3030,10 +3030,14 @@
     return get('default').catch(function() { return get('reload'); });
   };
 
-  // Until the new edition is saved, a reader's offline copy of the earlier one can still be read, and says what it is.
+  // Until the new edition is saved, a reader's offline copy of the earlier one can still be read, and says what it is. It is
+  // taken only from the earlier edition's own store.
+  var EARLIER = 'bomreader-v584';
   function savedBefore(bookId) {
     if (!window.caches) return Promise.resolve(null);
-    return caches.match('books/' + bookId + '.html').then(function(r) { return r && r.text(); }).then(function(html) {
+    return caches.has(EARLIER).then(function(there) {
+      return there && caches.open(EARLIER).then(function(store) { return store.match('books/' + bookId + '.html'); });
+    }).then(function(r) { return r && r.text(); }).then(function(html) {
       var head = '<div id="book-' + bookId + '" class="book-content">';    // that book and no other
       return html && html.indexOf(head) === 0 && html.indexOf('class="verse"') > 0 && html.replace(head,
         '<div id="book-' + bookId + '" class="book-content earlier"><p style="color:#e0915c; padding:1em 0;">This is your saved copy of the earlier edition. The new edition could not be loaded; please try again when you are online.</p>');
@@ -4355,7 +4359,8 @@ function downloadAllForOffline() {
     }
     if (event.data.type === 'COMPLETE') {
       bar.style.width = '100%';
-      progressText.textContent = event.data.cached < event.data.total ? 'Some books could not be saved. Please try again.' : 'Ready for offline reading';
+      progressText.textContent = event.data.cached < event.data.total ? 'Some books could not be saved. Please try again.'
+        : event.data.search === false ? 'All books saved; search could not be saved. Please try again.' : 'Ready for offline reading';
       checkOfflineStatus();
     }
   };

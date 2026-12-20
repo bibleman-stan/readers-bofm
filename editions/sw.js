@@ -103,8 +103,8 @@ self.addEventListener('message', event => {
       if (await save(url)) cached++;
       say({ type: 'PROGRESS', done: ++done, total: BOOKS.length });
     }
-    await Promise.all(searchUrls.map(save));
-    say({ type: 'COMPLETE', cached, total: BOOKS.length });
+    const search = (await Promise.all(searchUrls.map(save))).every(Boolean);    // said apart from the books
+    say({ type: 'COMPLETE', cached, total: BOOKS.length, search });
   })());
   if (type === 'CHECK_CACHE') event.waitUntil((async () => {
     const kept = await caches.open(STORE);
