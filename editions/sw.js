@@ -54,6 +54,8 @@ async function keptBefore() {
 }
 
 self.addEventListener('install', event => event.waitUntil((async () => {
+  // an earlier try that broke off may have left entries that Chrome will not write over ("Entry already exists")
+  await caches.delete(STORE);
   const store = await caches.open(STORE);
   for (const url of SHELL) {
     const response = await fetch(fresh(url));
