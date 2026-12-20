@@ -3019,7 +3019,7 @@
         return r.arrayBuffer();
       }).then(function(bytes) {
         var text = new TextDecoder().decode(bytes);
-        if (!window.crypto || !crypto.subtle) return text;
+        if (!window.crypto || !crypto.subtle) throw new Error('cannot be checked here: ' + path);    // never shown unchecked
         return crypto.subtle.digest('SHA-256', bytes).then(function(d) {
           var hex = [].map.call(new Uint8Array(d), function(b) { return ('0' + b.toString(16)).slice(-2); }).join('');
           if (hex !== SHA256[path.split('/').pop()]) throw new Error('not this release: ' + path);
@@ -3034,10 +3034,30 @@
   function savedBefore(bookId) {
     if (!window.caches) return Promise.resolve(null);
     return caches.match('books/' + bookId + '.html').then(function(r) { return r && r.text(); }).then(function(html) {
-      return html && html.indexOf('class="verse"') > 0 && html.replace(/(<div id="book-[^>]*>)/,
-        '$1<p style="color:#e0915c; padding:1em 0;">This is your saved copy of the earlier edition. The new edition could not be loaded; please try again when you are online.</p>');
+      var head = '<div id="book-' + bookId + '" class="book-content">';    // that book and no other
+      return html && html.indexOf(head) === 0 && html.indexOf('class="verse"') > 0 && html.replace(head,
+        '<div id="book-' + bookId + '" class="book-content earlier"><p style="color:#e0915c; padding:1em 0;">This is your saved copy of the earlier edition. The new edition could not be loaded; please try again when you are online.</p>');
     }).catch(function() { return null; });
   }
+
+  // While any part of a saved earlier copy is being read, a label says so, wherever the reader came in or scrolled to.
+  (function() {
+    var flag = document.createElement('div'), queued = false;
+    flag.id = 'earlier-flag';
+    flag.setAttribute('role', 'status');
+    flag.textContent = 'Saved copy of the earlier edition';
+    flag.style.cssText = 'position:fixed; left:50%; bottom:12px; transform:translateX(-50%); z-index:120; display:none;' +
+      'background:#3a2a1e; color:#f0c8a8; border:1px solid #e0915c; border-radius:999px; padding:5px 14px; font:13px system-ui,sans-serif;';
+    document.body.appendChild(flag);
+    function check() {
+      queued = false;
+      var at = document.elementFromPoint(innerWidth / 2, innerHeight / 2), book = at && at.closest && at.closest('.book-content');
+      flag.style.display = book && book.classList.contains('earlier') && book.style.display !== 'none' ? 'block' : 'none';
+    }
+    window.checkEarlier = function() { if (!queued) { queued = true; requestAnimationFrame(check); } };
+    addEventListener('scroll', checkEarlier, { passive: true });
+    addEventListener('resize', checkEarlier);
+  })();
 
   // runs f once the page has stopped moving
   window.whenStill = function(f) {
@@ -3092,7 +3112,8 @@
             container.appendChild(bookDiv);
           }
         }
-        loadedBooks[bookId] = true;
+        loadedBooks[bookId] = bookDiv && bookDiv.classList.contains('earlier') ? 'earlier' : true;
+        checkEarlier();
         if (aidOn && bookDiv) {
           bookDiv.querySelectorAll('.swap').forEach(function(el) {
             el.setAttribute('data-orig-html', el.innerHTML);
@@ -3849,6 +3870,11 @@
 
   // ---- CHAPTER NAVIGATION ----
   var lastHashWeSet = '';  // Track hash we set to avoid circular calls
+  // the address names the verse that was opened, without opening it again
+  window.setVerseHash = function(bookId, chapter, verse) {
+    lastHashWeSet = bookId + '-' + chapter + '-' + verse;
+    window.location.hash = lastHashWeSet;
+  };
 
   window.showChapter = function(bookId, chNum) {
     // Hide search return button on manual navigation (not search jumps)
@@ -5341,6 +5367,8 @@ async function flushAndReload() {
         attempts++;
         if (scrollToVerse(bookId, chapter, verse) || attempts >= maxAttempts) {
           clearInterval(checker);
+          setVerseHash(bookId, chapter, verse);    // as the Books picker does
+          checkEarlier();
           // Show return button after navigation completes
           showReturnButton();
           // Delay clearing so onScrollUpdateChapter stays gated until the
