@@ -1,11 +1,11 @@
-"""The 1830 text in the reader's own interface: a preview at /preview/1830/.
+"""The front page of bomreader.com: the 1830 text in the reader.
 
     python editions/make_reader.py
 
-Writes 0-data/1830/reader: a copy of the root index.html with the few changes listed in PAGE, one file per book in the
-books/ format, and the two search files. Lines shows the Cola version; Modern is the same choice the Analysis pages
-(/1830/, make_1830.py) make. Run it again after the text, the layer, a Modern table or index.html changes. Every verse
-is read back and compared with the text.
+Writes 0-data/1830/reader, which is served at the root of the site: reader.html and sw.js with the release's stamp, one
+file per book in text/, the two search files, and short pages at the old addresses (books/, preview/). Lines shows the
+Cola version; Modern is the same choice the Analysis pages (/1830/, make_1830.py) make. Run it again after the text, the
+layer, a Modern table, reader.html or sw.js changes. Every verse is read back and compared with the text.
 """
 import hashlib, html, json, re, sys
 from pathlib import Path
@@ -180,108 +180,30 @@ def book_html(book, verses, headings, cuts):
     return "\n".join(out) + "\n"
 
 
-# Every change to the reader's page: (what is there, what the preview has instead). Each must be found exactly once.
-ABOUT_TEXT = ("This is the text of the first edition of the Book of Mormon (1830), with printing errors corrected, in "
-              "today's chapters and verses.")
-PAGE = [
-    ("<title>The Book of Mormon \u2014 Reading Edition</title>",
-     "<title>The Book of Mormon, 1830 \u2014 Reading Edition (preview)</title><meta name=\"robots\" content=\"noindex\">"
-     "<style>.heading-1830{font-style:italic;opacity:.65;font-size:.9em;margin:1.2em 0 .8em}"
-     "body.light-mode .topbar,body.light-mode .layer-bar{background:rgba(245,240,232,.95)}"
-     "body.light-mode #lines-pill.active-lines,body.light-mode #aid-pill.active-aid{color:#1f4f61}body.light-mode input:not(:checked)+.toggle-track{background:#cfc8bb}body.light-mode.aid-active .swap{color:#3a7a92 !important}</style>"),
-    ("<link rel=\"manifest\" href=\"manifest.json\">", ""),
-    ("href=\"icon-192.png\"", "href=\"../../icon-192.png\""),
-    ("<a class=\"topbar-icon\" href=\"1830/\" title=\"The 1830 text\"",
-     "<a class=\"topbar-icon\" href=\"../../1830/compare/\" title=\"Analysis: the other ways of dividing the lines\""),
-    ("color:inherit; text-decoration:underline;\">1830</a>", "color:inherit; text-decoration:underline;\">Analysis</a>"),
-    ("<p>This is a reading edition of the Book of Mormon.", f"<p>{ABOUT_TEXT} It is a reading edition."),
-    ("The text is set in atomic thought units (ATUs): short lines that each carry a single complete idea, following natural "
-     "pauses in speech. This makes it easier to read aloud, easier to follow visually, and more accessible for people who are "
-     "learning English or meeting the Book of Mormon for the first time.",
-     "The text is divided into lines by a computer program, after a published procedure for Greek prose: each line holds at "
-     "least one verb, very short pieces join a neighbor, and some lines run long. Shorter lines can make the text easier to "
-     "read aloud and to follow. Analysis, in the top bar, shows other ways of dividing it."),
-    ("Shows the text in thought-unit lines, one complete idea per line, for reading aloud and following easily.",
-     "Shows the text divided into lines by a computer program, for reading aloud and following easily."),
-    ("title=\"Toggle ATU lines / traditional verses\"", "title=\"Toggle lines / traditional verses\""),
-    ("<p class=\"landing-desc\">In this edition, the underlying text of the Book of Mormon remains unchanged, but",
-     f"<p class=\"landing-desc\">{ABOUT_TEXT} In this edition the words of that text remain unchanged, but"),
-    ("Text based on the public domain edition of the Book of Mormon.",
-     f"{ABOUT_TEXT} Corrections to the 1830 printing follow the text-critical work of Royal Skousen where they can also "
-     "be read in other public sources."),
-    ("atomic-thought-unit (ATU) formatting,", "line divisions,"),
-    ("tap any underlined word to see it.", "tap a blue word to see it."),
-    # no offline copy for a preview: the front page's service worker stays as it is
-    ("navigator.serviceWorker.register('./sw.js')", "Promise.reject('preview')"),
-    ("<div id=\"offline-section\">", "<div id=\"offline-section\" style=\"display:none\">"),
-]
-
-
-# Added to the reader's page: light mode and text size are remembered (the Analysis pages read them too), and Analysis
-# opens the Compare page at the verse being read
-# and lines that are one while Modern is on are drawn as one (make_1830.joined)
-SHARED = """<style>.line-g{display:contents}body.show-lines .line-g .line{margin-bottom:var(--cola-gap)}
-body.show-lines:not(.hide-verse-num) .line-g:last-child .line:last-child{margin-bottom:0}
-body.show-lines.aid-active .line-g{display:block;line-height:1.45;margin-bottom:var(--cola-gap);padding-left:var(--wrap-indent);text-indent:calc(var(--wrap-indent) * -1)}
-body.show-lines.aid-active:not(.hide-verse-num) .line-g:last-child{margin-bottom:0}body.show-lines.aid-active .line-g .line{display:inline;padding:0}</style>
-<script>(function(){function keep(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-var dark=window.toggleDarkMode,size=window.setSize;
-window.toggleDarkMode=function(){dark();keep('bomreader-light',document.body.classList.contains('light-mode')?'1':'0')};
-function held(change){var v=null,top=0,all=document.querySelectorAll('#book-content-container .verse');
-for(var i=0;i<all.length;i++){var r=all[i].getBoundingClientRect();if(r.height&&r.bottom>108){v=all[i];top=r.top;break}}
-change();if(v&&scrollY>0)scrollBy(0,v.getBoundingClientRect().top-top)}
-var tip=document.createElement('div');tip.style.cssText='position:fixed;left:0;right:0;bottom:0;padding:.7em 1em;'+
-'background:#22262d;color:#d4d0c8;border-top:1px solid #7cafc2;font:15px/1.4 system-ui,sans-serif;z-index:300;display:none';
-document.body.appendChild(tip);document.addEventListener('click',function(e){var w=e.target.closest&&e.target.closest('.aid-active .swap');
-if(w){tip.textContent='1830: \u201c'+w.getAttribute('data-orig')+'\u201d';tip.style.display='block'}else tip.style.display='none'});
-// turning a phone reflows the page: the verse being read stays where it was
-var kept=null,wide=innerWidth;function reading(){if(innerWidth!==wide)return;kept=null;var all=document.querySelectorAll('#book-content-container .verse');
-for(var i=0;i<all.length;i++){var r=all[i].getBoundingClientRect();if(r.height&&r.bottom>108){kept={v:all[i],top:r.top,part:r.top<108?(108-r.top)/r.height:0};break}}}
-addEventListener('scroll',reading,{passive:true});addEventListener('resize',function(){if(innerWidth===wide)return;wide=innerWidth;
-if(!kept||!document.contains(kept.v)||scrollY<=0){reading();return}var r=kept.v.getBoundingClientRect();
-scrollBy(0,r.top-(kept.part?108-kept.part*r.height:kept.top));reading()});
-window.setSize=function(s){held(function(){size(s)});keep('bomreader-size',s)};
-document.addEventListener('DOMContentLoaded',function(){try{if(localStorage.getItem('bomreader-light')==='1'&&
-!document.body.classList.contains('light-mode'))dark();var s=localStorage.getItem('bomreader-size');if(s)size(s)}catch(e){}});
-var a=document.querySelector('.topbar-icons a');function place(){var to='';if(!document.body.classList.contains('welcome-active')){
-var all=document.querySelectorAll('#book-content-container .verse');for(var i=0;i<all.length;i++){var r=all[i].getBoundingClientRect();
-if(r.height&&r.bottom>108){var id=all[i].closest('.book-content').id.slice(5),ref=all[i].querySelector('.verse-num').textContent.trim();
-to=bookMeta[id].name.toLowerCase().replace(/ /g,'-')+
-'.html#v'+ref.replace(':','-');break}}}a.setAttribute('href','../../1830/compare/'+to)}
-['pointerdown','touchstart','focus','click','contextmenu'].forEach(function(e){a.addEventListener(e,place,{passive:true})})})()</script>
-"""
-
-
-def page(stamp):
-    text = (ROOT / "index.html").read_text(encoding="utf-8")
-    changes = PAGE + [(f"fetch('data/{n}_index.json')", f"fetch('data/{n}_index.json?v={stamp}')")
-                      for n in ("search", "stem")]
-    for old, new in changes:
-        assert text.count(old) == 1, f"index.html: expected once, found {text.count(old)}: {old[:60]!r}"
-        text = text.replace(old, new)
-    # visits to the preview are not counted
-    text, k = re.subn(r"<!-- Google Analytics -->.*?</script>\s*<script>.*?</script>", "", text, count=1, flags=re.S)
-    assert k == 1 and "googletagmanager" not in text, "analytics block not removed"
-    # the starred notes are the old edition's; these files carry none
-    text, k = re.subn(r"\s*<div class=\"feature-card\">\s*<div class=\"feature-name\">Starred notes</div>.*?</div>\s*</div>",
-                      "", text, count=1, flags=re.S)
-    assert k == 1, "starred-notes card not found"
-    assert text.count("</body>") == 1
-    return text.replace("</body>", SHARED + "</body>")
+# what the old addresses of the earlier edition's books say: a page still open from before the switch asks for them, and would
+# otherwise show two editions as one text
+MOVED_BOOK = ("<div id=\"book-{0}\" class=\"book-content\"><p>This page has been replaced by a new edition. "
+              "<a href=\"/?new#{0}-1\">Open the new one</a></p></div>\n")
+MOVED_PAGE = ("<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>The Book of Mormon</title>"
+                 "<link rel=\"canonical\" href=\"{0}\"><script>location.replace('{0}'+location.hash)</script>"
+                 "<noscript><meta http-equiv=\"refresh\" content=\"0;url={0}\"></noscript></head>"
+                 "<body><a href=\"{0}\">Read on</a></body></html>\n")
 
 
 def main():
     books, headings, cuts = setup()
-    (OUT / "books").mkdir(parents=True, exist_ok=True)
-    (OUT / "data").mkdir(exist_ok=True)
+    made, sums = [], {}    # every file that a reader keeps: the stamp is taken from them, and the offline store checks them
 
     def write(path, text):
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8", newline="\n")
+        made.append(text)
+        sums[path.name] = hashlib.sha256(text.encode("utf-8")).hexdigest()
 
     counts, index, vocabulary = {}, [], set()
     for i, (book, verses) in enumerate(books.items()):
         bid = m.book_id(book)
-        write(OUT / "books" / f"{bid}.html", book_html(book, verses, headings, cuts))
+        write(OUT / "text" / f"{bid}.html", book_html(book, verses, headings, cuts))
         for ref, text in verses.items():
             c, v = map(int, ref.split(":"))
             t = text.replace("--", "\u2014")
@@ -294,7 +216,14 @@ def main():
     stems = {k: sorted(v) for k, v in sorted(build_stem_map(vocabulary - {""}).items()) if len(v) >= 2}
     write(OUT / "data" / "search_index.json", search)
     write(OUT / "data" / "stem_index.json", json.dumps(stems, **compact))
-    markup = page(hashlib.sha256(search.encode("utf-8")).hexdigest()[:8])
+    # One stamp for the release, in every address of text and search and in the name of the offline store: a changed file can
+    # never be shown beside an older one, and no version has to be raised by hand
+    page, worker = ((HERE / n).read_text(encoding="utf-8") for n in ("reader.html", "sw.js"))
+    assert (page.count("STAMP"), worker.count("STAMP")) == (4, 1), "reader.html or sw.js: STAMP"
+    stamp = hashlib.sha256("\0".join(made + [page, worker]).encode("utf-8")).hexdigest()[:10]
+    markup = page.replace("STAMP", stamp)
+    assert len(sums) == 17 and worker.count("HASHES") == 1, "sw.js: the files it checks"
+    worker = worker.replace("HASHES", json.dumps(sums))
     # the verse picker's counts, written into the page, must be these books'
     listed = markup.split("var VERSE_COUNTS = {", 1)[1].split("};", 1)[0]
     for bid, chapters in counts.items():
@@ -303,6 +232,11 @@ def main():
         have = {int(a): int(b) for a, b in (x.split(":") for x in row[1].split(","))}
         assert have == {c: len(v) for c, v in chapters.items()}, f"{bid}: verse counts differ"
     write(OUT / "index.html", markup)
+    write(OUT / "sw.js", worker.replace("STAMP", stamp))
+    for book in books:
+        write(OUT / "books" / f"{m.book_id(book)}.html", MOVED_BOOK.format(m.book_id(book)))
+    write(OUT / "books" / "index.html", MOVED_PAGE.format("../"))
+    write(OUT / "preview" / "index.html", MOVED_PAGE.format("../../"))
     print(f"reader: {len(index)} verses read back equal to the text, {len(books)} books -> {OUT.relative_to(ROOT)}")
 
 

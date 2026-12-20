@@ -34,7 +34,7 @@ BOOKS = ["1 Nephi", "2 Nephi", "Jacob", "Enos", "Jarom", "Omni", "Words of Mormo
 SHORT = ["1 Ne", "2 Ne", "Jac", "Eno", "Jar", "Omn", "WoM", "Mos", "Alm", "Hel", "3 Ne", "4 Ne", "Morm", "Eth", "Moro"]
 LABEL = "The text of the first edition (1830), with printing errors corrected, in today's chapters and verses."
 MADE = "Made by a computer program from the 1830 text. Not edited by hand."
-# The look is the reader's own (index.html): its colors, typeface, top bar, pill buttons and line spacing; dark unless the
+# The look is the reader's own (reader.html): its colors, typeface, top bar, pill buttons and line spacing; dark unless the
 # reader's light mode is on, at the reader's text size
 CSS = """:root{color-scheme:dark;--bg:#1c1f24;--bar:rgba(28,31,36,.95);--text:#d4d0c8;--dim:#8899aa;--faint:#556;
 --accent:#7cafc2;--border:rgba(255,255,255,.06);--on:#cfe7f1;--num:#666;--size:17px;--panel:#22262d}
@@ -167,7 +167,6 @@ var toc=document.getElementById('toc'),books=document.getElementById('books');if
 books.addEventListener('click',function(e){e.preventDefault();var a=grid.querySelector('a[href="'+here+'"]');
 if(a&&a.getAttribute('data-n')!=='1'&&!(grid.querySelector('div')&&grid.querySelector('div').previousSibling===a))chapters(a);open(books,toc)})})()</script>"""
 
-READER = "preview/1830/"    # where the 1830 reader is; the front page once it moves there
 # "Reader" goes to the verse being read
 BACK_SCRIPT = """<script>(function(){var a=document.querySelector('header .go'),base=a.getAttribute('href'),book=a.getAttribute('data-book');
 if(!book)return;function keep(){var v=null;if(scrollY>0){var all=document.querySelectorAll('.v[id]');for(var i=0;i<all.length;i++)
@@ -744,7 +743,7 @@ def page(title, body, layers, here, book="", bar="", head="", chapters=None):
             "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;"
             "0,7..72,600;1,7..72,400&amp;display=swap\">"
             f"<style>{CSS}</style>{THEME_SCRIPT}</head><body>\n"
-            f"<header><div class=\"bar\">{where}<div class=\"right\"><a class=\"go\" href=\"{top}{READER}\" data-book=\"{bid}\">Reader</a>"
+            f"<header><div class=\"bar\">{where}<div class=\"right\"><a class=\"go\" href=\"{top}\" data-book=\"{bid}\">Reader</a>"
             f"<button class=\"ic\" id=\"gear\" type=\"button\" aria-label=\"Settings\" aria-expanded=\"false\" title=\"Reading settings\">{GEAR}</button>"
             f"<a class=\"ic\" href=\"{up}about.html\" aria-label=\"About\" title=\"About these pages\">{HELP}</a></div></div></header>\n"
             f"{bar or nav(layers, here, book)}\n{head}"

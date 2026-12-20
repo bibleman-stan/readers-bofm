@@ -5,14 +5,13 @@
 
 ## Where the work is
 
-The current work is the **1830 edition**, at [bomreader.com/1830](https://bomreader.com/1830/): the text of the first
-edition with printing errors corrected, in today's chapters and verses. It can be read by verse, by the 1830
-paragraphs, or divided into lines in several ways (clauses, discourse units, cola, the 1830 punctuation and others),
-with a switch for modern words.
+The work is the **1830 edition**: the text of the first edition with printing errors corrected, in today's chapters and
+verses. The front page is the reader. The Analysis pages, at [bomreader.com/1830](https://bomreader.com/1830/), show the
+same text by verse, by the 1830 paragraphs, or divided into lines in several ways (clauses, discourse units, cola, the
+1830 punctuation and others), with a switch for modern words.
 
-The front page at bomreader.com is still the **earlier edition**, based on the 2020 text. The 1830 edition is planned to
-replace it. The programs and records that made the earlier edition were removed on 2026-12-19; they are in Git at the tag
-`before-clean-slate-2026-12-19`. Never move or delete that tag: a privacy check in `atu-method` reads from it.
+An earlier edition, based on the 2020 text, was the front page until this one replaced it (w376). It is in Git before
+that commit, and the programs and records that made it are at the tag `before-clean-slate-2026-12-19`. Never move or delete that tag: a privacy check in `atu-method` reads from it.
 
 ## The 1830 edition
 
@@ -23,8 +22,8 @@ replace it. The programs and records that made the earlier edition were removed 
 | `0-data/1830/layers/` | one line-break table for each view, with licence notes |
 | `0-data/1830/notes/` | notes on the places that differ from the 1830 printing |
 | `0-data/1830/pages/` | the generated pages, served at `/1830/`. `compare/` shows several versions side by side and is where the reader's Analysis link goes. Do not edit them by hand |
-| `0-data/1830/reader/` | the 1830 text in the front page's own interface, a preview at [bomreader.com/preview/1830](https://bomreader.com/preview/1830/). Built by `python editions/make_reader.py`; run it again after the text, a line table, a Modern table or `index.html` changes. Its colors and controls are matched by the `/1830/` pages (the CSS in `editions/make_1830.py`): change the look in both. Do not edit it by hand |
-| `editions/` | the page generators (`make_1830.py`, with `compare.py` for the Compare pages; `make_reader.py`), the list of view names, and the Modern words: the word lists (`modern_words.py`) and the choices read verse by verse (`modern-verses.json`, `modern-1830.tsv`, `which-who-1830.tsv`) |
+| `0-data/1830/reader/` | the front page, served at the root: the page, one file per book in `text/`, the search files and the offline worker. `books/` and `preview/` hold short pages at old addresses: a tab still open on the earlier edition asks for `books/`, and would otherwise mix two editions. Built by `python editions/make_reader.py`; run it again after the text, a line table, a Modern table, `editions/reader.html` or `editions/sw.js` changes. Its colors and controls are matched by the `/1830/` pages (the CSS in `editions/make_1830.py`): change the look in both. Do not edit it by hand |
+| `editions/` | the page generators (`make_1830.py`, with `compare.py` for the Compare pages; `make_reader.py`, with the page itself, `reader.html`, and its offline worker, `sw.js`), the list of view names, and the Modern words: the word lists (`modern_words.py`) and the choices read verse by verse (`modern-verses.json`, `modern-1830.tsv`, `which-who-1830.tsv`) |
 
 Rebuild and check every page (Python 3, run from the repository root):
 
@@ -42,8 +41,8 @@ checks what the site serves and publishes it. A fault in the data is reported th
 ## Publishing
 
 A push to `main` publishes, through `.github/workflows/pages.yml`, only the paths listed in `.github/site-files.txt`.
-The workflow serves `0-data/1830/pages/` at `/1830/`. Bump the cache version in `sw.js` when a cached file of the front
-page changes. This repository is public: only material cleared for publication belongs in it.
+The workflow serves `0-data/1830/reader/` at the root and `0-data/1830/pages/` at `/1830/`. The generator stamps each release, so
+no version is raised by hand: readers' offline copies are renewed when the stamp changes. This repository is public: only material cleared for publication belongs in it.
 
 ## What else is here, and why
 
@@ -51,8 +50,7 @@ Everything that stays has a reason; a file without one goes.
 
 | Path | What goes wrong without it |
 |---|---|
-| `index.html`, `books/`, `sw.js`, `manifest.json`, `icon-*.png` | they are the front page; `index.html` is also the page the 1830 reader is made from |
-| `legacy-data/search_index.json`, `legacy-data/stem_index.json` | the front page's search |
+| `manifest.json`, `icon-*.png` | let a phone keep the reader on its home screen |
 | `.github/` | publishes the site, and only the listed paths |
 | `CNAME` | keeps the address if publishing is ever switched back to the branch |
 | `checks/` | the one commit check: without it a private, licensed or secret file could be published, and deleting it later would not take it back. It also refuses a quoted reading of Royal Skousen's outside the notes that say the 1830 wording is kept |
@@ -80,8 +78,6 @@ Turn the commit check on once in each clone with `git config core.hooksPath chec
   text-critical work of Royal Skousen where they can also be read in other public sources.
 - **The "EDU trained" view**: EDU breaks predicted by the segmenter of IsaNLP RST Parser v3 (model gumrrg) by Elena
   Chistova, [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Noncommercial use only.
-- **Front page text**: follows the 2020 edition of The Church of Jesus Christ of Latter-day Saints, whose copyright
-  status for this use is not established.
 
 To cite this edition, use [CITATION.cff](CITATION.cff).
 
