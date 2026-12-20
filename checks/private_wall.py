@@ -24,11 +24,13 @@ SECRETS = re.compile(r"AIza[0-9A-Za-z_\-]{35}|\bsk[-_](?:ant-|live_|proj-)?[0-9A
 PASSWORD = re.compile(r"""^\s*["']?(?:\w+[_-])?(?:password|passwd|pwd|secret|api[_-]?key|token)["']?\s*[:=]\s*["']?"""
                       r"""(?=[^\s"']*\d)[^\s"'<>{}$();]{8,}["']?,?\s*$""", re.I | re.M)
 LAYERS = "0-data/1830/layers/"
-# his reading in quotation marks, and the one form and the places in which it may stand: at most four words each
+# his reading, and the two forms and the places in which it may stand: at most four words in quotation marks.
+# The second form is for a phrase that the 1830 edition has twice and he has once
 READING = re.compile(r"Skousen(?:['\u2019]s)?\s+(?:\w+\s+){0,3}?(?:reads?|readings?|has|prints|accepts|adopts|prefers)(?:\s+is)?:?\s*"
-                     r"(?:[\"\u201c]|&quot;|&ldquo;)", re.I)
-KEPT = re.compile(r"The 1830 edition prints \u201c(?:[^\s\u201d]+ ?){1,4}\u201d, and this text keeps it\. "
-                  r"Royal Skousen[ ]reads \u201c(?:[^\s\u201d]+ ?){1,4}\u201d\.")
+                     r"(?:[\"\u201c]|&quot;|&ldquo;|it once\b)", re.I)
+WORDS = r"\u201c(?:[^\s\u201d]+ ?){1,4}\u201d"
+KEPT = re.compile(rf"The 1830 edition prints {WORDS}(?:, and this text keeps it\. Royal Skousen[ ]reads {WORDS}"
+                  r"| twice, and this text keeps it\. Royal Skousen[ ]reads it once)\.")
 KEPT_IN = ("0-data/1830/notes/", "0-data/1830/pages/", "0-data/1830/reader/")
 
 # in a file that holds only settings no program line can be meant, so there the value needs no digit
@@ -52,19 +54,21 @@ def faults(path, text, cleared):
 def calibrate():
     ok = {"layer-clause.tsv"}
     note = "The 1830 edition prints \u201cxx\u201d, and this text keeps it. Royal Skousen " + "reads \u201c%s\u201d."
+    twice = "The 1830 edition prints \u201c%s\u201d twice, and this text keeps it. Royal Skousen " + "reads it once."
     page = "0-data/1830/pages/a.html"
     bad = [("6-stan-edits/a.txt", ""), ("private/x.md", ""), ("a/gold.json", ""), ("0-data/1830-base/1.txt", ""), (".env", ""),
            ("x/layer-sentence.tsv", ""), ("x/readings-private.tsv", ""), ("research/a.pdf", ""), ("x/v1.tsv", ""),
            (LAYERS + "layer-new.tsv", ""), ("a.js", "k='AIza" + "a" * 35 + "'"), ("a.py", "sk-ant-" + "b" * 40),
            ("backup/private/a.txt", ""), (".env.local", ""), (LAYERS + "layer-new.TSV", ""), ("a.tf", "k=AIza" + "a" * 35),
            ("a.ini", "[db]\npassword" + " = hunter22x9\n"), ("b.ini", "password" + "=synthetic-only\n"),
+           ("a.md", twice % "xx"), (page, twice % "a b c d e"), (page, "Royal Skousen " + "reads it once."),
            ("a.md", note % "yy"), (page, note % "a b c d e"), (page, "Royal Skousen " + "reads \u201cyy\u201d."),
            ("a.md", "Here Skousen's " + 'reading is "yy".'), (page, (note % "yy").replace("\u201c", "\\u201c") + " Skousen " + 'has "zz".')]
     good = [("private/README.md", ""), ("research/README.md", ""), ("x/readings-public-placed.tsv", ""), ("index.html", "task-list"),
             (LAYERS + "layer-clause.tsv", ""), ("0-data/1830/pages/alma.html", "golden plates"), ("editions/layers.json", ""),
             ("a.py", "api_key = os.environ.get('KEY')"),
             ("a.yml", "token: ${{ secrets.X }}"),
-            (page, note % "yy"), ("0-data/1830/notes/n.tsv", note % "a b c d"),
+            (page, twice % "x y z"), (page, note % "yy"), ("0-data/1830/notes/n.tsv", note % "a b c d"),
             (page, (note % "yy").replace("\u201c", "\\u201c").replace("\u201d", "\\u201d")),
             ("a.md", "the text-critical work of Royal Skousen")]
     for p, t in bad:
