@@ -380,6 +380,9 @@ def about(layers):
             "<p><b>Modern</b> shows some old words in today's English. Those choices are editorial and are not part of the "
             "text; tap a blue word to see the 1830 wording. While Modern is on, a line left with only a joining word such as "
             "\u201cand\u201d is shown together with the next line.</p><h2>The versions</h2>",
+            "<p>Where a note gives a test on 150 sentences, AI readers marked each sentence by that version's own definition, "
+            "without seeing the program's lines. Each version has its own test, so the figures do not rank the versions. The "
+            "test was made before a lone joining word was put with the next line.</p>",
             f"<p><a href=\"compare/\"><b>Compare</b></a><br>{esc(compare.SAYS)}</p>",
             f"<p><b>Verses</b><br>{esc(LABEL)}</p>"]
     body.insert(1, "<p>An <i>elementary discourse unit</i> (EDU) is the smallest piece that makes a statement of its "
