@@ -219,11 +219,11 @@ def main():
     # One stamp for the release, in every address of text and search and in the name of the offline store: a changed file can
     # never be shown beside an older one, and no version has to be raised by hand
     page, worker = ((HERE / n).read_text(encoding="utf-8") for n in ("reader.html", "sw.js"))
-    assert (page.count("STAMP"), worker.count("STAMP")) == (4, 1), "reader.html or sw.js: STAMP"
+    assert (page.count("STAMP"), worker.count("STAMP")) == (2, 1), "reader.html or sw.js: STAMP"
     stamp = hashlib.sha256("\0".join(made + [page, worker]).encode("utf-8")).hexdigest()[:10]
     markup = page.replace("STAMP", stamp)
-    assert len(sums) == 17 and worker.count("HASHES") == 1, "sw.js: the files it checks"
-    worker = worker.replace("HASHES", json.dumps(sums))
+    assert len(sums) == 17 and (markup.count("HASHES"), worker.count("HASHES")) == (1, 1), "the files that are checked"
+    markup, worker = (t.replace("HASHES", json.dumps(sums)) for t in (markup, worker))
     # the verse picker's counts, written into the page, must be these books'
     listed = markup.split("var VERSE_COUNTS = {", 1)[1].split("};", 1)[0]
     for bid, chapters in counts.items():

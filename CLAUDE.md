@@ -28,14 +28,13 @@ display is fixed here. Never repair a line break by editing HTML.
 |---|---|
 | public text, parse and notes (pinned by hash), and the break tables (checked word by word against the text) | `0-data/1830/` |
 | Analysis pages, served at https://bomreader.com/1830/ | `0-data/1830/pages/`, made by `python editions/make_1830.py` |
-| the 1830 reader, a preview at https://bomreader.com/preview/1830/ | `0-data/1830/reader/`, made by `python editions/make_reader.py` from `index.html` |
-| the front page (the earlier edition, until Stan says to replace it) | `index.html`, `books/`, `sw.js`, `legacy-data/` |
+| the front page, the 1830 reader | `0-data/1830/reader/`, made by `python editions/make_reader.py` from `editions/reader.html` and `editions/sw.js` |
 | what gets published at all | `.github/site-files.txt` |
 
 Every verse on every page must read back equal to the text, every letter and mark (the generators check it; spaces are
 compared too, except on the pages that show lines). The reader and the Analysis pages look and behave alike: change
 both. Before a push, read every outgoing commit, a partner's too. After it, compare the live pages with the committed
-ones. Bump `sw.js` when cached app files change. Changing a view or a setting keeps the verse being read in place.
+ones. Changing a view or a setting keeps the verse being read in place.
 Commit and push finished work.
 
 ## Rules

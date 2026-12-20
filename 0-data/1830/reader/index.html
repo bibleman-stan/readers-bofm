@@ -656,7 +656,9 @@
     flex-shrink: 0;
     margin-left: 12px;
   }
-  .toggle-switch input { display: none; }
+  .toggle-switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; }
+  .toggle-switch input:focus-visible + .toggle-track { outline: 2px solid var(--accent); outline-offset: 2px; }
+  [role="dialog"]:focus { outline: 0; }
   .toggle-track {
     position: absolute;
     inset: 0;
@@ -2196,7 +2198,7 @@
 <!-- Top bar -->
 <div class="topbar" id="topbar">
   <div style="flex:1; display:flex; align-items:center; gap:8px; min-width:0;">
-    <button class="topbar-icon" id="topbar-hamburger" onclick="toggleNavPanel()" aria-label="Menu" title="Menu" style="display:none;">
+    <button class="topbar-icon" id="topbar-hamburger" onclick="toggleNavPanel()" aria-controls="nav-panel" aria-label="Menu" title="Menu" style="display:none;">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
     </button>
     <div class="topbar-loc" id="topbar-loc" onclick="toggleNavPanel()" style="display:none; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;">
@@ -2207,7 +2209,7 @@
   <div class="topbar-home" id="topbar-home" style="flex:1; text-align:center;"></div>
   <div style="flex:1; display:flex; align-items:center; justify-content:flex-end;" class="topbar-icons">
     <a class="topbar-icon" href="1830/compare/" title="Analysis: the other ways of dividing the lines" style="width:auto; padding:0 8px; font:600 14px system-ui,sans-serif; color:inherit; text-decoration:underline;">Analysis</a>
-    <button class="topbar-icon" onclick="openSearch()" aria-label="Search" title="Search">
+    <button class="topbar-icon" onclick="openSearch()" aria-controls="search-overlay" aria-label="Search" title="Search">
       <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
     </button>
     <!-- AUDIO RETIRED 2026-12-01 (Stan, decision a50, after a28 hid it): audio/ and narration.js
@@ -2217,7 +2219,7 @@
     <button class="topbar-icon" id="listen-pill" style="display:none" onclick="toggleListenPill()" aria-label="Listen" title="Toggle audio narration">
       <svg viewBox="0 0 24 24"><path d="M12 1c-4.97 0-9 4.03-9 9v7c0 1.66 1.34 3 3 3h3v-8H5v-2c0-3.87 3.13-7 7-7s7 3.13 7 7v2h-4v8h3c1.66 0 3-1.34 3-3v-7c0-4.97-4.03-9-9-9z"/></svg>
     </button>
-    <button class="topbar-icon" onclick="toggleSheet()" aria-label="Settings" title="Reading settings">
+    <button class="topbar-icon" onclick="toggleSheet()" aria-controls="sheet" aria-label="Settings" title="Reading settings">
       <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.49.49 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 00-.48-.41h-3.84a.48.48 0 00-.48.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 00-.59.22L2.74 8.87a.48.48 0 00.12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.26.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1115.6 12 3.61 3.61 0 0112 15.6z"/></svg>
     </button>
     <button class="topbar-icon" onclick="openHelp()" aria-label="Help" title="Help">
@@ -2235,9 +2237,9 @@
 </div>
 
 <!-- Navigation panel overlay -->
-<div class="nav-panel" id="nav-panel">
+<div class="nav-panel" id="nav-panel" role="dialog" aria-modal="true" tabindex="-1" aria-label="Books">
   <div class="nav-panel-header">
-    <button class="nav-panel-close" onclick="closeNavPanel()">&times;</button>
+    <button class="nav-panel-close" aria-label="Close" onclick="closeNavPanel()">&times;</button>
     <button class="nav-panel-home" onclick="closeNavPanel(); showWelcome();">Home</button>
     <div style="flex:1;"></div>
   </div>
@@ -2250,15 +2252,15 @@
 <div class="nav-intro-view" id="nav-intro-view" style="max-width:42em; margin:0 auto; padding:50px 1em 2em;"></div>
 <!-- Verse popover -->
 <div class="verse-popover-scrim" id="verse-popover-scrim" onclick="closeVersePopover()"></div>
-<div class="verse-popover" id="verse-popover">
-  <div class="verse-popover-title" id="verse-popover-title"></div>
+<div class="verse-popover" id="verse-popover" role="dialog" aria-modal="true" tabindex="-1" aria-label="Select a verse">
+  <div class="verse-popover-title" id="verse-popover-title" role="button" tabindex="0"></div>
   <div class="verse-popover-subtitle">Select a verse:</div>
   <div class="verse-popover-grid" id="verse-popover-grid"></div>
 </div>
 
 <!-- Bottom sheet (reading controls) -->
 <div class="sheet-scrim" id="sheetScrim" onclick="toggleSheet()"></div>
-<div class="sheet" id="sheet">
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1" aria-label="Settings">
   <div class="sheet-handle-area"><div class="sheet-handle"></div></div>
 
   <!-- Hidden state checkboxes for Modern + Listen. Their UI is now in the
@@ -2276,7 +2278,7 @@
         <div class="toggle-desc">Show editorial section breaks</div>
       </div>
       <label class="toggle-switch">
-        <input type="checkbox" id="sections-toggle" onchange="toggleSections(this.checked)">
+        <input type="checkbox" id="sections-toggle" role="switch" aria-label="Section headings" onchange="toggleSections(this.checked)">
         <span class="toggle-track"></span>
       </label>
     </div>
@@ -2286,7 +2288,7 @@
         <div class="toggle-desc">Show small superscript verse numbers</div>
       </div>
       <label class="toggle-switch">
-        <input type="checkbox" id="versenum-toggle" checked onchange="toggleVerseNumbers(this.checked)">
+        <input type="checkbox" id="versenum-toggle" role="switch" aria-label="Verse numbers" checked onchange="toggleVerseNumbers(this.checked)">
         <span class="toggle-track"></span>
       </label>
     </div>
@@ -2317,7 +2319,7 @@
         <div class="toggle-name">Light mode</div>
       </div>
       <label class="toggle-switch">
-        <input type="checkbox" id="mode-toggle" onchange="toggleDarkMode()">
+        <input type="checkbox" id="mode-toggle" role="switch" aria-label="Light mode" onchange="toggleDarkMode()">
         <span class="toggle-track"></span>
       </label>
     </div>
@@ -2799,6 +2801,7 @@
     var aidPill = document.getElementById('aid-pill');
     if (aidPill) {
       aidPill.classList.toggle('active-aid', aidOn);
+      aidPill.setAttribute('aria-pressed', aidOn);
     }
     // Update checkbox in bottom sheet
     var aidToggle = document.getElementById('aid-toggle');
@@ -2847,7 +2850,10 @@
     document.body.classList.remove('show-parallels');
     // The pill's label never changes ("Lines"); active = ATU lines, off = traditional verses (Stan 2026-12-06)
     var pill = document.getElementById('lines-pill');
-    if (pill) pill.classList.toggle('active-lines', mode === 1);
+    if (pill) {
+      pill.classList.toggle('active-lines', mode === 1);
+      pill.setAttribute('aria-pressed', mode === 1);
+    }
   }
   // Saved choice: Lines on by default (localStorage 'bomreader-lines', '0' = verses)
   function savedLinesMode() {
@@ -2898,13 +2904,18 @@
     });
   };
 
+  function markSize(size) {
+    document.querySelectorAll('.size-btn').forEach(function(btn) {
+      var on = btn.querySelector('.label').textContent.toLowerCase() === size;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', on);
+    });
+  }
+
   window.setSize = function(size) {
     tabOverrides[currentTab].size = size;
     root.style.setProperty('--font-size', sizeValues[size]);
-    document.querySelectorAll('.size-btn').forEach(function(btn) {
-      var label = btn.querySelector('.label').textContent.toLowerCase();
-      btn.classList.toggle('active', label === size);
-    });
+    markSize(size);
   };
 
   window.setDensity = function(level) {
@@ -2933,10 +2944,7 @@
     document.querySelectorAll('#density-row .option-btn').forEach(function(btn) {
       btn.classList.toggle('active', btn.textContent.toLowerCase() === density);
     });
-    document.querySelectorAll('.size-btn').forEach(function(btn) {
-      var label = btn.querySelector('.label');
-      if (label) btn.classList.toggle('active', label.textContent.toLowerCase() === size);
-    });
+    markSize(size);
   }
 
   function applyTabSettings(tab) {
@@ -2976,6 +2984,13 @@
     document.getElementById('mode-toggle').checked = isLight;
   };
 
+  // an element that is tapped, made a button for the keyboard and for screen readers
+  function asButton(el, name) {
+    el.tabIndex = 0;
+    el.setAttribute('role', 'button');
+    if (name) el.setAttribute('aria-label', name);
+  }
+
   // ---- BOOK GRID NAVIGATION ----
   // onBookBtnClick — legacy, now handled by picker. Kept for any external callers.
   window.onBookBtnClick = function(bookId) {
@@ -2999,6 +3014,45 @@
   // position: 'append' (default — for switchBook, hidden until shown), 'append-visible'
   // (for endless-scroll forward extend, visible immediately), 'prepend-visible' (for
   // endless-scroll backward extend; caller is responsible for scroll-anchor adjustment).
+  // A file of this release. Its bytes are checked, since an old or wrong answer from the network must never be shown as this
+  // text; one that fails is asked for once more, past the caches.
+  var SHA256 = {"1nephi.html": "e77c7ac574caa3ffb409d2c1a2594821518e701c288e5782400cce0c882b2931", "2nephi.html": "310479b7622806676a1e738e8dc29946b0d347d48f964db6d86c9d7e4a6da571", "jacob.html": "97ff73f4e733ec5af9237520e5419ea62e1536b68636f9858f5f98b473ae6e37", "enos.html": "fdc31d9fee560a860032dd05291ee9144a72a63a9d45c2cceb087b4d091240cb", "jarom.html": "5faeb87f944b126c739f050c513f6a6f1c92a5e3d2a314f076cd74b65f22803c", "omni.html": "456cb4acfdb911a3de18fde462dd81d4aff75e74682f4d2ab2c91c71406d71c2", "words-of-mormon.html": "ec0126855e1e5026cd1d46c91a66d4f9ff79a533206553d0aec87dfbf177aa90", "mosiah.html": "b934e1ba16d590b0f9dc8d2e0246f35c702cee6cc7ba64c0eb789d29fc9fc911", "alma.html": "45b998990732da7182139f9311325ef01a4eeec0a98e692a0558ebec87220714", "helaman.html": "21ad779c52bddb395edc40985590c5ca6649f44657bd3956ef264c2df05bee10", "3nephi.html": "e30405930ac6f816a33fdec875354c98aad1c1bf7adf46bf4b0e9700849440c8", "4nephi.html": "621b25d73246c8ba5654c0dbffcc56dcf6e6f61645ecba2c18a6b3dc72309717", "mormon.html": "6430505d947abc8d0d03aa3439f49866cc471256e12a13886c78fd60a1dd213f", "ether.html": "03d6138ab247385abe9796f12dc917b293c1af45239b4ff07e5041ad4cf1396b", "moroni.html": "d91caf9fcfc7b725a816b1b70bae2f9726e08f0483907241c71c14d97dfa0d3d", "search_index.json": "c3a9af4b03c6dea65c346eca715a0c07a5f2460fead306a7022fedb944115ad4", "stem_index.json": "11459ee90c34b8a69d8c0b2ce4d61730f4057cd9087d72d529851543df25b3a9"};
+  window.release = function(path) {
+    function get(how) {
+      return fetch(path + '?v=d9fa72c9e0', { cache: how }).then(function(r) {
+        if (!r.ok) throw new Error('not found: ' + path);
+        return r.arrayBuffer();
+      }).then(function(bytes) {
+        var text = new TextDecoder().decode(bytes);
+        if (!window.crypto || !crypto.subtle) return text;
+        return crypto.subtle.digest('SHA-256', bytes).then(function(d) {
+          var hex = [].map.call(new Uint8Array(d), function(b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+          if (hex !== SHA256[path.split('/').pop()]) throw new Error('not this release: ' + path);
+          return text;
+        });
+      });
+    }
+    return get('default').catch(function() { return get('reload'); });
+  };
+
+  // Until the new edition is saved, a reader's offline copy of the earlier one can still be read, and says what it is.
+  function savedBefore(bookId) {
+    if (!window.caches) return Promise.resolve(null);
+    return caches.match('books/' + bookId + '.html').then(function(r) { return r && r.text(); }).then(function(html) {
+      return html && html.indexOf('class="verse"') > 0 && html.replace(/(<div id="book-[^>]*>)/,
+        '$1<p style="color:#e0915c; padding:1em 0;">This is your saved copy of the earlier edition. The new edition could not be loaded; please try again when you are online.</p>');
+    }).catch(function() { return null; });
+  }
+
+  // runs f once the page has stopped moving
+  window.whenStill = function(f) {
+    var last = -1, same = 0, t = setInterval(function() {
+      same = scrollY === last ? same + 1 : 0;
+      last = scrollY;
+      if (same >= 5) { clearInterval(t); f(); }
+    }, 100);
+  };
+
   function loadBook(bookId, callback, position) {
     position = position || 'append';
     var container = document.getElementById('book-content-container');
@@ -3017,12 +3071,13 @@
       if (callback) callback(existing);
       return;
     }
-    fetch('text/' + bookId + '.html?v=abbe80c554')
-      .then(function(response) {
-        if (!response.ok) throw new Error('Book not found: ' + bookId);
-        return response.text();
+    release('text/' + bookId + '.html')
+      .catch(function(err) {
+        return savedBefore(bookId).then(function(html) { if (!html) throw err; return html; });
       })
       .then(function(html) {
+        var failed = document.getElementById('book-' + bookId);    // the message of an earlier try
+        if (failed) failed.remove();
         var temp = document.createElement('div');
         temp.innerHTML = html;
         var bookDiv = temp.firstElementChild;
@@ -3055,11 +3110,13 @@
         console.error(err);
         // Mark as loaded-failed so we don't retry endlessly.
         loadedBooks[bookId] = 'failed';
-        // Only show the error placeholder if no other book content is currently loaded
-        // (i.e. this was a first-load picker action). Otherwise endless-scroll is silent
-        // about a missing-book fetch so the existing content isn't destroyed.
-        if (position === 'append' && !container.querySelector('.book-content')) {
-          container.innerHTML = '<p style="color: #cc6666; padding: 2em;">This book is not yet available in the reading edition. Check back soon!</p>';
+        // A book the reader asked for says so; one that endless scroll wanted next is passed over in silence.
+        if (position === 'append' && !document.getElementById('book-' + bookId)) {
+          var message = document.createElement('div');
+          message.id = 'book-' + bookId;
+          message.className = 'book-content';
+          message.innerHTML = '<p style="color: #cc6666; padding: 2em;">This book could not be loaded. Please check your connection and try again.</p>';
+          container.appendChild(message);
         }
         if (callback) callback(null);
       });
@@ -3493,6 +3550,8 @@
       row.className = 'nav-book-row';
       row.setAttribute('data-book', id);
       row.textContent = meta.name;
+      asButton(row);
+      if (meta.chapters > 1) row.setAttribute('aria-expanded', 'false');
       row.onclick = (function(bookId) {
         return function() { toggleNavChapters(bookId); };
       })(id);
@@ -3507,6 +3566,7 @@
       var introChip = document.createElement('div');
       introChip.className = 'nav-ch-intro';
       introChip.textContent = 'Intro';
+      asButton(introChip, meta.name + ', introduction');
       introChip.onclick = (function(idx) {
         return function(e) {
           e.stopPropagation();
@@ -3520,6 +3580,7 @@
         var ch = document.createElement('div');
         ch.className = 'nav-ch';
         ch.textContent = c;
+        asButton(ch, meta.name + ' ' + c);
         ch.onclick = (function(bookId, chNum) {
           return function(e) {
             e.stopPropagation();
@@ -3543,6 +3604,9 @@
     var wasVisible = grid.classList.contains('visible');
     // Close all other chapter grids
     document.querySelectorAll('.nav-ch-grid.visible').forEach(function(g) { g.classList.remove('visible'); });
+    document.querySelectorAll('.nav-book-row[aria-expanded]').forEach(function(r) {
+      r.setAttribute('aria-expanded', !wasVisible && r.getAttribute('data-book') === bookId);
+    });
     document.querySelectorAll('.nav-book-row.active').forEach(function(r) {
       if (r.getAttribute('data-book') !== currentBook) r.classList.remove('active');
     });
@@ -3567,6 +3631,7 @@
     }
     var title = document.getElementById('verse-popover-title');
     title.textContent = 'Chapter ' + chNum;
+    document.getElementById('verse-popover').setAttribute('aria-label', bookMeta[bookId].name + ' ' + chNum + ': select a verse');
     title.onclick = function() {
       closeVersePopover();
       closeNavPanel();
@@ -3578,6 +3643,7 @@
       var btn = document.createElement('div');
       btn.className = 'verse-popover-num';
       btn.textContent = v;
+      asButton(btn, bookMeta[bookId].name + ' ' + chNum + ':' + v);
       btn.onclick = (function(bk, ch, verse) {
         return function() {
           closeVersePopover();
@@ -3596,7 +3662,7 @@
               // Delay clearing so onScrollUpdateChapter stays gated until the
               // smooth scroll has settled (otherwise the handler overwrites
               // the chapter mid-animation).
-              setTimeout(function() { window._pendingVerseScroll = null; }, 800);
+              whenStill(function() { window._pendingVerseScroll = null; });
             }
           }, 100);
         };
@@ -3727,6 +3793,8 @@
       btn.className = 'landing-book';
       btn.setAttribute('data-book', id);
       btn.textContent = meta.abbr;
+      asButton(btn, meta.name);
+      btn.setAttribute('aria-expanded', 'false');
       btn.onclick = (function(bookId) {
         return function() { toggleLandingBook(bookId); };
       })(id);
@@ -3742,6 +3810,7 @@
         var ch = document.createElement('div');
         ch.className = 'picker-ch';
         ch.textContent = c;
+        asButton(ch, meta.name + ' ' + c);
         ch.onclick = (function(bookId, chNum) {
           return function(e) {
             e.stopPropagation();
@@ -3762,7 +3831,10 @@
     var wasVisible = expand.classList.contains('visible');
     // Close all others
     document.querySelectorAll('.landing-expand.visible').forEach(function(e) { e.classList.remove('visible'); });
-    document.querySelectorAll('.landing-book.active').forEach(function(b) { b.classList.remove('active'); });
+    document.querySelectorAll('.landing-book').forEach(function(b) {
+      b.classList.remove('active');
+      b.setAttribute('aria-expanded', !wasVisible && b.getAttribute('data-book') === bookId);
+    });
     if (!wasVisible) {
       expand.classList.add('visible');
       var btn = document.querySelector('.landing-book[data-book="' + bookId + '"]');
@@ -3871,7 +3943,7 @@
             window.location.hash = lastHashWeSet;
             // Delay clearing so onScrollUpdateChapter stays gated until the
             // smooth scroll has settled.
-            setTimeout(function() { window._pendingVerseScroll = null; }, 800);
+            whenStill(function() { window._pendingVerseScroll = null; });
           }
         }, 100);
       } else {
@@ -3952,6 +4024,10 @@
   // Escape key handler
   document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
+      if (document.getElementById('verse-popover').classList.contains('open')) {
+        closeVersePopover();
+        return;
+      }
       if (document.getElementById('nav-panel').classList.contains('open')) {
         closeNavPanel();
         return;
@@ -4205,7 +4281,7 @@ if ('serviceWorker' in navigator) {
   // Silent auto-refresh: when a new SW activates, it sends SW_UPDATED.
   // Reload the page so the reader always gets the latest content, unless it is of that release already: a reload would lose the verse.
   navigator.serviceWorker.addEventListener('message', function(event) {
-    if (event.data && event.data.type === 'SW_UPDATED' && event.data.version !== 'abbe80c554') {
+    if (event.data && event.data.type === 'SW_UPDATED' && event.data.version !== 'd9fa72c9e0') {
       console.log('New version detected — refreshing');
       window.location.reload();
     }
@@ -4344,6 +4420,8 @@ async function flushAndReload() {
     for (var i = 0; i < recent.length; i++) {
       var row = document.createElement('div');
       row.className = 'search-result';
+      row.tabIndex = 0;
+      row.setAttribute('role', 'button');
       row.style.cssText = 'cursor:pointer; padding:10px 16px; display:flex; align-items:center; gap:8px;';
       var icon = document.createElement('span');
       icon.textContent = '\u23F1';
@@ -4400,6 +4478,7 @@ async function flushAndReload() {
 
   window.toggleCorpusFilter = function(el) {
     var key = el.dataset.corpus;
+    el.setAttribute('aria-pressed', !activeCorpusFilters.has(key));
     if (activeCorpusFilters.has(key)) {
       activeCorpusFilters.delete(key);
       el.classList.remove('active');
@@ -4455,15 +4534,19 @@ async function flushAndReload() {
       renderRecentSearches();
     }, 260);
     if (!searchIndex) {
-      fetch('data/search_index.json?v=abbe80c554')
-        .then(function(r) { return r.json(); })
-        .then(function(data) { searchIndex = data; })
-        .catch(function(e) { console.error('Search index load failed', e); });
+      release('data/search_index.json')
+        .then(function(text) {
+          searchIndex = JSON.parse(text);
+          document.getElementById('search-input').dispatchEvent(new Event('input'));    // words typed while it loaded
+        })
+        .catch(function(e) {
+          console.error('Search index load failed', e);
+          document.getElementById('search-count').textContent = 'Search could not be loaded. Please try again when you are online.';
+        });
     }
     if (!stemIndex) {
-      fetch('data/stem_index.json?v=abbe80c554')
-        .then(function(r) { return r.json(); })
-        .then(function(data) { stemIndex = data; })
+      release('data/stem_index.json')
+        .then(function(text) { stemIndex = JSON.parse(text); })
         .catch(function(e) { console.error('Stem index load failed', e); });
     }
   };
@@ -4507,6 +4590,11 @@ async function flushAndReload() {
   document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape' && document.getElementById('search-overlay').classList.contains('open')) {
       closeSearch();
+    }
+    // what is a button without being a <button> answers to the keyboard as it does to a tap
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[tabindex="0"]')) {
+      e.preventDefault();
+      e.target.click();
     }
   });
 
@@ -5065,7 +5153,16 @@ async function flushAndReload() {
     row.appendChild(lbl);
     row.appendChild(track);
     row.appendChild(num);
-    row.addEventListener('click', clickFn);
+    row.tabIndex = 0;
+    row.setAttribute('role', 'button');
+    row.setAttribute('aria-pressed', isActive);
+    row.addEventListener('click', function() {
+      clickFn();    // draws the rows again: the keyboard stays on this one
+      Array.prototype.some.call(document.querySelectorAll('.search-bar-label'), function(l) {
+        if (l.textContent === label) l.parentNode.focus({ preventScroll: true });
+        return l.textContent === label;
+      });
+    });
     return row;
   }
 
@@ -5092,6 +5189,8 @@ async function flushAndReload() {
 
   function renderResults(hits, query, limit) {
     var container = document.getElementById('search-results');
+    // drawn again while the keyboard is on a result: it stays on the result in that place
+    var held = Array.prototype.indexOf.call(container.children, document.activeElement);
     container.innerHTML = '';
     if (hits.length === 0) {
       container.innerHTML = '<div id="search-no-results">No results found</div>';
@@ -5106,6 +5205,8 @@ async function flushAndReload() {
 
       var card = document.createElement('div');
       card.className = 'search-result';
+      card.tabIndex = 0;
+      card.setAttribute('role', 'link');
 
       var refRow = document.createElement('div');
       refRow.className = 'search-result-ref';
@@ -5135,6 +5236,7 @@ async function flushAndReload() {
       more.textContent = (hits.length - limit) + ' more results\u2026';
       container.appendChild(more);
     }
+    if (held >= 0 && container.children[held]) container.children[held].focus({ preventScroll: true });
   }
 
   function highlightText(text, query) {
@@ -5248,7 +5350,7 @@ async function flushAndReload() {
           showReturnButton();
           // Delay clearing so onScrollUpdateChapter stays gated until the
           // smooth scroll has settled.
-          setTimeout(function() { window._pendingVerseScroll = null; }, 800);
+          whenStill(function() { window._pendingVerseScroll = null; });
         }
       }, 100);
     }
@@ -5259,30 +5361,30 @@ async function flushAndReload() {
 
 <!-- Search panel -->
 <div id="search-scrim" onclick="closeSearch()"></div>
-<div id="search-overlay">
+<div id="search-overlay" role="dialog" aria-modal="true" tabindex="-1" aria-label="Search">
   <div id="search-header">
-    <button id="search-back" onclick="closeSearch()">&#8592;</button>
-    <input id="search-input" type="text" placeholder="Search..." autocomplete="off" autocorrect="off" spellcheck="false">
-    <button id="search-close" onclick="closeSearch()">&#10005;</button>
+    <button id="search-back" aria-label="Back" onclick="closeSearch()">&#8592;</button>
+    <input id="search-input" type="text" aria-label="Search the text" placeholder="Search..." autocomplete="off" autocorrect="off" spellcheck="false">
+    <button id="search-close" aria-label="Close" onclick="closeSearch()">&#10005;</button>
   </div>
   <div class="search-ops">
-    <span class="search-op" onclick="insertSearchOp(' AND ')">AND</span>
-    <span class="search-op" onclick="insertSearchOp(' OR ')">OR</span>
-    <span class="search-op" onclick="insertSearchOp(' NOT ')">NOT</span>
-    <span class="search-op" onclick="insertSearchOp('(', ')')">( )</span>
-    <span class="search-op" onclick="insertSearchOp('&quot;', '&quot;')">" "</span>
-    <span class="search-op" onclick="insertSearchOp(' NEAR5 ')">NEAR</span>
+    <span class="search-op" tabindex="0" role="button" onclick="insertSearchOp(' AND ')">AND</span>
+    <span class="search-op" tabindex="0" role="button" onclick="insertSearchOp(' OR ')">OR</span>
+    <span class="search-op" tabindex="0" role="button" onclick="insertSearchOp(' NOT ')">NOT</span>
+    <span class="search-op" tabindex="0" role="button" onclick="insertSearchOp('(', ')')">( )</span>
+    <span class="search-op" tabindex="0" role="button" onclick="insertSearchOp('&quot;', '&quot;')">" "</span>
+    <span class="search-op" tabindex="0" role="button" onclick="insertSearchOp(' NEAR5 ')">NEAR</span>
   </div>
   <!-- Corpus filter chips (Stan Option A 2026-05-16). Tap to narrow search
        scope; multiple chips OR together. -->
   <div class="corpus-filters" id="corpus-filters">
-    <span class="corpus-chip" data-corpus="small-plates" onclick="toggleCorpusFilter(this)">Small Plates</span>
-    <span class="corpus-chip" data-corpus="abridgment"   onclick="toggleCorpusFilter(this)">Mormon's Abridgment</span>
-    <span class="corpus-chip" data-corpus="3nephi"       onclick="toggleCorpusFilter(this)">3 Nephi</span>
-    <span class="corpus-chip" data-corpus="4nephi"       onclick="toggleCorpusFilter(this)">4 Nephi</span>
-    <span class="corpus-chip" data-corpus="mormon"       onclick="toggleCorpusFilter(this)">Mormon</span>
-    <span class="corpus-chip" data-corpus="ether"        onclick="toggleCorpusFilter(this)">Ether</span>
-    <span class="corpus-chip" data-corpus="moroni"       onclick="toggleCorpusFilter(this)">Moroni</span>
+    <span class="corpus-chip" tabindex="0" role="button" aria-pressed="false" data-corpus="small-plates" onclick="toggleCorpusFilter(this)">Small Plates</span>
+    <span class="corpus-chip" tabindex="0" role="button" aria-pressed="false" data-corpus="abridgment"   onclick="toggleCorpusFilter(this)">Mormon's Abridgment</span>
+    <span class="corpus-chip" tabindex="0" role="button" aria-pressed="false" data-corpus="3nephi"       onclick="toggleCorpusFilter(this)">3 Nephi</span>
+    <span class="corpus-chip" tabindex="0" role="button" aria-pressed="false" data-corpus="4nephi"       onclick="toggleCorpusFilter(this)">4 Nephi</span>
+    <span class="corpus-chip" tabindex="0" role="button" aria-pressed="false" data-corpus="mormon"       onclick="toggleCorpusFilter(this)">Mormon</span>
+    <span class="corpus-chip" tabindex="0" role="button" aria-pressed="false" data-corpus="ether"        onclick="toggleCorpusFilter(this)">Ether</span>
+    <span class="corpus-chip" tabindex="0" role="button" aria-pressed="false" data-corpus="moroni"       onclick="toggleCorpusFilter(this)">Moroni</span>
   </div>
   <div id="search-body">
     <div id="search-count"></div>
@@ -5293,6 +5395,37 @@ async function flushAndReload() {
     <div id="search-results"></div>
   </div>
 </div>
+<script>
+// While a panel is open, everything behind it is out of reach of the keyboard and of screen readers; a closed panel always is.
+// The focus goes into a panel that opens, and back to where it was when the panel closes.
+(function() {
+  var panels = ['nav-panel', 'verse-popover', 'sheet', 'search-overlay'].map(function(id) { return document.getElementById(id); });
+  var open = [];    // the last one is on top
+  function sync() {
+    var back = null, added = false;
+    for (var i = open.length - 1; i >= 0; i--)
+      if (!open[i].panel.classList.contains('open')) back = open.splice(i, 1)[0].from;
+    panels.forEach(function(p) {
+      if (!p.classList.contains('open') || open.some(function(o) { return o.panel === p; })) return;
+      var at = document.activeElement, button = document.querySelector('[aria-controls="' + p.id + '"]');
+      open.push({ panel: p, from: at === document.body && button || at });    // Safari does not focus a button that is tapped
+      added = true;
+    });
+    var top = open.length && open[open.length - 1].panel;
+    Array.prototype.forEach.call(document.body.children, function(el) {
+      el.inert = top ? el !== top && !/scrim/i.test(el.id) : panels.indexOf(el) >= 0;
+    });
+    document.querySelectorAll('[aria-controls]').forEach(function(b) {
+      b.setAttribute('aria-expanded', document.getElementById(b.getAttribute('aria-controls')).classList.contains('open'));
+    });
+    if (added) top.focus({ preventScroll: true });
+    else if (back) back.focus({ preventScroll: true });
+  }
+  var watch = new MutationObserver(sync);
+  panels.forEach(function(p) { watch.observe(p, { attributes: true, attributeFilter: ['class'] }); });
+  sync();
+})();
+</script>
 <!-- narration.js retired 2026-12-01 (a50): audio is off the site until it is regenerated -->
 <style>.line-g{display:contents}body.show-lines .line-g .line{margin-bottom:var(--cola-gap)}
 body.show-lines:not(.hide-verse-num) .line-g:last-child .line:last-child{margin-bottom:0}

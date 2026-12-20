@@ -30,7 +30,13 @@ font-size:12px;line-height:1.3;text-align:center;text-decoration:none}html.light
 .books a:hover,.books a[aria-expanded=true]{background:rgba(124,175,194,.12);color:var(--text);border-color:rgba(124,175,194,.35)}
 .books div{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px;padding:8px;border:1px solid var(--border);border-radius:8px}
 .books div a{min-width:34px;padding:6px 0}.start{font-size:.65em;text-transform:uppercase;letter-spacing:.1em;color:var(--faint);font-weight:600;margin:2em 0 .8em}
-.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:4;display:none}.scrim.open{display:block}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:4;display:none}.scrim.open{display:block}.scrim.over{z-index:6}
+/* the verses of a chapter, as in the reader */
+#pick{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:280px;max-width:90vw;max-height:80vh;overflow-y:auto;background:var(--panel);
+border:1px solid var(--border);border-radius:12px;padding:16px 20px 20px;z-index:7;display:none;letter-spacing:0;word-spacing:0;outline:0}#pick.open{display:block}
+#pick a{text-decoration:none}#pick>a{font-size:.92em;font-weight:600}#pick p{font-size:.72em;color:var(--dim);margin-bottom:12px}
+#pick div{display:flex;flex-wrap:wrap;gap:4px}#pick div a{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:6px;
+font-size:.72em;color:var(--dim)}#pick div a:hover{background:rgba(124,175,194,.12);color:var(--text)}
 #toc,#sheet{position:fixed;left:0;right:0;max-width:42rem;margin:0 auto;background:var(--panel);z-index:5;overflow-y:auto;
 visibility:hidden;letter-spacing:0;word-spacing:0;outline:0}#toc.open,#sheet.open{visibility:visible}
 #toc{top:44px;max-height:calc(100vh - 60px);padding:16px 20px 20px;border-radius:0 0 16px 16px;border-bottom:1px solid var(--border)}
@@ -935,17 +941,20 @@ var r=all[i].getBoundingClientRect();if(r.bottom>u){kept={id:all[i].id,top:r.top
 addEventListener('scroll',reading,{passive:true});addEventListener('resize',function(){if(innerWidth===wide)return;wide=innerWidth;
 var v=kept&&scrollY>0&&document.getElementById(kept.id);if(v){var r=v.getBoundingClientRect();
 scrollBy(0,r.top-(kept.part?under()-kept.part*r.height:kept.top))}reading()})})()</script>
-<div id="toc" role="dialog" aria-modal="true" tabindex="-1" aria-label="Books"><div class="books"><a href="1-nephi.html" data-n="22" title="1 Nephi">1 Ne</a><a href="2-nephi.html" data-n="33" title="2 Nephi">2 Ne</a><a href="jacob.html" data-n="7" title="Jacob">Jac</a><a href="enos.html" data-n="1" title="Enos">Eno</a><a href="jarom.html" data-n="1" title="Jarom">Jar</a><a href="omni.html" data-n="1" title="Omni">Omn</a><a href="words-of-mormon.html" data-n="1" title="Words of Mormon">WoM</a><a href="mosiah.html" data-n="29" title="Mosiah">Mos</a><a href="alma.html" data-n="63" title="Alma">Alm</a><a href="helaman.html" data-n="16" title="Helaman">Hel</a><a href="3-nephi.html" data-n="30" title="3 Nephi">3 Ne</a><a href="4-nephi.html" data-n="1" title="4 Nephi">4 Ne</a><a href="mormon.html" data-n="9" title="Mormon">Morm</a><a href="ether.html" data-n="15" title="Ether">Eth</a><a href="moroni.html" data-n="10" title="Moroni">Moro</a></div></div><div class="scrim"></div><div id="sheet" role="dialog" aria-modal="true" tabindex="-1" aria-label="Settings"><div class="grab"></div><h3>Reading</h3><label><span>Verse numbers<small>Show small superscript verse numbers</small></span><input type="checkbox" role="switch" data-k="verse-num"></label><h3>Text size</h3><div class="sizes"><button type="button" data-size="small">Small</button><button type="button" data-size="medium">Medium</button><button type="button" data-size="large">Large</button></div><h3>Display</h3><label><span>Light mode</span><input type="checkbox" role="switch" data-k="light"></label></div><script>(function(){var h=document.documentElement,scrim=document.querySelector('.scrim'),panel=null,from=null;
+<div id="toc" role="dialog" aria-modal="true" tabindex="-1" aria-label="Books"><div class="books"><a href="1-nephi.html" data-n="20 24 31 38 22 6 22 38 6 22 36 23 42 30 36 39 55 25 24 22 26 31" title="1 Nephi">1 Ne</a><a href="2-nephi.html" data-n="32 30 25 35 34 18 11 25 54 25 8 22 26 6 30 13 25 22 21 34 16 6 22 32 30 33 35 32 14 18 21 9 15" title="2 Nephi">2 Ne</a><a href="jacob.html" data-n="19 35 14 18 77 13 27" title="Jacob">Jac</a><a href="enos.html" data-n="27" title="Enos">Eno</a><a href="jarom.html" data-n="15" title="Jarom">Jar</a><a href="omni.html" data-n="30" title="Omni">Omn</a><a href="words-of-mormon.html" data-n="18" title="Words of Mormon">WoM</a><a href="mosiah.html" data-n="18 41 27 30 15 7 33 21 19 22 29 37 35 12 31 15 20 35 29 26 36 16 39 25 24 39 37 20 47" title="Mosiah">Mos</a><a href="alma.html" data-n="33 38 27 20 62 8 27 32 34 32 46 37 31 29 19 21 39 43 36 30 23 35 18 30 17 37 30 14 17 60 38 43 23 41 16 30 47 15 19 26 15 31 54 24 24 41 36 25 30 40 37 40 23 24 35 57 36 41 13 36 21 52 17" title="Alma">Alm</a><a href="helaman.html" data-n="34 14 37 26 52 41 29 28 41 19 38 26 39 31 17 25" title="Helaman">Hel</a><a href="3-nephi.html" data-n="30 19 26 33 26 30 26 25 22 19 41 48 34 27 24 20 25 39 36 46 29 17 14 18 6 21 33 40 9 2" title="3 Nephi">3 Ne</a><a href="4-nephi.html" data-n="49" title="4 Nephi">4 Ne</a><a href="mormon.html" data-n="19 29 22 23 24 22 10 41 37" title="Mormon">Morm</a><a href="ether.html" data-n="43 25 28 19 6 30 27 26 35 34 23 41 31 31 34" title="Ether">Eth</a><a href="moroni.html" data-n="4 3 4 3 2 9 48 30 26 34" title="Moroni">Moro</a></div></div><div class="scrim"></div><div id="sheet" role="dialog" aria-modal="true" tabindex="-1" aria-label="Settings"><div class="grab"></div><h3>Reading</h3><label><span>Verse numbers<small>Show small superscript verse numbers</small></span><input type="checkbox" role="switch" data-k="verse-num"></label><h3>Text size</h3><div class="sizes"><button type="button" data-size="small">Small</button><button type="button" data-size="medium">Medium</button><button type="button" data-size="large">Large</button></div><h3>Display</h3><label><span>Light mode</span><input type="checkbox" role="switch" data-k="light"></label></div><script>(function(){var h=document.documentElement,scrim=document.querySelector('.scrim'),stack=[];
 function get(k){try{return localStorage.getItem('bomreader-'+k)}catch(e){}}function put(k,v){try{localStorage.setItem('bomreader-'+k,v)}catch(e){}}
-function shut(){if(!panel)return;panel.classList.remove('open');scrim.classList.remove('open');from.setAttribute('aria-expanded','false');panel=null;from.focus({preventScroll:true})}
-function open(b,p){if(panel===p){shut();return}shut();panel=p;from=b;p.classList.add('open');scrim.classList.add('open');b.setAttribute('aria-expanded','true');p.focus({preventScroll:true})}
-scrim.addEventListener('click',shut);document.addEventListener('keydown',function(e){if(!panel)return;if(e.key==='Escape'){shut();return}
+function shade(){scrim.classList.toggle('open',stack.length>0);scrim.classList.toggle('over',stack.length>1)}
+function shut(){var o=stack.pop();if(!o)return;o.panel.classList.remove('open');shade();o.from.setAttribute('aria-expanded','false');o.from.focus({preventScroll:true})}
+function shutAll(){while(stack.length)shut()}
+function open(b,p){stack.push({panel:p,from:b});p.classList.add('open');shade();b.setAttribute('aria-expanded','true');p.scrollTop=0;p.focus({preventScroll:true})}
+function swap(b,p){var was=stack.length&&stack[0].panel===p;shutAll();if(!was)open(b,p)}
+scrim.addEventListener('click',shut);document.addEventListener('keydown',function(e){if(!stack.length)return;var panel=stack[stack.length-1].panel;if(e.key==='Escape'){shut();return}
 if(e.key!=='Tab')return;var all=panel.querySelectorAll('a,button,input'),at=document.activeElement,end=e.shiftKey?all[0]:all[all.length-1];
 if(at===end||!panel.contains(at)||(e.shiftKey&&at===panel)){e.preventDefault();(e.shiftKey?all[all.length-1]:all[0]).focus()}});
 function held(change){var bar=document.querySelector('.ver').getBoundingClientRect().bottom+8,all=document.querySelectorAll('.v'),v=null,top=0;
 for(var i=0;i<all.length&&scrollY>0;i++)if(all[i].getBoundingClientRect().bottom>bar){v=all[i];top=v.getBoundingClientRect().top;break}
 change();if(v)scrollBy(0,v.getBoundingClientRect().top-top)}
-var sheet=document.getElementById('sheet'),gear=document.getElementById('gear');gear.addEventListener('click',function(){show();open(gear,sheet)});
+var sheet=document.getElementById('sheet'),gear=document.getElementById('gear');gear.addEventListener('click',function(){show();swap(gear,sheet)});
 var to={light:['light','1','0'],punct:['bare','1','0'],'verse-num':['nonum','1','0']};
 function show(){sheet.querySelectorAll('input').forEach(function(i){var k=i.getAttribute('data-k'),c=h.classList.contains(to[k][0]);i.checked=k==='light'?c:!c});
 sheet.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-size')===(get('size')||'medium'))})}
@@ -955,16 +964,25 @@ sheet.addEventListener('click',function(e){var s=e.target.getAttribute('data-siz
 held(function(){h.style.setProperty('--size',{small:'15px',medium:'17px',large:'20px'}[s])});show();
 sheet.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b===e.target)})});
 var grid=document.querySelector('.books');if(!grid)return;var here=location.pathname.split('/').pop();
+var pick=document.createElement('div');pick.id='pick';pick.tabIndex=-1;pick.setAttribute('role','dialog');pick.setAttribute('aria-modal','true');document.body.appendChild(pick);
+function counts(a){return a.getAttribute('data-n').split(' ')}
+function link(box,to,text,says){var x=document.createElement('a');x.href=to;x.textContent=text;if(says)x.setAttribute('aria-label',says);box.appendChild(x);return x}
+function verses(from,book,c){var f=book.getAttribute('href'),all=counts(book),d=document.createElement('div');pick.textContent='';
+pick.setAttribute('aria-label',book.title+' '+c+': select a verse');link(pick,all.length>1?f+'#c'+c:f,'Chapter '+c);
+pick.appendChild(document.createElement('p')).textContent='Select a verse:';for(var v=1;v<=+all[c-1];v++)link(d,f+'#v'+c+'-'+v,v,book.title+' '+c+':'+v);
+pick.appendChild(d);open(from,pick)}
 function chapters(a){var old=grid.querySelector('div'),same=old&&old.previousSibling===a;if(old){old.previousSibling.setAttribute('aria-expanded','false');old.remove()}
-if(same)return;var d=document.createElement('div'),n=+a.getAttribute('data-n'),f=a.getAttribute('href');
-for(var c=1;c<=n;c++){var x=document.createElement('a');x.href=f+'#c'+c;x.textContent=c;x.setAttribute('aria-label',a.title+' '+c);d.appendChild(x)}
+if(same)return;var d=document.createElement('div'),n=counts(a).length,f=a.getAttribute('href');
+for(var c=1;c<=n;c++)link(d,f+'#c'+c,c,a.title+' '+c).setAttribute('aria-expanded','false');
 a.after(d);a.setAttribute('aria-expanded','true')}
 grid.addEventListener('click',function(e){var a=e.target.closest('a');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;
-if(a.hasAttribute('data-n')){if(a.getAttribute('data-n')!=='1'){e.preventDefault();chapters(a)}else if(a.getAttribute('href')===here){e.preventDefault();shut();scrollTo(0,0)}return}
-var same=a.hash===location.hash&&a.pathname===location.pathname;shut();if(same){e.preventDefault();var t=document.querySelector(a.hash);if(t)t.scrollIntoView();else scrollTo(0,0)}});
+e.preventDefault();if(!a.hasAttribute('data-n'))verses(a,a.parentNode.previousSibling,+a.textContent);else if(counts(a).length>1)chapters(a);else verses(a,a,1)});
+pick.addEventListener('click',function(e){var a=e.target.closest('a');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;
+var same=a.hash===location.hash&&a.pathname===location.pathname;shutAll();if(same){e.preventDefault();var t=a.hash&&document.querySelector(a.hash);
+if(t)t.scrollIntoView();else{scrollTo(0,0);dispatchEvent(new Event('hashchange'))}}});
 var toc=document.getElementById('toc'),books=document.getElementById('books');if(!toc)return;
 books.addEventListener('click',function(e){e.preventDefault();var a=grid.querySelector('a[href="'+here+'"]');
-if(a&&a.getAttribute('data-n')!=='1'&&!(grid.querySelector('div')&&grid.querySelector('div').previousSibling===a))chapters(a);open(books,toc)})})()</script><script>(function(){var a=document.querySelector('header .go'),base=a.getAttribute('href'),book=a.getAttribute('data-book');
+if(a&&counts(a).length>1&&!(grid.querySelector('div')&&grid.querySelector('div').previousSibling===a))chapters(a);swap(books,toc)})})()</script><script>(function(){var a=document.querySelector('header .go'),base=a.getAttribute('href'),book=a.getAttribute('data-book');
 if(!book)return;function keep(){var v=null;if(scrollY>0){var all=document.querySelectorAll('.v[id]');for(var i=0;i<all.length;i++)
 if(all[i].getBoundingClientRect().bottom>document.querySelector('.ver').getBoundingClientRect().bottom+8){v=all[i];break}}a.setAttribute('href',base+'#'+book+(v?'-'+v.id.slice(1):''))}
 ['pointerdown','touchstart','focus','click','contextmenu'].forEach(function(e){a.addEventListener(e,keep,{passive:true})})})()</script></body></html>
