@@ -92,7 +92,10 @@ p{margin:0 0 .8em}.label a{overflow-wrap:anywhere}.label{font-size:.72em;line-he
 .h{font-style:italic;opacity:.65;font-size:.9em}
 .n{color:var(--num);font-size:.6em;vertical-align:super;margin-right:3px}@media(min-resolution:2dppx){html:not(.light) .n{color:#55585d}}
 .l{display:block;line-height:1.45;margin-bottom:1em;padding-left:.75em;text-indent:-.75em}
-p.v>.n+.l{margin-top:.2em}p.v>.l:last-child{margin-bottom:0}
+p.v>.n+.l,p.v>.n+.g>.l:first-child,.aid p.v>.n+.g{margin-top:.2em}p.v>.l:last-child,p.v>.g:last-child>.l:last-child{margin-bottom:0}
+/* lines that are one while Modern is on (joined()) */
+.g{display:contents}.aid .g{display:block;line-height:1.45;margin-bottom:1em;padding-left:.75em;text-indent:-.75em}.aid p.v>.g:last-child{margin-bottom:0}
+.aid .g>.l:not([hidden]){display:inline;padding:0}
 u.sw{text-decoration:underline dotted rgba(124,175,194,.55);text-underline-offset:3px}u.sw.q{text-decoration:none}
 html.light u.sw{text-decoration-color:rgba(58,122,146,.4)}.aid u.sw{color:#7cafc2;text-decoration:none;cursor:pointer}
 html.light .aid u.sw{color:#3a7a92}.aid u.sw.on{background:#f4e3b2;color:#1f1d1a}
@@ -279,6 +282,49 @@ def modern_at(pieces, book, ref, text):
     return out
 
 
+# words that only join: a line must not be left with nothing else (atu-nlp-wiki, admin/layer-rules/joining-words.md)
+JOINING = set("and but or nor for yet that if because as soon wherefore therefore nevertheless moreover now then thus also again "
+              "even yea inasmuch insomuch".split())
+
+
+def only_joins(words):
+    words = ["".join(c for c in w.lower() if c.isalpha()) for w in re.split(r"\s+|--|\u2014", words)]
+    return any(words) and all(w in JOINING for w in words if w)
+
+
+def joined(pieces, swaps):
+    """[(first, last)]: the lines to show as one while Modern is on. Modern turns "And it came to pass / that he returned" into
+    "And / then he returned": a line it leaves with joining words alone takes the next line of its verse, until a
+    line has another word. A line that holds only such words in the 1830 wording stays."""
+    modern = []
+    for piece, mine in zip(pieces, swaps):
+        left, done = "", 0
+        for x, y, new, _ in mine:
+            left += piece[done:x] + new
+            done = y
+        modern.append(left + piece[done:])
+    out, i = [], 0
+    while i < len(pieces):
+        last = i
+        if only_joins(modern[i]) and not only_joins(pieces[i]):
+            while last + 1 < len(pieces) and only_joins(" ".join(modern[i:last + 1])):
+                last += 1
+            if any(re.search(r"\w", x) for x in modern[i + 1:last + 1]):
+                out.append((i, last))
+            else:
+                last = i
+        i = last + 1
+    return out
+
+
+def grouped(lines, groups, name):
+    """the lines' markup, with a wrapper around each group; the space inside it shows only while the lines are one"""
+    lines = list(lines)
+    for a, z in reversed(groups):
+        lines[a:z + 1] = [f"<span class=\"{name}\">{' '.join(lines[a:z + 1])}</span>"]
+    return lines
+
+
 def breaks_of(table, words):
     """{(book, ref): [(end of the word before, start of the word that opens a line)]}; the table matches words.tsv"""
     rows = table_rows(table)
@@ -332,7 +378,8 @@ def about(layers):
             "<p>A mark (\u00b0) follows each word where this text differs from the 1830 printing; a paler mark is a slip of "
             "a letter. Royal Skousen's work on the text guided these choices.</p>",
             "<p><b>Modern</b> shows some old words in today's English. Those choices are editorial and are not part of the "
-            "text; tap a blue word to see the 1830 wording.</p><h2>The versions</h2>",
+            "text; tap a blue word to see the 1830 wording. While Modern is on, a line left with only a joining word such as "
+            "\u201cand\u201d is shown together with the next line.</p><h2>The versions</h2>",
             f"<p><a href=\"compare/\"><b>Compare</b></a><br>{esc(compare.SAYS)}</p>",
             f"<p><b>Verses</b><br>{esc(LABEL)}</p>"]
     body.insert(1, "<p>An <i>elementary discourse unit</i> (EDU) is the smallest piece that makes a statement of its "
@@ -760,13 +807,14 @@ def write(books, headings, layers, notes, here, cuts, tags=None, paragraphs=None
                 continue
             inner = marked(text, 0, mine, modern_at([text], b, ref, text)[0])
             if here:
-                inner, at, low = "", 0, capitals(b, ref, text)
+                spans, at, low = [], 0, capitals(b, ref, text)
                 pieces = lines_of(text, cuts.get((b, ref), []))
                 swaps = [None] * len(pieces) if tags else modern_at(pieces, b, ref, text)
                 for l, sw in zip(pieces, swaps):
                     at = text.index(l, at)
-                    inner += f"<span class=\"l\">{tagged(text, l, at, tags[b, ref], mine, low) if tags else marked(l, at, mine, sw, low)}</span>"
+                    spans.append(f"<span class=\"l\">{tagged(text, l, at, tags[b, ref], mine, low) if tags else marked(l, at, mine, sw, low)}</span>")
                     at += len(l)
+                inner = "".join(spans if tags else grouped(spans, joined(pieces, swaps), "g"))
             body.append(f"<p class=\"v\" id=\"v{c}-{v}\"><span class=\"n\">{c}:{v}</span>{inner}</p>")
         close()
         if (b, "end") in headings:
