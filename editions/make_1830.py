@@ -13,6 +13,7 @@ Where the text differs from the 1830 printing the word carries a mark; 0-data/18
 table, pinned). Every verse is read back before the script reports success: exactly on the plain pages, and every letter and mark on the pages with lines.
 """
 import csv, hashlib, html, json, re, sys
+from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -67,7 +68,13 @@ font-size:12px;line-height:1.3;text-align:center;text-decoration:none}html.light
 .books a:hover,.books a[aria-expanded=true]{background:rgba(124,175,194,.12);color:var(--text);border-color:rgba(124,175,194,.35)}
 .books div{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px;padding:8px;border:1px solid var(--border);border-radius:8px}
 .books div a{min-width:34px;padding:6px 0}.start{font-size:.65em;text-transform:uppercase;letter-spacing:.1em;color:var(--faint);font-weight:600;margin:2em 0 .8em}
-.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:4;display:none}.scrim.open{display:block}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:4;display:none}.scrim.open{display:block}.scrim.over{z-index:6}
+/* the verses of a chapter, as in the reader */
+#pick{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:280px;max-width:90vw;max-height:80vh;overflow-y:auto;background:var(--panel);
+border:1px solid var(--border);border-radius:12px;padding:16px 20px 20px;z-index:7;display:none;letter-spacing:0;word-spacing:0;outline:0}#pick.open{display:block}
+#pick a{text-decoration:none}#pick>a{font-size:.92em;font-weight:600}#pick p{font-size:.72em;color:var(--dim);margin-bottom:12px}
+#pick div{display:flex;flex-wrap:wrap;gap:4px}#pick div a{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:6px;
+font-size:.72em;color:var(--dim)}#pick div a:hover{background:rgba(124,175,194,.12);color:var(--text)}
 #toc,#sheet{position:fixed;left:0;right:0;max-width:42rem;margin:0 auto;background:var(--panel);z-index:5;overflow-y:auto;
 visibility:hidden;letter-spacing:0;word-spacing:0;outline:0}#toc.open,#sheet.open{visibility:visible}
 #toc{top:44px;max-height:calc(100vh - 60px);padding:16px 20px 20px;border-radius:0 0 16px 16px;border-bottom:1px solid var(--border)}
@@ -116,8 +123,8 @@ MENU = "<svg viewBox=\"0 0 24 24\"><path d=\"M3 6h18M3 12h18M3 18h18\"/></svg>"
 
 
 def books_grid(chapters):
-    """the reader's grid of books; CONTROLS opens a book's chapters. chapters: {book: how many}"""
-    return "<div class=\"books\">" + "".join(f"<a href=\"{slug(b)}.html\" data-n=\"{chapters[b]}\" title=\"{b}\">{s}</a>"
+    """the reader's grid of books; CONTROLS opens a book's chapters, then a chapter's verses. chapters: {book: [verses in each]}"""
+    return "<div class=\"books\">" + "".join(f"<a href=\"{slug(b)}.html\" data-n=\"{' '.join(map(str, chapters[b]))}\" title=\"{b}\">{s}</a>"
                                            for b, s in zip(BOOKS, SHORT)) + "</div>"
 
 
@@ -136,17 +143,20 @@ def sheet(lines, numbers):
 
 
 # the settings panel and the books panel; a change keeps the verse being read in place
-CONTROLS = """<script>(function(){var h=document.documentElement,scrim=document.querySelector('.scrim'),panel=null,from=null;
+CONTROLS = """<script>(function(){var h=document.documentElement,scrim=document.querySelector('.scrim'),stack=[];
 function get(k){try{return localStorage.getItem('bomreader-'+k)}catch(e){}}function put(k,v){try{localStorage.setItem('bomreader-'+k,v)}catch(e){}}
-function shut(){if(!panel)return;panel.classList.remove('open');scrim.classList.remove('open');from.setAttribute('aria-expanded','false');panel=null;from.focus({preventScroll:true})}
-function open(b,p){if(panel===p){shut();return}shut();panel=p;from=b;p.classList.add('open');scrim.classList.add('open');b.setAttribute('aria-expanded','true');p.focus({preventScroll:true})}
-scrim.addEventListener('click',shut);document.addEventListener('keydown',function(e){if(!panel)return;if(e.key==='Escape'){shut();return}
+function shade(){scrim.classList.toggle('open',stack.length>0);scrim.classList.toggle('over',stack.length>1)}
+function shut(){var o=stack.pop();if(!o)return;o.panel.classList.remove('open');shade();o.from.setAttribute('aria-expanded','false');o.from.focus({preventScroll:true})}
+function shutAll(){while(stack.length)shut()}
+function open(b,p){stack.push({panel:p,from:b});p.classList.add('open');shade();b.setAttribute('aria-expanded','true');p.scrollTop=0;p.focus({preventScroll:true})}
+function swap(b,p){var was=stack.length&&stack[0].panel===p;shutAll();if(!was)open(b,p)}
+scrim.addEventListener('click',shut);document.addEventListener('keydown',function(e){if(!stack.length)return;var panel=stack[stack.length-1].panel;if(e.key==='Escape'){shut();return}
 if(e.key!=='Tab')return;var all=panel.querySelectorAll('a,button,input'),at=document.activeElement,end=e.shiftKey?all[0]:all[all.length-1];
 if(at===end||!panel.contains(at)||(e.shiftKey&&at===panel)){e.preventDefault();(e.shiftKey?all[all.length-1]:all[0]).focus()}});
 function held(change){var bar=document.querySelector('.ver').getBoundingClientRect().bottom+8,all=document.querySelectorAll('.v'),v=null,top=0;
 for(var i=0;i<all.length&&scrollY>0;i++)if(all[i].getBoundingClientRect().bottom>bar){v=all[i];top=v.getBoundingClientRect().top;break}
 change();if(v)scrollBy(0,v.getBoundingClientRect().top-top)}
-var sheet=document.getElementById('sheet'),gear=document.getElementById('gear');gear.addEventListener('click',function(){show();open(gear,sheet)});
+var sheet=document.getElementById('sheet'),gear=document.getElementById('gear');gear.addEventListener('click',function(){show();swap(gear,sheet)});
 var to={light:['light','1','0'],punct:['bare','1','0'],'verse-num':['nonum','1','0']};
 function show(){sheet.querySelectorAll('input').forEach(function(i){var k=i.getAttribute('data-k'),c=h.classList.contains(to[k][0]);i.checked=k==='light'?c:!c});
 sheet.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-size')===(get('size')||'medium'))})}
@@ -156,16 +166,25 @@ sheet.addEventListener('click',function(e){var s=e.target.getAttribute('data-siz
 held(function(){h.style.setProperty('--size',{small:'15px',medium:'17px',large:'20px'}[s])});show();
 sheet.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b===e.target)})});
 var grid=document.querySelector('.books');if(!grid)return;var here=location.pathname.split('/').pop();
+var pick=document.createElement('div');pick.id='pick';pick.tabIndex=-1;pick.setAttribute('role','dialog');pick.setAttribute('aria-modal','true');document.body.appendChild(pick);
+function counts(a){return a.getAttribute('data-n').split(' ')}
+function link(box,to,text,says){var x=document.createElement('a');x.href=to;x.textContent=text;if(says)x.setAttribute('aria-label',says);box.appendChild(x);return x}
+function verses(from,book,c){var f=book.getAttribute('href'),all=counts(book),d=document.createElement('div');pick.textContent='';
+pick.setAttribute('aria-label',book.title+' '+c+': select a verse');link(pick,all.length>1?f+'#c'+c:f,'Chapter '+c);
+pick.appendChild(document.createElement('p')).textContent='Select a verse:';for(var v=1;v<=+all[c-1];v++)link(d,f+'#v'+c+'-'+v,v,book.title+' '+c+':'+v);
+pick.appendChild(d);open(from,pick)}
 function chapters(a){var old=grid.querySelector('div'),same=old&&old.previousSibling===a;if(old){old.previousSibling.setAttribute('aria-expanded','false');old.remove()}
-if(same)return;var d=document.createElement('div'),n=+a.getAttribute('data-n'),f=a.getAttribute('href');
-for(var c=1;c<=n;c++){var x=document.createElement('a');x.href=f+'#c'+c;x.textContent=c;x.setAttribute('aria-label',a.title+' '+c);d.appendChild(x)}
+if(same)return;var d=document.createElement('div'),n=counts(a).length,f=a.getAttribute('href');
+for(var c=1;c<=n;c++)link(d,f+'#c'+c,c,a.title+' '+c).setAttribute('aria-expanded','false');
 a.after(d);a.setAttribute('aria-expanded','true')}
 grid.addEventListener('click',function(e){var a=e.target.closest('a');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;
-if(a.hasAttribute('data-n')){if(a.getAttribute('data-n')!=='1'){e.preventDefault();chapters(a)}else if(a.getAttribute('href')===here){e.preventDefault();shut();scrollTo(0,0)}return}
-var same=a.hash===location.hash&&a.pathname===location.pathname;shut();if(same){e.preventDefault();var t=document.querySelector(a.hash);if(t)t.scrollIntoView();else scrollTo(0,0)}});
+e.preventDefault();if(!a.hasAttribute('data-n'))verses(a,a.parentNode.previousSibling,+a.textContent);else if(counts(a).length>1)chapters(a);else verses(a,a,1)});
+pick.addEventListener('click',function(e){var a=e.target.closest('a');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;
+var same=a.hash===location.hash&&a.pathname===location.pathname;shutAll();if(same){e.preventDefault();var t=a.hash&&document.querySelector(a.hash);
+if(t)t.scrollIntoView();else{scrollTo(0,0);dispatchEvent(new Event('hashchange'))}}});
 var toc=document.getElementById('toc'),books=document.getElementById('books');if(!toc)return;
 books.addEventListener('click',function(e){e.preventDefault();var a=grid.querySelector('a[href="'+here+'"]');
-if(a&&a.getAttribute('data-n')!=='1'&&!(grid.querySelector('div')&&grid.querySelector('div').previousSibling===a))chapters(a);open(books,toc)})})()</script>"""
+if(a&&counts(a).length>1&&!(grid.querySelector('div')&&grid.querySelector('div').previousSibling===a))chapters(a);swap(books,toc)})})()</script>"""
 
 # "Reader" goes to the verse being read
 BACK_SCRIPT = """<script>(function(){var a=document.querySelector('header .go'),base=a.getAttribute('href'),book=a.getAttribute('data-book');
@@ -726,7 +745,7 @@ def nav(layers, here, book):
 
 
 def page(title, body, layers, here, book="", bar="", head="", chapters=None):
-    """head: what stands above the label; chapters: {book: how many}, for the books panel of a book's page"""
+    """head: what stands above the label; chapters: {book: [verses in each]}, for the books panel of a book's page"""
     top, up = "../../" if here else "../", "../" if here else ""
     layer = layers.get(here, {})
     note = (f"<br>{esc(layer['says'])}" + ("" if layer.get("paragraphs") else f"<br>{MADE}")) if here else ""
@@ -759,7 +778,8 @@ def intro(here, layers):
 
 
 def chapter_counts(books):
-    return {b: len({ref.split(":")[0] for ref in verses}) for b, verses in books.items()}
+    """{book: [how many verses each chapter has]}"""
+    return {b: list(Counter(ref.split(":")[0] for ref in verses).values()) for b, verses in books.items()}
 
 
 def first_page(title, layers, here, chapters):

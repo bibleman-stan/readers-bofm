@@ -8,8 +8,6 @@ when removing a completed item.
 ## Now, on the 1830 edition (2026-12-19)
 
 - Stan's gold edit will become the Lines view when Stan brings it in; until then Lines shows Cola.
-- In the reader, keep the keyboard inside the settings and books panels while they are open, as the Analysis pages now do
-  (CodBM found the fault on those pages, 2026-12-19; the reader has no code for it).
 
 ## Views and audio
 

@@ -14,26 +14,33 @@ const fresh = url => new Request(url, { cache: 'reload' });
 async function right(url, response) {
   if (!response.ok) return false;
   const address = new URL(url, self.registration.scope);
-  if (address.searchParams.get('v') !== VERSION) return !address.searchParams.has('v');
-  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer()));
-  return SHA256[address.pathname.split('/').pop()] === [...digest].map(b => b.toString(16).padStart(2, '0')).join('');
+  if (address.searchParams.has('v')) {
+    if (address.searchParams.get('v') !== VERSION) return false;
+    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer()));
+    return SHA256[address.pathname.split('/').pop()] === [...digest].map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  // a newer page is not put beside this release's books: offline it could not open them
+  if (SHELL.some(s => new URL(s, self.registration.scope).pathname === address.pathname))
+    return (await response.clone().text()).includes(VERSION);
+  return true;
 }
 
-// keeps the response if it is right and there is room; the reader gets it either way
-async function keep(request, response) {
+// whether it is kept now; without room, or with a wrong file, the reader still gets the response
+async function store(request, response) {
   try {
-    if (await right(request.url, response)) await (await caches.open(STORE)).put(request, response.clone());
-  } catch (error) { /* no room: the page still works online */ }
-  return response;
+    if (!await right(request.url, response)) return false;
+    await (await caches.open(STORE)).put(request, response.clone());
+    return true;
+  } catch (error) { return false; }
 }
 
 async function save(url) {
-  const store = await caches.open(STORE);
   for (let tries = 0; tries < 2; tries++) {
-    if (await store.match(url)) return true;
-    try { await keep(new Request(url), await fetch(fresh(url))); } catch (error) { /* tried again */ }
+    try {
+      if (await (await caches.open(STORE)).match(url) || await store(new Request(url), await fetch(fresh(url)))) return true;
+    } catch (error) { /* no answer: tried again */ }
   }
-  return !!await store.match(url);
+  return false;
 }
 
 // What this reader had kept of the release before, by book: the new edition of the same books is fetched before the old
@@ -56,14 +63,10 @@ async function keptBefore() {
 self.addEventListener('install', event => event.waitUntil((async () => {
   // an earlier try that broke off may have left entries that Chrome will not write over ("Entry already exists")
   await caches.delete(STORE);
-  const store = await caches.open(STORE);
-  for (const url of SHELL) {
-    const response = await fetch(fresh(url));
-    // the page must be of this release too; if not, this worker is not installed and the browser tries again later
-    if (!response.ok || !(await response.clone().text()).includes(VERSION)) throw new Error('not this release: ' + url);
-    await store.put(url, response);
-  }
-  await Promise.all((await keptBefore()).map(save));
+  // The page and every book the reader had saved must be here in this release. If one is not, this worker is not installed:
+  // the store before it stays, and the browser tries again at the next visit.
+  const results = await Promise.all(SHELL.concat(await keptBefore()).map(save));
+  if (results.includes(false)) throw new Error('not complete');
   self.skipWaiting();
 })()));
 
@@ -79,13 +82,14 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || (url.origin !== self.location.origin && !font)) return;
   const page = /(\/|\.html|\.js)$/.test(url.pathname) && !url.searchParams.has('v');
   event.respondWith((async () => {
-    const store = await caches.open(STORE);
-    if (!page) return (await store.match(request)) || keep(request, await fetch(request));    // a stamped address never changes
+    const kept = await caches.open(STORE);
+    const keep = async response => { await store(request, response); return response; };
+    if (!page) return (await kept.match(request)) || keep(await fetch(request));    // a stamped address never changes
     try {
-      return await keep(request, await fetch(request));
+      return await keep(await fetch(request));
     } catch (error) {
       const home = new URL('./', self.registration.scope).pathname;
-      return (await store.match(request)) || (url.pathname === home && await store.match('./')) || Response.error();
+      return (await kept.match(request)) || (url.pathname === home && await kept.match('./')) || Response.error();
     }
   })());
 });
@@ -103,8 +107,8 @@ self.addEventListener('message', event => {
     say({ type: 'COMPLETE', cached, total: BOOKS.length });
   })());
   if (type === 'CHECK_CACHE') event.waitUntil((async () => {
-    const store = await caches.open(STORE);
-    const have = await Promise.all(BOOKS.map(id => store.match(bookUrl(id))));
+    const kept = await caches.open(STORE);
+    const have = await Promise.all(BOOKS.map(id => kept.match(bookUrl(id))));
     say({ type: 'CACHE_STATUS', cached: have.filter(Boolean).length, total: BOOKS.length });
   })());
 });
