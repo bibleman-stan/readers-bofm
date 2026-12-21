@@ -223,7 +223,10 @@
   "3nephi 22:4": {"confounded": 1},
   "ether 1:36": {"confound": 1},
   "ether 13:8": {"confounded": 1},
-  "moroni 10:31": {"confounded": 1}
+  "moroni 10:31": {"confounded": 1},
+  "3nephi 5:22": {"insomuch as": 1},
+  "alma 12:15": {"meet": 1},
+  "alma 13:13": {"meet": 1}
  },
  "suffer": {
   "1nephi 13:30": [0],
@@ -459,6 +462,9 @@
   "3nephi 22:4": [["confounded", "disgraced"]],
   "ether 1:36": [["confound", "confuse"]],
   "ether 13:8": [["confounded", "put to shame"]],
-  "moroni 10:31": [["confounded", "put to shame"]]
+  "moroni 10:31": [["confounded", "put to shame"]],
+  "3nephi 5:22": [["insomuch as", "to the degree that"]],
+  "alma 12:15": [["meet", "fitting"]],
+  "alma 13:13": [["meet", "fitting"]]
  }
 }
