@@ -2232,7 +2232,7 @@
 <div class="layer-bar" id="layer-bar">
   <div class="layer-bar-inner">
     <button id="lines-pill" class="pill active-lines" onclick="toggleLines()" aria-label="Lines" title="Toggle lines / traditional verses">Lines</button>
-    <button id="aid-pill" class="pill" onclick="toggleAid()" aria-label="Modern words" title="Toggle modern words">Modern</button>
+    <button id="aid-pill" class="pill" onclick="toggleAid()" aria-label="Modern words" title="Old words in today’s English, chosen by a language model under our rules. Tap a blue word for the original.">Modern</button>
   </div>
 </div>
 
@@ -2390,7 +2390,7 @@
 
     <div class="feature-card">
       <div class="feature-name">Modern words</div>
-      <div class="feature-desc">Old words in today’s English. Tap a blue word for the original.</div>
+      <div class="feature-desc">Old words in today’s English, chosen by a language model under our rules. Tap a blue word for the original.</div>
     </div>
 
     <div class="feature-card" style="display:none"><!-- audio hidden 2026-11-30 (a28) -->
@@ -3014,7 +3014,7 @@
   var SHA256 = {"1nephi.html": "8ca590bc9945ffae2e7e4dbb510a4f6d0e9f03b2aac55a329cbfb2acbed1f8f9", "2nephi.html": "f784d54a758848c4e787095620768cdeb005c697a9d9ca03afb92445013e2428", "jacob.html": "9cf87ed7ad43992c7c8b65db4678687329d4b53c08134ea4638bda585b97de86", "enos.html": "3f9acef3cfa6b4e1c09c5f2c413a220731862c87e9269e1f24ee72f095e94f01", "jarom.html": "1c8b1ad78cc51286e3b84ddaa0e1f9d87055e55bf66f0b2f2c60c3422658fa7c", "omni.html": "5f857ca0eecf14ad3b81e01a5c66fdf7a953829cefaa9f6a8b9312bc5ef3dfb2", "words-of-mormon.html": "3f14a89c8c242507f12a0c6e242f4d3f342604f975d78493aad5043d4ca887f6", "mosiah.html": "a0ca7f2a31d0cad7db6c96615622cbae53aa064952538c589304b7f42ebb2ce9", "alma.html": "ad2a12b3e83b09e40c7b6cca75e74c84297824edb98d656f938cf012caf4a8e0", "helaman.html": "3a4f49f2b31ff0e4807665cee2bb3676b2af0628387c1117ccf9419569e345e1", "3nephi.html": "abf6810d0dc0030bbfae1b7cdee1a55b312ff18834d48e63c5ef559721766a52", "4nephi.html": "06d5efadbadc7840517fd15934aaf0b6a88ff1a014d3eda3910d6f02f00c4ed1", "mormon.html": "51e0adaafc5c042afe1d278af360ecfd659501dc1d25ce2052480db75406cd8d", "ether.html": "59aaf459904e229bc8926f11577470e34006f22c7ae8a7c086df1b068931f4ff", "moroni.html": "4deb4517580a5d6a23712683da352bffc5c746de9779060c69f616a7af6a77c4", "search_index.json": "4eaa5306165aa2ecaeb138401ea9b95f2d0854da82630707599a95c2e9e6b3f8", "stem_index.json": "6f64e02dd416a48f11e0b8b8d0465fd1c8976f4a9df57d44b22a8754e731ac69"};
   window.release = function(path) {
     function get(how) {
-      return fetch(path + '?v=18ad8bdcc6', { cache: how }).then(function(r) {
+      return fetch(path + '?v=8514a019c6', { cache: how }).then(function(r) {
         if (!r.ok) throw new Error('not found: ' + path);
         return r.arrayBuffer();
       }).then(function(bytes) {
@@ -4314,7 +4314,7 @@ if ('serviceWorker' in navigator) {
   // Silent auto-refresh: when a new SW activates, it sends SW_UPDATED.
   // Reload the page so the reader always gets the latest content, unless it is of that release already: a reload would lose the verse.
   navigator.serviceWorker.addEventListener('message', function(event) {
-    if (event.data && event.data.type === 'SW_UPDATED' && event.data.version !== '18ad8bdcc6') {
+    if (event.data && event.data.type === 'SW_UPDATED' && event.data.version !== '8514a019c6') {
       console.log('New version detected — refreshing');
       window.location.reload();
     }

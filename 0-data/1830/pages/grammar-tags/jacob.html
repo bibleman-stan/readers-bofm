@@ -314,10 +314,7 @@ u.innerHTML=v?u.getAttribute('data-m').replace(/(--|\u2014)|([,;:.!?()])|[&<>]/g
 '&#'+c.charCodeAt(0)+';'}):u.was;keep.forEach(function(n){u.appendChild(n)})});
 document.querySelectorAll('.l').forEach(function(l){l.hidden=!/[A-Za-z]/.test(l.textContent)});document.body.classList.toggle('aid',v);btn.setAttribute('aria-pressed',v);
 if(first&&scrollY>0)scrollBy(0,first.getBoundingClientRect().top-top)}
-btn.addEventListener('click',function(){set(!on);try{localStorage.setItem('bomreader-modern',on?'1':'0')}catch(e){}});
-try{if(localStorage.getItem('bomreader-modern')==='1')set(true)}catch(e){}
-window.addEventListener('pageshow',function(e){if(e.persisted){var w=false;try{w=localStorage.getItem('bomreader-modern')==='1'}
-catch(x){}if(w!==on)set(w)}})})()</script>
+btn.addEventListener('click',function(){set(!on)})})()</script>
 <script>var bar=document.querySelector('.ver'),cur=bar.querySelector('b');if(cur)cur.parentNode.scrollLeft=cur.offsetLeft-16;
 document.querySelectorAll('.ver a').forEach(function(a){var base=a.getAttribute('href');
 function keep(){var v=null;if(scrollY>0){var all=document.querySelectorAll('.v');for(var i=0;i<all.length;i++)

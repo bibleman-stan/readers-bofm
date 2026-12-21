@@ -411,28 +411,25 @@ def credit(layer):
 ABOUT = ("<p><b>The text.</b> The first edition (1830), in today’s verses. The wording of the 1830 printing is usually "
          "kept. The few exceptions have a note on the Analysis pages. Royal Skousen’s work pointed to many of the places "
          "we checked.</p><p><b>Marks.</b> ° marks a note; a pale one, a slip of a letter.</p>"
-         "<p><b>Modern</b> shows old words in today’s English. Tap a blue word for the original.</p>"
+         "<p><b>Modern.</b> Old words in today’s English, chosen by a language model under our rules. Tap a blue word for the original.</p>"
          "<p><b>The lines.</b> Programs made every version but Verses and Paragraphs, with no hand corrections. A lone "
          "“and” moves to the next line; that step is ours. The 1830 punctuation had some influence.</p>")
-# version, its source, breaks right, breaks found
-SOURCES = [("clauses", "a grammar program", "94%", "97%"),
-           ("discourse-units", "SLSeg 0.2: Tofiloski, Brooke and Taboada, 2009", "70%", "82%"),
-           ("edu-trained", "IsaNLP RST Parser v3: Elena Chistova", "89%", "94%"),
-           ("cola", "Nässelqvist, <i>Public Reading in Early Christianity</i>, 2015, pp. 128–133", "90%", "87%"),
-           ("speech-units", "Croft, “Intonation Units and Grammatical Structure,” <i>Linguistics</i> 33, 1995", "90%", "91%"),
-           ("predicted-pauses", "Watson and Gibson, <i>Language and Cognitive Processes</i> 19, 2004", "not tested", "")]
-MEASURED = ("Clauses and the two EDU rows were measured on the earlier text; Speech and Cola on this one. "
-            "AI readers checked 150 to 175 sentences of each version against its own definition, so the figures do not rank "
-            "the versions. In Tags, the parse was tested through the clause lines made from it, on 150 sentences of the earlier "
-            "text: 97% of the true clause starts were found, and 94% of those marked were right. How clauses link to other "
-            "words was not tested again.")
+# version and its source
+SOURCES = [("clauses", "a grammar program"),
+           ("discourse-units", "SLSeg 0.2: Tofiloski, Brooke and Taboada, 2009"),
+           ("edu-trained", "IsaNLP RST Parser v3: Elena Chistova"),
+           ("cola", "Nässelqvist, <i>Public Reading in Early Christianity</i>, 2015, pp. 128–133"),
+           ("speech-units", "Croft, “Intonation Units and Grammatical Structure,” <i>Linguistics</i> 33, 1995"),
+           ("predicted-pauses", "Watson and Gibson, <i>Language and Cognitive Processes</i> 19, 2004")]
+# w382: no accuracy figures until the versions are scored against lines marked by people
+MEASURED = "No accuracy figures are given yet. They wait for lines marked by people."
 
 
 def about(layers):
-    rows = "".join(f"<tr><td><a href=\"{k}/\">{esc(layers[k]['short'])}</a></td><td>{source}</td><td>{right}</td><td>{found}</td></tr>"
-                   for k, source, right, found in SOURCES)
+    rows = "".join(f"<tr><td><a href=\"{k}/\">{esc(layers[k]['short'])}</a></td><td>{source}</td></tr>"
+                   for k, source in SOURCES)
     body = [f"<h1>About the 1830 pages</h1>{ABOUT}",
-            "<div class=\"table\"><table><tr><th>Version</th><th>Source</th><th>Breaks right</th><th>Breaks found</th></tr>"
+            "<div class=\"table\"><table><tr><th>Version</th><th>Source</th></tr>"
             f"{rows}</table></div><p>{esc(MEASURED)}</p>"]
     (OUT / "about.html").write_text(page("About the 1830 pages", "\n".join(body), layers, ""), encoding="utf-8", newline="\n")
 
@@ -741,10 +738,7 @@ if(all[i].getBoundingClientRect().bottom>108){first=all[i];top=first.getBounding
 on=v;document.querySelectorAll('.sw').forEach(function(u){__SWAP__});
 document.querySelectorAll('.l').forEach(function(l){l.hidden=!/[A-Za-z]/.test(l.textContent)});document.body.classList.toggle('aid',v);btn.setAttribute('aria-pressed',v);
 if(first&&scrollY>0)scrollBy(0,first.getBoundingClientRect().top-top)}
-btn.addEventListener('click',function(){set(!on);try{localStorage.setItem('bomreader-modern',on?'1':'0')}catch(e){}});
-try{if(localStorage.getItem('bomreader-modern')==='1')set(true)}catch(e){}
-window.addEventListener('pageshow',function(e){if(e.persisted){var w=false;try{w=localStorage.getItem('bomreader-modern')==='1'}
-catch(x){}if(w!==on)set(w)}})})()</script>""".replace("__SWAP__", SWAP.replace("ON?", "v?"))
+btn.addEventListener('click',function(){set(!on)})})()</script>""".replace("__SWAP__", SWAP.replace("ON?", "v?"))
 
 
 INFO_SCRIPT = """<div id="info"></div><script>(function(){var i=document.getElementById('info');
@@ -764,7 +758,7 @@ def nav(layers, here, book):
     for key, name in [("compare", "Compare"), ("", "Verses")] + [(k, v["short"]) for k, v in layers.items() if k != "compare"]:
         to = up + (key + "/" if key else "") + book
         out.append(f"<b>{esc(name)}</b>" if key == here else f"<a href=\"{to or './'}\">{esc(name)}</a>")
-    button = ("<button class=\"mod\" type=\"button\" aria-pressed=\"false\">Modern</button><span class=\"sep\"></span>"
+    button = ("<button class=\"mod\" type=\"button\" aria-pressed=\"false\" title=\"Old words in today’s English, chosen by a language model under our rules. Tap a blue word for the original.\">Modern</button><span class=\"sep\"></span>"
               if book and not layers.get(here, {}).get("tags") else "")
     return "<div class=\"ver\"><div class=\"bar\">" + button + "<div class=\"list\">" + " ".join(out) + "</div></div></div>"
 

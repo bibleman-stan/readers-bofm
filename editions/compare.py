@@ -45,7 +45,7 @@ html.light article{border-color:rgba(0,0,0,.1)}
 SCRIPT = """<script>(function(){var $=function(i){return document.getElementById(i)},D=JSON.parse($('verses').textContent),L=__LAYERS__,
 BOOK='__BOOK__',root=document.documentElement,bar=document.querySelector('.ver'),modern=document.querySelector('.mod'),first=true;
 function get(k){try{return localStorage.getItem(k)}catch(e){return null}}function put(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-var saved=get('bomreader-compare'),on={},mod=get('bomreader-modern')==='1';
+var saved=get('bomreader-compare'),on={},mod=false;
 (saved===null?__FIRST__:saved.split(',')).forEach(function(k){on[k]=true});
 var mode=get('bomreader-compare-show');if(mode)$('show').value=mode;if(!$('show').value)$('show').value='both';
 function under(){return Math.max(bar.getBoundingClientRect().bottom,0)+8}
@@ -87,8 +87,7 @@ put('bomreader-compare',L.filter(function(x){return on[x.key]}).map(function(x){
 $('show').addEventListener('change',function(){put('bomreader-compare-show',$('show').value);held(draw)});
 $('differ').addEventListener('change',function(){held(draw)});
 $('chapter').addEventListener('change',function(){location.hash='c'+chapter().n});
-modern.addEventListener('click',function(){held(function(){mod=!mod;put('bomreader-modern',mod?'1':'0');words()})});
-window.addEventListener('pageshow',function(e){if(e.persisted&&(get('bomreader-modern')==='1')!==mod)held(function(){mod=!mod;words()})});
+modern.addEventListener('click',function(){held(function(){mod=!mod;words()})});
 window.addEventListener('hashchange',place);document.querySelectorAll('.whole a').forEach(function(a){var base=a.getAttribute('href');
 ['pointerdown','focus','click','contextmenu'].forEach(function(e){a.addEventListener(e,function(){var all=document.querySelectorAll('.v'),i=0;
 for(;i<all.length;i++)if(all[i].getBoundingClientRect().bottom>under()){a.setAttribute('href',base+'#'+all[i].id);break}})})});
@@ -100,7 +99,7 @@ def bar(m, layers, chapters):
     buttons = "".join(f"<button class=\"tg\" type=\"button\" data-k=\"{k}\" aria-pressed=\"false\" title=\"{html.escape(layers[k]['says'])}\">"
                       f"<i class=\"k k{a}\">{a}</i>{m.esc(layers[k]['short'])}</button>" for k, a in LETTERS.items())
     options = "".join(f"<option>{c}</option>" for c in chapters)
-    return ("<div class=\"ver\"><div class=\"bar\"><button class=\"mod\" type=\"button\" aria-pressed=\"false\">Modern</button>"
+    return ("<div class=\"ver\"><div class=\"bar\"><button class=\"mod\" type=\"button\" aria-pressed=\"false\" title=\"Old words in today’s English, chosen by a language model under our rules. Tap a blue word for the original.\">Modern</button>"
             f"<span class=\"sep\"></span><div class=\"list\">{buttons}</div></div><div class=\"bar two\">"
             f"<label>Chapter <select id=\"chapter\" autocomplete=\"off\">{options}</select></label>"
             "<label>Show <select id=\"show\" autocomplete=\"off\"><option value=\"both\">marks and lines</option>"
