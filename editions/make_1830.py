@@ -24,7 +24,7 @@ import sentence_caps    # capitals that only open a sentence
 import modern_words    # the word lists for Modern, and the verse-by-verse choices
 
 PINNED = "e34691e11bd37d62575c0d6f9abcec45cce034c6d0725c294b130df2c56f7d8e"
-PARSE_PINNED = "e78f0f5d0e0ef054643838ca4677ddb479140e16c0d5ba100a35ab5c4c23ac3d"
+PARSE_PINNED = "130a999c6cb6f432e6b14ac2bff8e8f325f1044722ff66a6a9c0c5cf97319fc5"
 DATA = Path(__file__).resolve().parents[1] / "0-data" / "1830"
 OUT = DATA / "pages"
 NOTES_PINNED = "38258464"
@@ -415,14 +415,17 @@ ABOUT = ("<p><b>The text.</b> The first edition (1830), in today’s verses. The
          "<p><b>The lines.</b> Programs made every version but Verses and Paragraphs, with no hand corrections. A lone "
          "“and” moves to the next line; that step is ours. The 1830 punctuation had some influence.</p>")
 # version, its source, breaks right, breaks found
-SOURCES = [("clauses", "a grammar program", "90%", "92%"),
+SOURCES = [("clauses", "a grammar program", "94%", "97%"),
            ("discourse-units", "SLSeg 0.2: Tofiloski, Brooke and Taboada, 2009", "70%", "82%"),
            ("edu-trained", "IsaNLP RST Parser v3: Elena Chistova", "89%", "94%"),
-           ("cola", "Nässelqvist, <i>Public Reading in Early Christianity</i>, 2015, pp. 128–133", "88%", "86%"),
-           ("speech-units", "Croft, “Intonation Units and Grammatical Structure,” <i>Linguistics</i> 33, 1995", "80%", "88%"),
+           ("cola", "Nässelqvist, <i>Public Reading in Early Christianity</i>, 2015, pp. 128–133", "90%", "87%"),
+           ("speech-units", "Croft, “Intonation Units and Grammatical Structure,” <i>Linguistics</i> 33, 1995", "90%", "91%"),
            ("predicted-pauses", "Watson and Gibson, <i>Language and Cognitive Processes</i> 19, 2004", "not tested", "")]
-MEASURED = ("AI readers checked 150 to 175 sentences of each version against its own definition, so the figures do not rank "
-            "the versions. In Tags, 76% of clauses link to the right word.")
+MEASURED = ("Clauses and the two EDU rows were measured on the earlier text; Speech and Cola on this one. "
+            "AI readers checked 150 to 175 sentences of each version against its own definition, so the figures do not rank "
+            "the versions. In Tags, the parse was tested through the clause lines made from it, on 150 sentences of the earlier "
+            "text: 97% of the true clause starts were found, and 94% of those marked were right. How clauses link to other "
+            "words was not tested again.")
 
 
 def about(layers):
@@ -491,10 +494,9 @@ def load_parse(folder, words):
             got = []
             for sentence in sentences:
                 forms = {t[0]: t[5] for t in sentence}
-                for i, head, deprel, upos, _lemma, _form, start, end in sentence:
-                    if upos != "PUNCT":
-                        got.append((start, end, CLASSES[upos], relation(deprel)
-                                    + (f" of \u201c{forms[head]}\u201d" if head else "")))
+                for i, head, deprel, upos, _lemma, _form, start, end in sentence:    # every token: the parse has none for marks alone,
+                    got.append((start, end, CLASSES[upos], relation(deprel)                   # and a word it tags PUNCT keeps that label
+                                + (f" of \u201c{forms[head]}\u201d" if head else "")))
             tokens[b, ref] = got
     tags = {}
     for w in words:

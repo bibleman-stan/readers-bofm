@@ -1,44 +1,75 @@
 {
-  "text_manifest_sha256": "745992cc8c62ffa5b0a935b045bc1f05fe1004e62c4a985ecf56b7a9884f8cdf",
-  "stanza": "1.11.1",
-  "torch": "2.11.0+cpu",
-  "models": {
-    "backward_charlm/1billion.pt": "5d8cb2306650e4fc2b4f7517cc0fb33b38269e05bbf8d05e712e481471052225",
-    "depparse/combined_charlm.pt": "138d8d22bb0425e99dfbccb98bc0cfeb30dc53dca3d3d1cb54fa0b49e3ba1e43",
-    "forward_charlm/1billion.pt": "8a32ac2226dda8ea5d30f2a15fe3f835639977f299cfda315ce1b8a656596fd2",
-    "lemma/combined_nocharlm.pt": "e3cb21e3c97a514d102fcc95e78fbc2ab838bc7b306a48029022f35caba1aa2c",
-    "mwt/combined.pt": "5f7579111def1f6212c98fa8154ff964bf0eafb9218845ecfa3a1d5a931be237",
-    "pos/combined_charlm.pt": "e9952f2e2943a583cb7af7150140ec66197bbe046b671fe020324b0f877190eb",
-    "pretrain/conll17.pt": "edde4c195f91ba45aab3f3a6254202011f284559da8a5ead5e62ce522f819c5e",
-    "tokenize/combined.pt": "6280da0f82125c267e22f5fb912c4e090cb02804232d17a2df9a174df7c8fef1"
-  },
-  "normalizer_sha256": "1dbafd1961dac24b80b3a4bf7bc58b1eb16ce4872a96bc8621c3040410b459a9",
-  "normalizer_table_sha256": "1acd2b5d6a079446a3d95850d56201cf18a224142bda054d2b04062cdbb25598",
-  "hand_corrections": 0,
   "counts": {
+    "lexical_punct_pos": 2,
+    "lexical_punct_rel": 2,
+    "sentences": 8276,
+    "spanning_tokens": 20,
+    "split_words": 195,
+    "tokens": 268493,
     "verses": 6604,
-    "sentences": 8288,
-    "tokens": 307680
+    "words_lost_if_skipping_punct": 2
   },
+  "hand_corrections": 0,
+  "inference": {
+    "batch": 20,
+    "files": {
+      "config.json": "9df6e6aeb17dbb95a44b31c3ba081dc84478f168ec0d56d1e94e397a8d876ac6",
+      "pytorch_model.bin": "070894f07d07a499d73946378afa5548d64aca2418d17e67d398233692497e63",
+      "tokenizer.json": "a23e7b62fb92e2cacc11087144ff99699f5575758cec85318a31f5295ae02f3b",
+      "tokenizer_config.json": "a025160ef0431f1a392f6f050c1310f4c5d9fb6f275932dbccba73c4d214bf10",
+      "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+    },
+    "models": {
+      "en/backward_charlm/1billion.pt": "5d8cb2306650e4fc2b4f7517cc0fb33b38269e05bbf8d05e712e481471052225",
+      "en/depparse/combined_electra-large.pt": "93ded24efa88929c0a13d0a2362ce5537d82991da2908139dc4db88d8a60e0bf",
+      "en/forward_charlm/1billion.pt": "8a32ac2226dda8ea5d30f2a15fe3f835639977f299cfda315ce1b8a656596fd2",
+      "en/lemma/combined_nocharlm.pt": "775d42962ae209d4ff2fc3a799a9438333a44aa6ede3a7368dc07afd573d79d3",
+      "en/pos/combined_electra-large.pt": "bbfee56955dabf3f62f3813ce5f5d7b9d666fbfaf4a25f1b7a1ef41098b2210a",
+      "en/pretrain/conll17.pt": "edde4c195f91ba45aab3f3a6254202011f284559da8a5ead5e62ce522f819c5e",
+      "resources.json": "4e41c1df152146fa26ed0c006a08feea7a60bb3414bb6d57dbda24ad2e3cb99c"
+    },
+    "python": "3.12.10",
+    "stanza": "1.14.0",
+    "threads": 4,
+    "torch": "2.14.0+cpu",
+    "transformer": "c13c3df7efadc2162f42588bd28eb4e187d602a5",
+    "transformers": "5.17.0"
+  },
+  "input_sha256": "23301237e85917082cc70be6c573a2e7d43a4f4428347a7dee096d5957168f74",
+  "lock_sha256": "18302c7f5041ec02943d05e9df3e7b6e591fc5bc1ea94c207202896f2dbc4a8e",
+  "offsets": "Zero-based half-open character positions in the printed verse.",
+  "parser": "Stanza",
+  "raw_manifest_sha256": "34e569d5278d25348ea512f9ec4dcf1254f28185722a63e9559dd7a117eca89d",
+  "sentence_source_sha256": "839722aa09fdb2855e309cf286c242b8801c404042fb325884fa898b12e9ba93",
   "sha256": {
-    "1_Nephi.json": "c6e070db47282389786c21ab87de0004bfe0e8f95312763d1b3ff6a707bb8b75",
-    "2_Nephi.json": "36523c83a28cd46ffc320c1b4011be66c6e96301cb5630c8d90837094e1542fc",
-    "3_Nephi.json": "9ba04c050a67a5b05ba3850d905b2a3741a7e39616565390e8f9faf41cf9e989",
-    "4_Nephi.json": "b9838282ea05420e016c5a6bc4b71d1bd9549991440d1b8441e9d9c22fd17baa",
-    "Alma.json": "b5ec34f9c1c46482e2de76d26fad8f42492896e320d7a9233bd12d957f4e4d7c",
-    "Enos.json": "cc879050089e04b8f985892a8a771fca1791faa7ee4d698d9ed25277e59f0dce",
-    "Ether.json": "e774e10fb213efdffcf78170e363418f9d655b2bcc3a0860f7c6f7d7c4f56839",
-    "Helaman.json": "ca8b1ca3c301f4e0f49c0648bc645a50b68e6b6e82bf29d3b26f77c7455ea5d6",
-    "Jacob.json": "6cb944d7f8bcfd7a37b5bac85fa9d35b2a2bf5a59ab030c2613fc1e335120a0a",
-    "Jarom.json": "8bd1a925658d1ac234093aa5a35d36b77b1eb7ddb7c98340ab0e98a249c8ec5f",
-    "Mormon.json": "ca33c603dc6dbfb8f5d24d9650daae4893fa8b34556e4f0cbf57dfa465234505",
-    "Moroni.json": "c62528537fa16e88829ca0b06c2f95f85d73088321b11a7ef8448f65558dc1a1",
-    "Mosiah.json": "6f64291484ce119909506d950996890112f0e4185bd72da1b6cf788fbe1bb63f",
-    "Omni.json": "30432a9a60bc210ab2088166fb88552aedc87ccad90e276b21dafab4caeb5302",
-    "Words_of_Mormon.json": "fb630a24ddac7fe6cefb0eaae99705be222cec344e9c2717de97869fed74b7ff"
+    "1_Nephi.json": "c0702db273406c6b7ac31778e09ea94125bdd6c1e00c04723c3f98b0c46ff2e9",
+    "2_Nephi.json": "746ac70a82d6e0751612240c8988b704786b44a6985d2c766ac03a5dc850f3cb",
+    "3_Nephi.json": "7611680e5c402bda904346145b36a2aad8972f371014cec5bb0b0e50715aa812",
+    "4_Nephi.json": "b12fd57663d99dcb2a16b73ae6dbb2fed3c2903920438fceb9862da78f6c7942",
+    "Alma.json": "4b777f9efa03e11855ef944bde50a319b627bf6dd32ed33dc197d37b4bca74b5",
+    "Enos.json": "91d3a442b7621030151ce529e45c77ead4dcf00caa994b842316d7ff60b19f1c",
+    "Ether.json": "5fa32b5a1027ef54d0e7f1c4a01a181a20e672acbaf89b7871cde50bcc165901",
+    "Helaman.json": "0d8b1c931e9804a0eb734489bcf95bf476b83f232a0c1e1f8231fc99b64f9529",
+    "Jacob.json": "1c47698279070b0fb57780315425b7d7333f930629af7b6152238e53c29a9e9a",
+    "Jarom.json": "4697f0b955f7a4a7217e77d565ad7bb90c81576c7c76fd3682c70876e1a025fd",
+    "Mormon.json": "15ec2821037362eb479835dafbc4c375588e7e746497955b836830afc4c7a04f",
+    "Moroni.json": "05f9b9a1a38be4669f7ec4ba30c450695982b8a985a7558ac5d7d27ec18136c8",
+    "Mosiah.json": "bbe8d04586bda197c3a8cabe68af450a5fc1a030d15ab7db4bc310562f51a603",
+    "Omni.json": "9876bbb36e35b93c3f194fb3a5d890926e8eabb050ba7340e297103debc1d1e0",
+    "Words_of_Mormon.json": "3163154717283ef1d3d62be7ba28e1f8cf9eb066ac3d9acc4d31e2c193138ccb"
   },
-  "kept": {
-    "verses": 6588,
-    "parse": "d0bdbeae93697675b494e840795e24b453a3650f7b920cd5caa6c44ab1f39c20"
-  }
+  "stanza": "1.14.0",
+  "text_manifest_sha256": "e34691e11bd37d62575c0d6f9abcec45cce034c6d0725c294b130df2c56f7d8e",
+  "token_fields": [
+    "id",
+    "head",
+    "deprel",
+    "upos",
+    "lemma",
+    "form",
+    "start",
+    "end"
+  ],
+  "token_policy": "Mark-only tokens omitted. Keep every token including words tagged PUNCT. Raw labels unchanged.",
+  "torch": "2.14.0+cpu"
 }
