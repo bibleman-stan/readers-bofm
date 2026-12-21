@@ -1,32 +1,33 @@
 {
   "counts": {
     "verses": 6604,
-    "corrections": 202,
+    "corrections": 217,
     "headings": 115,
     "boundaries": 16,
-    "words": 268364,
-    "readings": 169
+    "words": 268318,
+    "readings": 39
   },
   "sha256": {
-    "1_Nephi.txt": "4447858de69f034a17c91f64f23161ffab6dc86d07ee0a5a9770173be7f01617",
-    "2_Nephi.txt": "8f5a96b74771029e841656cb8ed4e52674374818c896b58cd90737d1bb8ae24c",
-    "Jacob.txt": "289c44460f4d7b491ef8f4f0653d78551c8100d7c9df6e37bb4e18d21a0cd976",
-    "Enos.txt": "f0d2bb9e4651868ceef7f43c4ab910005c7393e77fc499873e9d5a1adc2b2091",
+    "1_Nephi.txt": "115508bc1d3dc66688d4a8c7ac913be35459693d8ce403ed97c4fdfb79c98ce0",
+    "2_Nephi.txt": "a2edb18d055e0ab5a834f7fcf0403cbc16a0943d92940a120b6bb33391877442",
+    "Jacob.txt": "f0b519f3c3653df3f6bf466882aeeba98d8006a2cd8dd412a23a2a1cc9e7490d",
+    "Enos.txt": "e4708339f3fb47a8f7db8de4653ec1c8590615c235abb0ddcf9d019466ff100a",
     "Jarom.txt": "b3e969dae197108ee618be86156323557c05ed312f725d7e2e2efd97adfeb342",
     "Omni.txt": "ed9dcd68f18125d4e1699c6fafe013951ebd5f788444e01bd05945542cc32732",
-    "Words_of_Mormon.txt": "2135a402b5c0897fcd7030b0ab42710db7991e94f4b2aae379e584d2e870af1d",
-    "Mosiah.txt": "afc9fb781fa36ea5e0168c9968858260ab508b7331079e26b51189c306ca15a0",
-    "Alma.txt": "2b27f317ee5c576b594a4ace4a358567a08b6fdc63f20094bce6ffb3e21092b3",
-    "Helaman.txt": "1ce68c954f24cc95723aee1984691fa11adc3c474abbd50a501e47191e9d457b",
-    "3_Nephi.txt": "9703adade55c842352a1faac9571ea428e06e6d0a46c523ebb68e6f3f22a22fe",
-    "4_Nephi.txt": "fcedd9ab9c12b08074af118c89c1b428aa42435cb816cda4c10b58922b8fd51d",
-    "Mormon.txt": "79f9d210dd8664301e04112045e65371cd47a9c6cd7b71e8d50864ea14d48cdc",
-    "Ether.txt": "8da5121d3ca75484d477879b8c4d64c7519008d4924dfc6bbf76f5ac01fee88e",
-    "Moroni.txt": "1255dbdc814f358e698b1381b5761349b697a56d6c8de454f111d673b90dc33c",
+    "Words_of_Mormon.txt": "c1ec9000f81909fc7618a99386215cd8edbd3ef3955d190e1006b0d83bd55c0a",
+    "Mosiah.txt": "1d31c602e59ac1d787e65f5a63607698739a2f0cb1f799a79de977d7017b9bb6",
+    "Alma.txt": "170eaa5de48b0cc3988c7a8865e5e817ecd4c746943b665dbb1f1525342ec89d",
+    "Helaman.txt": "b802e4f5dd57c005f25976cb795418eec0e8dc1310a6c421e69a1147c0588f3c",
+    "3_Nephi.txt": "55fde14076d98e29e804b6ceba9dd5e1141d3b5d55d84afc8067e1e7efbe50d4",
+    "4_Nephi.txt": "1dcddb362dba32f1dd41c7cfa3443a788817b466d6a29e375f5534eaf32c2b84",
+    "Mormon.txt": "185346cc1362a483b2d2d9d7896de7f07b0b83371234b97d971012c3ab2d2a76",
+    "Ether.txt": "382925723fae98c28e4064fb612f7d64a6f2f0afce33bc0a37e0898d93575ae2",
+    "Moroni.txt": "1ea45624e199fd91ebf47be8c4c0133eeaa070c3875d66bec7119c5efbdc09c1",
     "headings.tsv": "43431a0c7044de3007a037818e88cc6644bd7e9de4e9829bf8b52cf3c645dad9",
     "paragraphs.tsv": "3cf46cc20aa661548c84d4503a1654441afa720b2460e3ff4c4f7a49d68feac1",
     "boundaries.tsv": "c17312fc17727eb73e5cee92ca31dabadc727070154bd7e063f5f138810b2088",
-    "words.tsv": "106417aeaa32ea911772bf281e26b77cb8aebe36ec8050c11724473a934973f2"
+    "words.tsv": "1cc936ffa2e8c94074534cef3058f6389bd75de85531c6f92f13bfd1bb31e374",
+    "marks.tsv": "505ec6c64cbd60cd2480f8ae5d9177cca3f6de0846ec4ab9be253666592068d7"
   },
-  "readings_sha256": "e3854ac31964c04ab1bf53f495bae7848aefa4faab6913490134a719f6672ad0"
+  "readings_sha256": "a824ccd9f8299664832cef3c8de3e19fd4671cf73e0226bef6cafa2d6c70a2ad"
 }
