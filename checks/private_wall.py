@@ -24,6 +24,8 @@ SECRETS = re.compile(r"AIza[0-9A-Za-z_\-]{35}|\bsk[-_](?:ant-|live_|proj-)?[0-9A
 PASSWORD = re.compile(r"""^\s*["']?(?:\w+[_-])?(?:password|passwd|pwd|secret|api[_-]?key|token)["']?\s*[:=]\s*["']?"""
                       r"""(?=[^\s"']*\d)[^\s"'<>{}$();]{8,}["']?,?\s*$""", re.I | re.M)
 LAYERS = "0-data/1830/layers/"
+# a table no view reads, cleared to stay: the v2 Clauses lines, kept beside the relative-clause lines (w388)
+KEPT_TABLES = {"layer-clause.tsv"}
 # his reading, and the two forms and the places in which it may stand: at most four words in quotation marks.
 # The second form is for a phrase that the 1830 edition has twice and he has once
 READING = re.compile(r"Skousen(?:['\u2019]s)?\s+(?:\w+\s+){0,3}?(?:reads?|readings?|has|prints|accepts|adopts|prefers)(?:\s+is)?:?\s*"
@@ -102,7 +104,7 @@ def main():
     every = sys.argv[1:] == ["--all"]
     names = git("ls-files", "-z") if every else git("diff", "--cached", "--name-only", "--diff-filter=d", "-z")
     names = [n for n in names.decode("utf-8").split("\0") if n]
-    cleared = {v["table"] for v in json.loads(git("show", ":editions/layers.json")).values()}
+    cleared = {v["table"] for v in json.loads(git("show", ":editions/layers.json")).values()} | KEPT_TABLES
     text = staged(names)
     red = [f"  {n}: {f}" for n in names for f in faults(n, text.get(n, ""), cleared)]
     if red:

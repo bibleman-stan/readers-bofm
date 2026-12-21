@@ -8,7 +8,7 @@
   "paragraphs": true
  },
  "clauses": {
-  "table": "layer-clause.tsv",
+  "table": "layer-clause_relative.tsv",
   "says": "A line for each clause.",
   "id": "clause",
   "short": "Clauses",
@@ -59,7 +59,7 @@
   "full": "Predicted pauses"
  },
  "grammar-tags": {
-  "table": "layer-clause.tsv",
+  "table": "layer-clause_relative.tsv",
   "says": "Each word's class, in the Clauses lines. Tap a word for its link.",
   "tags": true,
   "id": "parse",
