@@ -62,7 +62,7 @@ Mosiah 2:3
 And they also took of the firstlings of their flocks, that they might offer sacrifice and burnt offerings, according to the law of Moses;
 
 Mosiah 2:4
-and also, that they might give thanks to the Lord their God, who had brought them out of the land of Jerusalem, and who had delivered them out of the hands of their enemies, and had appointed just men to be their teachers; and also, a just man to be their king, who had established peace in the land of Zarahemla, and who had taught them to keep the commandments of God, that thereby they might rejoice, and be filled with love towards God, and all men.
+and also, that they might give thanks to the Lord their God, who had brought them out of the land of Jerusalem, and who had delivered them out of the hands of their enemies, and had appointed just men to be their teachers; and also, a just man to be their king, who had established peace in the land of Zarahemla, and who had taught them to keep the commandments of God, that they might rejoice, and be filled with love towards God, and all men.
 
 Mosiah 2:5
 And it came to pass that when they came up to the temple, they pitched their tents round about, every man according to his family, consisting of his wife, and his sons, and his daughters, and their sons, and their daughters, from the eldest down to the youngest, every family being separate, one from another;
@@ -644,7 +644,7 @@ Mosiah 10:4
 And I did cause that the men should till the ground, and raise all manner of grain, and all manner of fruit, of every kind.
 
 Mosiah 10:5
-And I did cause that the women should spin, and toil, and work, all manner of fine linen; yea, and cloth of every kind, that we might clothe our nakedness; and thus we did prosper in the land; thus we did have continual peace in the land, for the space of twenty and two years.
+And I did cause that the women should spin, and toil, and work, and work all manner of fine linen; yea, and cloth of every kind, that we might clothe our nakedness; and thus we did prosper in the land; thus we did have continual peace in the land, for the space of twenty and two years.
 
 Mosiah 10:6
 And it came to pass that king Laman died, and his son began to reign in his stead. And he began to stir his people up in rebellion against my people; therefore, they began to prepare for war, and to come up to battle against my people.—
@@ -788,7 +788,7 @@ Mosiah 12:1
 And it came to pass that after the space of two years, that Abinadi came among them in disguise, that they knew him not, and began again to prophesy among them, saying, Thus hath the Lord commanded me, saying: Abinadi, go and prophesy unto this my people, for they have hardened their hearts against my words; they have repented not of their evil doings; therefore, I will visit them in my anger, yea, in my fierce anger will I visit them in their iniquities and abominations;
 
 Mosiah 12:2
-yea, wo be unto this generation. And the Lord said unto me, Stretch forth thy hand, and prophesying, saying, Thus saith the Lord: It shall come to pass that this generation, because of their iniquities, shall be brought into bondage, and shall be smitten on the cheek; yea, and shall be driven by men, and shall be slain; and the vultures of the air, and the dogs, yea, and the wild beasts, shall devour their flesh.
+yea, wo be unto this generation. And the Lord said unto me, Stretch forth thy hand, and prophesy, saying, Thus saith the Lord: It shall come to pass that this generation, because of their iniquities, shall be brought into bondage, and shall be smitten on the cheek; yea, and shall be driven by men, and shall be slain; and the vultures of the air, and the dogs, yea, and the wild beasts, shall devour their flesh.
 
 Mosiah 12:3
 And it shall come to pass that the life of king Noah shall be valued even as a garment in a hot furnace; for he shall know that I am the Lord.
@@ -860,7 +860,7 @@ Mosiah 12:25
 And now Abinadi saith unto them, Are you priests, and pretend to teach this people, and to understand the spirit of prophesying, and yet desireth to know of me what these things mean?
 
 Mosiah 12:26
-I say unto, Wo be unto you for perverting the ways of the Lord. For if ye understand these things, ye have not taught them; therefore, ye have perverted the ways of the Lord.—
+I say unto you, Wo be unto you for perverting the ways of the Lord. For if ye understand these things, ye have not taught them; therefore, ye have perverted the ways of the Lord.—
 
 Mosiah 12:27
 Ye have not applied your hearts to understanding; therefore, ye have not been wise. Therefore, what teachest thou this people?
@@ -1067,7 +1067,7 @@ Mosiah 15:10
 And now I say unto you, Who shall declare his generation? Behold, I say unto you, that when his soul has been made an offering for sin, he shall see his seed. And now what say ye? And who shall be his seed?
 
 Mosiah 15:11
-Behold I say unto you, that whosoever hath heard the words of the prophets, yea, all the Holy Prophets which have prophesied concerning the coming of the Lord; I say unto, that all those who hath hearkened unto their words, and believed that the Lord would redeem his people, and have looked forward to that day for a remission of their sins; I say unto you, that these are his seed, or they are heirs of the Kingdom of God:
+Behold I say unto you, that whosoever hath heard the words of the prophets, yea, all the Holy Prophets which have prophesied concerning the coming of the Lord; I say unto you, that all those who hath hearkened unto their words, and believed that the Lord would redeem his people, and have looked forward to that day for a remission of their sins; I say unto you, that these are his seed, or they are heirs of the Kingdom of God:
 
 Mosiah 15:12
 for these are they whose sins he hath borne; these are they for whom he hath died, to redeem them from their transgressions. And now, are they not his seed?
@@ -1202,7 +1202,7 @@ Mosiah 17:9
 Now Abinadi saith unto him: I say unto you, I will not recall the words which I have spoken unto you concerning this people, for they are true; and that ye may know of their surety, I have suffered myself that I have fallen into your hands.
 
 Mosiah 17:10
-Yea, and I will suffer even unto death, and I will not recall my words, and they shall stand as a testimony against you. And if ye slay me, ye will shed innocent blood, and this shall also stand as a testimony against you at the last day.
+Yea, and I will suffer even until death, and I will not recall my words, and they shall stand as a testimony against you. And if ye slay me, ye will shed innocent blood, and this shall also stand as a testimony against you at the last day.
 
 Mosiah 17:11
 And now king Noah was about to release him, for he feared his word; for he feared that the judgments of God would come upon him.
@@ -1631,7 +1631,7 @@ Mosiah 22:6
 Behold the back pass through the back wall, on the back side of the city. The Lamanites, or the guards of the Lamanites, by night, are drunken; therefore let us send a proclamation among all this people, that they gather together their flocks and herds, that they may drive them into the wilderness by night.
 
 Mosiah 22:7
-And I will go according to thy command, and pay the last tribute of wine to the Lamanites, and they will be drunken; and we will pass through the secret pass on the left of their camp, when they are drunken and asleep:
+And I will go according to thy command, and pay the last tribute of wine to the Lamanites, and they will be drunken; and we will pass through the secret pass on the left of the camp, when they are drunken and asleep:
 
 Mosiah 22:8
 thus we will depart with our women and our children, our flocks and our herds, into the wilderness; and we will travel around the land of Shilom.
@@ -1718,7 +1718,7 @@ Mosiah 23:19
 And it came to pass that they began to prosper exceedingly in the land; and they called the land Helam.
 
 Mosiah 23:20
-And it came to pass that they did multiply and prosper exceedingly in the land of Helam; and they built a city, which they called the city of Helam.
+And it came to pass that they did multiply and prosper exceedingly in the land of Helam; and they built a city, which they called Helam.
 
 Mosiah 23:21
 Nevertheless the Lord seeth fit to chasten his people; yea, he trieth their patience and their faith.
@@ -1814,7 +1814,7 @@ Mosiah 24:12
 And it came to pass that Alma and his people did not raise their voices to the Lord their God, but did pour out their hearts to him; and he did know the thoughts of their hearts.
 
 Mosiah 24:13
-And it came to pass that the voice of the Lord came to them in their afflictions, saying, Lift up your heads and be of good comfort, for I know of the covenant which ye have made unto me; and I will covenant with this my people, and deliver them out of bondage.
+And it came to pass that the voice of the Lord came to them in their afflictions, saying, Lift up your heads and be of good comfort, for I know of the covenant which ye have made unto me; and I will covenant with my people, and deliver them out of bondage.
 
 Mosiah 24:14
 And I will also ease the burdens which is put upon your shoulders, that even you cannot feel them upon your backs, even while you are in bondage; and this will I do, that ye may stand as witnesses for me hereafter, and that ye may know of a surety that I, the Lord God, do visit my people in their afflictions.
@@ -2027,7 +2027,7 @@ Mosiah 26:34
 And it came to pass that Alma went and judged those that had been taken in iniquity, according to the word of the Lord.
 
 Mosiah 26:35
-And whosoever repented of their sins and did confess them he did number among the people of the church;
+And whosoever repented of their sins and did confess them, them he did number among the people of the church;
 
 Mosiah 26:36
 and them that would not confess their sins and repent of their iniquity, the same were not numbered among the people of the church, and their names were blotted out.
@@ -2123,7 +2123,7 @@ Mosiah 27:27
 I say unto you, unless this be the case, they must be cast off: and this I know, because I was like to be cast off.
 
 Mosiah 27:28
-Nevertheless, after wading through much tribulation, repenting nigh unto death, the Lord in mercy hath seen fit to snatch me out of an everlasting burning, and I am born of God;
+Nevertheless, after wandering through much tribulation, repenting nigh unto death, the Lord in mercy hath seen fit to snatch me out of an everlasting burning, and I am born of God;
 
 Mosiah 27:29
 my soul hath been redeemed from the gall of bitterness and bonds of iniquity. I was in the darkest abyss; but now I behold the marvellous light of God. My soul was racked with eternal torment; but I am snatched, and my soul is pained no more.
@@ -2213,7 +2213,7 @@ Mosiah 28:20
 And now, as I said unto you, that after king Mosiah had done these things, he took the plates of brass, and all the things which he had kept, and conferred them upon Alma, which was the son of Alma; yea, all the records, and also the interpreters, and conferred them upon him, and commanding him that he should keep and preserve them, and also keep a record of the people, handing them down from one generation to another, even as they had been handed down from the time that Lehi left Jerusalem.
 
 Mosiah 29:1
-Now when Mosiah had done this, he sent out through all the land, among all the people, desiring to know their will concerning who should be their king.
+Now when Mosiah had done this, he sent out throughout all the land, among all the people, desiring to know their will concerning who should be their king.
 
 Mosiah 29:2
 And it came to pass that the voice of the people came, saying: We are desirous that Aaron, thy son, should be our king, and our ruler.

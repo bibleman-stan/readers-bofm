@@ -23,11 +23,11 @@ import compare    # the Compare pages
 import sentence_caps    # capitals that only open a sentence
 import modern_words    # the word lists for Modern, and the verse-by-verse choices
 
-PINNED = "745992cc8c62ffa5b0a935b045bc1f05fe1004e62c4a985ecf56b7a9884f8cdf"
+PINNED = "e34691e11bd37d62575c0d6f9abcec45cce034c6d0725c294b130df2c56f7d8e"
 PARSE_PINNED = "e78f0f5d0e0ef054643838ca4677ddb479140e16c0d5ba100a35ab5c4c23ac3d"
 DATA = Path(__file__).resolve().parents[1] / "0-data" / "1830"
 OUT = DATA / "pages"
-NOTES_PINNED = "52448612"
+NOTES_PINNED = "38258464"
 REGISTRY = Path(__file__).resolve().parent / "layers.json"
 BOOKS = ["1 Nephi", "2 Nephi", "Jacob", "Enos", "Jarom", "Omni", "Words of Mormon", "Mosiah", "Alma", "Helaman",
          "3 Nephi", "4 Nephi", "Mormon", "Ether", "Moroni"]
@@ -107,8 +107,8 @@ p.v>.n+.l,p.v>.n+.g>.l:first-child,.aid p.v>.n+.g{margin-top:.2em}p.v>.l:last-ch
 u.sw{text-decoration:underline dotted rgba(124,175,194,.55);text-underline-offset:3px}u.sw.q{text-decoration:none}
 html.light u.sw{text-decoration-color:rgba(58,122,146,.4)}.aid u.sw{color:#7cafc2;text-decoration:none;cursor:pointer}
 html.light .aid u.sw{color:#3a7a92}.aid u.sw.on{background:#f4e3b2;color:#1f1d1a}
-.nt{font-style:normal;cursor:pointer;color:#e0915c;padding:0 .12em}.nt::after{content:"\\00b0"}.nt.slip{color:#6f675c}
-html.light .nt{color:#b3541e}html.light .nt.slip{color:#bfb5a6}.nt.on,.w.on{background:#f4e3b2;color:#1f1d1a}
+.nt{font-style:normal;cursor:pointer;color:#e0915c;padding:0 .12em}.nt::after{content:"\\00b0"}.nt.slip{color:#6f675c}.nt.kept{color:#8aa4b8}
+html.light .nt{color:#b3541e}html.light .nt.slip{color:#bfb5a6}html.light .nt.kept{color:#4f6f8a}.nt.on,.w.on{background:#f4e3b2;color:#1f1d1a}
 #info{position:fixed;left:0;right:0;bottom:0;padding:.7em 1em;background:#22262d;color:#d4d0c8;border-top:1px solid #7cafc2;
 z-index:3;font:15px/1.4 system-ui,sans-serif;display:none}#info a{color:#9fd0ff}"""
 
@@ -703,7 +703,7 @@ def marked(piece, start, notes, swaps=(), low=None):
             while p < len(piece) and not piece[p].isspace() and not piece[p].isalnum() and piece[p] not in "—-(":
                 p += 1
         n = html.escape(note)
-        cls = "nt slip" if kind == "letter slip" else "nt"
+        cls = {"letter slip": "nt slip", "1830 kept": "nt kept"}.get(kind, "nt")    # kept: the 1830 wording stands, so its own colour
         events.append((p, 1, f"<i class=\"{cls}\" role=\"button\" tabindex=\"0\" title=\"{n}\" aria-label=\"{n}\"></i>"))
     caps = [(x - start, y - start) for x, y in low or () if x < end and y > start]
     for x, y, new, quiet in swaps:    # offsets within this piece
