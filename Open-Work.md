@@ -5,9 +5,10 @@ Stan and [decisions](bofm-decision-log.md) for their history. Check each
 item against the current build before resuming. Record the closing commit
 when removing a completed item.
 
-## Now, on the 1830 edition (2026-12-19)
+## Now, on the 1830 edition (2026-12-21)
 
-- Stan's gold edit will become the Lines view when Stan brings it in; until then Lines shows Cola.
+- Each chapter Stan freezes joins the reader's Lines (w378, w379): ClWiki exports his lines against the current
+  text, ClBM repins `0-data/1830/layers/layer-stan.tsv`. Elsewhere Lines shows Cola.
 
 ## Views and audio
 
