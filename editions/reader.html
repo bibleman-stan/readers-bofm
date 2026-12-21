@@ -3046,7 +3046,7 @@
 
   // While any part of a saved earlier copy is being read, a label says so, wherever the reader came in or scrolled to.
   (function() {
-    var flag = document.createElement('div'), queued = false, PLAIN = 'Saved copy of the earlier edition';
+    var flag = document.createElement('div'), queued = false, PLAIN = 'Saved copy of the earlier edition', searched = null;
     flag.id = 'earlier-flag';
     flag.setAttribute('role', 'status');
     flag.textContent = PLAIN;
@@ -3057,14 +3057,13 @@
       queued = false;
       var at = document.elementFromPoint(innerWidth / 2, innerHeight / 2), book = at && at.closest && at.closest('.book-content');
       var shown = book && book.classList.contains('earlier') && book.style.display !== 'none';
-      flag.style.display = shown ? 'block' : 'none';
-      if (!shown) flag.textContent = PLAIN;
+      // the search wording belongs to the book the search opened; another book, earlier copy or not, drops it
+      if (searched && book && book !== searched) searched = null;
+      flag.style.display = shown || searched ? 'block' : 'none';
+      flag.textContent = searched ? PLAIN + '. Search used the new edition; the words may differ here.' : PLAIN;
     }
     // a search result opened in the earlier copy: search reads the new edition, so its words may not be there
-    window.searchedEarlier = function() {
-      flag.textContent = PLAIN + '. Search used the new edition; the words may differ here.';
-      flag.style.display = 'block';
-    };
+    window.searchedEarlier = function(book) { searched = book; check(); };
     window.checkEarlier = function() { if (!queued) { queued = true; requestAnimationFrame(check); } };
     addEventListener('scroll', checkEarlier, { passive: true });
     addEventListener('resize', checkEarlier);
@@ -5387,12 +5386,16 @@ async function flushAndReload() {
           clearInterval(checker);
           setVerseHash(bookId, chapter, verse);    // as the Books picker does
           var opened = document.getElementById('book-' + bookId);
-          if (opened && opened.classList.contains('earlier')) searchedEarlier(); else checkEarlier();
+          checkEarlier();
           // Show return button after navigation completes
           showReturnButton();
           // Delay clearing so onScrollUpdateChapter stays gated until the
           // smooth scroll has settled.
-          whenStill(function() { if (window._pendingVerseScroll === mine) window._pendingVerseScroll = null; });
+          whenStill(function() {
+            if (window._pendingVerseScroll !== mine) return;
+            window._pendingVerseScroll = null;
+            if (opened && opened.classList.contains('earlier')) searchedEarlier(opened);
+          });
         }
       }, 100);
     }
