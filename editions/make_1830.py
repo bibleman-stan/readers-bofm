@@ -415,7 +415,7 @@ ABOUT = ("<p><b>The text.</b> The first edition (1830), in today’s verses. The
          "<p><b>The lines.</b> Programs made every version but Verses and Paragraphs, with no hand corrections. A lone "
          "“and” moves to the next line; that step is ours. The 1830 punctuation had some influence.</p>")
 # version and its source
-SOURCES = [("clauses", "a grammar program"),
+SOURCES = [("clauses", "Each line is a clause; a clause interrupted by another goes on in a new line. A relative clause stays on one line with the noun or pronoun it describes, up to 30 syllables, as in the cola of ancient rhetoric (Marschall 2024)."),
            ("discourse-units", "SLSeg 0.2: Tofiloski, Brooke and Taboada, 2009"),
            ("edu-trained", "IsaNLP RST Parser v3: Elena Chistova"),
            ("cola", "Nässelqvist, <i>Public Reading in Early Christianity</i>, 2015, pp. 128–133"),
