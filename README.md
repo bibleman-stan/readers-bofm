@@ -58,16 +58,23 @@ no version is raised by hand: readers' offline copies are renewed when the stamp
 ## Check chapter addresses
 
 A reader can see the right chapter while the address names the preceding one.
-Copying the link or refreshing then opens the wrong chapter. Run
-`py -3 tests/chapter_address.py 0-data/1830/reader` from the repository root
-with Python 3, Node.js and Chrome on Windows. Set `CHROME` to the browser
-executable if it is outside the standard installation folder.
+Copying the link or refreshing then opens the wrong chapter. From the repository
+root on Windows, run this with Python 3, Node.js and Chrome.
 
-The test serves the built reader on loopback with a fresh profile at each width.
-It checks a chapter link, the same link with a refresh query, and a verse link.
-The address, chapter indicator and displayed text must agree after scrolling stops.
-Expect zero wrong at 764 and 420 pixels. Append either width to run it alone.
-Exit 1 means a mismatch and exit 2 means the check could not finish.
+    py -3 tests/chapter_address.py 0-data/1830/reader
+
+The test uses a loopback server and fresh Chrome profiles. It visits all 239
+chapters at 764 and 420 pixels. At each chapter it opens the link, reloads,
+follows a neighboring chapter by address, then goes Back and Forward.
+The address and the book and chapter in the top bar must agree with the chapter
+four pixels below the bar. Expect zero wrong out of 1,195 states at each width.
+A separate 600-pixel-high window also checks a refresh query and a verse link.
+
+For a single width append `764` or `420`. Use `--jobs 2` to reduce the default
+eight browsers on a busy computer. Set `CHROME` to the executable if needed.
+Exit 1 means a mismatch and exit 2 means an incomplete check. The earlier
+reader at `f70085e` must fail. Extract historical readers with
+`git -c core.autocrlf=false archive` to preserve the bytes the worker checks.
 
 ## What else is here, and why
 
