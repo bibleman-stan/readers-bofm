@@ -3,7 +3,9 @@ name: Publish site
 # Publishes ONLY the paths in .github/site-files.txt (the guest list).
 # Replaces branch-root publishing, which served the whole source tree —
 # CLAUDE.md, notes, canon, scripts — on the live domain.
-# Rollback: Settings > Pages > Source: "Deploy from a branch" (main, /).
+# Going back: never switch the Pages source or put old files back. Build the earlier content again as a new
+# release, with the later release's stamp on editions/earlier-releases.json (README, editions), so the books
+# readers saved under the later release are kept (w405).
 
 on:
   push:
