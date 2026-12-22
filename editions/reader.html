@@ -4657,9 +4657,10 @@ async function flushAndReload() {
     scrim.classList.add('open');
     overlay.offsetHeight;
     overlay.classList.add('open');
+    // Render history before typing can produce results. Only focus waits for the animation.
+    renderRecentSearches();
     setTimeout(function() {
-      document.getElementById('search-input').focus();
-      renderRecentSearches();
+      if (overlay.classList.contains('open')) document.getElementById('search-input').focus();
     }, 260);
     if (!searchIndex) {
       release('data/search_index.json')
