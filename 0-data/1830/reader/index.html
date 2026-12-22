@@ -2326,7 +2326,7 @@
     <div class="toggle-row">
       <div class="toggle-info">
         <div class="toggle-name" style="font-size:0.82em;">Refresh content</div>
-        <div class="toggle-desc">Clear cache and reload</div>
+        <div class="toggle-desc" id="flush-desc">Look for the newest edition and reload</div>
       </div>
       <button id="flush-btn" onclick="flushAndReload()" style="background: #705050; color: #d4d0c8; border: none; border-radius: 12px; padding: 6px 14px; font-size: 0.82em; cursor: pointer; white-space: nowrap;">Refresh</button>
     </div>
@@ -3014,7 +3014,7 @@
   var SHA256 = {"1nephi.html": "8ca590bc9945ffae2e7e4dbb510a4f6d0e9f03b2aac55a329cbfb2acbed1f8f9", "2nephi.html": "f784d54a758848c4e787095620768cdeb005c697a9d9ca03afb92445013e2428", "jacob.html": "9cf87ed7ad43992c7c8b65db4678687329d4b53c08134ea4638bda585b97de86", "enos.html": "3f9acef3cfa6b4e1c09c5f2c413a220731862c87e9269e1f24ee72f095e94f01", "jarom.html": "1c8b1ad78cc51286e3b84ddaa0e1f9d87055e55bf66f0b2f2c60c3422658fa7c", "omni.html": "5f857ca0eecf14ad3b81e01a5c66fdf7a953829cefaa9f6a8b9312bc5ef3dfb2", "words-of-mormon.html": "3f14a89c8c242507f12a0c6e242f4d3f342604f975d78493aad5043d4ca887f6", "mosiah.html": "a0ca7f2a31d0cad7db6c96615622cbae53aa064952538c589304b7f42ebb2ce9", "alma.html": "ad2a12b3e83b09e40c7b6cca75e74c84297824edb98d656f938cf012caf4a8e0", "helaman.html": "3a4f49f2b31ff0e4807665cee2bb3676b2af0628387c1117ccf9419569e345e1", "3nephi.html": "abf6810d0dc0030bbfae1b7cdee1a55b312ff18834d48e63c5ef559721766a52", "4nephi.html": "06d5efadbadc7840517fd15934aaf0b6a88ff1a014d3eda3910d6f02f00c4ed1", "mormon.html": "51e0adaafc5c042afe1d278af360ecfd659501dc1d25ce2052480db75406cd8d", "ether.html": "59aaf459904e229bc8926f11577470e34006f22c7ae8a7c086df1b068931f4ff", "moroni.html": "4deb4517580a5d6a23712683da352bffc5c746de9779060c69f616a7af6a77c4", "search_index.json": "4eaa5306165aa2ecaeb138401ea9b95f2d0854da82630707599a95c2e9e6b3f8", "stem_index.json": "6f64e02dd416a48f11e0b8b8d0465fd1c8976f4a9df57d44b22a8754e731ac69"};
   window.release = function(path) {
     function get(how) {
-      return fetch(path + '?v=8514a019c6', { cache: how }).then(function(r) {
+      return fetch(path + '?v=c09894e508', { cache: how }).then(function(r) {
         if (!r.ok) throw new Error('not found: ' + path);
         return r.arrayBuffer();
       }).then(function(bytes) {
@@ -3030,16 +3030,31 @@
     return get('default').catch(function() { return get('reload'); });
   };
 
-  // Until the new edition is saved, a reader's offline copy of the earlier one can still be read, and says what it is. It is
-  // taken only from the earlier edition's own store.
-  var EARLIER = 'bomreader-v584';
+  // Until the new edition is saved, a reader's offline copy of an earlier one can still be read, and says what it is. It is
+  // taken only from the stores of the releases written down as earlier (editions/earlier-releases.json), newest first, and
+  // looked up with caches.match: opening a store would make it again after the worker deleted it (w405).
+  var EARLIER = {"lastOld": 584, "stamps": ["8514a019c6", "18ad8bdcc6", "5d67a35d1e", "f730715d2a", "1056987d30", "798d7d9fc1", "0aab9947c1", "c47b43eaa6", "655d742b76", "d9fa72c9e0", "abbe80c554", "070a361abd"]};
+  function earlierAt(name) {
+    var stamp = name.slice('bomreader-'.length), v = /^v(\d+)$/.exec(stamp), i = EARLIER.stamps.indexOf(stamp);
+    if (name.indexOf('bomreader-') !== 0) return null;
+    if (i >= 0) return { book: function(id) { return 'text/' + id + '.html?v=' + stamp; }, rank: i };
+    if (v && +v[1] >= 1 && +v[1] <= EARLIER.lastOld) return { book: function(id) { return 'books/' + id + '.html'; }, rank: EARLIER.stamps.length + EARLIER.lastOld - +v[1] };
+    return null;
+  }
   function savedBefore(bookId) {
     if (!window.caches) return Promise.resolve(null);
-    return caches.has(EARLIER).then(function(there) {
-      return there && caches.open(EARLIER).then(function(store) { return store.match('books/' + bookId + '.html'); });
-    }).then(function(r) { return r && r.text(); }).then(function(html) {
-      var head = '<div id="book-' + bookId + '" class="book-content">';    // that book and no other
-      return html && html.indexOf(head) === 0 && html.indexOf('class="verse"') > 0 && html.replace(head,
+    var head = '<div id="book-' + bookId + '" class="book-content">';    // that book and no other
+    function readable(html) { return html && html.indexOf(head) === 0 && html.indexOf('class="verse"') > 0 ? html : null; }
+    return caches.keys().then(function(names) {
+      var stores = names.filter(earlierAt).sort(function(a, b) { return earlierAt(a).rank - earlierAt(b).rank; });
+      return stores.reduce(function(found, name) {
+        return found.then(function(html) {
+          return html || caches.match(earlierAt(name).book(bookId), { cacheName: name })
+            .then(function(r) { return r && r.text(); }).then(readable);
+        });
+      }, Promise.resolve(null));
+    }).then(function(html) {
+      return html && html.replace(head,
         '<div id="book-' + bookId + '" class="book-content earlier"><p style="color:#e0915c; padding:1em 0;">This is your saved copy of the earlier edition. The new edition could not be loaded; please try again when you are online.</p>');
     }).catch(function() { return null; });
   }
@@ -3081,7 +3096,8 @@
   function loadBook(bookId, callback, position) {
     position = position || 'append';
     var container = document.getElementById('book-content-container');
-    if (loadedBooks[bookId] && loadedBooks[bookId] !== 'failed') {
+    // a book shown from the earlier copy is tried again when the reader chooses it (not when scrolling passes it)
+    if (loadedBooks[bookId] && loadedBooks[bookId] !== 'failed' && !(loadedBooks[bookId] === 'earlier' && position === 'append')) {
       var existing = document.getElementById('book-' + bookId);
       if (existing && container && (position === 'append-visible' || position === 'prepend-visible')) {
         // Move to the correct chain edge if not already there. Necessary
@@ -3141,7 +3157,11 @@
           var message = document.createElement('div');
           message.id = 'book-' + bookId;
           message.className = 'book-content';
-          message.innerHTML = '<p style="color: #cc6666; padding: 2em;">This book could not be loaded. Please check your connection and try again.</p>';
+          var newer = err && /^not this release/.test(err.message);
+          message.innerHTML = newer
+            ? '<p style="color: #e0915c; padding: 2em;">A new edition of the site is ready. <a href="#" onclick="location.reload(); return false;">Reload the page</a> to read this book.</p>'
+            : '<p style="color: #cc6666; padding: 2em;">This book could not be loaded. Please check your connection and try again.</p>';
+          if (newer && navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(function(r) { if (r) r.update(); }).catch(function() {});
           container.appendChild(message);
         }
         if (callback) callback(null);
@@ -4299,6 +4319,7 @@
 // =========================================================================
 // SERVICE WORKER — offline support
 // =========================================================================
+var THIS_RELEASE = 'c09894e508';
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').then(function(reg) {
     console.log('Service worker registered');
@@ -4314,11 +4335,13 @@ if ('serviceWorker' in navigator) {
   // Silent auto-refresh: when a new SW activates, it sends SW_UPDATED.
   // Reload the page so the reader always gets the latest content, unless it is of that release already: a reload would lose the verse.
   navigator.serviceWorker.addEventListener('message', function(event) {
-    if (event.data && event.data.type === 'SW_UPDATED' && event.data.version !== '8514a019c6') {
+    if (event.data && event.data.type === 'SW_UPDATED' && event.data.version !== THIS_RELEASE) {
       console.log('New version detected — refreshing');
       window.location.reload();
     }
   });
+  // a new worker of this page's release has taken over: the offline settings are asked again (P9)
+  navigator.serviceWorker.addEventListener('controllerchange', function() { stopDownload(null); checkOfflineStatus(); });
 }
 
 function checkOfflineStatus() {
@@ -4332,7 +4355,11 @@ function checkOfflineStatus() {
     if (event.data.type === 'CACHE_STATUS') {
       var status = document.getElementById('offline-status');
       var btn = document.getElementById('offline-btn');
-      if (event.data.cached >= event.data.total && event.data.search === false) {    // books saved, search not yet: keep retry
+      if (event.data.version !== THIS_RELEASE) {    // the worker of another release: its saving would not serve this page
+        if (status) status.textContent = 'The new edition is being installed; saving will be ready when it is';
+        if (btn) { btn.textContent = 'Download All'; btn.style.opacity = '0.5'; btn.disabled = true; }
+        navigator.serviceWorker.getRegistration().then(function(r) { if (r) r.update(); }).catch(function() {});
+      } else if (event.data.cached >= event.data.total && event.data.search === false) {    // books saved, search not yet: keep retry
         if (status) status.textContent = 'All ' + event.data.total + ' books saved; search not saved';
         if (btn) { btn.textContent = 'Download All'; btn.style.opacity = '1'; btn.disabled = false; }
       } else if (event.data.cached >= event.data.total) {
@@ -4347,11 +4374,27 @@ function checkOfflineStatus() {
   navigator.serviceWorker.controller.postMessage({ type: 'CHECK_CACHE' }, [channel.port2]);
 }
 
+// The worker gives each file up after at most two tries of 300 s (sw.js), so a silence longer than that means it stopped.
+var DOWNLOAD_SILENCE = 610000, downloadWatch = null;
+function stopDownload(said) {
+  if (!downloadWatch && said === null) return;
+  clearTimeout(downloadWatch); downloadWatch = null;
+  var btn = document.getElementById('offline-btn'), progressText = document.getElementById('offline-progress-text');
+  if (btn) { btn.textContent = 'Download All'; btn.style.opacity = '1'; btn.disabled = false; }
+  if (said && progressText) progressText.textContent = said;
+}
 function downloadAllForOffline() {
   if (!navigator.serviceWorker || !navigator.serviceWorker.controller) {
     alert('Offline support will be ready after a page refresh.');
     return;
   }
+  var ask = new MessageChannel();
+  ask.port1.onmessage = function(event) {
+    if (event.data.version === THIS_RELEASE) saveAll(); else checkOfflineStatus();
+  };
+  navigator.serviceWorker.controller.postMessage({ type: 'CHECK_CACHE' }, [ask.port2]);
+}
+function saveAll() {
   var btn = document.getElementById('offline-btn');
   var progress = document.getElementById('offline-progress');
   var bar = document.getElementById('offline-bar');
@@ -4361,14 +4404,21 @@ function downloadAllForOffline() {
   btn.textContent = 'Downloading...';
   progress.style.display = 'block';
 
+  var watch = function() {
+    clearTimeout(downloadWatch);
+    downloadWatch = setTimeout(function() { stopDownload('The download stopped. Please try again.'); }, DOWNLOAD_SILENCE);
+  };
+  watch();
   var channel = new MessageChannel();
   channel.port1.onmessage = function(event) {
+    watch();
     if (event.data.type === 'PROGRESS') {
       var pct = Math.round((event.data.done / event.data.total) * 100);
       bar.style.width = pct + '%';
       progressText.textContent = event.data.done + ' of ' + event.data.total + ' books';
     }
     if (event.data.type === 'COMPLETE') {
+      clearTimeout(downloadWatch); downloadWatch = null;
       bar.style.width = '100%';
       progressText.textContent = event.data.cached < event.data.total ? 'Some books could not be saved. Please try again.'
         : event.data.search === false ? 'All books saved; search could not be saved. Please try again.' : 'Ready for offline reading';
@@ -4378,36 +4428,29 @@ function downloadAllForOffline() {
   navigator.serviceWorker.controller.postMessage({ type: 'CACHE_ALL_BOOKS' }, [channel.port2]);
 }
 
+// Refresh (w405, P1): looks for the newest edition and reloads, keeping the verse. Saved books are kept: a book is checked
+// against its release's hashes, so an old one is never shown as the new one, and nothing needs to be deleted for that.
 async function flushAndReload() {
-  // 2026-05-11: Android Chrome hardening — FLUSH_CACHE alone clears only the
-  // SW cache; Chrome's HTTP cache layer survived, so Android users continued
-  // seeing stale content. Now: clear all caches, unregister all SWs, and
-  // reload with a cache-busting query string so Chrome cannot satisfy the
-  // request from its HTTP cache.
-  var btn = document.getElementById('flush-btn');
-  if (btn) { btn.textContent = 'Clearing...'; btn.disabled = true; }
-
-  try {
-    // 1. Wipe every Cache Storage entry (covers SW caches AND any others)
-    if ('caches' in window) {
-      var names = await caches.keys();
-      await Promise.all(names.map(function(n) { return caches.delete(n); }));
-    }
-    // 2. Unregister every service worker registration so the next page load
-    //    triggers a fresh install of the current sw.js.
-    if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
-      var regs = await navigator.serviceWorker.getRegistrations();
-      await Promise.all(regs.map(function(r) { return r.unregister(); }));
-    }
-  } catch (err) {
-    // Continue to reload even if cleanup partially failed.
-    if (window.console) console.warn('flushAndReload cleanup error', err);
+  var btn = document.getElementById('flush-btn'), desc = document.getElementById('flush-desc');
+  if (btn) { btn.textContent = 'Checking...'; btn.disabled = true; }
+  var online = false;
+  try {    // a HEAD request: the worker passes it to the network
+    var stop = new AbortController(), limit = setTimeout(function() { stop.abort(); }, 10000);
+    online = (await fetch('./sw.js', { method: 'HEAD', cache: 'no-store', signal: stop.signal })).ok;
+    clearTimeout(limit);
+  } catch (err) { online = false; }
+  if (!online) {
+    if (desc) desc.textContent = 'No connection. Your saved books are kept; try again when you are online.';
+    if (btn) { btn.textContent = 'Refresh'; btn.disabled = false; }
+    return;
   }
-
-  // 3. Cache-bust the URL so Chrome's HTTP cache cannot serve the old HTML.
-  //    Using location.replace + a fresh query param forces a new round-trip.
+  try {
+    var reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+    if (reg) await reg.update();
+  } catch (err) { /* the reload below asks again */ }
+  // a fresh query string keeps the browser's own cache from answering with the old page
   var base = window.location.href.split('?')[0].split('#')[0];
-  window.location.replace(base + '?_=' + Date.now());
+  window.location.replace(base + '?_=' + Date.now() + window.location.hash);
 }
 
 /* ═══════════════════════════════════════════════════════════════════════

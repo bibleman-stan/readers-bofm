@@ -1,5 +1,8 @@
 // Service worker of bomreader.com: what a reader has opened stays readable offline. make_reader.py writes it out with the
-// release's stamp, so every release has a store of its own and the old one is deleted.
+// release's stamp, so every release has a store of its own.
+// Rules (w405, 2026-12-22): a saved book is never lost in an update; only the stores of releases written down as earlier
+// are ever deleted, and only once everything in them has been brought over; a store is opened only to write to this
+// release's own (looking into one with caches.open would make it again after it was deleted); every download has a limit.
 const VERSION = 'STAMP', STORE = 'bomreader-' + VERSION;
 const SHELL = ['./', './index.html'];
 const BOOKS = ['1nephi', '2nephi', 'jacob', 'enos', 'jarom', 'omni', 'words-of-mormon', 'mosiah', 'alma', 'helaman',
@@ -8,20 +11,55 @@ const bookUrl = id => `./text/${id}.html?v=${VERSION}`;
 const searchUrls = ['search', 'stem'].map(n => `./data/${n}_index.json?v=${VERSION}`);
 // the sha256 of each of those files: nothing is kept under this release's address unless it is this release's file
 const SHA256 = HASHES;
+// the sha256 of this release's page with its two stamps written as RELEASE: a page cut short is never kept
+const PAGE_SHA256 = 'PAGEHASH';
+// The releases before this one, from editions/earlier-releases.json: the 1830 reader's stamps, newest first, and the
+// edition before it, whose stores were named bomreader-v1 to bomreader-v<last> and kept its books under books/.
+const EARLIER = EARLIER_RELEASES;
+// a download that sends nothing for this long, or is not finished in the second, is given up
+const STALL = 20000, WHOLE = 300000;
+// The front page, when a good one is saved: the network gets this long to begin answering before the saved page is shown.
+// Chosen as about twice what a slow mobile connection (3G) takes to begin answering a page; the reader then waits 5 s at most
+// on a dead connection instead of 20, and on a slow one may see the saved page of this release, which is what its books
+// belong to. The browser looks for a new worker on its own, so this never holds an update back.
+const FIRST = 5000;
+// only the reader's page carries this: a host's error page sent as 200 is not taken for a newer release
+const READER = /var THIS_RELEASE = '[0-9a-f]{10}'/;
 // past the browser's own cache, which may still hold the last release for some minutes
 const fresh = url => new Request(url, { cache: 'reload' });
+
+// how an earlier release kept a book and the search file, or null if the store is not an earlier release's
+function layout(name) {
+  const stamp = name.slice('bomreader-'.length);
+  if (EARLIER.stamps.includes(stamp)) return {
+    book: id => `./text/${id}.html?v=${stamp}`, search: `./data/search_index.json?v=${stamp}`, rank: EARLIER.stamps.indexOf(stamp) };
+  const v = /^v(\d+)$/.exec(stamp);
+  if (v && +v[1] >= 1 && +v[1] <= EARLIER.lastOld) return {
+    book: id => `./books/${id}.html`, search: './data/search_index.json', rank: EARLIER.stamps.length + EARLIER.lastOld - +v[1] };
+  return null;
+}
+// the earlier releases' stores this browser has, newest first; their names are read, nothing is opened
+async function earlierStores() {
+  return (await caches.keys()).filter(n => n.startsWith('bomreader-') && layout(n)).sort((a, b) => layout(a).rank - layout(b).rank);
+}
+const kept = url => caches.match(url, { cacheName: STORE });
+
+async function digest(bytes) {
+  return [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(b => b.toString(16).padStart(2, '0')).join('');
+}
 
 async function right(url, response) {
   if (!response.ok) return false;
   const address = new URL(url, self.registration.scope);
   if (address.searchParams.has('v')) {
     if (address.searchParams.get('v') !== VERSION) return false;
-    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer()));
-    return SHA256[address.pathname.split('/').pop()] === [...digest].map(b => b.toString(16).padStart(2, '0')).join('');
+    return SHA256[address.pathname.split('/').pop()] === await digest(await response.clone().arrayBuffer());
   }
-  // a newer page is not put beside this release's books: offline it could not open them
-  if (SHELL.some(s => new URL(s, self.registration.scope).pathname === address.pathname))
-    return (await response.clone().text()).includes(VERSION);
+  // the page is kept only whole and only of this release: a newer page beside this release's books could not open them offline
+  if (SHELL.some(s => new URL(s, self.registration.scope).pathname === address.pathname)) {
+    const text = await response.clone().text();
+    return text.includes(VERSION) && await digest(new TextEncoder().encode(text.split(VERSION).join('RELEASE'))) === PAGE_SHA256;
+  }
   return true;
 }
 
@@ -34,30 +72,58 @@ async function store(request, response) {
   } catch (error) { return false; }
 }
 
+// A file read whole, or an error: the limit runs until the last byte, so an answer that starts and then stops is given up too.
+async function readWhole(request, first = STALL) {
+  const stop = new AbortController();
+  let quiet = setTimeout(() => stop.abort(), first);
+  const wait = () => { clearTimeout(quiet); quiet = setTimeout(() => stop.abort(), STALL); };
+  const whole = setTimeout(() => stop.abort(), WHOLE);
+  try {
+    const response = await fetch(request, { signal: stop.signal });
+    wait();
+    if (response.type === 'opaqueredirect') return response;
+    const parts = [];
+    if (response.body) {
+      const reader = response.body.getReader();
+      for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); wait(); }
+    }
+    return new Response(new Blob(parts), { status: response.status, statusText: response.statusText, headers: response.headers });
+  } finally { clearTimeout(quiet); clearTimeout(whole); }
+}
+const download = url => readWhole(fresh(url));
+
 async function save(url) {
   for (let tries = 0; tries < 2; tries++) {
     try {
-      if (await (await caches.open(STORE)).match(url) || await store(new Request(url), await fetch(fresh(url)))) return true;
-    } catch (error) { /* no answer: tried again */ }
+      if (await kept(url) || await store(new Request(url), await download(url))) return true;
+    } catch (error) { /* no answer, or given up: tried again */ }
   }
   return false;
 }
 
-// What this reader had kept of the release before, by book: the new edition of the same books is fetched before the old
-// store goes, so a reader who saved them all for offline use still has them all.
-async function keptBefore() {
-  const books = new Set();
-  let search = false;
-  for (const name of await caches.keys()) {
-    if (name === STORE || !name.startsWith('bomreader-')) continue;
-    for (const request of await (await caches.open(name)).keys()) {
-      const path = new URL(request.url).pathname;
-      const m = path.match(/\/(?:books|text)\/([a-z0-9-]+)\.html$/);
-      if (m && BOOKS.includes(m[1])) books.add(m[1]);
-      if (path.endsWith('/data/search_index.json')) search = true;
+// This release's address of each book and search file that an earlier store holds
+async function savedEarlier(name) {
+  const at = layout(name), want = [];
+  for (const id of BOOKS) if (await caches.match(at.book(id), { cacheName: name })) want.push(bookUrl(id));
+  if (await caches.match(at.search, { cacheName: name })) want.push(...searchUrls);
+  return want;
+}
+
+// Bring over what the earlier stores hold, then delete each one whose every book is here. A store that cannot be emptied
+// stays, readable offline as the earlier edition, and is tried again at the next visit with a connection. Books an old
+// worker saves after this (a Download All still running) make its store again, and the next visit brings them over.
+let moving = null;
+function keepEarlier() {
+  if (!moving) moving = (async () => {
+    let all = true;
+    for (const name of await earlierStores()) {
+      const results = await Promise.all((await savedEarlier(name)).map(save));
+      if (results.includes(false)) all = false;
+      else await caches.delete(name);
     }
-  }
-  return [...books].map(bookUrl).concat(search ? searchUrls : []);
+    return all;
+  })().finally(() => { moving = null; });
+  return moving;
 }
 
 self.addEventListener('install', event => event.waitUntil((async () => {
@@ -65,13 +131,17 @@ self.addEventListener('install', event => event.waitUntil((async () => {
   await caches.delete(STORE);
   // The page and every book the reader had saved must be here in this release. If one is not, this worker is not installed:
   // the store before it stays, and the browser tries again at the next visit.
-  const results = await Promise.all(SHELL.concat(await keptBefore()).map(save));
+  const want = new Set(SHELL);
+  for (const name of await earlierStores()) for (const url of await savedEarlier(name)) want.add(url);
+  const results = await Promise.all([...want].map(save));
   if (results.includes(false)) throw new Error('not complete');
   self.skipWaiting();
 })()));
 
 self.addEventListener('activate', event => event.waitUntil((async () => {
-  for (const name of await caches.keys()) if (name !== STORE && name.startsWith('bomreader-')) await caches.delete(name);
+  // listed again: a book saved while this worker was installing is brought over before its store goes. The page waits while
+  // a worker activates, so this waits a short while only; a move not finished by then goes on, or is finished at a later visit.
+  await Promise.race([keepEarlier(), new Promise(done => setTimeout(done, 15000))]);
   await self.clients.claim();
   for (const client of await self.clients.matchAll({ type: 'window' })) client.postMessage({ type: 'SW_UPDATED', version: VERSION });
 })()));
@@ -81,15 +151,30 @@ self.addEventListener('fetch', event => {
   const font = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
   if (request.method !== 'GET' || (url.origin !== self.location.origin && !font)) return;
   const page = /(\/|\.html|\.js)$/.test(url.pathname) && !url.searchParams.has('v');
+  const shell = SHELL.some(s => new URL(s, self.registration.scope).pathname === url.pathname);
+  // each visit with a connection finishes a move that could not be finished before
+  if (request.mode === 'navigate') event.waitUntil(earlierStores().then(names => names.length && keepEarlier()).catch(() => {}));
   event.respondWith((async () => {
-    const kept = await caches.open(STORE);
     const keep = async response => { await store(request, response); return response; };
-    if (!page) return (await kept.match(request)) || keep(await fetch(request));    // a stamped address never changes
+    if (!page) return (await kept(request)) || keep(await fetch(request));    // a stamped address never changes
+    if (shell) {
+      // The front page: one that comes back as an error, cut short or stalled is not shown when a good one is saved. A whole
+      // page of a newer release fails this release's check, and is shown all the same: that is how the update arrives.
+      const saved = (await kept(request)) || (await kept('./'));
+      let response = null;
+      try { response = await readWhole(request, saved ? FIRST : STALL); } catch (error) { /* no answer, or given up */ }
+      if (response && response.type === 'opaqueredirect') return response;
+      if (response && response.ok) {
+        const text = await response.clone().text();
+        if (READER.test(text) && /<\/html>\s*$/i.test(text)) return keep(response);
+      }
+      return saved || response || Response.error();
+    }
     try {
       return await keep(await fetch(request));
     } catch (error) {
       const home = new URL('./', self.registration.scope).pathname;
-      return (await kept.match(request)) || (url.pathname === home && await kept.match('./')) || Response.error();
+      return (await kept(request)) || (url.pathname === home && await kept('./')) || Response.error();
     }
   })());
 });
@@ -104,12 +189,11 @@ self.addEventListener('message', event => {
       say({ type: 'PROGRESS', done: ++done, total: BOOKS.length });
     }
     const search = (await Promise.all(searchUrls.map(save))).every(Boolean);    // said apart from the books
-    say({ type: 'COMPLETE', cached, total: BOOKS.length, search });
+    say({ type: 'COMPLETE', cached, total: BOOKS.length, search, version: VERSION });
   })());
   if (type === 'CHECK_CACHE') event.waitUntil((async () => {
-    const kept = await caches.open(STORE);
-    const have = await Promise.all(BOOKS.map(id => kept.match(bookUrl(id))));
-    const search = (await Promise.all(searchUrls.map(url => kept.match(url)))).every(Boolean);
-    say({ type: 'CACHE_STATUS', cached: have.filter(Boolean).length, total: BOOKS.length, search });
+    const have = await Promise.all(BOOKS.map(id => kept(bookUrl(id))));
+    const search = (await Promise.all(searchUrls.map(kept))).every(Boolean);
+    say({ type: 'CACHE_STATUS', cached: have.filter(Boolean).length, total: BOOKS.length, search, version: VERSION });
   })());
 });

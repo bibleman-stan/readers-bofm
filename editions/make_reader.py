@@ -7,7 +7,7 @@ file per book in text/, the two search files, and short pages at the old address
 Cola version; Modern is the same choice the Analysis pages (/1830/, make_1830.py) make. Run it again after the text, the
 layer, a Modern table, reader.html or sw.js changes. Every verse is read back and compared with the text.
 """
-import hashlib, html, json, re, sys
+import hashlib, html, json, re, subprocess, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -20,6 +20,13 @@ from stem_index import build_stem_map
 
 OUT = m.DATA / "reader"
 LINES = "cola"    # the version the Lines button shows: its line length is closest to the reader's
+EARLIER = HERE / "earlier-releases.json"    # the releases before this one, for the offline worker and the page (w405); by hand
+
+
+def earlier_releases():
+    """the written list of earlier releases; it is an input and the build never changes it (CodAM, w405 point 24)"""
+    listed = json.loads(EARLIER.read_text(encoding="utf-8"))
+    return {"lastOld": listed["lastOld"], "stamps": listed["stamps"]}
 
 
 def setup():
@@ -223,7 +230,16 @@ def main():
     # never be shown beside an older one, and no version has to be raised by hand
     page, worker = ((HERE / n).read_text(encoding="utf-8") for n in ("reader.html", "sw.js"))
     assert (page.count("STAMP"), worker.count("STAMP")) == (2, 1), "reader.html or sw.js: STAMP"
+    assert (page.count("EARLIER_RELEASES"), worker.count("EARLIER_RELEASES"), worker.count("PAGEHASH")) == (1, 1, 1)
+    earlier = json.dumps(earlier_releases())
+    page, worker = (t.replace("EARLIER_RELEASES", earlier) for t in (page, worker))
     stamp = hashlib.sha256("\0".join(made + [page, worker]).encode("utf-8")).hexdigest()[:10]
+    assert stamp not in earlier, "this release's stamp is listed as an earlier one: its worker would delete its own store"
+    # the last committed release must be listed by hand before a new one is built over it; building it again is allowed
+    shown = subprocess.run(["git", "show", "HEAD:0-data/1830/reader/sw.js"], cwd=ROOT, capture_output=True, text=True,
+                           encoding="utf-8", check=True).stdout
+    last = re.search(r"const VERSION = '([0-9a-f]{10})'", shown)[1]
+    assert last == stamp or last in earlier, f"add the last release, {last}, to the top of editions/earlier-releases.json"
     markup = page.replace("STAMP", stamp)
     assert len(sums) == 17 and (markup.count("HASHES"), worker.count("HASHES")) == (1, 1), "the files that are checked"
     markup, worker = (t.replace("HASHES", json.dumps(sums)) for t in (markup, worker))
@@ -234,13 +250,34 @@ def main():
         assert row, f"no verse counts for {bid}"
         have = {int(a): int(b) for a, b in (x.split(":") for x in row[1].split(","))}
         assert have == {c: len(v) for c, v in chapters.items()}, f"{bid}: verse counts differ"
+    # the worker keeps the page only whole: the page's own sha256, with its two stamps written as RELEASE
+    assert markup.count(stamp) == 2, "the page's stamps"
+    worker = worker.replace("STAMP", stamp).replace("PAGEHASH", hashlib.sha256(markup.replace(stamp, "RELEASE").encode("utf-8")).hexdigest())
     write(OUT / "index.html", markup)
-    write(OUT / "sw.js", worker.replace("STAMP", stamp))
+    write(OUT / "sw.js", worker)
     for book in books:
         write(OUT / "books" / f"{m.book_id(book)}.html", MOVED_BOOK.format(m.book_id(book)))
     write(OUT / "books" / "index.html", MOVED_PAGE.format("../"))
     write(OUT / "preview" / "index.html", MOVED_PAGE.format("../../"))
+    released()
     print(f"reader: {len(index)} verses read back equal to the text, {len(books)} books -> {OUT.relative_to(ROOT)}")
+
+
+def released():
+    """the files as written agree with each other: the 17 checked files with the hashes in the page and the worker, the
+    page's two stamps and the worker's with each other, and the page with the hash the worker keeps it by"""
+    page, worker = ((OUT / n).read_text(encoding="utf-8") for n in ("index.html", "sw.js"))
+    stamp = re.search(r"const VERSION = '([0-9a-f]{10})'", worker)[1]
+    assert page.count(f"'?v={stamp}'") == 1 and page.count(f"var THIS_RELEASE = '{stamp}'") == 1, "the page's stamps"
+    files = [OUT / "text" / f"{n}" for n in sorted(p.name for p in (OUT / "text").iterdir())] + \
+            [OUT / "data" / "search_index.json", OUT / "data" / "stem_index.json"]
+    on_disk = {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in files}
+    assert len(on_disk) == 17, "the checked files"
+    for name, text in (("index.html", page), ("sw.js", worker)):
+        got = json.loads(re.search(r"SHA256 = (\{[^}]*\})", text)[1])
+        assert got == on_disk, f"{name}: the hashes"
+    assert re.search(r"PAGE_SHA256 = '([0-9a-f]{64})'", worker)[1] == \
+        hashlib.sha256(page.replace(stamp, "RELEASE").encode("utf-8")).hexdigest(), "the page's hash in the worker"
 
 
 if __name__ == "__main__":
