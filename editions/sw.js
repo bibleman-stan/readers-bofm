@@ -23,8 +23,15 @@ const STALL = 20000, WHOLE = 300000;
 // on a dead connection instead of 20, and on a slow one may see the saved page of this release, which is what its books
 // belong to. The browser looks for a new worker on its own, so this never holds an update back.
 const FIRST = 5000;
-// only the reader's page carries this: a host's error page sent as 200 is not taken for a newer release
-const READER = /var THIS_RELEASE = '[0-9a-f]{10}'/;
+// The stamp a page names as its own. Every page also lists the earlier stamps (EARLIER), so the next release's page holds
+// this one's too: a page is judged by the stamp it names, never by searching it for ours (CodAM, point 23).
+const NAMED = /var THIS_RELEASE = '([0-9a-f]{10})'/;
+// A whole page of the release it names: that stamp stands exactly twice, in its two places, both containers are there and
+// the closing tag ends it. A host's error page sent as 200, a page cut short or one with a stray mark is none of these.
+// editions/reader_release.py makes every release meet this.
+const whole = (text, stamp) => text.split(stamp).length === 3 && text.includes(`var THIS_RELEASE = '${stamp}'`) &&
+  text.includes(`'?v=${stamp}'`) && text.includes('id="scripture-content"') && text.includes('id="book-content-container"') &&
+  /<\/html>\s*$/i.test(text);
 // past the browser's own cache, which may still hold the last release for some minutes
 const fresh = url => new Request(url, { cache: 'reload' });
 
@@ -57,9 +64,9 @@ async function right(url, response) {
   }
   // the page is kept only whole and only of this release: a newer page beside this release's books could not open them offline
   if (SHELL.some(s => new URL(s, self.registration.scope).pathname === address.pathname)) {
-    const text = await response.clone().text(), parts = text.split(VERSION);
+    const text = await response.clone().text();
     // the stamp must stand exactly twice: a page in which one of them already reads RELEASE would give the same hash
-    return parts.length === 3 && await digest(new TextEncoder().encode(parts.join('RELEASE'))) === PAGE_SHA256;
+    return whole(text, VERSION) && await digest(new TextEncoder().encode(text.split(VERSION).join('RELEASE'))) === PAGE_SHA256;
   }
   return true;
 }
@@ -187,9 +194,11 @@ self.addEventListener('fetch', event => {
       try { response = await readWhole(request, saved ? FIRST : STALL); } catch (error) { /* no answer, or given up */ }
       if (response && response.type === 'opaqueredirect') return response;
       if (response && response.ok) {
-        const text = await response.clone().text();
-        if (text.includes(VERSION)) { if (await right(request.url, response)) return keep(response); }
-        else if (READER.test(text) && /<\/html>\s*$/i.test(text)) return response;    // a newer release: shown, not kept
+        const text = await response.clone().text(), named = NAMED.exec(text), its = named && named[1];
+        if (its === VERSION) { if (await right(request.url, response)) return keep(response); }
+        // a whole page of a newer release: shown, not kept. A page of an earlier release (an old copy in a cache between
+        // here and the site) is not newer, and the saved page is shown instead.
+        else if (its && !EARLIER.stamps.includes(its) && whole(text, its)) return response;
       }
       return saved || response || Response.error();
     }
