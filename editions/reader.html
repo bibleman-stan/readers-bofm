@@ -4167,7 +4167,9 @@
       _scrollTicking = false;
       var chain = _getVisibleBookChain();
       if (!chain.length) return;
-      var topbarH = 52;
+      // The bar is 52 px. A chapter opened from its link is scrolled to the bar by whole pixels and can rest a fraction of a
+      // pixel below it (Alma 31 at 52.06 px at 764 px wide); the line is 1 px lower so that chapter counts as the one shown.
+      var topbarH = 52 + 1;
       // Find which book contains the topbar reference line. Pick the visible
       // book whose top is at or above the topbar AND whose bottom is below it.
       // Fallback: first visible book intersecting the viewport.
