@@ -421,8 +421,8 @@ SOURCES = [("clauses", "Each line is a clause; a clause interrupted by another g
            ("cola", "Nässelqvist, <i>Public Reading in Early Christianity</i>, 2015, pp. 128–133"),
            ("speech-units", "Croft, “Intonation Units and Grammatical Structure,” <i>Linguistics</i> 33, 1995"),
            ("predicted-pauses", "Watson and Gibson, <i>Language and Cognitive Processes</i> 19, 2004")]
-# w382: no accuracy figures until the versions are scored against lines marked by people
-MEASURED = "No accuracy figures are given yet. They wait for lines marked by people."
+# w395: the page says nothing about accuracy; it claims none, and "with no hand corrections" above says how the lines
+# were made. Accuracy on this text has not been measured (w394); the dataset's documentation says so for scholars.
 
 
 def about(layers):
@@ -430,7 +430,7 @@ def about(layers):
                    for k, source in SOURCES)
     body = [f"<h1>About the 1830 pages</h1>{ABOUT}",
             "<div class=\"table\"><table><tr><th>Version</th><th>Source</th></tr>"
-            f"{rows}</table></div><p>{esc(MEASURED)}</p>"]
+            f"{rows}</table></div>"]
     (OUT / "about.html").write_text(page("About the 1830 pages", "\n".join(body), layers, ""), encoding="utf-8", newline="\n")
 
 
