@@ -3,7 +3,7 @@
 // Rules (w405, 2026-12-22): a saved book is never lost in an update; only the stores of releases written down as earlier
 // are ever deleted, and only once everything in them has been brought over; a store is opened only to write to this
 // release's own (looking into one with caches.open would make it again after it was deleted); every download has a limit.
-const VERSION = 'db6d51c6ea', STORE = 'bomreader-' + VERSION;
+const VERSION = '9ca712f45d', STORE = 'bomreader-' + VERSION;
 const SHELL = ['./', './index.html'];
 const BOOKS = ['1nephi', '2nephi', 'jacob', 'enos', 'jarom', 'omni', 'words-of-mormon', 'mosiah', 'alma', 'helaman',
   '3nephi', '4nephi', 'mormon', 'ether', 'moroni'];
@@ -12,7 +12,7 @@ const searchUrls = ['search', 'stem'].map(n => `./data/${n}_index.json?v=${VERSI
 // the sha256 of each of those files: nothing is kept under this release's address unless it is this release's file
 const SHA256 = {"1nephi.html": "8ca590bc9945ffae2e7e4dbb510a4f6d0e9f03b2aac55a329cbfb2acbed1f8f9", "2nephi.html": "f784d54a758848c4e787095620768cdeb005c697a9d9ca03afb92445013e2428", "jacob.html": "9cf87ed7ad43992c7c8b65db4678687329d4b53c08134ea4638bda585b97de86", "enos.html": "3f9acef3cfa6b4e1c09c5f2c413a220731862c87e9269e1f24ee72f095e94f01", "jarom.html": "1c8b1ad78cc51286e3b84ddaa0e1f9d87055e55bf66f0b2f2c60c3422658fa7c", "omni.html": "5f857ca0eecf14ad3b81e01a5c66fdf7a953829cefaa9f6a8b9312bc5ef3dfb2", "words-of-mormon.html": "3f14a89c8c242507f12a0c6e242f4d3f342604f975d78493aad5043d4ca887f6", "mosiah.html": "a0ca7f2a31d0cad7db6c96615622cbae53aa064952538c589304b7f42ebb2ce9", "alma.html": "ad2a12b3e83b09e40c7b6cca75e74c84297824edb98d656f938cf012caf4a8e0", "helaman.html": "3a4f49f2b31ff0e4807665cee2bb3676b2af0628387c1117ccf9419569e345e1", "3nephi.html": "abf6810d0dc0030bbfae1b7cdee1a55b312ff18834d48e63c5ef559721766a52", "4nephi.html": "06d5efadbadc7840517fd15934aaf0b6a88ff1a014d3eda3910d6f02f00c4ed1", "mormon.html": "51e0adaafc5c042afe1d278af360ecfd659501dc1d25ce2052480db75406cd8d", "ether.html": "59aaf459904e229bc8926f11577470e34006f22c7ae8a7c086df1b068931f4ff", "moroni.html": "4deb4517580a5d6a23712683da352bffc5c746de9779060c69f616a7af6a77c4", "search_index.json": "4eaa5306165aa2ecaeb138401ea9b95f2d0854da82630707599a95c2e9e6b3f8", "stem_index.json": "6f64e02dd416a48f11e0b8b8d0465fd1c8976f4a9df57d44b22a8754e731ac69"};
 // the sha256 of this release's page with its two stamps written as RELEASE: a page cut short is never kept
-const PAGE_SHA256 = 'edcf139e07ce2d12e406789930d11401a3e3239bfe0ee94897ed0319cc972ff6';
+const PAGE_SHA256 = '8de7a6376522f41f072d8d581ffb431ff944c07a67591260258c54d44eb1ee40';
 // The releases before this one, from editions/earlier-releases.json: the 1830 reader's stamps, newest first, and the
 // edition before it, whose stores were named bomreader-v1 to bomreader-v<last> and kept its books under books/.
 const EARLIER = {"lastOld": 584, "stamps": ["8514a019c6", "18ad8bdcc6", "5d67a35d1e", "f730715d2a", "1056987d30", "798d7d9fc1", "0aab9947c1", "c47b43eaa6", "655d742b76", "d9fa72c9e0", "abbe80c554", "070a361abd"]};
@@ -23,8 +23,15 @@ const STALL = 20000, WHOLE = 300000;
 // on a dead connection instead of 20, and on a slow one may see the saved page of this release, which is what its books
 // belong to. The browser looks for a new worker on its own, so this never holds an update back.
 const FIRST = 5000;
-// only the reader's page carries this: a host's error page sent as 200 is not taken for a newer release
-const READER = /var THIS_RELEASE = '[0-9a-f]{10}'/;
+// The stamp a page names as its own. Every page also lists the earlier stamps (EARLIER), so the next release's page holds
+// this one's too: a page is judged by the stamp it names, never by searching it for ours (CodAM, point 23).
+const NAMED = /var THIS_RELEASE = '([0-9a-f]{10})'/;
+// A whole page of the release it names: that stamp stands exactly twice, in its two places, both containers are there and
+// the closing tag ends it. A host's error page sent as 200, a page cut short or one with a stray mark is none of these.
+// editions/reader_release.py makes every release meet this.
+const whole = (text, stamp) => text.split(stamp).length === 3 && text.includes(`var THIS_RELEASE = '${stamp}'`) &&
+  text.includes(`'?v=${stamp}'`) && text.includes('id="scripture-content"') && text.includes('id="book-content-container"') &&
+  /<\/html>\s*$/i.test(text);
 // past the browser's own cache, which may still hold the last release for some minutes
 const fresh = url => new Request(url, { cache: 'reload' });
 
@@ -57,9 +64,9 @@ async function right(url, response) {
   }
   // the page is kept only whole and only of this release: a newer page beside this release's books could not open them offline
   if (SHELL.some(s => new URL(s, self.registration.scope).pathname === address.pathname)) {
-    const text = await response.clone().text(), parts = text.split(VERSION);
+    const text = await response.clone().text();
     // the stamp must stand exactly twice: a page in which one of them already reads RELEASE would give the same hash
-    return parts.length === 3 && await digest(new TextEncoder().encode(parts.join('RELEASE'))) === PAGE_SHA256;
+    return whole(text, VERSION) && await digest(new TextEncoder().encode(text.split(VERSION).join('RELEASE'))) === PAGE_SHA256;
   }
   return true;
 }
@@ -187,9 +194,11 @@ self.addEventListener('fetch', event => {
       try { response = await readWhole(request, saved ? FIRST : STALL); } catch (error) { /* no answer, or given up */ }
       if (response && response.type === 'opaqueredirect') return response;
       if (response && response.ok) {
-        const text = await response.clone().text();
-        if (text.includes(VERSION)) { if (await right(request.url, response)) return keep(response); }
-        else if (READER.test(text) && /<\/html>\s*$/i.test(text)) return response;    // a newer release: shown, not kept
+        const text = await response.clone().text(), named = NAMED.exec(text), its = named && named[1];
+        if (its === VERSION) { if (await right(request.url, response)) return keep(response); }
+        // a whole page of a newer release: shown, not kept. A page of an earlier release (an old copy in a cache between
+        // here and the site) is not newer, and the saved page is shown instead.
+        else if (its && !EARLIER.stamps.includes(its) && whole(text, its)) return response;
       }
       return saved || response || Response.error();
     }
