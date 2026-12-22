@@ -40,6 +40,8 @@ jobs:
             p="${p%/}"
             [ -z "$p" ] && continue
             # the generated pages lie in 0-data/1830; the reader is the front page
+            # ClAM's site check (atu-method verify_pages_site.py) reads the lines below in the form
+            # `name|name) src="folder/$p" ;;`: tell ClAM if that form changes
             src="$p"
             case "$p" in
               index.html|sw.js|text|data|books) src="0-data/1830/reader/$p" ;;
