@@ -3152,16 +3152,20 @@
         console.error(err);
         // Mark as loaded-failed so we don't retry endlessly.
         loadedBooks[bookId] = 'failed';
-        // A book the reader asked for says so; one that endless scroll wanted next is passed over in silence.
-        if (position === 'append' && !document.getElementById('book-' + bookId)) {
+        // a file of a newer release: the update is looked for, whether the reader asked for the book or scrolling did
+        var newer = err && /^not this release/.test(err.message);
+        if (newer) lookForUpdate();
+        // A book the reader asked for says so; one that endless scroll wanted next is passed over in silence. The message of
+        // an earlier try gives way to this one (an earlier copy of the book is never removed here).
+        var before = document.getElementById('book-' + bookId);
+        if (position === 'append' && before && before.classList.contains('load-message')) { before.remove(); before = null; }
+        if (position === 'append' && !before) {
           var message = document.createElement('div');
           message.id = 'book-' + bookId;
-          message.className = 'book-content';
-          var newer = err && /^not this release/.test(err.message);
+          message.className = 'book-content load-message';
           message.innerHTML = newer
             ? '<p style="color: #e0915c; padding: 2em;">A new edition of the site is ready. <a href="#" onclick="location.reload(); return false;">Reload the page</a> to read this book.</p>'
             : '<p style="color: #cc6666; padding: 2em;">This book could not be loaded. Please check your connection and try again.</p>';
-          if (newer && navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(function(r) { if (r) r.update(); }).catch(function() {});
           container.appendChild(message);
         }
         if (callback) callback(null);
@@ -4320,6 +4324,12 @@
 // SERVICE WORKER — offline support
 // =========================================================================
 var THIS_RELEASE = 'STAMP';
+// asks the browser to look for a new worker now; given up after 10 s, as the page goes on either way
+function lookForUpdate() {
+  if (!navigator.serviceWorker) return Promise.resolve();
+  return Promise.race([navigator.serviceWorker.getRegistration().then(function(r) { return r && r.update(); }),
+    new Promise(function(done) { setTimeout(done, 10000); })]).catch(function() {});
+}
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').then(function(reg) {
     console.log('Service worker registered');
@@ -4358,7 +4368,7 @@ function checkOfflineStatus() {
       if (event.data.version !== THIS_RELEASE) {    // the worker of another release: its saving would not serve this page
         if (status) status.textContent = 'The new edition is being installed; saving will be ready when it is';
         if (btn) { btn.textContent = 'Download All'; btn.style.opacity = '0.5'; btn.disabled = true; }
-        navigator.serviceWorker.getRegistration().then(function(r) { if (r) r.update(); }).catch(function() {});
+        lookForUpdate();
       } else if (event.data.cached >= event.data.total && event.data.search === false) {    // books saved, search not yet: keep retry
         if (status) status.textContent = 'All ' + event.data.total + ' books saved; search not saved';
         if (btn) { btn.textContent = 'Download All'; btn.style.opacity = '1'; btn.disabled = false; }
@@ -4388,9 +4398,12 @@ function downloadAllForOffline() {
     alert('Offline support will be ready after a page refresh.');
     return;
   }
+  var button = document.getElementById('offline-btn');
+  if (button.disabled) return;    // one download at a time
+  button.disabled = true;
   var ask = new MessageChannel();
   ask.port1.onmessage = function(event) {
-    if (event.data.version === THIS_RELEASE) saveAll(); else checkOfflineStatus();
+    if (event.data.version === THIS_RELEASE) saveAll(); else { button.disabled = false; checkOfflineStatus(); }
   };
   navigator.serviceWorker.controller.postMessage({ type: 'CHECK_CACHE' }, [ask.port2]);
 }
@@ -4444,10 +4457,7 @@ async function flushAndReload() {
     if (btn) { btn.textContent = 'Refresh'; btn.disabled = false; }
     return;
   }
-  try {
-    var reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
-    if (reg) await reg.update();
-  } catch (err) { /* the reload below asks again */ }
+  await lookForUpdate();    // the reload below asks again in any case
   // a fresh query string keeps the browser's own cache from answering with the old page
   var base = window.location.href.split('?')[0].split('#')[0];
   window.location.replace(base + '?_=' + Date.now() + window.location.hash);
@@ -4621,7 +4631,11 @@ async function flushAndReload() {
         })
         .catch(function(e) {
           console.error('Search index load failed', e);
-          document.getElementById('search-count').textContent = 'Search could not be loaded. Please try again when you are online.';
+          var newer = e && /^not this release/.test(e.message);
+          if (newer) lookForUpdate();
+          document.getElementById('search-count').textContent = newer
+            ? 'A new edition of the site is ready. Reload the page to search it.'
+            : 'Search could not be loaded. Please try again when you are online.';
         });
     }
     if (!stemIndex) {

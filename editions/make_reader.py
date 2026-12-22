@@ -235,11 +235,12 @@ def main():
     page, worker = (t.replace("EARLIER_RELEASES", earlier) for t in (page, worker))
     stamp = hashlib.sha256("\0".join(made + [page, worker]).encode("utf-8")).hexdigest()[:10]
     assert stamp not in earlier, "this release's stamp is listed as an earlier one: its worker would delete its own store"
-    # the last committed release must be listed by hand before a new one is built over it; building it again is allowed
-    shown = subprocess.run(["git", "show", "HEAD:0-data/1830/reader/sw.js"], cwd=ROOT, capture_output=True, text=True,
+    # the last published release (origin/main, which the site serves) must be listed by hand before a new one is built over
+    # it; building that release again is allowed. A local commit never pushed is not a release.
+    shown = subprocess.run(["git", "show", "origin/main:0-data/1830/reader/sw.js"], cwd=ROOT, capture_output=True, text=True,
                            encoding="utf-8", check=True).stdout
     last = re.search(r"const VERSION = '([0-9a-f]{10})'", shown)[1]
-    assert last == stamp or last in earlier, f"add the last release, {last}, to the top of editions/earlier-releases.json"
+    assert last == stamp or last in earlier, f"add the last published release, {last}, to the top of editions/earlier-releases.json"
     markup = page.replace("STAMP", stamp)
     assert len(sums) == 17 and (markup.count("HASHES"), worker.count("HASHES")) == (1, 1), "the files that are checked"
     markup, worker = (t.replace("HASHES", json.dumps(sums)) for t in (markup, worker))
