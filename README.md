@@ -38,6 +38,17 @@ switches punctuation on (the gear), as the reader's Lines view does; the reader 
 The text, the parse and the line breaks are computed in the `atu-pipeline` project; this repository displays them,
 checks what the site serves and publishes it. A fault in the data is reported there, not patched in a page.
 
+## Check fast search
+
+Run `py -3 tests/fast_search.py` from the repository root with Python 3 and
+Chrome on Windows. Pass a built reader directory to check another version.
+Set `CHROME` if needed. The test warms the search index, then types before and
+after the opening animation callback. Recent searches must appear for an
+empty field and must never replace results already on screen. The test serves
+the unmodified reader in a temporary browser profile on loopback. Exit 1 means
+lost results and exit 2 means an incomplete test. The reader at `5252837`
+loses the fast result.
+
 ## Publishing
 
 A push to `main` publishes, through `.github/workflows/pages.yml`, only the paths listed in `.github/site-files.txt`.
