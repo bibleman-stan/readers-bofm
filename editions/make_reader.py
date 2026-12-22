@@ -232,10 +232,18 @@ def main():
     page, worker = ((HERE / n).read_text(encoding="utf-8") for n in ("reader.html", "sw.js"))
     assert (page.count("STAMP"), worker.count("STAMP")) == (2, 1), "reader.html or sw.js: STAMP"
     need((page.count("EARLIER_RELEASES"), worker.count("EARLIER_RELEASES"), worker.count("PAGEHASH")) == (1, 1, 1), "placeholders")
-    earlier = json.dumps(earlier_releases())
-    page, worker = (t.replace("EARLIER_RELEASES", earlier) for t in (page, worker))
+    listed = earlier_releases()
+    earlier = json.dumps(listed)
+    # In the page each earlier stamp is written with its last letter escaped ("8514a019c\x36" is "8514a019c6" when the
+    # script runs): a published worker keeps any page that holds its own stamp, so a page cut short in an update would
+    # otherwise be kept in place of a reader's good one (CodAM, w405). Not the first letter: a digit's escape ends in that
+    # digit ("\x38514a019c6" still holds 8514a019c6). reader_release.py checks that none stands. The worker's list stays.
+    in_page = earlier
+    for s in listed["stamps"]:
+        in_page = in_page.replace(f'"{s}"', '"%s\\x%02x"' % (s[:-1], ord(s[-1])))
+    page, worker = page.replace("EARLIER_RELEASES", in_page), worker.replace("EARLIER_RELEASES", earlier)
     stamp = hashlib.sha256("\0".join(made + [page, worker]).encode("utf-8")).hexdigest()[:10]
-    need(stamp not in earlier, "this release's stamp is listed as an earlier one: its worker would delete its own store")
+    need(stamp not in listed["stamps"], "this release's stamp is listed as an earlier one: its worker would delete its own store")
     # the last published release (origin/main, which the site serves) must be listed by hand before a new one is built over
     # it; building that release again is allowed. A local commit never pushed is not a release.
     shown = subprocess.run(["git", "show", "origin/main:0-data/1830/reader/sw.js"], cwd=ROOT, capture_output=True, text=True,
