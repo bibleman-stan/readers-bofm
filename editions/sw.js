@@ -35,7 +35,7 @@ function layout(name) {
     book: id => `./text/${id}.html?v=${stamp}`, search: `./data/search_index.json?v=${stamp}`, rank: EARLIER.stamps.indexOf(stamp) };
   const v = /^v(\d+)$/.exec(stamp);
   if (v && +v[1] >= 1 && +v[1] <= EARLIER.lastOld) return {
-    book: id => `./books/${id}.html`, search: './data/search_index.json', rank: EARLIER.stamps.length + EARLIER.lastOld - +v[1] };
+    book: id => `./books/${id}.html`, search: './data/search_index.json', rank: EARLIER.stamps.length + EARLIER.lastOld - +v[1], old: true };
   return null;
 }
 // the earlier releases' stores this browser has, newest first; their names are read, nothing is opened
@@ -57,8 +57,9 @@ async function right(url, response) {
   }
   // the page is kept only whole and only of this release: a newer page beside this release's books could not open them offline
   if (SHELL.some(s => new URL(s, self.registration.scope).pathname === address.pathname)) {
-    const text = await response.clone().text();
-    return text.includes(VERSION) && await digest(new TextEncoder().encode(text.split(VERSION).join('RELEASE'))) === PAGE_SHA256;
+    const text = await response.clone().text(), parts = text.split(VERSION);
+    // the stamp must stand exactly twice: a page in which one of them already reads RELEASE would give the same hash
+    return parts.length === 3 && await digest(new TextEncoder().encode(parts.join('RELEASE'))) === PAGE_SHA256;
   }
   return true;
 }
@@ -121,10 +122,18 @@ function keepEarlier() {
       let emptied = false;
       for (let round = 0; round < 3 && !emptied; round++) {
         const want = (await savedEarlier(name)).filter(url => !done.has(url));
-        if (!want.length) emptied = true;    // listed again right before the delete: nothing new since the last round
+        // Listed again right before the delete: nothing new since the last round. Between this listing and the delete there
+        // is still an instant in which an old worker's write could be lost: the browser cannot do both in one step. CodBM
+        // found that ordinary requests of the old worker cannot write then (2026-12-22); a Download All still running can,
+        // in principle, in that instant only.
+        if (!want.length) emptied = true;
         else if ((await Promise.all(want.map(save))).includes(false)) break;
         else want.forEach(url => done.add(url));
       }
+      // The edition before 1830 (v584) saves outside waitUntil and can still be writing after this worker has taken over, so
+      // its store goes only once this release holds every book and both search files (CodAM, point 28); until then it
+      // stays, readable offline as the earlier edition, and its books are brought over at each visit with a connection.
+      if (emptied && layout(name).old && !(await Promise.all(BOOKS.map(bookUrl).concat(searchUrls).map(kept))).every(Boolean)) emptied = false;
       if (emptied) await caches.delete(name); else all = false;
     }
     return all;
