@@ -23,11 +23,11 @@ import compare    # the Compare pages
 import sentence_caps    # capitals that only open a sentence
 import modern_words    # the word lists for Modern, and the verse-by-verse choices
 
-PINNED = "e34691e11bd37d62575c0d6f9abcec45cce034c6d0725c294b130df2c56f7d8e"
-PARSE_PINNED = "130a999c6cb6f432e6b14ac2bff8e8f325f1044722ff66a6a9c0c5cf97319fc5"
+PINNED = "082ecd2c2bdc58e3ce788435ed67820922e00447ece93307ab8cb49feb57bd00"
+PARSE_PINNED = "587f1a4d7cbf808f58b2237873827b86261d3824053d3eee46c4c3352f5b23af"
 DATA = Path(__file__).resolve().parents[1] / "0-data" / "1830"
 OUT = DATA / "pages"
-NOTES_PINNED = "38258464"
+NOTES_PINNED = "0880be5e"
 REGISTRY = Path(__file__).resolve().parent / "layers.json"
 BOOKS = ["1 Nephi", "2 Nephi", "Jacob", "Enos", "Jarom", "Omni", "Words of Mormon", "Mosiah", "Alma", "Helaman",
          "3 Nephi", "4 Nephi", "Mormon", "Ether", "Moroni"]
@@ -412,14 +412,16 @@ ABOUT = ("<p><b>The text.</b> The first edition (1830), in today’s verses. The
          "kept. The few exceptions have a note on the Analysis pages. Royal Skousen’s work pointed to many of the places "
          "we checked.</p><p><b>Marks.</b> ° marks a note; a pale one, a slip of a letter.</p>"
          "<p><b>Modern.</b> Old words in today’s English, chosen by a language model under our rules. Tap a blue word for the original.</p>"
-         "<p><b>The lines.</b> Programs made every version but Verses and Paragraphs, with no hand corrections. A lone "
+         "<p><b>The lines.</b> Programs made every version but Verses and Paragraphs; no line was moved by hand. The grammar the programs read "
+         "was corrected first, by AI models, under written rules and in some places by reading the verse. A lone "
          "“and” moves to the next line; that step is ours. The 1830 punctuation had some influence.</p>")
 # version and its source
 SOURCES = [("clauses", "Each line is a clause; a clause interrupted by another goes on in a new line. A relative clause stays on one line with the noun or pronoun it describes, up to 30 syllables, as in the cola of ancient rhetoric (Marschall 2024)."),
            ("discourse-units", "SLSeg 0.2: Tofiloski, Brooke and Taboada, 2009"),
            ("edu-trained", "IsaNLP RST Parser v3: Elena Chistova"),
            ("cola", "Nässelqvist, <i>Public Reading in Early Christianity</i>, 2015, pp. 128–133"),
-           ("speech-units", "Croft, “Intonation Units and Grammatical Structure,” <i>Linguistics</i> 33, 1995"),
+           ("speech-units", "Croft, “Intonation Units and Grammatical Structure,” <i>Linguistics</i> 33, 1995; for “as … as” and “so … as”, "
+            "Quirk and others, <i>A Comprehensive Grammar of the English Language</i>, 1985, §7.86"),
            ("predicted-pauses", "Watson and Gibson, <i>Language and Cognitive Processes</i> 19, 2004")]
 # w395: the page says nothing about accuracy; it claims none, and "with no hand corrections" above says how the lines
 # were made. Accuracy on this text has not been measured (w394); the dataset's documentation says so for scholars.
@@ -480,7 +482,7 @@ def load_parse(folder, words):
     m = folder / "manifest.json"
     assert hashlib.sha256(m.read_bytes()).hexdigest() == PARSE_PINNED, "not the pinned parse"
     info = json.loads(m.read_text(encoding="utf-8"))
-    assert info["text_manifest_sha256"] == PINNED and info["hand_corrections"] == 0
+    assert info["text_manifest_sha256"] == PINNED    # the corrected parse (UD42): its corrections are counted in the pinned manifest
     for name, h in info["sha256"].items():
         assert hashlib.sha256((folder / name).read_bytes()).hexdigest() == h, f"{name} does not match the manifest"
     verses = {b: json.loads((folder / f"{b.replace(' ', '_')}.json").read_text(encoding="utf-8")) for b in BOOKS}

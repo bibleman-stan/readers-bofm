@@ -53,14 +53,14 @@
  },
  "predicted-pauses": {
   "table": "layer-pause_lrb.tsv",
-  "says": "Lines where a formula predicts a break in speech.",
+  "says": "Lines where a formula predicts a break in speech. Most breaks between \u201ccame to pass\u201d and \u201cthat\u201d rest on a choice of this project: we take the words after \u201cthat\u201d as the subject of \u201ccame.\u201d Grammars differ on this.",
   "id": "pause_lrb",
   "short": "Pauses",
   "full": "Predicted pauses"
  },
  "grammar-tags": {
   "table": "layer-clause_relative.tsv",
-  "says": "Each word's class, in the Clauses lines. Tap a word for its link.",
+  "says": "Each word's class, in the Clauses lines, from a machine parse corrected by AI models. Tap a word for its link.",
   "tags": true,
   "id": "parse",
   "short": "Tags",
@@ -72,6 +72,6 @@
   "short": "Lines",
   "full": "Lines divided by hand",
   "says": "The reader's Lines in the chapters Stan has finished; Cola elsewhere (w378, w379). Not an Analysis view.",
-  "sha256": "de45ce6e250ed1e488062dfe96e0e8dae0a7043c0066a16533750fa578ac389e"
+  "sha256": "d5dd314695aa81046421be442891da845d25a48b98e8e2b92e23ce5ce19dc57a"
  }
 }
