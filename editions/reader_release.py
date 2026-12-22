@@ -24,7 +24,9 @@ def need(condition, what):
 
 def check(folder):
     folder = Path(folder)
-    page, worker = ((folder / n).read_text(encoding="utf-8") for n in ("index.html", "sw.js"))
+    # read as bytes: read_text() would turn CRLF into LF, and a page with changed line endings would pass here but fail the
+    # worker, which hashes the page as served (CodPipe)
+    page, worker = ((folder / n).read_bytes().decode("utf-8") for n in ("index.html", "sw.js"))
     found = re.search(r"const VERSION = '([0-9a-f]{10})'", worker)
     need(found, "sw.js: no stamp")
     stamp = found[1]
