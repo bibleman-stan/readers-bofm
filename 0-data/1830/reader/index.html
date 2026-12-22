@@ -3014,7 +3014,7 @@
   var SHA256 = {"1nephi.html": "8ca590bc9945ffae2e7e4dbb510a4f6d0e9f03b2aac55a329cbfb2acbed1f8f9", "2nephi.html": "f784d54a758848c4e787095620768cdeb005c697a9d9ca03afb92445013e2428", "jacob.html": "9cf87ed7ad43992c7c8b65db4678687329d4b53c08134ea4638bda585b97de86", "enos.html": "3f9acef3cfa6b4e1c09c5f2c413a220731862c87e9269e1f24ee72f095e94f01", "jarom.html": "1c8b1ad78cc51286e3b84ddaa0e1f9d87055e55bf66f0b2f2c60c3422658fa7c", "omni.html": "5f857ca0eecf14ad3b81e01a5c66fdf7a953829cefaa9f6a8b9312bc5ef3dfb2", "words-of-mormon.html": "3f14a89c8c242507f12a0c6e242f4d3f342604f975d78493aad5043d4ca887f6", "mosiah.html": "a0ca7f2a31d0cad7db6c96615622cbae53aa064952538c589304b7f42ebb2ce9", "alma.html": "ad2a12b3e83b09e40c7b6cca75e74c84297824edb98d656f938cf012caf4a8e0", "helaman.html": "3a4f49f2b31ff0e4807665cee2bb3676b2af0628387c1117ccf9419569e345e1", "3nephi.html": "abf6810d0dc0030bbfae1b7cdee1a55b312ff18834d48e63c5ef559721766a52", "4nephi.html": "06d5efadbadc7840517fd15934aaf0b6a88ff1a014d3eda3910d6f02f00c4ed1", "mormon.html": "51e0adaafc5c042afe1d278af360ecfd659501dc1d25ce2052480db75406cd8d", "ether.html": "59aaf459904e229bc8926f11577470e34006f22c7ae8a7c086df1b068931f4ff", "moroni.html": "4deb4517580a5d6a23712683da352bffc5c746de9779060c69f616a7af6a77c4", "search_index.json": "4eaa5306165aa2ecaeb138401ea9b95f2d0854da82630707599a95c2e9e6b3f8", "stem_index.json": "6f64e02dd416a48f11e0b8b8d0465fd1c8976f4a9df57d44b22a8754e731ac69"};
   window.release = function(path) {
     function get(how) {
-      return fetch(path + '?v=c09894e508', { cache: how }).then(function(r) {
+      return fetch(path + '?v=0033958a17', { cache: how }).then(function(r) {
         if (!r.ok) throw new Error('not found: ' + path);
         return r.arrayBuffer();
       }).then(function(bytes) {
@@ -3152,16 +3152,20 @@
         console.error(err);
         // Mark as loaded-failed so we don't retry endlessly.
         loadedBooks[bookId] = 'failed';
-        // A book the reader asked for says so; one that endless scroll wanted next is passed over in silence.
-        if (position === 'append' && !document.getElementById('book-' + bookId)) {
+        // a file of a newer release: the update is looked for, whether the reader asked for the book or scrolling did
+        var newer = err && /^not this release/.test(err.message);
+        if (newer) lookForUpdate();
+        // A book the reader asked for says so; one that endless scroll wanted next is passed over in silence. The message of
+        // an earlier try gives way to this one (an earlier copy of the book is never removed here).
+        var before = document.getElementById('book-' + bookId);
+        if (position === 'append' && before && before.classList.contains('load-message')) { before.remove(); before = null; }
+        if (position === 'append' && !before) {
           var message = document.createElement('div');
           message.id = 'book-' + bookId;
-          message.className = 'book-content';
-          var newer = err && /^not this release/.test(err.message);
+          message.className = 'book-content load-message';
           message.innerHTML = newer
             ? '<p style="color: #e0915c; padding: 2em;">A new edition of the site is ready. <a href="#" onclick="location.reload(); return false;">Reload the page</a> to read this book.</p>'
             : '<p style="color: #cc6666; padding: 2em;">This book could not be loaded. Please check your connection and try again.</p>';
-          if (newer && navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(function(r) { if (r) r.update(); }).catch(function() {});
           container.appendChild(message);
         }
         if (callback) callback(null);
@@ -4319,7 +4323,13 @@
 // =========================================================================
 // SERVICE WORKER — offline support
 // =========================================================================
-var THIS_RELEASE = 'c09894e508';
+var THIS_RELEASE = '0033958a17';
+// asks the browser to look for a new worker now; given up after 10 s, as the page goes on either way
+function lookForUpdate() {
+  if (!navigator.serviceWorker) return Promise.resolve();
+  return Promise.race([navigator.serviceWorker.getRegistration().then(function(r) { return r && r.update(); }),
+    new Promise(function(done) { setTimeout(done, 10000); })]).catch(function() {});
+}
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').then(function(reg) {
     console.log('Service worker registered');
@@ -4358,7 +4368,7 @@ function checkOfflineStatus() {
       if (event.data.version !== THIS_RELEASE) {    // the worker of another release: its saving would not serve this page
         if (status) status.textContent = 'The new edition is being installed; saving will be ready when it is';
         if (btn) { btn.textContent = 'Download All'; btn.style.opacity = '0.5'; btn.disabled = true; }
-        navigator.serviceWorker.getRegistration().then(function(r) { if (r) r.update(); }).catch(function() {});
+        lookForUpdate();
       } else if (event.data.cached >= event.data.total && event.data.search === false) {    // books saved, search not yet: keep retry
         if (status) status.textContent = 'All ' + event.data.total + ' books saved; search not saved';
         if (btn) { btn.textContent = 'Download All'; btn.style.opacity = '1'; btn.disabled = false; }
@@ -4388,9 +4398,12 @@ function downloadAllForOffline() {
     alert('Offline support will be ready after a page refresh.');
     return;
   }
+  var button = document.getElementById('offline-btn');
+  if (button.disabled) return;    // one download at a time
+  button.disabled = true;
   var ask = new MessageChannel();
   ask.port1.onmessage = function(event) {
-    if (event.data.version === THIS_RELEASE) saveAll(); else checkOfflineStatus();
+    if (event.data.version === THIS_RELEASE) saveAll(); else { button.disabled = false; checkOfflineStatus(); }
   };
   navigator.serviceWorker.controller.postMessage({ type: 'CHECK_CACHE' }, [ask.port2]);
 }
@@ -4444,10 +4457,7 @@ async function flushAndReload() {
     if (btn) { btn.textContent = 'Refresh'; btn.disabled = false; }
     return;
   }
-  try {
-    var reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
-    if (reg) await reg.update();
-  } catch (err) { /* the reload below asks again */ }
+  await lookForUpdate();    // the reload below asks again in any case
   // a fresh query string keeps the browser's own cache from answering with the old page
   var base = window.location.href.split('?')[0].split('#')[0];
   window.location.replace(base + '?_=' + Date.now() + window.location.hash);
@@ -4621,7 +4631,11 @@ async function flushAndReload() {
         })
         .catch(function(e) {
           console.error('Search index load failed', e);
-          document.getElementById('search-count').textContent = 'Search could not be loaded. Please try again when you are online.';
+          var newer = e && /^not this release/.test(e.message);
+          if (newer) lookForUpdate();
+          document.getElementById('search-count').textContent = newer
+            ? 'A new edition of the site is ready. Reload the page to search it.'
+            : 'Search could not be loaded. Please try again when you are online.';
         });
     }
     if (!stemIndex) {

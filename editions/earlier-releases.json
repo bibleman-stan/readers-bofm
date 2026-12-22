@@ -1,6 +1,18 @@
 {
- "why": "The releases before the current one, so the offline worker and the page know which stores are earlier ones (w405). The 1830 reader's stamps, newest first: make_reader.py adds the stamp of the last committed release itself. The edition before it named its stores bomreader-v1 to bomreader-v<lastOld> and kept its books under books/.",
+ "why": "The releases before the current one, so the offline worker and the page know which stores are earlier ones (w405). Written by hand: before building a new release, put the stamp of the last one at the top (make_reader.py stops if the one on origin/main is missing, and never changes this file). The edition before 1830 named its stores bomreader-v1 to bomreader-v<lastOld> and kept its books under books/. Going back to older content is always a new build with the later release on this list, never old files put back: a worker brings books over only from the releases listed here, so books saved under the later release would seem to be gone.",
  "lastOld": 584,
- "stamps": ["8514a019c6", "18ad8bdcc6", "5d67a35d1e", "f730715d2a", "1056987d30", "798d7d9fc1", "0aab9947c1", "c47b43eaa6",
-            "655d742b76", "d9fa72c9e0", "abbe80c554", "070a361abd"]
+ "stamps": [
+  "8514a019c6",
+  "18ad8bdcc6",
+  "5d67a35d1e",
+  "f730715d2a",
+  "1056987d30",
+  "798d7d9fc1",
+  "0aab9947c1",
+  "c47b43eaa6",
+  "655d742b76",
+  "d9fa72c9e0",
+  "abbe80c554",
+  "070a361abd"
+ ]
 }

@@ -117,9 +117,15 @@ function keepEarlier() {
   if (!moving) moving = (async () => {
     let all = true;
     for (const name of await earlierStores()) {
-      const results = await Promise.all((await savedEarlier(name)).map(save));
-      if (results.includes(false)) all = false;
-      else await caches.delete(name);
+      const done = new Set();
+      let emptied = false;
+      for (let round = 0; round < 3 && !emptied; round++) {
+        const want = (await savedEarlier(name)).filter(url => !done.has(url));
+        if (!want.length) emptied = true;    // listed again right before the delete: nothing new since the last round
+        else if ((await Promise.all(want.map(save))).includes(false)) break;
+        else want.forEach(url => done.add(url));
+      }
+      if (emptied) await caches.delete(name); else all = false;
     }
     return all;
   })().finally(() => { moving = null; });
@@ -127,8 +133,15 @@ function keepEarlier() {
 }
 
 self.addEventListener('install', event => event.waitUntil((async () => {
-  // an earlier try that broke off may have left entries that Chrome will not write over ("Entry already exists")
-  await caches.delete(STORE);
+  // What this release's store already holds is kept if it passes its check (a release installed again keeps the reader's
+  // books); an entry that does not, left by a try that broke off, is deleted, as Chrome will not write over it.
+  if (await caches.has(STORE)) {
+    const own = await caches.open(STORE);
+    for (const request of await own.keys()) {
+      const response = await own.match(request);
+      if (!response || !await right(request.url, response)) await own.delete(request);
+    }
+  }
   // The page and every book the reader had saved must be here in this release. If one is not, this worker is not installed:
   // the store before it stays, and the browser tries again at the next visit.
   const want = new Set(SHELL);
@@ -166,7 +179,8 @@ self.addEventListener('fetch', event => {
       if (response && response.type === 'opaqueredirect') return response;
       if (response && response.ok) {
         const text = await response.clone().text();
-        if (READER.test(text) && /<\/html>\s*$/i.test(text)) return keep(response);
+        if (text.includes(VERSION)) { if (await right(request.url, response)) return keep(response); }
+        else if (READER.test(text) && /<\/html>\s*$/i.test(text)) return response;    // a newer release: shown, not kept
       }
       return saved || response || Response.error();
     }
