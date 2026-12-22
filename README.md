@@ -55,6 +55,20 @@ A push to `main` publishes, through `.github/workflows/pages.yml`, only the path
 The workflow serves `0-data/1830/reader/` at the root and `0-data/1830/pages/` at `/1830/`. The generator stamps each release, so
 no version is raised by hand: readers' offline copies are renewed when the stamp changes. This repository is public: only material cleared for publication belongs in it.
 
+## Check chapter addresses
+
+A reader can see the right chapter while the address names the preceding one.
+Copying the link or refreshing then opens the wrong chapter. Run
+`py -3 tests/chapter_address.py 0-data/1830/reader` from the repository root
+with Python 3, Node.js and Chrome on Windows. Set `CHROME` to the browser
+executable if it is outside the standard installation folder.
+
+The test serves the built reader on loopback with a fresh profile at each width.
+It checks a chapter link, the same link with a refresh query, and a verse link.
+The address, chapter indicator and displayed text must agree after scrolling stops.
+Expect zero wrong at 764 and 420 pixels. Append either width to run it alone.
+Exit 1 means a mismatch and exit 2 means the check could not finish.
+
 ## What else is here, and why
 
 Everything that stays has a reason; a file without one goes.
