@@ -54,6 +54,11 @@ jobs:
           touch _site/.nojekyll
           echo "Published:"; du -sh _site; find _site -maxdepth 1 | sort
 
+      # w405 point 8: the reader as assembled agrees with itself before anything is uploaded (the 17 hashes in the page and
+      # the worker, the page's two stamps and the worker's, the page's hash in the worker)
+      - name: Check the reader release
+        run: python3 editions/reader_release.py _site
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3

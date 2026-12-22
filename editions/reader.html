@@ -4401,8 +4401,11 @@ function downloadAllForOffline() {
   var button = document.getElementById('offline-btn');
   if (button.disabled) return;    // one download at a time
   button.disabled = true;
+  // If the worker never answers this first question, the button comes back after 10 s (ClAM, R5).
+  var unanswered = setTimeout(function() { ask.port1.onmessage = null; button.disabled = false; checkOfflineStatus(); }, 10000);
   var ask = new MessageChannel();
   ask.port1.onmessage = function(event) {
+    clearTimeout(unanswered);
     if (event.data.version === THIS_RELEASE) saveAll(); else { button.disabled = false; checkOfflineStatus(); }
   };
   navigator.serviceWorker.controller.postMessage({ type: 'CHECK_CACHE' }, [ask.port2]);
