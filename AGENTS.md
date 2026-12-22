@@ -18,6 +18,9 @@ Keep privacy, text integrity and site safety checks. Gold stays entirely outside
 
 CodPipe leads computation. ClBM owns site integration and publication.
 CodBM tests and advises. CodAM clears obstacles and resolves overlap.
+CodBM may also write site fixes (w408): each fix has one writer and an
+independent reviewer, ClBM or CodBM, whichever did not write it. ClBM alone
+merges and publishes.
 
 ## Public and private views
 
