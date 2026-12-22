@@ -4021,8 +4021,9 @@
         var verseDiv = allVerses[i].closest('.verse');
         if (verseDiv) {
           var rect = verseDiv.getBoundingClientRect();
-          var y = rect.top + window.scrollY - 72;
-          window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+          var y = Math.max(0, rect.top + window.scrollY - 72);
+          // a jump of more than a screen is made at once: a smooth scroll through Alma to chapter 32 took 1.7 s (F42)
+          window.scrollTo({ top: y, behavior: Math.abs(y - window.scrollY) > innerHeight ? 'auto' : 'smooth' });
           verseDiv.style.background = 'rgba(124,175,194,0.15)';
           setTimeout(function() { verseDiv.style.background = ''; }, 2000);
         }
@@ -5409,8 +5410,9 @@ async function flushAndReload() {
         var verseDiv = allVerses[i].closest('.verse');
         if (verseDiv) {
           var rect = verseDiv.getBoundingClientRect();
-          var y = rect.top + window.scrollY - 72;
-          window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+          var y = Math.max(0, rect.top + window.scrollY - 72);
+          // a jump of more than a screen is made at once: a smooth scroll through Alma to chapter 32 took 1.7 s (F42)
+          window.scrollTo({ top: y, behavior: Math.abs(y - window.scrollY) > innerHeight ? 'auto' : 'smooth' });
           verseDiv.style.transition = 'background 0.3s';
           verseDiv.style.background = 'rgba(124,175,194,0.15)';
           setTimeout(function() { verseDiv.style.background = ''; }, 2000);
