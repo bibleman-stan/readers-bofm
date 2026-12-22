@@ -4035,7 +4035,14 @@
   // After a jump, once the page has stopped moving: if the verse is not where the jump put it (something moved the page or
   // stopped the smooth scroll on the way, seen twice in the tests: Ether 8:13 at 577 px, Helaman 9:21 at 160 px), it is put
   // there now, unless the reader has scrolled, tapped or pressed a key since. Then the jump is over.
-  function settleVerse(mine, bookId, chapter, verse) {
+  // then: what the jump does when it is over (the search jump); the search script reaches this as window.settleVerse
+  window.settleVerse = settleVerse;
+  function settleVerse(mine, bookId, chapter, verse, then) {
+    var finish = function() {
+      if (window._pendingVerseScroll !== mine) return;
+      window._pendingVerseScroll = null;
+      if (then) then();
+    };
     var touched = false, kinds = ['wheel', 'touchstart', 'keydown', 'mousedown'];
     var mark = function() { touched = true; };
     kinds.forEach(function(k) { addEventListener(k, mark, { passive: true, capture: true }); });
@@ -4049,11 +4056,11 @@
         if (v && v.offsetHeight && Math.abs(off) >= 2) {
           window.scrollTo({ top: Math.max(0, window.scrollY + off) });
           // the jump stays open until the page is still again, so the address keeps the verse
-          return whenStill(function() { if (window._pendingVerseScroll === mine) window._pendingVerseScroll = null; });
+          return whenStill(finish);
         }
         break;
       }
-      window._pendingVerseScroll = null;
+      finish();
     });
   }
 
@@ -5474,11 +5481,9 @@ async function flushAndReload() {
           checkEarlier();
           // Show return button after navigation completes
           showReturnButton();
-          // Delay clearing so onScrollUpdateChapter stays gated until the
-          // smooth scroll has settled.
-          whenStill(function() {
-            if (window._pendingVerseScroll !== mine) return;
-            window._pendingVerseScroll = null;
+          // Delay clearing so onScrollUpdateChapter stays gated until the smooth scroll has settled; the verse is put in
+          // its place if it is not there (settleVerse, 72 px as scrollToVerse here aims).
+          settleVerse(mine, bookId, chapter, verse, function() {
             if (opened && opened.classList.contains('earlier')) searchedEarlier(opened);
           });
         }
