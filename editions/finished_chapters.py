@@ -4,9 +4,8 @@
 
 Why it stays: the pin in editions/layers.json says which file layer-stan.tsv is, not what is in it, so a new file with a
 new pin would let lines of an unfinished chapter in. The finished chapters are listed beside the pin ("chapters" in the
-"stan" entry); the list grows only from a table ClWiki hands over, with the chapter names and SHA-256 of the
-summary.json that the wiki's export_lines.py writes, and list, table and pin change in one commit that names ClWiki's
-message. checks/private_wall.py runs this at every commit that touches the table or layers.json, and make_reader.py
+"stan" entry); the list grows only from a table ClWiki hands over, with the chapter names and the table's SHA-256,
+and list, table and pin change in one commit that names ClWiki's message (editions/stan_chapters.py does all three). checks/private_wall.py runs this at every commit that touches the table or layers.json, and make_reader.py
 before it uses the table. Standard library only.
 """
 
