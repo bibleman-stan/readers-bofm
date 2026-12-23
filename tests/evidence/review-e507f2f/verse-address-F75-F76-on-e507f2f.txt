@@ -1,0 +1,13 @@
+FAIL 764 px, the front page, Alma 5:1, Home, Back, Ether 3:4: its address, in a new entry | {"len":3,"hash":"","bar":"3","at":"3:4","pending":false}
+FAIL 764 px, then a reload: still Ether 3:4 | {"len":3,"hash":"","bar":"1","at":null,"pending":false}
+FAIL 764 px, Intro, Read Enos, Intro, Back, Read Ether: Ether's address | {"len":3,"hash":"#introductions","bar":"1","at":"1:1","pending":false}
+FAIL 764 px, Ether 3:6 asked for with its text 3.8 s late, Home, About, Back to reading after it came: Ether 3, with its text | {"len":2,"hash":"","bar":"3","at":null,"pending":false} verses 0
+FAIL 764 px, the front page, the right arrow key: still the front page | {"home":false,"hash":"#1nephi-2","y":0}
+FAIL 764 px, the front page, a swipe to the left: still the front page | {"home":false,"hash":"#1nephi-3","y":0}
+FAIL 420 px, the front page, Alma 5:1, Home, Back, Ether 3:4: its address, in a new entry | {"len":3,"hash":"","bar":"3","at":"3:4","pending":false}
+FAIL 420 px, then a reload: still Ether 3:4 | {"len":3,"hash":"","bar":"1","at":null,"pending":false}
+FAIL 420 px, Intro, Read Enos, Intro, Back, Read Ether: Ether's address | {"len":3,"hash":"#introductions","bar":"1","at":"1:1","pending":false}
+FAIL 420 px, Ether 3:6 asked for with its text 3.8 s late, Home, About, Back to reading after it came: Ether 3, with its text | {"len":2,"hash":"","bar":"3","at":null,"pending":false} verses 0
+FAIL 420 px, the front page, the right arrow key: still the front page | {"home":false,"hash":"#1nephi-2","y":0}
+FAIL 420 px, the front page, a swipe to the left: still the front page | {"home":false,"hash":"#1nephi-3","y":0}
+12 FAILED
