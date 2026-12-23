@@ -22,6 +22,8 @@
 // The review of d996556 (ClWiki's and ClAM's, F81, F83): the introductions' Back, after a book that came late, went to its
 // chapter 1, not the verse asked for; a "?" in the address, two verses, Home and Back left no address written for good, the
 // "?" part and the hash both changed and Chrome sends no hashchange then. Cases named F81 and F83; they fail on d996556.
+// F84 (ClAM's mixed walks): the book before, asked for by endless scroll at the top of a book, came late after another book
+// was chosen and was shown above it, so the address named the wrong book and the arrow keys did nothing. Case named F84.
 import {spawn} from 'node:child_process'; import {mkdtempSync,rmSync,readFileSync,existsSync,statSync} from 'node:fs'; import {join,extname} from 'node:path'; import http from 'node:http'; import {tmpdir} from 'node:os'
 const R=join(process.argv[2],process.argv[3]||'site-new'); const zz=ms=>new Promise(r=>setTimeout(r,ms))
 const T={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.png':'image/png'}
@@ -198,7 +200,7 @@ function late(){const c={}
     const n=await t.ev(`[...document.querySelectorAll('#book-alma .verse')].filter(v=>v.getBoundingClientRect().height).length`)
     ok(n>0&&/^#alma-5/.test(a.hash)&&a.bar==='5',`${W} px, Alma 3 chosen (its text 2.5 s late), Alma 5 0.7 s later (0.2 s): Alma 5, with its text`,JSON.stringify(a)+' verses '+n)
    }finally{slow=null}},
-  // the review of d996556 (F81, F83)
+  // the review of d996556 (F81, F83, F84)
   'F83: a "?" in the address, two verses, Home, Back, another verse':async t=>{
    const menu=(b,c,v)=>t.ev(`openNavPanel();showVersePopover('${b}',${c});document.querySelectorAll('#verse-popover-grid .verse-popover-num')[${v-1}].click()`)
    await t.open('?fbclid=abc'); await zz(500); await menu('alma',5,3); await t.calm('Alma 5:3'); await menu('ether',3,4); await t.calm('Ether 3:4')
@@ -213,6 +215,15 @@ function late(){const c={}
     await t.ev(`document.querySelector('.nav-intro-back').click()`); const a=await t.calm('intro Back')
     const n=await t.ev(`[...document.querySelectorAll('#book-ether .verse')].filter(v=>v.getBoundingClientRect().height).length`)
     ok(/^#ether-3/.test(a.hash)&&a.at==='3:4'&&n>0,`${W} px, at Alma 5:3, Ether 3:4 asked for (its text 3 s late), Omni's introduction, its Back after Ether came: Ether 3:4`,JSON.stringify(a)+' verses '+n)
+   }finally{slow=null}},
+  'F84: the book before asked for by scrolling, late, and another book chosen meanwhile':async t=>{
+   slow={path:'/text/alma.html',ms:[3000],body:true}
+   try{await t.open('#helaman-1'); await t.calm('Helaman 1'); await t.ev('scrollBy(0,-1);scrollBy(0,1)'); await zz(300)
+    await t.ev(`openNavPanel();showVersePopover('ether',3);document.querySelectorAll('#verse-popover-grid .verse-popover-num')[3].click()`); await t.calm('Ether 3:4'); await zz(3500)
+    const a=await t.calm('Alma came'), alma=await t.ev(`(()=>{const b=document.getElementById('book-alma');return b?b.style.display||'shown':'absent'})()`)
+    ok(a.hash==='#ether-3-4'&&a.at==='3:4'&&a.bar==='3'&&alma!=='block'&&alma!=='shown',`${W} px, at Helaman 1, Alma asked for by a scroll (its text 3 s late), Ether 3:4 chosen: Ether 3:4, Alma not shown above it`,JSON.stringify(a)+' alma '+alma)
+    for(const type of ['keyDown','keyUp'])await t.cmd('Input.dispatchKeyEvent',{type,key:'ArrowRight',code:'ArrowRight',windowsVirtualKeyCode:39}); const b=await t.calm('Right')
+    ok(/^#ether-4/.test(b.hash)&&b.bar==='4',`${W} px, then the right arrow key: Ether 4`,JSON.stringify(b))
    }finally{slow=null}},
   'F79: a held arrow key, then another verse':async t=>{
    const hold=async(key,code,n)=>{for(let i=0;i<n;i++){await t.cmd('Input.dispatchKeyEvent',{type:'keyDown',key,code:key,windowsVirtualKeyCode:code,autoRepeat:i>0});await zz(33)}await t.cmd('Input.dispatchKeyEvent',{type:'keyUp',key,code:key,windowsVirtualKeyCode:code})}
