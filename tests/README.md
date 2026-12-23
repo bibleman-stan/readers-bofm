@@ -7,7 +7,9 @@ One command runs them all on a build, starting from the release readers have now
 It needs git, bash, Python 3, Node 20 or later and Chrome (set `CHROME` if Chrome is not at the usual Windows place).
 Each site is taken from git as that commit publishes it (`site_at.sh`), so the test sees the same files as the site.
 Exit 0 only if every test passed. A test that could not run, or ran out of time, is a failure, never a pass. Logs go to
-`<work>/out/`.
+`<work>/out/`. Each browser test keeps its Chrome profile in the system temp folder, not in `<work>`: on Windows, a
+profile under a long work path pushes the offline store past the 260-character path limit, and the worker never takes
+control (2026-12-23: the same test passed under `tw-e5` and failed under `tw-tbxxxxxx`).
 
 Why each one stays: it guards something a reader would lose or see wrong, and a fault of that kind has happened or been
 found. "Fails on" names an earlier build on which the test has been run and shown to fail. A test with no such build yet

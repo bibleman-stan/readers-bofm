@@ -1,8 +1,8 @@
 // The settings (gear) on the reader and the Analysis pages: the same choices and defaults, and each view hides what the
 // reader hides. node gear.mjs <work> <base url of site-new>
-import {spawn} from 'node:child_process'; import {mkdtempSync,rmSync,readFileSync,existsSync,writeFileSync} from 'node:fs'; import {join} from 'node:path'
+import {spawn} from 'node:child_process'; import {tmpdir} from 'node:os'; import {mkdtempSync,rmSync,readFileSync,existsSync,writeFileSync} from 'node:fs'; import {join} from 'node:path'
 const S=process.argv[2], base=process.argv[3]
-const dir=mkdtempSync(join(S,'chr-'))
+const dir=mkdtempSync(join(tmpdir(),'chr-'))
 const ch=spawn((process.env.CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe'),['--headless=new','--disable-gpu','--no-first-run','--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:'ignore'})
 const pf=join(dir,'DevToolsActivePort'); const zz=ms=>new Promise(r=>setTimeout(r,ms))
 const until=async f=>{for(let i=0;i<200;i++){try{const v=await f();if(v)return v}catch{}await zz(50)}throw Error('timeout '+f)}
