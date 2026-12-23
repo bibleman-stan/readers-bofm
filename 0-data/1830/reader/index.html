@@ -2427,7 +2427,7 @@
 
     <p style="margin-top: 2em; font-size: 0.9em; color: #8899aa;">Problems or ideas: <a href="mailto:bom.reader.edition@gmail.com" style="color: #8899aa;">bom.reader.edition@gmail.com</a></p>
 
-    <p><a class="about-back-link" href="#" onclick="hideAboutPage(); return false;">← Back to reading</a></p>
+    <p><a class="about-back-link" href="#" onclick="backToReading(); return false;">← Back to reading</a></p>
   </div>
 
   <!-- Landing page (shown on first visit or when back at home) -->
@@ -3014,7 +3014,7 @@
   var SHA256 = {"1nephi.html": "45a6afe9b72dcc6cf2fc1b9928006296f9703aba157cd4f15ef2dcde22664286", "2nephi.html": "2954faa1ee4b603098ed9e2239e785c8cbfa9fb30279bfd29fc691825fc23593", "jacob.html": "0797282f5eb1c2c299b8a6b61503fdc14591edba02cf08e2b3aa79452a42ffcc", "enos.html": "3f9acef3cfa6b4e1c09c5f2c413a220731862c87e9269e1f24ee72f095e94f01", "jarom.html": "1c8b1ad78cc51286e3b84ddaa0e1f9d87055e55bf66f0b2f2c60c3422658fa7c", "omni.html": "5846dab9184a628a8fe0a504512a6a33a244b3bb05e04545985275f04e04c0f6", "words-of-mormon.html": "92d4b169de9e0ac14e9829a425bc89d4c293922bf7b2063c63f485f2a5ae845e", "mosiah.html": "b38814ce18d1485776d0ba8cd3b33cf09f0d6d41ce23fbbfbf331597100abd26", "alma.html": "b68dbd03924eb108263eeb44bc64665274aaa5928df6fd0010dedcedb87d2e8e", "helaman.html": "8591dfc2d2a1a5f64300f5a27e0066560455fb23df0b242a9c60ad6a5233fc3b", "3nephi.html": "3f831e200443b15ae1bb5c7cbc6980d5793eef64afd475cac7e5e1f17a6dcb71", "4nephi.html": "7d4b9c26424b98c79110ea46a24b003ab7c43551e9e356aecebaba8ac2060fc8", "mormon.html": "41537fb063d69aba24f5bd0c5b883ac53bc1248544971eda02067b5274d51968", "ether.html": "9b12ffaabdfbb6464790ce13b41161518db6851f182108052d46da303f531fae", "moroni.html": "eab10e993de24e0d2cd871271f03b2fb451d1cf5e727327b1b8f43fc01f5bd32", "search_index.json": "e9fd0657281256aec12b0e4bacdbd8d4b3f4947c0752bb45e12bb779732abb11", "stem_index.json": "450cecf6a98e3c95005f7d5079c58d7307d56320cade6537dd27888ece4b8f7b"};
   window.release = function(path) {
     function get(how) {
-      return fetch(path + '?v=dab2973025', { cache: how }).then(function(r) {
+      return fetch(path + '?v=132ec3052f', { cache: how }).then(function(r) {
         if (!r.ok) throw new Error('not found: ' + path);
         return r.arrayBuffer();
       }).then(function(bytes) {
@@ -3033,7 +3033,7 @@
   // Until the new edition is saved, a reader's offline copy of an earlier one can still be read, and says what it is. It is
   // taken only from the stores of the releases written down as earlier (editions/earlier-releases.json), newest first, and
   // looked up with caches.match: opening a store would make it again after the worker deleted it (w405).
-  var EARLIER = {"lastOld": 584, "stamps": ["0d81ceba3\x65", "89c326a1d\x37", "8514a019c\x36", "18ad8bdcc\x36", "5d67a35d1\x65", "f730715d2\x61", "1056987d3\x30", "798d7d9fc\x31", "0aab9947c\x31", "c47b43eaa\x36", "655d742b7\x36", "d9fa72c9e\x30", "abbe80c55\x34", "070a361ab\x64"]};
+  var EARLIER = {"lastOld": 584, "stamps": ["dab297302\x35", "0d81ceba3\x65", "89c326a1d\x37", "8514a019c\x36", "18ad8bdcc\x36", "5d67a35d1\x65", "f730715d2\x61", "1056987d3\x30", "798d7d9fc\x31", "0aab9947c\x31", "c47b43eaa\x36", "655d742b7\x36", "d9fa72c9e\x30", "abbe80c55\x34", "070a361ab\x64"]};
   function earlierAt(name) {
     var stamp = name.slice('bomreader-'.length), v = /^v(\d+)$/.exec(stamp), i = EARLIER.stamps.indexOf(stamp);
     if (name.indexOf('bomreader-') !== 0) return null;
@@ -3172,8 +3172,24 @@
       });
   }
 
+  // the book last asked for, and whether it came (F75: a book that arrives after Home or About is not shown, so
+  // "Back to reading" must open it; showing only the books' container left a page with no text)
+  var lastAsked = null;
+  window.backToReading = function() {
+    if (!lastAsked) { showWelcome(); return; }
+    hideAboutPage();
+    if (lastAsked.shown) switchBook(currentBook, currentChapterMap[currentBook] || 1);
+    else switchBook(lastAsked.bookId, lastAsked.ch);
+  };
   window.switchBook = function(bookId, targetChapter) {
     var ch = targetChapter || 1;
+    var asked = lastAsked = { bookId: bookId, ch: ch, shown: false };
+    // the place in the introductions means nothing in a book
+    if (closeIntro()) window.scrollTo({ top: 0, behavior: 'auto' });
+    markPlace();    // before the books are hidden: Back returns to the verse being read (F49)
+    var my = ++window._moveSeq, jump = window._pendingVerseScroll;
+    if (jump && jump.seq !== my) window._pendingVerseScroll = null;    // F52
+    window._arriving = bookId;
     document.querySelectorAll('.book-content').forEach(function(b) { b.style.display = 'none'; });
     highlightBookBtn(bookId);
     var meta = bookMeta[bookId];
@@ -3185,6 +3201,9 @@
     currentBook = bookId;
     removeDeityHighlights();
     loadBook(bookId, function() {
+      if (my !== window._moveSeq) return;    // a later move, or Back, came first
+      window._arriving = null;
+      asked.shown = true;
       var target = document.getElementById('book-' + bookId);
       if (target) target.style.display = 'block';
       // If user picked a chapter while the book was loading, use that
@@ -3464,6 +3483,7 @@
 
   // ---- ABOUT PAGE ----
   window.showAboutPage = function() {
+    closeIntro();
     // Close any open overlays
     document.getElementById('nav-panel').classList.remove('open');
     document.getElementById('sheet').classList.remove('open');
@@ -3481,10 +3501,13 @@
     document.getElementById('float-next').classList.remove('active');
     document.getElementById('progress').style.width = '0%';
     lastHashWeSet = '';
-    if (window.location.hash) {
-      history.replaceState(null, '', window.location.pathname);
-    }
+    takeEntry();
+    replaceOwn(window.location.hash ? window.location.pathname : location.href);
+    window._moveSeq++;
+    window._pendingVerseScroll = null;
+    window._arriving = null;
     window.scrollTo({ top: 0 });
+    placeMode();
   };
 
   window.hideAboutPage = function() {
@@ -3498,6 +3521,7 @@
   };
 
   window.showWelcome = function() {
+    closeIntro();
     // Close any open overlays
     document.getElementById('nav-panel').classList.remove('open');
     document.getElementById('sheet').classList.remove('open');
@@ -3517,16 +3541,20 @@
     // Reset progress and URL
     document.getElementById('progress').style.width = '0%';
     lastHashWeSet = '';
-    if (window.location.hash) {
-      history.replaceState(null, '', window.location.pathname);
-    }
+    takeEntry();
+    replaceOwn(window.location.hash ? window.location.pathname : location.href);
+    window._moveSeq++;
+    window._pendingVerseScroll = null;
+    window._arriving = null;
     window.scrollTo({ top: 0 });
+    placeMode();
   };
 
   window.hideWelcome = function() {
     document.getElementById('landing').style.display = 'none';
     document.getElementById('book-content-container').style.display = 'block';
     document.body.classList.remove('welcome-active');
+    placeMode();
     // Topbar: show reading state
     document.getElementById('topbar-loc').style.display = 'flex';
     document.getElementById('topbar-hamburger').style.display = 'flex';
@@ -3699,7 +3727,7 @@
           closeVersePopover();
           closeNavPanel();
           // Navigate to book-chapter then scroll to verse
-          var mine = window._pendingVerseScroll = { bookId: bk, chapter: ch, verse: verse };    // a newer jump replaces it, and this one stops
+          var mine = window._pendingVerseScroll = { bookId: bk, chapter: ch, verse: verse, seq: window._moveSeq + 1 };    // a newer jump replaces it, and this one stops
           switchBook(bk, ch);
           var attempts = 0;
           var checker = setInterval(function() {
@@ -3707,9 +3735,8 @@
             attempts++;
             if (scrollToVerse(bk, ch, verse) || attempts >= 40) {
               clearInterval(checker);
-              // Update hash to include verse
-              lastHashWeSet = bk + '-' + ch + '-' + verse;
-              window.location.hash = lastHashWeSet;
+              // Update hash to include verse, in the entry this jump made (F49)
+              writeHash(bk + '-' + ch + '-' + verse);
               // Delay clearing so onScrollUpdateChapter stays gated until the
               // smooth scroll has settled (otherwise the handler overwrites
               // the chapter mid-animation).
@@ -3733,8 +3760,25 @@
   var currentIntroIndex = 0;
 
   var introPageBuilt = false;
+  // Every other view closes the introductions and brings the top bar back (F74: after the browser's Back, or Home,
+  // the introductions stayed on screen over the book or the front page, with no top bar)
+  var introUnder = 'home', introScroll = null;
+  function closeIntro() {
+    var view = document.getElementById('nav-intro-view'), open = !!view && view.style.display === 'block';
+    // its scroll to a book's introduction, if still to come, is not made
+    clearTimeout(introScroll);
+    if (view) { view.style.display = 'none'; view.classList.remove('visible'); }
+    document.getElementById('topbar').style.display = '';
+    return open;
+  }
   function showNavIntro(index) {
     var view = document.getElementById('nav-intro-view');
+    if (view.style.display !== 'block')
+      introUnder = document.body.classList.contains('welcome-active') || !bookMeta[currentBook] ? 'home' : 'book';
+    // a move of its own: a book still arriving for an earlier move is not shown under the introductions (F74)
+    window._moveSeq++;
+    window._pendingVerseScroll = null;
+    window._arriving = null;
 
     // Build the full scrollable intro page once
     if (!introPageBuilt) {
@@ -3747,14 +3791,12 @@
       backBtn.className = 'nav-intro-back';
       backBtn.innerHTML = '&#8592; Back';
       backBtn.onclick = function() {
-        view.style.display = 'none';
-        view.classList.remove('visible');
-        // Restore reading view
-        document.getElementById('topbar').style.display = '';
-        if (currentBook) {
-          document.querySelectorAll('.book-content').forEach(function(el) { el.style.display = ''; });
-          var hash = currentBook + '-' + (currentChapterMap[currentBook] || 1);
-          history.replaceState(null, '', '#' + hash);
+        // back to what was under the introductions, in the same history entry: the book at its chapter, or the front
+        // page (F74: restoring only the books left an empty page when Home had hidden their container)
+        if (introUnder === 'book' && bookMeta[currentBook]) {
+          var ch = currentChapterMap[currentBook] || 1;
+          if (ours()) replaceOwn('#' + currentBook + '-' + ch);
+          switchBook(currentBook, ch);
         } else {
           showWelcome();
         }
@@ -3818,14 +3860,16 @@
     view.classList.add('visible');
 
     // Set hash
-    history.replaceState(null, '', '#introductions');
+    replaceOwn('#introductions');
 
     // Scroll to the requested book's intro
     var targetId = 'intro-' + bookIntrosFull[index].id;
     var targetEl = document.getElementById(targetId);
     if (targetEl) {
-      setTimeout(function() {
-        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // at once, as a verse jump longer than a screen is (F42): a smooth scroll still under way when the reader left
+      // moved the book shown next (Read Enos, Back, Forward showed the end of Jacob)
+      introScroll = setTimeout(function() {
+        targetEl.scrollIntoView({ behavior: 'auto', block: 'start' });
       }, 50);
     } else {
       window.scrollTo(0, 0);
@@ -3905,10 +3949,113 @@
 
   // ---- CHAPTER NAVIGATION ----
   var lastHashWeSet = '';  // Track hash we set to avoid circular calls
+  // The address is written as one history entry for each move of the reader's (F49). A jump to a verse writes the
+  // chapter's address and then the verse's; the first write adds the entry and the later ones replace it, so Back goes
+  // to where the reader was. A jump made by an address (typed, a link, Back or Forward) has its entry already: its
+  // writes all replace. replaceState fires no hashchange; handleHash skips the hashchange of each address set here.
+  // Back and Forward are placed by the address, never by a saved scroll position: books are shown and hidden, so the
+  // browser's saved position belongs to another layout, and its scroll let the chapter tracker overwrite the address before
+  // handleHash read it (F49: Back from a verse-menu jump landed in Words of Mormon).
+  // The front page is one long page: there the browser keeps its place as usual, also on reload (review of 942c8d3).
+  if ('scrollRestoration' in history) history.scrollRestoration = location.hash ? 'manual' : 'auto';
+  function placeMode() {
+    if ('scrollRestoration' in history) history.scrollRestoration = document.body.classList.contains('welcome-active') ? 'auto' : 'manual';
+  }
+  // A move of the reader's is counted (window._moveSeq). A book still arriving for an earlier move does not take the page,
+  // and a jump still under way from an earlier move stops: its writes would replace the new move's entry (F52; Back pressed
+  // before a slow book arrived). A jump sets seq to the move it starts, so switchBook keeps it.
+  window._moveSeq = 0;
+  // Next, Previous and the swipes move within the book shown; while the book asked for is still arriving
+  // (window._arriving) there is none, and they do nothing (review of 6e94013: Next then left a blank page). Nor do
+  // they where no book is shown.
+  function readerMove() {
+    if (window._arriving) return false;
+    // not on the front page, About or the introductions, where no book is shown (F76: a swipe or the right arrow key
+    // on the front page opened 1 Nephi 2 with no text)
+    var book = document.getElementById('book-' + currentBook);
+    if (!book || !book.getClientRects().length) return false;
+    markPlace();
+    window._moveSeq++;
+    window._pendingVerseScroll = null;
+    return true;
+  }
+  // One rule for the address: the reader writes only into the history entry it holds. Each entry of the reader's has
+  // its own id (state {bom: 1, id}); the reader holds one (curId): the entry it made, or the one a move of the reader's went
+  // to (a typed address, a link, Back or Forward, the page opened), from the moment that move's handler runs (takeEntry).
+  // An entry the reader has moved to whose handler has not run yet is left alone, so a jump still finishing cannot write
+  // its address over it (review of 6e94013: a second typed address was lost while Alma's first layout held up its
+  // hashchange; Back twice while Alma arrived wrote Alma over the entry the second Back went to).
+  var curId = 0;
+  function newId() { return Date.now() + Math.random(); }
+  function own() { return { bom: 1, id: curId }; }
+  function ours() { return !!(history.state && history.state.bom && history.state.id === curId); }
+  window._holdsEntry = function() { return ours(); };    // read by tests/browser/moves.mjs after each move
+  function takeEntry() {
+    if (!(history.state && history.state.bom)) history.replaceState({ bom: 1, id: newId() }, '', location.href);
+    curId = history.state.id;
+    hereURL = location.href;
+  }
+  function rewrite(hash) {
+    if (!ours()) return false;
+    replaceOwn('#' + hash);
+    return true;
+  }
+  // the address as the reader last left it: by a move's handler, or by a write of its own (replaceOwn)
+  var hereURL = location.href;
+  function replaceOwn(url) {
+    history.replaceState(own(), '', url);
+    hereURL = location.href;
+  }
+  // Back or Forward between two entries with the same address fires no hashchange: the move is taken here. Home, About
+  // and the introductions write their address over the entry they are opened in, so two entries next to each other can
+  // hold the same one (F75: front page, a book, Home, Back, then a verse opened wrote no address, since the entry Back
+  // went to was never taken). An address that changed has its hashchange to come, and handleHash takes that entry.
+  window.addEventListener('popstate', function() {
+    var was = hereURL;
+    hereURL = location.href;
+    if (location.href !== was || ours()) return;
+    handleHash({});
+  });
+  // the addresses writeHash has set by location.hash whose hashchange is still to come; any other hashchange is a move
+  // (Back, Forward, a typed address or a link), also when it names the address we set last
+  var ownHashes = [];
+  // Before a move adds its history entry, the entry being left is given the verse being read (the first verse whose
+  // bottom is below 108 px, as reading() takes it), so Back returns to it. Only while the address is still ours: a move
+  // made by an address already stands in its own entry, which must keep it.
+  function markPlace() {
+    if (!lastHashWeSet || document.body.classList.contains('welcome-active') || location.hash.slice(1) !== lastHashWeSet) return;
+    // a jump of an earlier move still under way: the reader is going to its verse, not to what is on screen yet (F52)
+    var jump = window._pendingVerseScroll;
+    if (jump && jump.seq !== window._moveSeq + 1) {
+      if (rewrite(jump.bookId + '-' + jump.chapter + '-' + jump.verse)) lastHashWeSet = jump.bookId + '-' + jump.chapter + '-' + jump.verse;
+      return;
+    }
+    var all = document.querySelectorAll('#book-content-container .verse');
+    for (var i = 0; i < all.length; i++) {
+      var r = all[i].getBoundingClientRect();
+      if (!r.height || r.bottom <= 108) continue;
+      var book = all[i].closest('.book-content'), num = all[i].querySelector('.verse-num');
+      if (!book || !num) return;
+      var here = book.id.slice(5) + '-' + num.textContent.trim().replace(':', '-');
+      if (rewrite(here)) lastHashWeSet = here;
+      return;
+    }
+  }
+  function writeHash(hash) {
+    if (!ours()) return;    // the reader has moved to an entry its handler has not reached yet: that move writes it
+    var jump = window._pendingVerseScroll;
+    lastHashWeSet = hash;
+    if ((jump && jump.entry) || location.hash.slice(1) === hash) { replaceOwn('#' + hash); return; }
+    ownHashes.push(hash);
+    window.location.hash = hash;
+    curId = newId();
+    replaceOwn(location.href);    // the entry just made is the one held
+    if (jump) jump.entry = true;
+    placeMode();
+  }
   // the address names the verse that was opened, without opening it again
   window.setVerseHash = function(bookId, chapter, verse) {
-    lastHashWeSet = bookId + '-' + chapter + '-' + verse;
-    window.location.hash = lastHashWeSet;
+    writeHash(bookId + '-' + chapter + '-' + verse);
   };
 
   window.showChapter = function(bookId, chNum) {
@@ -3936,9 +4083,11 @@
         window.scrollTo({ top: 0 });
       }
     }
-    // Update hash — store what we set so handleHash can skip it
-    lastHashWeSet = bookId + '-' + chNum;
-    window.location.hash = lastHashWeSet;
+    // Update hash — store what we set so handleHash can skip it (a jump's later writes replace this entry, F49). In a jump
+    // to a verse of this chapter the entry names that verse from the start: a move that cuts the jump short leaves the place
+    // asked for in it, not the chapter (review of 6e94013)
+    var jumpTo = window._pendingVerseScroll;
+    writeHash(bookId + '-' + chNum + (jumpTo && jumpTo.bookId === bookId && jumpTo.chapter === chNum ? '-' + jumpTo.verse : ''));
     // Update topbar location
     var meta = bookMeta[bookId];
     if (meta) {
@@ -3968,16 +4117,33 @@
   };
 
   // ---- HASH-BASED DEEP LINKING ----
-  function handleHash() {
+  function handleHash(e) {
+    hereURL = location.href;
+    if (e && e.newURL) {
+      var own = ownHashes.indexOf(e.newURL.split('#')[1] || '');
+      if (own >= 0) { ownHashes.splice(own, 1); return; }
+    }
     var hash = window.location.hash.slice(1);
-    if (!hash) return;
+    // this move's entry is the one held now. It keeps the address that brought the reader here: markPlace, in the
+    // switchBook below, is for the place a move leaves, and this move has left its place already
+    if (hash) { takeEntry(); lastHashWeSet = ''; }
+    if (!hash) {
+      // Back or Forward to the front page's entry (review of 942c8d3: Back after Home and a search result)
+      if (e) {
+        takeEntry();
+        window._moveSeq++;
+        window._pendingVerseScroll = null;
+        window._arriving = null;
+        var intro = document.getElementById('nav-intro-view');
+        if (!document.body.classList.contains('welcome-active') || (intro && intro.style.display === 'block')) showWelcome();
+      }
+      return;
+    }
     // Handle introductions page
     if (hash === 'introductions') {
       showNavIntro(0);
       return;
     }
-    // Skip if this is the hash we just set ourselves
-    if (hash === lastHashWeSet) return;
     // Match book-chapter-verse (verse is optional)
     var parts = hash.match(/^([a-z0-9-]+?)(?:-(\d+))?(?:-(\d+))?$/);
     if (!parts) return;
@@ -3986,8 +4152,8 @@
     var verse = parts[3] ? parseInt(parts[3]) : null;
     if (bookMeta[bookId]) {
       if (verse) {
-        // Navigate to chapter, then scroll to verse
-        var mine = window._pendingVerseScroll = { bookId: bookId, chapter: chapter, verse: verse };    // a newer jump replaces it, and this one stops
+        // Navigate to chapter, then scroll to verse. The address made the history entry: this jump's writes replace it (F49)
+        var mine = window._pendingVerseScroll = { bookId: bookId, chapter: chapter, verse: verse, entry: true, seq: window._moveSeq + 1 };    // a newer jump replaces it, and this one stops
         switchBook(bookId, chapter);
         var attempts = 0;
         var checker = setInterval(function() {
@@ -3995,9 +4161,8 @@
           attempts++;
           if (scrollToVerse(bookId, chapter, verse) || attempts >= 40) {
             clearInterval(checker);
-            // Restore the full hash with verse
-            lastHashWeSet = bookId + '-' + chapter + '-' + verse;
-            window.location.hash = lastHashWeSet;
+            // Restore the full hash with verse, in the entry the address made (F49)
+            writeHash(bookId + '-' + chapter + '-' + verse);
             // Delay clearing so onScrollUpdateChapter stays gated until the
             // smooth scroll has settled.
             settleVerse(mine, bookId, chapter, verse);
@@ -4168,9 +4333,12 @@
       _scrollTicking = false;
       var chain = _getVisibleBookChain();
       if (!chain.length) return;
-      // The bar is 52 px. A chapter opened from its link is scrolled to the bar by whole pixels and can rest a fraction of a
-      // pixel below it (Alma 31 at 52.06 px at 764 px wide); the line is 1 px lower so that chapter counts as the one shown.
-      var topbarH = 52 + 1;
+      // The bar is 52 px; a chapter opened from its link rests at the bar, by whole pixels a fraction below it. A jump to a
+      // verse puts the verse 72 px down (scrollToVerse), so a chapter opened at its first verse begins about 70 px down:
+      // the line is 3 px below 72 so that chapter counts as the one shown, also after a small scroll either way or a change
+      // of view (F48: at 53 px, Alma 32:1 was named chapter 31 at the first scroll; at 73 px, a 1 px scroll up from a first
+      // verse resting at 72.25 px named the chapter before, in 102 of 218 chapters at desktop widths).
+      var topbarH = 72 + 3;
       // Find which book contains the topbar reference line. Pick the visible
       // book whose top is at or above the topbar AND whose bottom is below it.
       // Fallback: first visible book intersecting the viewport.
@@ -4245,8 +4413,7 @@
       updateFloatNav(currentBook, chNum);
       // Hash (replaceState — no history entry, no hashchange event)
       var newHash = currentBook + '-' + chNum;
-      lastHashWeSet = newHash;
-      history.replaceState(null, '', '#' + newHash);
+      if (rewrite(newHash)) lastHashWeSet = newHash;
       // Nav panel highlight
       document.querySelectorAll('.nav-ch').forEach(function(c) { c.classList.remove('current'); });
       var navGrid = document.getElementById('nav-ch-grid-' + currentBook);
@@ -4287,13 +4454,13 @@
     var meta = bookMeta[currentBook];
     if (!meta) return;
     var curCh = currentChapterMap[currentBook] || 1;
-    if (curCh > 1) showChapter(currentBook, curCh - 1);
+    if (curCh > 1 && readerMove()) showChapter(currentBook, curCh - 1);
   };
   window.floatNavNext = function() {
     var meta = bookMeta[currentBook];
     if (!meta) return;
     var curCh = currentChapterMap[currentBook] || 1;
-    if (curCh < meta.chapters) showChapter(currentBook, curCh + 1);
+    if (curCh < meta.chapters && readerMove()) showChapter(currentBook, curCh + 1);
   };
   // Hide float-nav when on chapter grid or about page
   var origShowChapterGrid = window.showChapterGrid;
@@ -4340,12 +4507,12 @@
 
     if (dx < 0) {
       // Swipe left → next chapter
-      if (curCh < meta.chapters) {
+      if (curCh < meta.chapters && readerMove()) {
         showChapter(currentBook, curCh + 1);
       }
     } else {
       // Swipe right → previous chapter
-      if (curCh > 1) {
+      if (curCh > 1 && readerMove()) {
         showChapter(currentBook, curCh - 1);
       }
     }
@@ -4358,7 +4525,7 @@
 // =========================================================================
 // SERVICE WORKER — offline support
 // =========================================================================
-var THIS_RELEASE = 'dab2973025';
+var THIS_RELEASE = '132ec3052f';
 // asks the browser to look for a new worker now; given up after 10 s, as the page goes on either way
 function lookForUpdate() {
   if (!navigator.serviceWorker) return Promise.resolve();
@@ -4657,9 +4824,10 @@ async function flushAndReload() {
     scrim.classList.add('open');
     overlay.offsetHeight;
     overlay.classList.add('open');
+    // Render history before typing can produce results. Only focus waits for the animation.
+    renderRecentSearches();
     setTimeout(function() {
-      document.getElementById('search-input').focus();
-      renderRecentSearches();
+      if (overlay.classList.contains('open')) document.getElementById('search-input').focus();
     }, 260);
     if (!searchIndex) {
       release('data/search_index.json')
@@ -5470,7 +5638,7 @@ async function flushAndReload() {
       if (typeof hideWelcome === 'function') hideWelcome();
       if (typeof hideAboutPage === 'function') hideAboutPage();
       // Set a flag so we can scroll after showChapter's scrollTo(top:0) settles
-      var mine = window._pendingVerseScroll = { bookId: bookId, chapter: chapter, verse: verse };    // a newer jump replaces it, and this one stops
+      var mine = window._pendingVerseScroll = { bookId: bookId, chapter: chapter, verse: verse, seq: window._moveSeq + 1 };    // a newer jump replaces it, and this one stops
       switchBook(bookId, chapter);
       // Poll until the verse element exists (handles async book loading)
       var attempts = 0;
