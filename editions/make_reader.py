@@ -18,6 +18,7 @@ from modern_words import wrap_punctuation
 import sentence_caps
 from stem_index import build_stem_map
 from reader_release import check as released, need
+import finished_chapters
 
 OUT = m.DATA / "reader"
 LINES = "cola"    # the version the Lines button shows: its line length is closest to the reader's
@@ -45,6 +46,9 @@ def setup():
     cuts = m.breaks_of(m.DATA / "layers" / layers[LINES]["table"], words)
     for v in layers.values():    # the chapters Stan has finished replace Cola in them (w378, w379)
         if v.get("reader") == "lines":
+            bad = finished_chapters.fault((m.DATA / "layers" / v["table"]).read_text(encoding="utf-8"), v.get("chapters"))
+            if bad:    # F68: only the chapters Stan has finished
+                sys.exit(f"{v['table']}: {bad}")
             cuts.update(m.breaks_in(m.DATA / "layers" / v["table"], words, v["sha256"]))
     m.load_parse(m.DATA / "parse", words)    # checks the pin; the parse decides which capitals only open a sentence
     return books, headings, cuts
