@@ -1,0 +1,8 @@
+FAIL 1. the whole table passes and names 2 Nephi 31 as new
+FAIL    the table is copied byte for byte
+FAIL 2. run again, 2 Nephi 31 is still named as new
+FAIL 3. a chapter cut short stops, with the reason: AssertionError:
+ok      and changes nothing
+ok   4. a SHA-256 that is not the file's stops
+ok      and changes nothing
+4 FAILED

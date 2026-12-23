@@ -39,12 +39,17 @@ def main(src, want):
         sys.exit(f"stopped: the file's SHA-256 is {got}, not the {want} given")
     text = data.decode("utf-8")
     chapters = order(chapters_in(text))
-    assert not fault(text, chapters)
+    bad = fault(text, chapters, (ROOT / "0-data/1830/text/words.tsv").read_text(encoding="utf-8"))
+    if bad:
+        sys.exit(f"stopped: {bad}")
 
     layers = LAYERS.read_text(encoding="utf-8")
     entry = re.search(r'"stan": \{.*?\n \}', layers, re.S)
     assert entry, "no stan entry in layers.json"
-    old_list = json.loads("{" + entry[0] + "}")["stan"]["chapters"]
+    # the chapters on the site: the list as committed (a run stopped after writing the list must not hide them)
+    shown = subprocess.run(["git", "show", "HEAD:editions/layers.json"], cwd=ROOT, capture_output=True,
+                           encoding="utf-8", check=True)
+    old_list = json.loads(shown.stdout)["stan"]["chapters"]
     new = entry[0]
     new, n1 = re.subn(r'"sha256": "[0-9a-f]{64}"', f'"sha256": "{got}"', new)
     new, n2 = re.subn(r'"chapters": \[[^\]]*\]', '"chapters": ' + json.dumps(chapters, ensure_ascii=False), new)
