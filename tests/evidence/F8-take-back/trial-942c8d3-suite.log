@@ -1,0 +1,74 @@
+work folder <work>/tw-tb; new HEAD (d788399); old 942c8d3 (942c8d3)
+site of 942c8d3: 233 files in <work>/tw-tb/site-old
+site of b53f7d1: 235 files in <work>/tw-tb/site-v584
+site of HEAD: 233 files in <work>/tw-tb/site-new
+next release lists d1158903a1
+next release THIS_RELEASE = '00939fa85b' written to <work>/tw-tb/next.html
+switch-fail: exit 0 (30 s)
+switch-fail-from-last: exit 0 (18 s)
+switch: exit 1 (64 s)
+joins: exit 0 (98 s)
+cmp: exit 0 (27 s)
+gear: exit 0 (108 s)
+keys: exit 0 (42 s)
+rapid: exit 0 (72 s)
+vm: exit 0 (337 s)
+page-choice: exit 0 (13 s)
+jump-settle: exit 0 (23 s)
+verse-address: exit 1 (202 s)
+cut-page-cut: exit 0 (15 s)
+cut-page-whole: exit 0 (15 s)
+release-check: exit 0 (7 s)
+fast-search: exit 1 (3 s)
+chapter-address: exit 0 (332 s)
+--- lines with a failure
+<work>/tw-tb/out/fast-search.txt:FAIL search overwritten
+<work>/tw-tb/out/switch.txt:STOPPED timeout result opened 
+<work>/tw-tb/out/verse-address.txt:FAIL 764 px, by the chapter grid, then a 1 px scroll: still chapter 32 | {"len":4,"hash":"#alma-31","bar":"31","at":"32:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 764 px, by the chapter grid, then Lines off: chapter 32, 32:1 in place | {"len":4,"hash":"#alma-31","bar":"31","at":"32:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 764 px, by the chapter grid, then Lines on: chapter 32, 32:1 in place | {"len":4,"hash":"#alma-31","bar":"31","at":"32:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 764 px, by the chapter grid, then Modern on: chapter 32, 32:1 in place | {"len":4,"hash":"#alma-31","bar":"31","at":"32:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 764 px, by the chapter grid, then Modern off: chapter 32, 32:1 in place | {"len":4,"hash":"#alma-31","bar":"31","at":"32:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 764 px, by a search result, then a 1 px scroll: still chapter 32 | {"len":4,"hash":"#alma-31","bar":"31","at":"32:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 764 px, by a search result, then Lines off: chapter 32, 32:1 in place | {"len":4,"hash":"#alma-31","bar":"31","at":"32:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 764 px, by a search result, then Lines on: chapter 32, 32:1 in place | {"len":4,"hash":"#alma-31","bar":"31","at":"32:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 764 px, by a search result, then Modern on: chapter 32, 32:1 in place | {"len":4,"hash":"#alma-31","bar":"31","at":"32:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 764 px, by a search result, then Modern off: chapter 32, 32:1 in place | {"len":4,"hash":"#alma-31","bar":"31","at":"32:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 764 px, by a typed address, then a 1 px scroll: still chapter 32 | {"len":5,"hash":"#alma-31","bar":"31","at":"32:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 764 px, by a typed address, then Lines off: chapter 32, 32:1 in place | {"len":5,"hash":"#alma-31","bar":"31","at":"32:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 764 px, by a typed address, then Lines on: chapter 32, 32:1 in place | {"len":5,"hash":"#alma-31","bar":"31","at":"32:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 764 px, by a typed address, then Modern on: chapter 32, 32:1 in place | {"len":5,"hash":"#alma-31","bar":"31","at":"32:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 764 px, by a typed address, then Modern off: chapter 32, 32:1 in place | {"len":5,"hash":"#alma-31","bar":"31","at":"32:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 764 px, a typed address, Back: Ether 8:13 again | {"len":7,"hash":"#2nephi-25","bar":"25","at":"25:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 764 px, a typed address, Back and then a 1 px scroll: still Ether 8 | {"len":9,"hash":"#2nephi-25","bar":"25","at":"25:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 764 px, a verse-menu jump, Back: Ether 8:13 again | {"len":6,"hash":"#mosiah-5","bar":"5","at":"5:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 764 px, a verse-menu jump, Back and then a 1 px scroll: still Ether 8 | {"len":8,"hash":"#mosiah-5","bar":"5","at":"5:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 764 px, a search result, Back: Ether 8:13 again | {"len":6,"hash":"#alma-10","bar":"10","at":"10:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 764 px, a search result, Back and then a 1 px scroll: still Ether 8 | {"len":8,"hash":"#alma-10","bar":"10","at":"10:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 764 px, a chapter link, Forward: #helaman-9 again | {"len":6,"hash":"#ether-8-13","bar":"8","at":"8:13","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 764 px, a chapter link, Back and then a 1 px scroll: still Ether 8 | {"len":6,"hash":"#ether-8","bar":"8","at":"8:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 420 px, by the chapter grid, then a 1 px scroll: still chapter 32 | {"len":4,"hash":"#alma-31","bar":"31","at":"32:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 420 px, by the chapter grid, then Lines off: chapter 32, 32:1 in place | {"len":4,"hash":"#alma-31","bar":"31","at":"32:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 420 px, by the chapter grid, then Lines on: chapter 32, 32:1 in place | {"len":4,"hash":"#alma-31","bar":"31","at":"32:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 420 px, by the chapter grid, then Modern on: chapter 32, 32:1 in place | {"len":4,"hash":"#alma-31","bar":"31","at":"32:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 420 px, by the chapter grid, then Modern off: chapter 32, 32:1 in place | {"len":4,"hash":"#alma-31","bar":"31","at":"32:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 420 px, by a search result, then a 1 px scroll: still chapter 32 | {"len":4,"hash":"#alma-31","bar":"31","at":"32:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 420 px, by a search result, then Lines off: chapter 32, 32:1 in place | {"len":4,"hash":"#alma-31","bar":"31","at":"32:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 420 px, by a search result, then Lines on: chapter 32, 32:1 in place | {"len":4,"hash":"#alma-31","bar":"31","at":"32:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 420 px, by a search result, then Modern on: chapter 32, 32:1 in place | {"len":4,"hash":"#alma-31","bar":"31","at":"32:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 420 px, by a search result, then Modern off: chapter 32, 32:1 in place | {"len":4,"hash":"#alma-31","bar":"31","at":"32:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 420 px, by a typed address, then a 1 px scroll: still chapter 32 | {"len":5,"hash":"#alma-31","bar":"31","at":"32:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 420 px, by a typed address, then Lines off: chapter 32, 32:1 in place | {"len":5,"hash":"#alma-31","bar":"31","at":"32:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 420 px, by a typed address, then Lines on: chapter 32, 32:1 in place | {"len":5,"hash":"#alma-31","bar":"31","at":"32:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 420 px, by a typed address, then Modern on: chapter 32, 32:1 in place | {"len":5,"hash":"#alma-31","bar":"31","at":"32:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 420 px, by a typed address, then Modern off: chapter 32, 32:1 in place | {"len":5,"hash":"#alma-31","bar":"31","at":"32:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 420 px, a typed address, Back: Ether 8:13 again | {"len":7,"hash":"#2nephi-25","bar":"25","at":"25:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 420 px, a typed address, Back and then a 1 px scroll: still Ether 8 | {"len":9,"hash":"#2nephi-25","bar":"25","at":"25:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 420 px, a verse-menu jump, Back: Ether 8:13 again | {"len":6,"hash":"#mosiah-5","bar":"5","at":"5:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 420 px, a verse-menu jump, Back and then a 1 px scroll: still Ether 8 | {"len":8,"hash":"#mosiah-5","bar":"5","at":"5:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 420 px, a search result, Back: Ether 8:13 again | {"len":6,"hash":"#alma-10","bar":"10","at":"10:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 420 px, a search result, Back and then a 1 px scroll: still Ether 8 | {"len":8,"hash":"#alma-10","bar":"10","at":"10:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 420 px, a chapter link, Forward: #helaman-9 again | {"len":6,"hash":"#ether-8-13","bar":"8","at":"8:13","pending":false}
+<work>/tw-tb/out/verse-address.txt:FAIL 420 px, a chapter link, Back and then a 1 px scroll: still Ether 8 | {"len":6,"hash":"#ether-8","bar":"8","at":"8:1","pending":false}
+<work>/tw-tb/out/verse-address.txt:46 FAILED
+FAILED: fast-search switch verse-address (logs in <work>/tw-tb/out)
