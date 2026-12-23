@@ -1,0 +1,71 @@
+// The address after a jump to a verse (F48) and Back and Forward after it (F49). node verse-address.mjs <work> [site folder, default site-new]
+// F48: the first verse of a chapter, reached by the chapter grid, by a search result and by a typed address, must keep its
+// chapter in the address and the top bar after a 1 px scroll and after each change of view (Lines, Modern), at 764 and
+// 420 px; a real scroll back into the chapter before must change the name. F49: after a typed address, a verse-menu jump,
+// a search result and a chapter link, Back must return to where the reader was and Forward to the jump; Back after a jump
+// and then a 1 px scroll must not undo either. Fails on 9d1ddb9 (both faults), passes on the build that fixes them.
+import {spawn} from 'node:child_process'; import {mkdtempSync,rmSync,readFileSync,existsSync,statSync} from 'node:fs'; import {join,extname} from 'node:path'; import http from 'node:http'; import {tmpdir} from 'node:os'
+const R=join(process.argv[2],process.argv[3]||'site-new'); const zz=ms=>new Promise(r=>setTimeout(r,ms))
+const T={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.png':'image/png'}
+const srv=http.createServer((q,r)=>{let f=join(R,decodeURIComponent(new URL(q.url,'http://x').pathname));try{if(statSync(f).isDirectory())f=join(f,'index.html');r.writeHead(200,{'Content-Type':T[extname(f)]||'text/plain'});r.end(readFileSync(f))}catch{r.writeHead(404);r.end()}})
+await new Promise(r=>srv.listen(0,'127.0.0.1',r)); const B=`http://127.0.0.1:${srv.address().port}/`
+let fail=0; const ok=(c,t,x='')=>{if(!c)fail++;console.log((c?'ok   ':'FAIL ')+t+(x!==''?' | '+x:''))}
+const chrome=process.env.CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe'
+async function browser(W,body){
+ const dir=mkdtempSync(join(tmpdir(),'va-'))
+ const ch=spawn(chrome,['--headless=new','--no-first-run','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:'ignore'})
+ const until=async(f,n)=>{for(let i=0;i<400;i++){try{const v=await f();if(v)return v}catch{}await zz(50)}throw Error('timeout '+n)}
+ try{
+  const port=await until(()=>existsSync(join(dir,'DevToolsActivePort'))&&readFileSync(join(dir,'DevToolsActivePort'),'utf8').split('\n')[0],'port')
+  const t=await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`,{method:'PUT'})).json(); const ws=new WebSocket(t.webSocketDebuggerUrl); await new Promise(r=>ws.onopen=r)
+  let id=0; const w={}; ws.onmessage=m=>{const d=JSON.parse(m.data);if(w[d.id]){w[d.id](d.result||{});delete w[d.id]}}
+  // a reply that never comes is an error with its command, not a wait for ever
+  const cmd=(method,params={})=>new Promise((r,bad)=>{const k=++id,tm=setTimeout(()=>{delete w[k];bad(Error('no reply in 30 s to '+method))},30000);w[k]=v=>{clearTimeout(tm);r(v)};ws.send(JSON.stringify({id:k,method,params}))})
+  const ev=async e=>(await cmd('Runtime.evaluate',{expression:e,returnByValue:true,awaitPromise:true})).result?.value
+  await cmd('Page.enable'); await cmd('Runtime.enable')
+  await cmd('Emulation.setDeviceMetricsOverride',{width:W,height:W<600?860:900,deviceScaleFactor:1,mobile:W<600})
+  const st=`JSON.stringify({len:history.length,hash:location.hash,bar:document.getElementById('topbar-chap').textContent,at:document.elementFromPoint(innerWidth/2,110)?.closest('.verse')?.querySelector('.verse-num')?.textContent?.trim()||null,pending:!!window._pendingVerseScroll})`
+  const calm=async n=>{let last=null,same=0;return JSON.parse(await until(async()=>{const s=await ev(st);if(s===last)same++;else same=0;last=s;return same>=12&&!JSON.parse(s).pending&&s},n))}
+  const box=async sel=>JSON.parse(await ev(`(()=>{const e=${sel};if(!e)return null;e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return JSON.stringify({x:r.x+r.width/2,y:r.y+r.height/2})})()`)||'null')
+  const click=async(sel,name)=>{const b=await until(()=>box(sel),name);for(const type of ['mousePressed','mouseReleased'])await cmd('Input.dispatchMouseEvent',{type,x:b.x,y:b.y,button:'left',clickCount:1})}
+  // the page at the front, once; the next open is by its address, after about:blank has finished loading
+  const open=async(hash='')=>{await cmd('Page.navigate',{url:'about:blank'});await until(()=>ev(`location.href==='about:blank'&&document.readyState==='complete'`),'blank');await cmd('Page.navigate',{url:B+hash});await until(()=>ev(`document.readyState==='complete'&&!!window.bookMeta`),'page');await zz(800)}
+  await body({ev,calm,click,open,until})
+ }catch(e){fail++;console.log('STOPPED '+W+' px: '+e.message)}
+ finally{ch.kill();await new Promise(r=>ch.exitCode!==null?r():ch.once('exit',r));for(let i=0;i<20;i++){try{rmSync(dir,{recursive:true,force:true});break}catch{await zz(250)}}}
+}
+const in32=s=>(s.hash==='#alma-32'||s.hash==='#alma-32-1')&&s.bar==='32'
+// ONLY=<words> runs the cases whose name has them; WIDTHS=764 one width (for finding a fault, not for a verdict)
+const only=process.env.ONLY||'', widths=(process.env.WIDTHS||'764,420').split(',').map(Number)
+for(const W of widths){
+ // F48: three ways to the first verse of Alma 32
+ const ways={
+  'the chapter grid':async({click})=>{await click(`document.querySelector('#landing-books .landing-book[data-book=alma]')`,'Alma');await zz(400);await click(`[...document.querySelectorAll('#landing-expand-alma .picker-ch')].find(e=>e.textContent.trim()==='32')`,'chapter 32');await zz(500);await click(`[...document.querySelectorAll('#verse-popover-grid .verse-popover-num')].find(e=>e.textContent.trim()==='1')`,'verse 1')},
+  'a search result':async({ev,click,until})=>{await ev(`openSearch()`);await zz(400);await ev(`(()=>{const i=document.getElementById('search-input');i.value='entering into their synagogues';i.dispatchEvent(new Event('input'))})()`);await until(()=>ev(`[...document.querySelectorAll('.search-result-ref span:first-child')].some(e=>e.textContent==='Alma 32:1')`),'search hit Alma 32:1');await click(`[...document.querySelectorAll('.search-result-ref span:first-child')].find(e=>e.textContent==='Alma 32:1').closest('.search-result')`,'result')},
+  'a typed address':async({ev})=>{await ev(`location.hash='#alma-32-1'`)},
+ }
+ for(const [way,go] of Object.entries(ways).filter(([n])=>n.includes(only))) await browser(W,async t=>{
+  await t.open(); await go(t); const a=await t.calm('after '+way)
+  ok(in32(a)&&a.at==='32:1',`${W} px, Alma 32:1 by ${way}: the address and bar name chapter 32`,JSON.stringify(a))
+  await t.ev('window.scrollBy(0,1)'); const b=await t.calm('1 px'); ok(in32(b),`${W} px, by ${way}, then a 1 px scroll: still chapter 32`,JSON.stringify(b))
+  for(const [view,id] of [['Lines off','lines-pill'],['Lines on','lines-pill'],['Modern on','aid-pill'],['Modern off','aid-pill']]){
+   await t.ev(`document.getElementById('${id}').click()`); const c=await t.calm(view); ok(in32(c)&&c.at==='32:1',`${W} px, by ${way}, then ${view}: chapter 32, 32:1 in place`,JSON.stringify(c))}
+  await t.ev('window.scrollBy(0,-160)'); const d=await t.calm('back into 31'); ok(d.hash==='#alma-31'&&d.bar==='31',`${W} px, by ${way}, then a real scroll back into Alma 31: the name changes to 31`,JSON.stringify(d))
+ })
+ // F49: Back and Forward after each kind of jump, from Ether 8:13 opened by its address
+ const jumps={
+  'a typed address':[async({ev})=>{await ev(`location.hash='#2nephi-25-23'`)},'25:23','#2nephi-25-23'],
+  'a verse-menu jump':[async({click,ev})=>{await ev(`openNavPanel()`);await zz(450);await ev(`document.querySelector('.nav-book-row[data-book=mosiah]').click()`);await zz(400);await ev(`document.querySelectorAll('#nav-ch-grid-mosiah .nav-ch')[4].click()`);await zz(500);await click(`[...document.querySelectorAll('#verse-popover-grid .verse-popover-num')].find(e=>e.textContent.trim()==='3')`,'Mosiah 5:3')},'5:3','#mosiah-5-3'],
+  'a search result':[async({ev,click,until})=>{await ev(`openSearch()`);await zz(400);await ev(`(()=>{const i=document.getElementById('search-input');i.value='kinsfolks';i.dispatchEvent(new Event('input'))})()`);await until(()=>ev(`[...document.querySelectorAll('.search-result-ref span:first-child')].some(e=>e.textContent==='Alma 10:11')`),'search hit Alma 10:11');await click(`[...document.querySelectorAll('.search-result-ref span:first-child')].find(e=>e.textContent==='Alma 10:11').closest('.search-result')`,'result')},'10:11','#alma-10-11'],
+  'a chapter link':[async({ev})=>{await ev(`location.hash='#helaman-9'`)},null,'#helaman-9'],
+ }
+ for(const [kind,[go,where,hash]] of Object.entries(jumps).filter(([n])=>n.includes(only))) await browser(W,async t=>{
+  await t.open('#ether-8-13'); const a=await t.calm('Ether 8:13'); ok(a.at==='8:13',`${W} px, Ether 8:13 opened by its address`,JSON.stringify(a))
+  await go(t); const b=await t.calm('after '+kind); ok((where===null||b.at===where)&&b.hash===hash,`${W} px, ${kind}: ${where?'at '+where+', ':''}address ${hash}`,JSON.stringify(b))
+  await t.ev('history.back()'); const c=await t.calm('back'); ok(c.at==='8:13'&&/^#ether-8/.test(c.hash),`${W} px, ${kind}, Back: Ether 8:13 again`,JSON.stringify(c))
+  await t.ev('history.forward()'); const d=await t.calm('forward'); ok((where===null||d.at===where)&&d.hash===hash,`${W} px, ${kind}, Forward: ${hash} again`,JSON.stringify(d))
+  await t.ev('history.back()'); await t.calm('back again'); await t.ev('window.scrollBy(0,1)'); const e=await t.calm('back then 1 px'); ok(e.at==='8:13'&&/^#ether-8/.test(e.hash)&&e.bar==='8',`${W} px, ${kind}, Back and then a 1 px scroll: still Ether 8`,JSON.stringify(e))
+ })
+}
+srv.closeAllConnections();srv.close()
+console.log(fail?fail+' FAILED':'all passed'); process.exit(fail?1:0)

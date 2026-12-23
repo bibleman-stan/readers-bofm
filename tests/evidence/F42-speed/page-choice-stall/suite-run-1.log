@@ -1,0 +1,26 @@
+work folder <work>/tw3; new 9d1ddb9 (9d1ddb9); old 5252837 (5252837)
+site of 5252837: 233 files in <work>/tw3/site-old
+site of b53f7d1: 235 files in <work>/tw3/site-v584
+site of 9d1ddb9: 233 files in <work>/tw3/site-new
+next release lists 0d81ceba3e
+next release THIS_RELEASE = '43b17159fa' written to <work>/tw3/next.html
+switch-fail: exit 0 (58 s)
+switch-fail-from-last: exit 0 (24 s)
+switch: exit 0 (87 s)
+joins: exit 0 (92 s)
+cmp: exit 0 (27 s)
+keys: exit 0 (39 s)
+gear: exit 0 (80 s)
+rapid: exit 0 (77 s)
+vm: exit 0 (224 s)
+page-choice: exit 124 (612 s)
+jump-settle: exit 0 (22 s)
+cut-page-cut: exit 0 (20 s)
+cut-page-whole: exit 0 (17 s)
+release-check: exit 0 (5 s)
+--- lines with a failure
+FAILED: page-choice (logs in <work>/tw3/out)
+suite exit 1
+chapter 764: 0 wrong, 0 stopped
+chapter 420: 0 wrong, 0 stopped
+ALLDONE

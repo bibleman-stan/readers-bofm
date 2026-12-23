@@ -1,0 +1,10 @@
+F42 build: commit 9d1ddb9, stamp 0d81ceba3e, 233 files, listing cc48d8e0714098a99fd291d29fc44a034a7e2659d6c7b3dd60252844c90c7fbd
+ClAM    yes  cross-session: stamp, commit, listing; recomputed the sum from the git blobs
+CodPipe yes  codex_mail 2026-12-22T23:42:44Z: stamp, commit, listing; rebuilt all 233 files
+CodAM   yes  codex_mail 2026-12-22T23:43:19Z: commit, stamp, listing; 18 boundary cases; hold ack 23:47:04Z "yes remains tied to 9d1ddb9 only"
+CodBM   yes  codex_mail 2026-12-22T23:44:26Z: commit, stamp, listing; own timings first; hold ack 23:47:04Z "review remains tied to 0d81ceba3e and listing cc48d8e0"
+Repeated after the hold was lifted (these are the ones that count; CodPipe's hold note had said no approval until the diagnostic report):
+CodPipe yes  codex_mail 2026-12-23T00:15:00Z: 9d1ddb9, 0d81ceba3e, listing cc48d8e0
+CodBM   yes  codex_mail 2026-12-23T00:15:04Z: 9d1ddb9, 0d81ceba3e, 233 files, listing cc48d8e0
+CodAM   yes  codex_mail 2026-12-23T00:15:04Z: 9d1ddb9, 0d81ceba3e, listing cc48d8e0, 233 files
+ClWiki checked the list under w406 (cross-session), and said to publish.

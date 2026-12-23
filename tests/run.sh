@@ -1,0 +1,64 @@
+# The site's tests, in one command: bash tests/run.sh [new] [old] [work folder]
+#   new   the build under test: a commit, or "." for this working tree's committed and staged-or-not tracked files (default .)
+#   old   the release readers have now, that the update starts from: a commit (default origin/main)
+#   work  a folder this run may fill and empty (default: a new temporary folder)
+# Needs: git, bash, Python 3, Node 20 or later, Chrome (set CHROME if it is not at the usual Windows place).
+# Exit 0 only if every test passed; a test that could not run, or ran out of time, is a failure, never a pass.
+set -uo pipefail
+here=$(git rev-parse --show-toplevel); T="$here/tests"
+new=${1:-.}; old=${2:-origin/main}; W=${3:-$(mktemp -d)}
+mkdir -p "$W"; W=$(cd "$W" && pwd); O="$W/out"; rm -rf "$O"; mkdir "$O"
+py=$(command -v py >/dev/null && echo "py -3" || echo python3)
+win() { command -v cygpath >/dev/null && cygpath -w "$1" || echo "$1"; }
+WW=$(win "$W")
+if [ "$new" = "." ]; then
+  # the tracked files as they are now, as a commit object that changes nothing (not a stash entry)
+  snap=$(git -C "$here" stash create); newref=${snap:-HEAD}
+else newref=$new; fi
+echo "work folder $W; new $new ($(git -C "$here" rev-parse --short "$newref")); old $old ($(git -C "$here" rev-parse --short "$old"))"
+
+# the sites: as each commit publishes them
+bash "$T/site_at.sh" "$old" "$W/site-old" || exit 1
+# the last edition published before the 1830 front page (offline store bomreader-v584, books under books/): readers who
+# saved books then and have not visited since are updated from it
+bash "$T/site_at.sh" b53f7d1 "$W/site-v584" || exit 1
+bash "$T/site_at.sh" "$newref" "$W/site-new" || exit 1
+# a copy with one page changed, for the test that a changed page is fetched again
+rm -rf "$W/site-dbg"; cp -R "$W/site-new" "$W/site-dbg"
+sed -i '0,/<title>[^<]*<\/title>/s//<title>changed<\/title>/' "$W/site-dbg/1830/enos.html"
+grep -q '<title>changed' "$W/site-dbg/1830/enos.html" || { echo "could not make site-dbg"; exit 1; }
+# a true next release of the new build, for page-choice
+bash "$T/next_release.sh" "$newref" "$W/next.html" || exit 1
+
+# the new site served for the page tests
+port=${PORT:-8767}
+$py -m http.server "$port" --bind 127.0.0.1 --directory "$(win "$W/site-new")" > /dev/null 2>&1 & server=$!
+trap 'kill $server 2>/dev/null' EXIT
+for i in $(seq 100); do curl -s -o /dev/null "http://127.0.0.1:$port/" && break; sleep .1; done
+U="http://127.0.0.1:$port/"
+
+failed=()
+run() { local name=$1; shift; local t=$SECONDS
+  timeout 600 "$@" > "$O/$name.txt" 2>&1; local rc=$?
+  echo "$name: exit $rc ($((SECONDS-t)) s)"; [ $rc -eq 0 ] || touch "$O/FAILED-$name"; }
+B="$T/browser"
+# three lanes, as many browsers as a laptop takes without the timing tests suffering
+( run switch node "$B/switch.mjs" "$WW"; run vm node "$B/vm.mjs" "$WW" "$U" ) & l1=$!
+( run switch-fail node "$B/switch-fail.mjs" "$WW"; run switch-fail-from-last node "$B/switch-fail.mjs" "$WW" site-old; run gear node "$B/gear.mjs" "$WW" "$U"; run rapid node "$B/rapid.mjs" "$WW" "$U" ) & l2=$!
+( run joins node "$B/joins.mjs" "$WW" "$U"; run cmp node "$B/cmp.mjs" "$WW" "$U"; run keys node "$B/keys.mjs" "$WW" "$U" ) & l3=$!
+wait $l1 $l2 $l3    # the lanes only: the server runs on until the end
+# then one at a time: the tests that measure scrolling or the worker's timing
+run page-choice node "$B/page-choice.mjs" "$WW"
+run jump-settle node "$B/jump-settle.mjs" "$WW"
+run verse-address node "$B/verse-address.mjs" "$WW"
+run cut-page-cut node "$B/cut-page.mjs" "$WW" site-old site-new cut
+run cut-page-whole node "$B/cut-page.mjs" "$WW" site-old site-new whole
+run release-check $py -X utf8 "$(win "$T/release_check_refuses.py")" "$(win "$W/site-new")" "$WW"
+if [ -f "$T/fast_search.py" ]; then run fast-search $py -X utf8 "$(win "$T/fast_search.py")" "$(win "$W/site-new")"; fi
+if [ -f "$T/chapter_address.py" ]; then run chapter-address $py -X utf8 "$(win "$T/chapter_address.py")" "$(win "$W/site-new")"; fi
+
+echo "--- lines with a failure"
+grep -H "^FAIL\|STOPPED\|FAILED" "$O"/*.txt | cut -c1-300
+for f in "$O"/FAILED-*; do [ -e "$f" ] && failed+=("${f##*/FAILED-}"); done
+if [ ${#failed[@]} -gt 0 ]; then echo "FAILED: ${failed[*]} (logs in $O)"; exit 1; fi
+echo "all passed (logs in $O)"
