@@ -1,0 +1,32 @@
+work folder <work>; new d996556 (d996556); old origin/main (d5c5cfe)
+site of origin/main: 233 files in <work>/site-old
+site of b53f7d1: 235 files in <work>/site-v584
+site of d996556: 233 files in <work>/site-new
+next release lists 9602460fa5
+next release THIS_RELEASE = 'b9eeda471b' written to <work>/next.html
+switch-fail: exit 0 (22 s)
+switch-fail-from-last: exit 0 (17 s)
+switch: exit 0 (73 s)
+joins: exit 0 (79 s)
+cmp: exit 0 (22 s)
+gear: exit 0 (77 s)
+keys: exit 0 (40 s)
+rapid: exit 0 (73 s)
+vm: exit 0 (225 s)
+page-choice: exit 0 (7 s)
+jump-settle: exit 0 (22 s)
+verse-address: exit 0 (429 s)
+cut-page-cut: exit 0 (15 s)
+cut-page-whole: exit 0 (16 s)
+release-check: exit 0 (5 s)
+fast-search: exit 0 (2 s)
+stan-chapters: exit 0 (1 s)
+chapter-address: exit 0 (295 s)
+moves-quick-front: exit 0 (329 s)
+moves-quick-verse: exit 0 (405 s)
+moves-quick-intro: exit 0 (207 s)
+moves-late-front: exit 0 (403 s)
+moves-late-verse: exit 0 (496 s)
+moves-walks: exit 0 (88 s)
+--- lines with a failure
+all passed (logs in <work>/out)
