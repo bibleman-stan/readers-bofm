@@ -1,0 +1,7 @@
+FAIL 764 px, the front page opened as /?fbclid=abc, Alma 5:3, Ether 3:4, Home, Back: Alma 5:3 | {"len":4,"hash":"#alma-5-3","bar":"3","at":null,"pending":false}
+FAIL 764 px, then Moroni 10:4: its address | {"len":4,"hash":"#alma-5-3","bar":"10","at":"10:4","pending":false}
+FAIL 764 px, at Alma 5:3, Ether 3:4 asked for (its text 3 s late), Omni's introduction, its Back after Ether came: Ether 3:4 | {"len":2,"hash":"#ether-1","bar":"1","at":"1:1","pending":false} verses 433
+FAIL 420 px, the front page opened as /?fbclid=abc, Alma 5:3, Ether 3:4, Home, Back: Alma 5:3 | {"len":4,"hash":"#alma-5-3","bar":"3","at":null,"pending":false}
+FAIL 420 px, then Moroni 10:4: its address | {"len":4,"hash":"#alma-5-3","bar":"10","at":"10:4","pending":false}
+FAIL 420 px, at Alma 5:3, Ether 3:4 asked for (its text 3 s late), Omni's introduction, its Back after Ether came: Ether 3:4 | {"len":2,"hash":"#ether-1","bar":"1","at":"1:1","pending":false} verses 433
+6 FAILED
