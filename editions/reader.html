@@ -3177,6 +3177,7 @@
     markPlace();    // before the books are hidden: Back returns to the verse being read (F49)
     var my = ++window._moveSeq, jump = window._pendingVerseScroll;
     if (jump && jump.seq !== my) window._pendingVerseScroll = null;    // F52
+    window._arriving = bookId;
     document.querySelectorAll('.book-content').forEach(function(b) { b.style.display = 'none'; });
     highlightBookBtn(bookId);
     var meta = bookMeta[bookId];
@@ -3189,6 +3190,7 @@
     removeDeityHighlights();
     loadBook(bookId, function() {
       if (my !== window._moveSeq) return;    // a later move, or Back, came first
+      window._arriving = null;
       var target = document.getElementById('book-' + bookId);
       if (target) target.style.display = 'block';
       // If user picked a chapter while the book was loading, use that
@@ -3485,9 +3487,11 @@
     document.getElementById('float-next').classList.remove('active');
     document.getElementById('progress').style.width = '0%';
     lastHashWeSet = '';
-    if (window.location.hash) {
-      history.replaceState(null, '', window.location.pathname);
-    }
+    takeEntry();
+    history.replaceState(own(), '', window.location.hash ? window.location.pathname : location.href);
+    window._moveSeq++;
+    window._pendingVerseScroll = null;
+    window._arriving = null;
     window.scrollTo({ top: 0 });
     placeMode();
   };
@@ -3522,9 +3526,11 @@
     // Reset progress and URL
     document.getElementById('progress').style.width = '0%';
     lastHashWeSet = '';
-    if (window.location.hash) {
-      history.replaceState(null, '', window.location.pathname);
-    }
+    takeEntry();
+    history.replaceState(own(), '', window.location.hash ? window.location.pathname : location.href);
+    window._moveSeq++;
+    window._pendingVerseScroll = null;
+    window._arriving = null;
     window.scrollTo({ top: 0 });
     placeMode();
   };
@@ -3760,7 +3766,7 @@
         if (currentBook) {
           document.querySelectorAll('.book-content').forEach(function(el) { el.style.display = ''; });
           var hash = currentBook + '-' + (currentChapterMap[currentBook] || 1);
-          history.replaceState(null, '', '#' + hash);
+          history.replaceState(own(), '', '#' + hash);
         } else {
           showWelcome();
         }
@@ -3824,7 +3830,7 @@
     view.classList.add('visible');
 
     // Set hash
-    history.replaceState(null, '', '#introductions');
+    history.replaceState(own(), '', '#introductions');
 
     // Scroll to the requested book's intro
     var targetId = 'intro-' + bookIntrosFull[index].id;
@@ -3927,11 +3933,41 @@
   // and a jump still under way from an earlier move stops: its writes would replace the new move's entry (F52; Back pressed
   // before a slow book arrived). A jump sets seq to the move it starts, so switchBook keeps it.
   window._moveSeq = 0;
+  // Next, Previous and the swipes move within the book shown; while the book asked for is still arriving
+  // (window._arriving) there is none, and they do nothing (review of 6e94013: Next then left a blank page).
   function readerMove() {
+    if (window._arriving) return false;
     markPlace();
     window._moveSeq++;
     window._pendingVerseScroll = null;
+    return true;
   }
+  // One rule for the address: the reader writes only into the history entry it holds. Each entry of the reader's has
+  // its own id (state {bom: 1, id}); the reader holds one (curId): the entry it made, or the one a move of the reader's went
+  // to (a typed address, a link, Back or Forward, the page opened), from the moment that move's handler runs (takeEntry).
+  // An entry the reader has moved to whose handler has not run yet is left alone, so a jump still finishing cannot write
+  // its address over it (review of 6e94013: a second typed address was lost while Alma's first layout held up its
+  // hashchange; Back twice while Alma arrived wrote Alma over the entry the second Back went to).
+  var curId = 0;
+  function newId() { return Date.now() + Math.random(); }
+  function own() { return { bom: 1, id: curId }; }
+  function ours() { return !!(history.state && history.state.bom && history.state.id === curId); }
+  function takeEntry() {
+    if (!(history.state && history.state.bom)) history.replaceState({ bom: 1, id: newId() }, '', location.href);
+    curId = history.state.id;
+  }
+  function rewrite(hash) {
+    if (!ours()) return false;
+    history.replaceState(own(), '', '#' + hash);
+    return true;
+  }
+  // Back or Forward between two entries with the same address fires no hashchange: the move is taken here.
+  window.addEventListener('popstate', function() {
+    var h = location.hash.slice(1);
+    if (!h || ownHashes.indexOf(h) >= 0 || h !== lastHashWeSet || ours()) return;    // a hashchange follows, or nothing moved
+    lastHashWeSet = '';
+    handleHash();
+  });
   // the addresses writeHash has set by location.hash whose hashchange is still to come; any other hashchange is a move
   // (Back, Forward, a typed address or a link), also when it names the address we set last
   var ownHashes = [];
@@ -3943,8 +3979,7 @@
     // a jump of an earlier move still under way: the reader is going to its verse, not to what is on screen yet (F52)
     var jump = window._pendingVerseScroll;
     if (jump && jump.seq !== window._moveSeq + 1) {
-      lastHashWeSet = jump.bookId + '-' + jump.chapter + '-' + jump.verse;
-      history.replaceState(null, '', '#' + lastHashWeSet);
+      if (rewrite(jump.bookId + '-' + jump.chapter + '-' + jump.verse)) lastHashWeSet = jump.bookId + '-' + jump.chapter + '-' + jump.verse;
       return;
     }
     var all = document.querySelectorAll('#book-content-container .verse');
@@ -3954,17 +3989,19 @@
       var book = all[i].closest('.book-content'), num = all[i].querySelector('.verse-num');
       if (!book || !num) return;
       var here = book.id.slice(5) + '-' + num.textContent.trim().replace(':', '-');
-      lastHashWeSet = here;
-      history.replaceState(null, '', '#' + here);
+      if (rewrite(here)) lastHashWeSet = here;
       return;
     }
   }
   function writeHash(hash) {
-    lastHashWeSet = hash;
+    if (!ours()) return;    // the reader has moved to an entry its handler has not reached yet: that move writes it
     var jump = window._pendingVerseScroll;
-    if ((jump && jump.entry) || location.hash.slice(1) === hash) { history.replaceState(null, '', '#' + hash); return; }
+    lastHashWeSet = hash;
+    if ((jump && jump.entry) || location.hash.slice(1) === hash) { history.replaceState(own(), '', '#' + hash); return; }
     ownHashes.push(hash);
     window.location.hash = hash;
+    curId = newId();
+    history.replaceState(own(), '', location.href);    // the entry just made is the one held
     if (jump) jump.entry = true;
     placeMode();
   }
@@ -3998,8 +4035,11 @@
         window.scrollTo({ top: 0 });
       }
     }
-    // Update hash — store what we set so handleHash can skip it (a jump's later writes replace this entry, F49)
-    writeHash(bookId + '-' + chNum);
+    // Update hash — store what we set so handleHash can skip it (a jump's later writes replace this entry, F49). In a jump
+    // to a verse of this chapter the entry names that verse from the start: a move that cuts the jump short leaves the place
+    // asked for in it, not the chapter (review of 6e94013)
+    var jumpTo = window._pendingVerseScroll;
+    writeHash(bookId + '-' + chNum + (jumpTo && jumpTo.bookId === bookId && jumpTo.chapter === chNum ? '-' + jumpTo.verse : ''));
     // Update topbar location
     var meta = bookMeta[bookId];
     if (meta) {
@@ -4035,11 +4075,16 @@
       if (own >= 0) { ownHashes.splice(own, 1); return; }
     }
     var hash = window.location.hash.slice(1);
+    // this move's entry is the one held now. It keeps the address that brought the reader here: markPlace, in the
+    // switchBook below, is for the place a move leaves, and this move has left its place already
+    if (hash) { takeEntry(); lastHashWeSet = ''; }
     if (!hash) {
       // Back or Forward to the front page's entry (review of 942c8d3: Back after Home and a search result)
       if (e) {
+        takeEntry();
         window._moveSeq++;
         window._pendingVerseScroll = null;
+        window._arriving = null;
         if (!document.body.classList.contains('welcome-active')) showWelcome();
       }
       return;
@@ -4318,8 +4363,7 @@
       updateFloatNav(currentBook, chNum);
       // Hash (replaceState — no history entry, no hashchange event)
       var newHash = currentBook + '-' + chNum;
-      lastHashWeSet = newHash;
-      history.replaceState(null, '', '#' + newHash);
+      if (rewrite(newHash)) lastHashWeSet = newHash;
       // Nav panel highlight
       document.querySelectorAll('.nav-ch').forEach(function(c) { c.classList.remove('current'); });
       var navGrid = document.getElementById('nav-ch-grid-' + currentBook);
@@ -4360,13 +4404,13 @@
     var meta = bookMeta[currentBook];
     if (!meta) return;
     var curCh = currentChapterMap[currentBook] || 1;
-    if (curCh > 1) { readerMove(); showChapter(currentBook, curCh - 1); }
+    if (curCh > 1 && readerMove()) showChapter(currentBook, curCh - 1);
   };
   window.floatNavNext = function() {
     var meta = bookMeta[currentBook];
     if (!meta) return;
     var curCh = currentChapterMap[currentBook] || 1;
-    if (curCh < meta.chapters) { readerMove(); showChapter(currentBook, curCh + 1); }
+    if (curCh < meta.chapters && readerMove()) showChapter(currentBook, curCh + 1);
   };
   // Hide float-nav when on chapter grid or about page
   var origShowChapterGrid = window.showChapterGrid;
@@ -4413,14 +4457,12 @@
 
     if (dx < 0) {
       // Swipe left → next chapter
-      if (curCh < meta.chapters) {
-        readerMove();
+      if (curCh < meta.chapters && readerMove()) {
         showChapter(currentBook, curCh + 1);
       }
     } else {
       // Swipe right → previous chapter
-      if (curCh > 1) {
-        readerMove();
+      if (curCh > 1 && readerMove()) {
         showChapter(currentBook, curCh - 1);
       }
     }

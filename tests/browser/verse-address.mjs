@@ -8,6 +8,10 @@
 // here, under "after the review": a 1 px scroll up from the first verse; Home, a search result, Back; the front page
 // reloaded; Next, a scroll back into the chapter, Back; Back before a slow book arrives; a second move just after a typed
 // address (F52). They fail on 942c8d3.
+// The review of 6e94013 (F66) found two more, both with a book's text arriving late; their cases are under "late text":
+// Next, the right arrow key and a swipe while the book asked for is still arriving, after a jump (warm) and from a page
+// just opened (cold); a second typed address while the first one's book arrives; Back twice while a book arrives.
+// They fail on 6e94013.
 import {spawn} from 'node:child_process'; import {mkdtempSync,rmSync,readFileSync,existsSync,statSync} from 'node:fs'; import {join,extname} from 'node:path'; import http from 'node:http'; import {tmpdir} from 'node:os'
 const R=join(process.argv[2],process.argv[3]||'site-new'); const zz=ms=>new Promise(r=>setTimeout(r,ms))
 const T={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.png':'image/png'}
@@ -72,6 +76,43 @@ for(const W of widths){
   await t.ev('history.forward()'); const d=await t.calm('forward'); ok((where===null||d.at===where)&&d.hash===hash,`${W} px, ${kind}, Forward: ${hash} again`,JSON.stringify(d))
   await t.ev('history.back()'); await t.calm('back again'); await t.ev('window.scrollBy(0,1)'); const e=await t.calm('back then 1 px'); ok(e.at==='8:13'&&/^#ether-8/.test(e.hash)&&e.bar==='8',`${W} px, ${kind}, Back and then a 1 px scroll: still Ether 8`,JSON.stringify(e))
  })
+// late text (the review of 6e94013, F66): one book's file is sent late
+const press={
+ 'Next':t=>t.ev('floatNavNext()'),
+ 'the right arrow key':async t=>{for(const type of ['keyDown','keyUp'])await t.cmd('Input.dispatchKeyEvent',{type,key:'ArrowRight',code:'ArrowRight',windowsVirtualKeyCode:39})},
+ 'a swipe':t=>t.ev(`(()=>{const el=document.getElementById('book-content-container'),at=x=>new Touch({identifier:1,target:el,clientX:x,clientY:400});el.dispatchEvent(new TouchEvent('touchstart',{touches:[at(300)],changedTouches:[at(300)],bubbles:true}));el.dispatchEvent(new TouchEvent('touchend',{touches:[],changedTouches:[at(150)],bubbles:true}))})()`),
+}
+const text=b=>`!!document.querySelector('#book-${b}:not(.load-message) .verse')&&getComputedStyle(document.getElementById('book-${b}')).display==='block'`
+function late(){const c={}
+ for(const [how,go] of Object.entries(press)){
+  c[`late text: a verse-menu jump, then ${how} before the book arrives`]=async t=>{
+   await t.open('#alma-32-5'); await t.calm('Alma 32:5'); slow={path:'/text/ether.html',ms:2000}
+   try{await t.ev(`openNavPanel();showVersePopover('ether',8);document.querySelectorAll('#verse-popover-grid .verse-popover-num')[12].click()`); await zz(600); await go(t); await zz(2500)
+    const a=await t.calm('Ether came'); ok(a.at==='8:13'&&a.hash==='#ether-8-13'&&await t.ev(text('ether')),`${W} px, a jump to Ether 8:13 whose text is 2 s late, ${how} after 0.6 s: Ether 8:13, with its text`,JSON.stringify(a))
+   }finally{slow=null}}
+  c[`late text: a page just opened, then ${how} before the book arrives`]=async t=>{
+   slow={path:'/text/alma.html',ms:2500}
+   try{await t.open('#alma-32-5'); await go(t); await zz(2500)
+    const a=await t.calm('Alma came'); ok(a.at==='32:5'&&a.hash==='#alma-32-5'&&await t.ev(text('alma')),`${W} px, #alma-32-5 opened, its text 2.5 s late, ${how} before it: Alma 32:5, with its text`,JSON.stringify(a))
+   }finally{slow=null}}
+ }
+ c['late text: a second typed address while the first one\'s book arrives']=async t=>{
+  await t.open('#enos-1-5'); await t.calm('Enos 1:5'); slow={path:'/text/alma.html',ms:1000}
+  try{await t.cmd('Page.navigate',{url:B+'#alma-40-5'}); await zz(1150); slow=null; await t.cmd('Page.navigate',{url:B+'#ether-12-27'}); await zz(1500)
+   const a=await t.calm('Ether'); ok(a.at==='12:27'&&a.hash==='#ether-12-27',`${W} px, #alma-40-5 typed (its text 1 s late), #ether-12-27 typed 1.15 s later: Ether 12:27`,JSON.stringify(a))
+   await t.ev('history.back()'); const b=await t.calm('back'); ok(b.hash==='#alma-40-5'&&b.at==='40:5',`${W} px, then Back: Alma 40:5`,JSON.stringify(b))
+   await t.ev('history.back()'); const d=await t.calm('back again'); ok(d.hash==='#enos-1-5',`${W} px, then Back again: Enos 1:5`,JSON.stringify(d))
+  }finally{slow=null}}
+ c['late text: Back twice while a book arrives']=async t=>{
+  await t.open('#enos-1-5'); await t.calm('Enos 1:5')
+  for(const [b,ch,v] of [['alma',32,21],['ether',12,27]]){await t.ev(`openNavPanel();showVersePopover('${b}',${ch});document.querySelectorAll('#verse-popover-grid .verse-popover-num')[${v-1}].click()`); await t.calm(b)}
+  await t.cmd('Page.reload'); await zz(300); await t.until(()=>t.ev(`document.readyState==='complete'&&!!window.bookMeta`),'reloaded'); await t.calm('Ether again')
+  slow={path:'/text/alma.html',ms:1500}
+  try{await t.ev('history.back()'); await zz(150); await t.ev('history.back()'); await zz(2500)
+   const a=await t.calm('after'); ok(a.hash==='#enos-1-5'&&a.at==='1:5',`${W} px, reloaded at Ether 12:27, Back, and Back again 150 ms later while Alma's text is late: Enos 1:5, the entry kept`,JSON.stringify(a))
+   await t.ev('history.forward()'); const b=await t.calm('forward'); ok(b.hash==='#alma-32-21',`${W} px, then Forward: Alma 32:21`,JSON.stringify(b))
+  }finally{slow=null}}
+ return c}
 // after the review of 942c8d3
  const home=`JSON.stringify({home:document.body.classList.contains('welcome-active'),hash:location.hash,y:Math.round(scrollY)})`
  const review={
@@ -96,6 +137,7 @@ for(const W of widths){
     await zz(3500); const a=await t.calm('after Ether came'); const shown=await t.ev(`getComputedStyle(document.getElementById('book-ether')||document.body).display!=='block'||!document.getElementById('book-ether')`)
     ok(a.hash==='#enos-1'&&a.bar==='1'&&shown,`${W} px, a verse-menu jump to a book that is slow, Back before it comes: Enos, and Ether neither shown nor written over the entry`,JSON.stringify(a))
    }finally{slow=null}},
+  ...late(),
   'a second move just after a typed address':async t=>{
    await t.open('#ether-8-13'); await t.calm('Ether 8:13'); const n0=await t.ev('history.length')
    await t.ev(`location.hash='#alma-40-5'`); await zz(100); await t.ev(`switchBook('moroni',10)`); const a=await t.calm('Moroni 10')
