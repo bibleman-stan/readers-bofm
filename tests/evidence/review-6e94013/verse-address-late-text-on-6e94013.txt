@@ -1,0 +1,23 @@
+FAIL 764 px, a jump to Ether 8:13 whose text is 2 s late, Next after 0.6 s: Ether 8:13, with its text | {"len":3,"hash":"#ether-2","bar":"2","at":null,"pending":false}
+FAIL 764 px, #alma-32-5 opened, its text 2.5 s late, Next before it: Alma 32:5, with its text | {"len":3,"hash":"#alma-2","bar":"2","at":null,"pending":false}
+FAIL 764 px, a jump to Ether 8:13 whose text is 2 s late, the right arrow key after 0.6 s: Ether 8:13, with its text | {"len":3,"hash":"#ether-2","bar":"2","at":null,"pending":false}
+FAIL 764 px, #alma-32-5 opened, its text 2.5 s late, the right arrow key before it: Alma 32:5, with its text | {"len":3,"hash":"#alma-2","bar":"2","at":null,"pending":false}
+FAIL 764 px, a jump to Ether 8:13 whose text is 2 s late, a swipe after 0.6 s: Ether 8:13, with its text | {"len":3,"hash":"#ether-2","bar":"2","at":null,"pending":false}
+FAIL 764 px, #alma-32-5 opened, its text 2.5 s late, a swipe before it: Alma 32:5, with its text | {"len":3,"hash":"#alma-2","bar":"2","at":null,"pending":false}
+FAIL 764 px, #alma-40-5 typed (its text 1 s late), #ether-12-27 typed 1.15 s later: Ether 12:27 | {"len":4,"hash":"#alma-40-5","bar":"40","at":"40:5","pending":false}
+FAIL 764 px, then Back: Alma 40:5 | {"len":4,"hash":"#alma-40","bar":"40","at":"40:1","pending":false}
+ok   764 px, then Back again: Enos 1:5 | {"len":4,"hash":"#enos-1-5","bar":"1","at":"1:5","pending":false}
+ok   764 px, reloaded at Ether 12:27, Back, and Back again 150 ms later while Alma's text is late: Enos 1:5, the entry kept | {"len":4,"hash":"#enos-1-5","bar":"1","at":"1:5","pending":false}
+ok   764 px, then Forward: Alma 32:21 | {"len":4,"hash":"#alma-32-21","bar":"32","at":"32:21","pending":false}
+FAIL 420 px, a jump to Ether 8:13 whose text is 2 s late, Next after 0.6 s: Ether 8:13, with its text | {"len":3,"hash":"#ether-2","bar":"2","at":null,"pending":false}
+FAIL 420 px, #alma-32-5 opened, its text 2.5 s late, Next before it: Alma 32:5, with its text | {"len":3,"hash":"#alma-2","bar":"2","at":null,"pending":false}
+FAIL 420 px, a jump to Ether 8:13 whose text is 2 s late, the right arrow key after 0.6 s: Ether 8:13, with its text | {"len":3,"hash":"#ether-2","bar":"2","at":null,"pending":false}
+FAIL 420 px, #alma-32-5 opened, its text 2.5 s late, the right arrow key before it: Alma 32:5, with its text | {"len":3,"hash":"#alma-2","bar":"2","at":null,"pending":false}
+FAIL 420 px, a jump to Ether 8:13 whose text is 2 s late, a swipe after 0.6 s: Ether 8:13, with its text | {"len":3,"hash":"#ether-2","bar":"2","at":null,"pending":false}
+FAIL 420 px, #alma-32-5 opened, its text 2.5 s late, a swipe before it: Alma 32:5, with its text | {"len":3,"hash":"#alma-2","bar":"2","at":null,"pending":false}
+FAIL 420 px, #alma-40-5 typed (its text 1 s late), #ether-12-27 typed 1.15 s later: Ether 12:27 | {"len":4,"hash":"#alma-40-5","bar":"40","at":"40:5","pending":false}
+FAIL 420 px, then Back: Alma 40:5 | {"len":4,"hash":"#alma-40","bar":"40","at":"40:1","pending":false}
+ok   420 px, then Back again: Enos 1:5 | {"len":4,"hash":"#enos-1-5","bar":"1","at":"1:5","pending":false}
+ok   420 px, reloaded at Ether 12:27, Back, and Back again 150 ms later while Alma's text is late: Enos 1:5, the entry kept | {"len":4,"hash":"#enos-1-5","bar":"1","at":"1:5","pending":false}
+ok   420 px, then Forward: Alma 32:21 | {"len":4,"hash":"#alma-32-21","bar":"32","at":"32:21","pending":false}
+16 FAILED
