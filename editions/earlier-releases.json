@@ -2,6 +2,7 @@
  "why": "The releases before the current one, so the offline worker and the page know which stores are earlier ones (w405). Written by hand: before building a new release, put the stamp of the last one at the top (make_reader.py stops if the one on origin/main is missing, and never changes this file). The edition before 1830 named its stores bomreader-v1 to bomreader-v<lastOld> and kept its books under books/. Going back to older content is always a new build with the later release on this list, never old files put back: a worker brings books over only from the releases listed here, so books saved under the later release would seem to be gone.",
  "lastOld": 584,
  "stamps": [
+  "3525fdc93a",
   "dab2973025",
   "0d81ceba3e",
   "89c326a1d7",

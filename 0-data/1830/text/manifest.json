@@ -4,11 +4,11 @@
     "corrections": 216,
     "headings": 115,
     "boundaries": 16,
-    "words": 268376,
-    "readings": 78
+    "words": 268377,
+    "readings": 79
   },
   "sha256": {
-    "1_Nephi.txt": "06cc7a96d97e65700ec26671997016c52c592e1438bbf897745c8b0fe17e126c",
+    "1_Nephi.txt": "2ea71a3178f86625d16a7898b6fbf11010fd8f531f91fe93c6f3a1961457ac7e",
     "2_Nephi.txt": "aaa5ee7a75e306728639c09818e1ec3a92ad9b0a378ab83ce7ca1ab63295749f",
     "Jacob.txt": "f0b519f3c3653df3f6bf466882aeeba98d8006a2cd8dd412a23a2a1cc9e7490d",
     "Enos.txt": "e4708339f3fb47a8f7db8de4653ec1c8590615c235abb0ddcf9d019466ff100a",
@@ -26,8 +26,8 @@
     "headings.tsv": "43431a0c7044de3007a037818e88cc6644bd7e9de4e9829bf8b52cf3c645dad9",
     "paragraphs.tsv": "3cf46cc20aa661548c84d4503a1654441afa720b2460e3ff4c4f7a49d68feac1",
     "boundaries.tsv": "c17312fc17727eb73e5cee92ca31dabadc727070154bd7e063f5f138810b2088",
-    "words.tsv": "45051eb0e85702d86ed94176efcc406d67a9f88661ce23b9381e5cfc5fd12c00",
-    "marks.tsv": "137295c40088d80de43580dae79f7817805796c204e2caeccee2f3fefbd59dc9"
+    "words.tsv": "39fd8d650aac0a7e63015006cffa9a8968d18d4b59233d59ff5518c10d4211e0",
+    "marks.tsv": "898eeaa52fdd718966055d3df6292e2512de85d400e4683d2024db51d2ee6c72"
   },
-  "readings_sha256": "749cf307e6c2c5603aef46ef6ae54df54a68ac2953e613a1e3d7e155e2c21eb0"
+  "readings_sha256": "3a4bde496c568ad3d33617cf3a7336415b4627baf32197193f46af0f4145fb68"
 }
