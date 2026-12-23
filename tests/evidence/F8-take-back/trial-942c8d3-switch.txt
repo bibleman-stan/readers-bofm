@@ -1,0 +1,19 @@
+--- the site of today
+ok   warmed: 15 books and search saved in | bomreader-v584
+--- the switch
+ok   a tab still open on the old page asks for another book | This page has been replaced by a new edition. Open the new one
+ok   one file stays wrong: the old store and its 15 books are still there | bomreader-v584,bomreader-d1158903a1
+ok   a book that came wrong once is asked for again and shown right | top 72
+ok   a book that stays wrong is not shown; the saved earlier copy is, and says so
+ok   deep in that book, the label is still in view
+ok   in a book of the new edition, it is not
+ok   offline at this point: 2 Nephi opens, never mixed: the earlier page with its text, or the new page with the new text or the earlier one labelled | top 72, earlier page
+next visit: old store gone after 1340 ms
+ok   the next visit finishes it: only the new store is left, with all 15 books in the new edition | bomreader-d1158903a1, 15
+ok   the settings say All 15
+ok   online, a wrong file under the right address: a message, never the other text
+ok   and it is not kept
+ok   asked for again after that, it opens
+ok   the address keeps its verse after a long scroll | #alma-36-3
+STOPPED timeout result opened 
+   last requests: 15089ms /text/omni.html?v=d1158903a1 (fault armed) | 15820ms /sw.js | 15889ms /text/omni.html?v=d1158903a1 (fault armed) | 15926ms /text/omni.html?v=d1158903a1 (fault armed) | 15960ms /text/omni.html?v=d1158903a1 (fault armed) | 16818ms /sw.js | 16877ms /text/omni.html?v=d1158903a1 (fault armed) | 16935ms /text/omni.html?v=d1158903a1 (fault armed) | 16997ms /text/omni.html?v=d1158903a1 (fault armed) | 18389ms /sw.js | 18551ms /text/omni.html?v=d1158903a1 (fault armed) | 18638ms /text/omni.html?v=d1158903a1 (fault armed) | 18983ms /sw.js | 19137ms /text/omni.html?v=d1158903a1 (fault armed) | 19276ms /text/omni.html?v=d1158903a1 (fault armed) | 20876ms /sw.js | 20967ms /text/omni.html?v=d1158903a1 (fault armed) | 20998ms /text/omni.html?v=d1158903a1 (fault armed) | 24845ms / | 24849ms / | 24944ms /books/2nephi.html | 24945ms /books/2nephi.html | 25092ms /favicon.ico | 26681ms /sw.js | 27048ms / | 27187ms /text/alma.html?v=d1158903a1 | 27198ms /sw.js | 27198ms /favicon.ico | 27317ms /text/omni.html?v=d1158903a1 | 28360ms / | 28389ms /manifest.json | 28667ms / | 28707ms /favicon.ico | 28707ms /icon-192.png | 29313ms /text/jarom.html?v=d1158903a1 (fault armed) | 29358ms /text/jarom.html?v=d1158903a1 (fault armed) | 29401ms /sw.js | 29485ms /text/jarom.html?v=d1158903a1 | 30938ms /sw.js | 32484ms /sw.js

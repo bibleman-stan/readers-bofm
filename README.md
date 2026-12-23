@@ -55,6 +55,35 @@ A push to `main` publishes, through `.github/workflows/pages.yml`, only the path
 The workflow serves `0-data/1830/reader/` at the root and `0-data/1830/pages/` at `/1830/`. The generator stamps each release, so
 no version is raised by hand: readers' offline copies are renewed when the stamp changes. This repository is public: only material cleared for publication belongs in it.
 
+### Taking back a release
+
+When a published release is wrong, the earlier content goes out again as a new release. Old files are never put back
+and `main` is never reset: a reader's offline worker brings saved books over only from the releases it lists, so books
+saved under the wrong release would seem to be lost (w405). In Git Bash, in a clean checkout, where P is the published
+commit (`origin/main`) and G is the commit whose content is wanted:
+
+1. `git switch -c take-back origin/main`
+2. `git checkout G -- 0-data editions .github/site-files.txt`, then `git checkout origin/main -- editions/earlier-releases.json`
+   (that list is kept, and only grows).
+3. Put P's stamp first in `"stamps"` in `editions/earlier-releases.json`. The live page names it:
+   `curl -s https://bomreader.com/ | grep -o "THIS_RELEASE = '[0-9a-f]*'"`. `make_reader.py` stops if it is missing.
+4. `python editions/make_1830.py`, then `python editions/make_reader.py`. Both must report every verse read back
+   equal. The reader gets a new stamp.
+5. Commit, then `bash tests/run.sh HEAD origin/main <empty folder>`. The tests that guard saved books must pass:
+   switch-fail, switch-fail-from-last (books saved under P survive the move), page-choice, cut-page-cut,
+   cut-page-whole, release-check, and every store and offline step of switch. A test of a fix that is being taken
+   back fails, as it should, because the fault comes back; `tests/README.md` names the build each test fails on.
+6. The reviewers say yes to that build (w406). Push, then compare the live site with it:
+   `bash tests/site_at.sh HEAD <folder>`, then `python tests/live_matches.py <folder>`.
+
+Tried on a copy twice on 2026-12-23, from 942c8d3 and from e507f2f back to the content of 9d1ddb9 (22 and 32 minutes,
+most of it the suite); saved books survived both times: see `tests/evidence/F8-take-back/`.
+
+What the site needs from outside, and what happens without it. **GitHub Pages** hosts it; the files listed in
+`.github/site-files.txt`, as `pages.yml` assembles them, run the same from any static host, and the address moves
+with the domain's settings. **Google Fonts** serves Literata; without it the browser's own serif is used. **Google
+Analytics** counts visits; nothing depends on it. The tests run with every outside host blocked.
+
 ## Check chapter addresses
 
 A reader can see the right chapter while the address names the preceding one.

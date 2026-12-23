@@ -1,0 +1,51 @@
+--- the site of today
+ok   warmed: 15 books and search saved in | bomreader-v584
+--- the switch
+ok   a tab still open on the old page asks for another book | This page has been replaced by a new edition. Open the new one
+ok   one file stays wrong: the old store and its 15 books are still there | bomreader-v584,bomreader-d1158903a1
+ok   a book that came wrong once is asked for again and shown right | top 72
+ok   a book that stays wrong is not shown; the saved earlier copy is, and says so
+ok   deep in that book, the label is still in view
+ok   in a book of the new edition, it is not
+ok   offline at this point: 2 Nephi opens, never mixed: the earlier page with its text, or the new page with the new text or the earlier one labelled | top 72, earlier page
+next visit: old store gone after 1350 ms
+ok   the next visit finishes it: only the new store is left, with all 15 books in the new edition | bomreader-d1158903a1, 15
+ok   the settings say All 15
+ok   online, a wrong file under the right address: a message, never the other text
+ok   and it is not kept
+ok   asked for again after that, it opens
+ok   the address keeps its verse after a long scroll | #alma-36-3
+ok   Tab reaches a search result and Enter opens it | 2 Nephi 9:47 -> book-2nephi 9:47
+ok   Escape gives the keyboard back to the search button
+ok   search saved too
+ok   no old address in the store
+ok   the old open tab reloaded itself to the new edition | #ether-2
+ok   bookmark #alma-32-21 opens at the verse | top 72
+ok   saved settings kept | {"modern":true,"lines":false,"num":false}
+ok   title, manifest, open to search engines
+--- no room
+ok   with no room left a book still opens, unsaved
+--- offline
+ok   offline 1nephi 21:11 | top 72
+ok   offline alma 32:21 | top 72
+ok   offline moroni 10:4 | top 72
+ok   offline words-of-mormon 1:5 | top 72
+ok   offline search "harrowed" | 10 verses found. Tap chart to filter.Matching: harrow, harrowed
+ok   offline, an address with a query opens the page
+--- addresses
+ok   preview/1830/#alma-32-21 | /#alma-32-21
+ok   books/index.html#mosiah-18-8 | /#mosiah-18-8
+ok   books/#ether-2-25 | /#ether-2-25
+ok   index.html#3nephi-11-7 | /index.html#3nephi-11-7
+ok   ?_=5#jacob-5-9 | /#jacob-5-9
+ok   books/helaman.html links on | /?new#helaman-1
+ok   Analysis: Reader goes to the verse | /#alma-32-21
+ok   Reader: Analysis goes to the verse | /1830/compare/alma.html#v32-21
+ok   every old verse number exists | 6604
+ok   a verse in the middle of each book opens at its place | 15 tried
+--- the way back
+ok   after the way back the old page and only its store are there | top 72
+ok   and its books load
+404s: 404 /favicon.ico
+script errors: none
+all passed
