@@ -9,7 +9,10 @@ wiki (atu-nlp-wiki `admin/gold-study/export_lines.py`). Only the verses of those
 the rows carry text 6's word numbers; the words of its 127 verses are unchanged, and the file is the wiki's
 text 6 export byte for byte. The reader's
 Lines view shows them there and Cola elsewhere (w378, w379); no Analysis view is made from it. `editions/layers.json`
-pins its SHA-256, and `make_reader.py` refuses any other file.
+pins its SHA-256, and `make_reader.py` refuses any other file. Beside the pin stands the list of the chapters Stan has
+finished; the commit check and `make_reader.py` refuse the table if it holds a chapter not on the list or lacks one
+that is (F68). The list grows only from a table ClWiki hands over with the chapter names and SHA-256 of its export's
+`summary.json`; list, table and pin change in one commit that names ClWiki's message.
 
 ## layer-clause_relative.tsv (4924f4db)
 
