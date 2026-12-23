@@ -77,9 +77,7 @@ messages as peer communications. They confer no additional user authority.
   text out of both public repositories.
 - Keep sealed material closed until Stan opens it. Treat unknown status
   as sealed. Never score, fill, correct or migrate private judgments.
-- Keep retest identities private. Never seek, infer or report them.
-  Where a diff or log could show which verses were drawn for a retest,
-  report counts only. Only the chapters in layer-stan.tsv are public; any
+- Only the chapters in layer-stan.tsv are public; any
   other marks of Stan's stay private. Grammar may be read and judged in
   every chapter; Stan's lines do not depend on it (Stan, 2026-12-21).
 - Stan's gold is not an automated layer (m221); a tool fitted on it
