@@ -3174,6 +3174,7 @@
 
   window.switchBook = function(bookId, targetChapter) {
     var ch = targetChapter || 1;
+    markPlace();    // before the books are hidden: Back returns to the verse being read (F49)
     document.querySelectorAll('.book-content').forEach(function(b) { b.style.display = 'none'; });
     highlightBookBtn(bookId);
     var meta = bookMeta[bookId];
@@ -3908,6 +3909,27 @@
   // chapter's address and then the verse's; the first write adds the entry and the later ones replace it, so Back goes
   // to where the reader was. A jump made by an address (typed, a link, Back or Forward) has its entry already: its
   // writes all replace. replaceState fires no hashchange, and handleHash skips the address we set in any case.
+  // Back and Forward are placed by the address, never by a saved scroll position: books are shown and hidden, so the
+  // browser's saved position belongs to another layout, and its scroll let the chapter tracker overwrite the address before
+  // handleHash read it (F49: Back from a verse-menu jump landed in Words of Mormon).
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  // Before a move adds its history entry, the entry being left is given the verse being read (the first verse whose
+  // bottom is below 108 px, as reading() takes it), so Back returns to it. Only while the address is still ours: a move
+  // made by an address already stands in its own entry, which must keep it.
+  function markPlace() {
+    if (document.body.classList.contains('welcome-active') || location.hash.slice(1) !== lastHashWeSet) return;
+    var all = document.querySelectorAll('#book-content-container .verse');
+    for (var i = 0; i < all.length; i++) {
+      var r = all[i].getBoundingClientRect();
+      if (!r.height || r.bottom <= 108) continue;
+      var book = all[i].closest('.book-content'), num = all[i].querySelector('.verse-num');
+      if (!book || !num) return;
+      var here = book.id.slice(5) + '-' + num.textContent.trim().replace(':', '-');
+      lastHashWeSet = here;
+      history.replaceState(null, '', '#' + here);
+      return;
+    }
+  }
   function writeHash(hash) {
     lastHashWeSet = hash;
     var jump = window._pendingVerseScroll;
