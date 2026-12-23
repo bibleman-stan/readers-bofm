@@ -2427,7 +2427,7 @@
 
     <p style="margin-top: 2em; font-size: 0.9em; color: #8899aa;">Problems or ideas: <a href="mailto:bom.reader.edition@gmail.com" style="color: #8899aa;">bom.reader.edition@gmail.com</a></p>
 
-    <p><a class="about-back-link" href="#" onclick="hideAboutPage(); return false;">← Back to reading</a></p>
+    <p><a class="about-back-link" href="#" onclick="backToReading(); return false;">← Back to reading</a></p>
   </div>
 
   <!-- Landing page (shown on first visit or when back at home) -->
@@ -3172,8 +3172,20 @@
       });
   }
 
+  // the book last asked for, and whether it came (F75: a book that arrives after Home or About is not shown, so
+  // "Back to reading" must open it; showing only the books' container left a page with no text)
+  var lastAsked = null;
+  window.backToReading = function() {
+    if (!lastAsked) { showWelcome(); return; }
+    hideAboutPage();
+    if (lastAsked.shown) switchBook(currentBook, currentChapterMap[currentBook] || 1);
+    else switchBook(lastAsked.bookId, lastAsked.ch);
+  };
   window.switchBook = function(bookId, targetChapter) {
     var ch = targetChapter || 1;
+    var asked = lastAsked = { bookId: bookId, ch: ch, shown: false };
+    // the place in the introductions means nothing in a book
+    if (closeIntro()) window.scrollTo({ top: 0, behavior: 'auto' });
     markPlace();    // before the books are hidden: Back returns to the verse being read (F49)
     var my = ++window._moveSeq, jump = window._pendingVerseScroll;
     if (jump && jump.seq !== my) window._pendingVerseScroll = null;    // F52
@@ -3191,6 +3203,7 @@
     loadBook(bookId, function() {
       if (my !== window._moveSeq) return;    // a later move, or Back, came first
       window._arriving = null;
+      asked.shown = true;
       var target = document.getElementById('book-' + bookId);
       if (target) target.style.display = 'block';
       // If user picked a chapter while the book was loading, use that
@@ -3470,6 +3483,7 @@
 
   // ---- ABOUT PAGE ----
   window.showAboutPage = function() {
+    closeIntro();
     // Close any open overlays
     document.getElementById('nav-panel').classList.remove('open');
     document.getElementById('sheet').classList.remove('open');
@@ -3488,7 +3502,7 @@
     document.getElementById('progress').style.width = '0%';
     lastHashWeSet = '';
     takeEntry();
-    history.replaceState(own(), '', window.location.hash ? window.location.pathname : location.href);
+    replaceOwn(window.location.hash ? window.location.pathname : location.href);
     window._moveSeq++;
     window._pendingVerseScroll = null;
     window._arriving = null;
@@ -3507,6 +3521,7 @@
   };
 
   window.showWelcome = function() {
+    closeIntro();
     // Close any open overlays
     document.getElementById('nav-panel').classList.remove('open');
     document.getElementById('sheet').classList.remove('open');
@@ -3527,7 +3542,7 @@
     document.getElementById('progress').style.width = '0%';
     lastHashWeSet = '';
     takeEntry();
-    history.replaceState(own(), '', window.location.hash ? window.location.pathname : location.href);
+    replaceOwn(window.location.hash ? window.location.pathname : location.href);
     window._moveSeq++;
     window._pendingVerseScroll = null;
     window._arriving = null;
@@ -3745,8 +3760,25 @@
   var currentIntroIndex = 0;
 
   var introPageBuilt = false;
+  // Every other view closes the introductions and brings the top bar back (F74: after the browser's Back, or Home,
+  // the introductions stayed on screen over the book or the front page, with no top bar)
+  var introUnder = 'home', introScroll = null;
+  function closeIntro() {
+    var view = document.getElementById('nav-intro-view'), open = !!view && view.style.display === 'block';
+    // its scroll to a book's introduction, if still to come, is not made
+    clearTimeout(introScroll);
+    if (view) { view.style.display = 'none'; view.classList.remove('visible'); }
+    document.getElementById('topbar').style.display = '';
+    return open;
+  }
   function showNavIntro(index) {
     var view = document.getElementById('nav-intro-view');
+    if (view.style.display !== 'block')
+      introUnder = document.body.classList.contains('welcome-active') || !bookMeta[currentBook] ? 'home' : 'book';
+    // a move of its own: a book still arriving for an earlier move is not shown under the introductions (F74)
+    window._moveSeq++;
+    window._pendingVerseScroll = null;
+    window._arriving = null;
 
     // Build the full scrollable intro page once
     if (!introPageBuilt) {
@@ -3759,14 +3791,12 @@
       backBtn.className = 'nav-intro-back';
       backBtn.innerHTML = '&#8592; Back';
       backBtn.onclick = function() {
-        view.style.display = 'none';
-        view.classList.remove('visible');
-        // Restore reading view
-        document.getElementById('topbar').style.display = '';
-        if (currentBook) {
-          document.querySelectorAll('.book-content').forEach(function(el) { el.style.display = ''; });
-          var hash = currentBook + '-' + (currentChapterMap[currentBook] || 1);
-          history.replaceState(own(), '', '#' + hash);
+        // back to what was under the introductions, in the same history entry: the book at its chapter, or the front
+        // page (F74: restoring only the books left an empty page when Home had hidden their container)
+        if (introUnder === 'book' && bookMeta[currentBook]) {
+          var ch = currentChapterMap[currentBook] || 1;
+          if (ours()) replaceOwn('#' + currentBook + '-' + ch);
+          switchBook(currentBook, ch);
         } else {
           showWelcome();
         }
@@ -3830,14 +3860,16 @@
     view.classList.add('visible');
 
     // Set hash
-    history.replaceState(own(), '', '#introductions');
+    replaceOwn('#introductions');
 
     // Scroll to the requested book's intro
     var targetId = 'intro-' + bookIntrosFull[index].id;
     var targetEl = document.getElementById(targetId);
     if (targetEl) {
-      setTimeout(function() {
-        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // at once, as a verse jump longer than a screen is (F42): a smooth scroll still under way when the reader left
+      // moved the book shown next (Read Enos, Back, Forward showed the end of Jacob)
+      introScroll = setTimeout(function() {
+        targetEl.scrollIntoView({ behavior: 'auto', block: 'start' });
       }, 50);
     } else {
       window.scrollTo(0, 0);
@@ -3934,9 +3966,14 @@
   // before a slow book arrived). A jump sets seq to the move it starts, so switchBook keeps it.
   window._moveSeq = 0;
   // Next, Previous and the swipes move within the book shown; while the book asked for is still arriving
-  // (window._arriving) there is none, and they do nothing (review of 6e94013: Next then left a blank page).
+  // (window._arriving) there is none, and they do nothing (review of 6e94013: Next then left a blank page). Nor do
+  // they where no book is shown.
   function readerMove() {
     if (window._arriving) return false;
+    // not on the front page, About or the introductions, where no book is shown (F76: a swipe or the right arrow key
+    // on the front page opened 1 Nephi 2 with no text)
+    var book = document.getElementById('book-' + currentBook);
+    if (!book || !book.getClientRects().length) return false;
     markPlace();
     window._moveSeq++;
     window._pendingVerseScroll = null;
@@ -3952,21 +3989,32 @@
   function newId() { return Date.now() + Math.random(); }
   function own() { return { bom: 1, id: curId }; }
   function ours() { return !!(history.state && history.state.bom && history.state.id === curId); }
+  window._holdsEntry = function() { return ours(); };    // read by tests/browser/moves.mjs after each move
   function takeEntry() {
     if (!(history.state && history.state.bom)) history.replaceState({ bom: 1, id: newId() }, '', location.href);
     curId = history.state.id;
+    hereURL = location.href;
   }
   function rewrite(hash) {
     if (!ours()) return false;
-    history.replaceState(own(), '', '#' + hash);
+    replaceOwn('#' + hash);
     return true;
   }
-  // Back or Forward between two entries with the same address fires no hashchange: the move is taken here.
+  // the address as the reader last left it: by a move's handler, or by a write of its own (replaceOwn)
+  var hereURL = location.href;
+  function replaceOwn(url) {
+    history.replaceState(own(), '', url);
+    hereURL = location.href;
+  }
+  // Back or Forward between two entries with the same address fires no hashchange: the move is taken here. Home, About
+  // and the introductions write their address over the entry they are opened in, so two entries next to each other can
+  // hold the same one (F75: front page, a book, Home, Back, then a verse opened wrote no address, since the entry Back
+  // went to was never taken). An address that changed has its hashchange to come, and handleHash takes that entry.
   window.addEventListener('popstate', function() {
-    var h = location.hash.slice(1);
-    if (!h || ownHashes.indexOf(h) >= 0 || h !== lastHashWeSet || ours()) return;    // a hashchange follows, or nothing moved
-    lastHashWeSet = '';
-    handleHash();
+    var was = hereURL;
+    hereURL = location.href;
+    if (location.href !== was || ours()) return;
+    handleHash({});
   });
   // the addresses writeHash has set by location.hash whose hashchange is still to come; any other hashchange is a move
   // (Back, Forward, a typed address or a link), also when it names the address we set last
@@ -3997,11 +4045,11 @@
     if (!ours()) return;    // the reader has moved to an entry its handler has not reached yet: that move writes it
     var jump = window._pendingVerseScroll;
     lastHashWeSet = hash;
-    if ((jump && jump.entry) || location.hash.slice(1) === hash) { history.replaceState(own(), '', '#' + hash); return; }
+    if ((jump && jump.entry) || location.hash.slice(1) === hash) { replaceOwn('#' + hash); return; }
     ownHashes.push(hash);
     window.location.hash = hash;
     curId = newId();
-    history.replaceState(own(), '', location.href);    // the entry just made is the one held
+    replaceOwn(location.href);    // the entry just made is the one held
     if (jump) jump.entry = true;
     placeMode();
   }
@@ -4070,6 +4118,7 @@
 
   // ---- HASH-BASED DEEP LINKING ----
   function handleHash(e) {
+    hereURL = location.href;
     if (e && e.newURL) {
       var own = ownHashes.indexOf(e.newURL.split('#')[1] || '');
       if (own >= 0) { ownHashes.splice(own, 1); return; }
@@ -4085,7 +4134,8 @@
         window._moveSeq++;
         window._pendingVerseScroll = null;
         window._arriving = null;
-        if (!document.body.classList.contains('welcome-active')) showWelcome();
+        var intro = document.getElementById('nav-intro-view');
+        if (!document.body.classList.contains('welcome-active') || (intro && intro.style.display === 'block')) showWelcome();
       }
       return;
     }

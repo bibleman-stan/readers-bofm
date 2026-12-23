@@ -12,6 +12,10 @@
 // Next, the right arrow key and a swipe while the book asked for is still arriving, after a jump (warm) and from a page
 // just opened (cold); a second typed address while the first one's book arrives; Back twice while a book arrives.
 // They fail on 6e94013.
+// The review of e507f2f (F75, F76): Home or the introductions and then Back left the reader holding no entry, so the next
+// verse wrote no address; "Back to reading" after a late book showed an empty page; on the front page the right arrow key
+// and a swipe opened 1 Nephi 2 with no text. Their cases are named F75 and F76; tests/browser/moves.mjs runs every short
+// sequence of such moves. They fail on e507f2f (F76 on 9d1ddb9 too).
 import {spawn} from 'node:child_process'; import {mkdtempSync,rmSync,readFileSync,existsSync,statSync} from 'node:fs'; import {join,extname} from 'node:path'; import http from 'node:http'; import {tmpdir} from 'node:os'
 const R=join(process.argv[2],process.argv[3]||'site-new'); const zz=ms=>new Promise(r=>setTimeout(r,ms))
 const T={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.png':'image/png'}
@@ -144,6 +148,33 @@ function late(){const c={}
    ok(a.hash==='#moroni-10'&&a.len===n0+2,`${W} px, a typed address and 100 ms later another book: two entries`,JSON.stringify(a))
    await t.ev('history.back()'); const b=await t.calm('back'); ok(/^#alma-40/.test(b.hash)&&b.bar==='40',`${W} px, then Back: Alma 40, the typed address (F52)`,JSON.stringify(b))
    await t.ev('history.back()'); const c=await t.calm('back again'); ok(/^#ether-8/.test(c.hash),`${W} px, then Back again: Ether 8`,JSON.stringify(c))},
+  // the review of e507f2f (F75, F76)
+  'F75: the front page, a book, Home, Back, another verse':async t=>{
+   const menu=(b,c,v)=>t.ev(`openNavPanel();showVersePopover('${b}',${c});document.querySelectorAll('#verse-popover-grid .verse-popover-num')[${v-1}].click()`)
+   await t.open(); await zz(500); await menu('alma',5,1); await t.calm('Alma 5:1'); await t.ev('showWelcome()'); await zz(600); await t.ev('history.back()'); await zz(900)
+   const n0=await t.ev('history.length'); await menu('ether',3,4); const a=await t.calm('Ether 3:4')
+   ok(a.hash==='#ether-3-4'&&a.at==='3:4'&&a.len===n0,`${W} px, the front page, Alma 5:1, Home, Back, Ether 3:4: its address, in a new entry`,JSON.stringify(a))
+   await t.cmd('Page.reload'); await zz(300); await t.until(()=>t.ev(`document.readyState==='complete'&&!!window.bookMeta`),'reloaded'); const b=await t.calm('reloaded')
+   ok(b.hash==='#ether-3-4'&&b.at==='3:4',`${W} px, then a reload: still Ether 3:4`,JSON.stringify(b))},
+  'F75: Intro, Read Enos, Intro, Back, Read Ether':async t=>{
+   const intro=b=>t.ev(`openNavPanel();document.querySelector('#nav-ch-grid-${b} .nav-ch-intro').click()`), read=b=>t.ev(`document.querySelector('#intro-${b} .nav-intro-read-btn').click()`)
+   await t.open(); await zz(500); await intro('enos'); await zz(500); await read('enos'); await t.calm('Enos'); await intro('ether'); await zz(500); await t.ev('history.back()'); await zz(900)
+   await read('ether'); const a=await t.calm('Ether')
+   ok(/^#ether-1/.test(a.hash)&&a.bar==='1',`${W} px, Intro, Read Enos, Intro, Back, Read Ether: Ether's address`,JSON.stringify(a))},
+  'F75: a book 3.8 s late, Home, About, Back to reading':async t=>{
+   await t.open(); await zz(500); slow={path:'/text/ether.html',ms:3800}
+   try{await t.ev(`openNavPanel();showVersePopover('ether',3);document.querySelectorAll('#verse-popover-grid .verse-popover-num')[5].click()`); await zz(300)
+    await t.ev('showWelcome()'); await zz(300); await t.ev(`[...document.querySelectorAll('#landing .landing-link')].find(a=>/about the features/.test(a.textContent)).click()`); await zz(4500)
+    await t.ev(`document.querySelector('#about-page .about-back-link').click()`); const a=await t.calm('back to reading')
+    const n=await t.ev(`[...document.querySelectorAll('#book-ether .verse')].filter(v=>v.getBoundingClientRect().height).length`)
+    ok(n>0&&/^#ether-3/.test(a.hash)&&a.bar==='3',`${W} px, Ether 3:6 asked for with its text 3.8 s late, Home, About, Back to reading after it came: Ether 3, with its text`,JSON.stringify(a)+' verses '+n)
+   }finally{slow=null}},
+  'F76: on the front page, the right arrow key and a swipe do nothing':async t=>{
+   await t.open(); await zz(700)
+   for(const type of ['keyDown','keyUp'])await t.cmd('Input.dispatchKeyEvent',{type,key:'ArrowRight',code:'ArrowRight',windowsVirtualKeyCode:39}); await zz(1000)
+   const a=JSON.parse(await t.ev(home)); ok(a.home&&a.hash==='',`${W} px, the front page, the right arrow key: still the front page`,JSON.stringify(a))
+   await t.ev(`(()=>{const el=document.elementFromPoint(200,400),at=x=>new Touch({identifier:1,target:el,clientX:x,clientY:400});el.dispatchEvent(new TouchEvent('touchstart',{touches:[at(300)],changedTouches:[at(300)],bubbles:true}));el.dispatchEvent(new TouchEvent('touchend',{touches:[],changedTouches:[at(60)],bubbles:true}))})()`); await zz(1000)
+   const b=JSON.parse(await t.ev(home)); ok(b.home&&b.hash==='',`${W} px, the front page, a swipe to the left: still the front page`,JSON.stringify(b))},
  }
  for(const [name,go] of Object.entries(review).filter(([n])=>n.includes(only))) await browser(W,go)
 }
