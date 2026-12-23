@@ -9,7 +9,7 @@
  },
  "clauses": {
   "table": "layer-clause_relative.tsv",
-  "says": "A line for each clause.",
+  "says": "Lines at the edges of clauses. Some short clauses that describe a noun stay with it.",
   "id": "clause",
   "short": "Clauses",
   "full": "Clauses"
@@ -46,7 +46,7 @@
  },
  "speech-units": {
   "table": "layer-iu.tsv",
-  "says": "Lines where English speakers usually start a new phrase.",
+  "says": "Lines from William Croft's counts of where English speakers, retelling a film, broke their sentences.",
   "id": "iu",
   "short": "Speech",
   "full": "Speech units"
