@@ -3,7 +3,7 @@
 // Rules (w405, 2026-12-22): a saved book is never lost in an update; only the stores of releases written down as earlier
 // are ever deleted, and only once everything in them has been brought over; a store is opened only to write to this
 // release's own (looking into one with caches.open would make it again after it was deleted); every download has a limit.
-const VERSION = '1b4293ce47', STORE = 'bomreader-' + VERSION;
+const VERSION = 'a2270f841b', STORE = 'bomreader-' + VERSION;
 const SHELL = ['./', './index.html'];
 const BOOKS = ['1nephi', '2nephi', 'jacob', 'enos', 'jarom', 'omni', 'words-of-mormon', 'mosiah', 'alma', 'helaman',
   '3nephi', '4nephi', 'mormon', 'ether', 'moroni'];
@@ -12,7 +12,7 @@ const searchUrls = ['search', 'stem'].map(n => `./data/${n}_index.json?v=${VERSI
 // the sha256 of each of those files: nothing is kept under this release's address unless it is this release's file
 const SHA256 = {"1nephi.html": "7cc0657774be861feaa970cef2079a7ba265c3b90fb09f87fe6a53df96fb65bc", "2nephi.html": "2954faa1ee4b603098ed9e2239e785c8cbfa9fb30279bfd29fc691825fc23593", "jacob.html": "0797282f5eb1c2c299b8a6b61503fdc14591edba02cf08e2b3aa79452a42ffcc", "enos.html": "3f9acef3cfa6b4e1c09c5f2c413a220731862c87e9269e1f24ee72f095e94f01", "jarom.html": "1c8b1ad78cc51286e3b84ddaa0e1f9d87055e55bf66f0b2f2c60c3422658fa7c", "omni.html": "5846dab9184a628a8fe0a504512a6a33a244b3bb05e04545985275f04e04c0f6", "words-of-mormon.html": "92d4b169de9e0ac14e9829a425bc89d4c293922bf7b2063c63f485f2a5ae845e", "mosiah.html": "b38814ce18d1485776d0ba8cd3b33cf09f0d6d41ce23fbbfbf331597100abd26", "alma.html": "b68dbd03924eb108263eeb44bc64665274aaa5928df6fd0010dedcedb87d2e8e", "helaman.html": "8591dfc2d2a1a5f64300f5a27e0066560455fb23df0b242a9c60ad6a5233fc3b", "3nephi.html": "3f831e200443b15ae1bb5c7cbc6980d5793eef64afd475cac7e5e1f17a6dcb71", "4nephi.html": "7d4b9c26424b98c79110ea46a24b003ab7c43551e9e356aecebaba8ac2060fc8", "mormon.html": "41537fb063d69aba24f5bd0c5b883ac53bc1248544971eda02067b5274d51968", "ether.html": "9b12ffaabdfbb6464790ce13b41161518db6851f182108052d46da303f531fae", "moroni.html": "eab10e993de24e0d2cd871271f03b2fb451d1cf5e727327b1b8f43fc01f5bd32", "search_index.json": "e9fd0657281256aec12b0e4bacdbd8d4b3f4947c0752bb45e12bb779732abb11", "stem_index.json": "450cecf6a98e3c95005f7d5079c58d7307d56320cade6537dd27888ece4b8f7b"};
 // the sha256 of this release's page with its two stamps written as RELEASE: a page cut short is never kept
-const PAGE_SHA256 = 'f7582a08bdd8d31fa17549ff1cb7fab281b3706b4386731733eeef02fd7188da';
+const PAGE_SHA256 = 'a52d9f45053a3587006c668e000c0b56810884ef0f1cfb5ed17fda02d4d8cb09';
 // The releases before this one, from editions/earlier-releases.json: the 1830 reader's stamps, newest first, and the
 // edition before it, whose stores were named bomreader-v1 to bomreader-v<last> and kept its books under books/.
 const EARLIER = {"lastOld": 584, "stamps": ["0d81ceba3e", "89c326a1d7", "8514a019c6", "18ad8bdcc6", "5d67a35d1e", "f730715d2a", "1056987d30", "798d7d9fc1", "0aab9947c1", "c47b43eaa6", "655d742b76", "d9fa72c9e0", "abbe80c554", "070a361abd"]};

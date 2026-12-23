@@ -3707,9 +3707,8 @@
             attempts++;
             if (scrollToVerse(bk, ch, verse) || attempts >= 40) {
               clearInterval(checker);
-              // Update hash to include verse
-              lastHashWeSet = bk + '-' + ch + '-' + verse;
-              window.location.hash = lastHashWeSet;
+              // Update hash to include verse, in the entry this jump made (F49)
+              writeHash(bk + '-' + ch + '-' + verse);
               // Delay clearing so onScrollUpdateChapter stays gated until the
               // smooth scroll has settled (otherwise the handler overwrites
               // the chapter mid-animation).
@@ -3905,10 +3904,20 @@
 
   // ---- CHAPTER NAVIGATION ----
   var lastHashWeSet = '';  // Track hash we set to avoid circular calls
+  // The address is written as one history entry for each move of the reader's (F49). A jump to a verse writes the
+  // chapter's address and then the verse's; the first write adds the entry and the later ones replace it, so Back goes
+  // to where the reader was. A jump made by an address (typed, a link, Back or Forward) has its entry already: its
+  // writes all replace. replaceState fires no hashchange, and handleHash skips the address we set in any case.
+  function writeHash(hash) {
+    lastHashWeSet = hash;
+    var jump = window._pendingVerseScroll;
+    if (jump && jump.entry) { history.replaceState(null, '', '#' + hash); return; }
+    window.location.hash = hash;
+    if (jump) jump.entry = true;
+  }
   // the address names the verse that was opened, without opening it again
   window.setVerseHash = function(bookId, chapter, verse) {
-    lastHashWeSet = bookId + '-' + chapter + '-' + verse;
-    window.location.hash = lastHashWeSet;
+    writeHash(bookId + '-' + chapter + '-' + verse);
   };
 
   window.showChapter = function(bookId, chNum) {
@@ -3936,9 +3945,8 @@
         window.scrollTo({ top: 0 });
       }
     }
-    // Update hash — store what we set so handleHash can skip it
-    lastHashWeSet = bookId + '-' + chNum;
-    window.location.hash = lastHashWeSet;
+    // Update hash — store what we set so handleHash can skip it (a jump's later writes replace this entry, F49)
+    writeHash(bookId + '-' + chNum);
     // Update topbar location
     var meta = bookMeta[bookId];
     if (meta) {
@@ -3986,8 +3994,8 @@
     var verse = parts[3] ? parseInt(parts[3]) : null;
     if (bookMeta[bookId]) {
       if (verse) {
-        // Navigate to chapter, then scroll to verse
-        var mine = window._pendingVerseScroll = { bookId: bookId, chapter: chapter, verse: verse };    // a newer jump replaces it, and this one stops
+        // Navigate to chapter, then scroll to verse. The address made the history entry: this jump's writes replace it (F49)
+        var mine = window._pendingVerseScroll = { bookId: bookId, chapter: chapter, verse: verse, entry: true };    // a newer jump replaces it, and this one stops
         switchBook(bookId, chapter);
         var attempts = 0;
         var checker = setInterval(function() {
@@ -3995,9 +4003,8 @@
           attempts++;
           if (scrollToVerse(bookId, chapter, verse) || attempts >= 40) {
             clearInterval(checker);
-            // Restore the full hash with verse
-            lastHashWeSet = bookId + '-' + chapter + '-' + verse;
-            window.location.hash = lastHashWeSet;
+            // Restore the full hash with verse, in the entry the address made (F49)
+            writeHash(bookId + '-' + chapter + '-' + verse);
             // Delay clearing so onScrollUpdateChapter stays gated until the
             // smooth scroll has settled.
             settleVerse(mine, bookId, chapter, verse);
@@ -4168,9 +4175,11 @@
       _scrollTicking = false;
       var chain = _getVisibleBookChain();
       if (!chain.length) return;
-      // The bar is 52 px. A chapter opened from its link is scrolled to the bar by whole pixels and can rest a fraction of a
-      // pixel below it (Alma 31 at 52.06 px at 764 px wide); the line is 1 px lower so that chapter counts as the one shown.
-      var topbarH = 52 + 1;
+      // The bar is 52 px; a chapter opened from its link rests at the bar, by whole pixels a fraction below it. A jump to a
+      // verse puts the verse 72 px down (scrollToVerse), so a chapter opened at its first verse begins about 70 px down:
+      // the line is 1 px below 72 so that chapter counts as the one shown, also after a small scroll or a change of view
+      // (F48: at 53 px, Alma 32:1 was named chapter 31 at the first scroll).
+      var topbarH = 72 + 1;
       // Find which book contains the topbar reference line. Pick the visible
       // book whose top is at or above the topbar AND whose bottom is below it.
       // Fallback: first visible book intersecting the viewport.
