@@ -2,7 +2,7 @@
 
 One row per word of `../text/words.tsv`; `break` 1 opens a line.
 
-## layer-stan.tsv (92160463)
+## layer-stan.tsv (1b8fde26)
 
 Stan's own lines, divided by hand, for the chapters he has finished and frozen; exported from his page by the
 wiki (atu-nlp-wiki `admin/gold-study/export_lines.py`). Only the verses of those chapters, each whole. The rows
