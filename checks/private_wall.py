@@ -7,10 +7,16 @@ Why it stays: a file pushed here is published, and deleting it later does not ta
  1. private folders and files by name (Stan's edition, the private base text, licensed sources, uncleared line tables);
  2. a line table in 0-data/1830/layers that no version in editions/layers.json names;
  3. keys and passwords in the text of a file;
- 4. a quoted reading of Royal Skousen's, but for the short notes where the 1830 wording is kept (Stan, 2026-12-20).
+ 4. a quoted reading of Royal Skousen's, but for the short notes where the 1830 wording is kept (Stan, 2026-12-20);
+ 5. a table of Stan's lines (layers.json, "reader": "lines") holding a chapter that is not in its list of finished
+    chapters, or lacking one that is (F68; editions/finished_chapters.py says how the list grows).
 It tests itself on known cases first and refuses to run if one comes out wrong.
 """
 import json, re, subprocess, sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "editions"))
+import finished_chapters
 
 NAMES = [re.compile(p, re.I) for p in (
     r"^6-stan-edits/", r"^private/(?!README\.md$)", r"/private/", r"^research/(?!README\.md$)", r"(^|/)\.env(\.|$)",
@@ -75,6 +81,16 @@ def calibrate():
             ("a.md", "Royal Skousen's work pointed to many of the places we checked.")]
     for p, t in bad:
         assert faults(p, t, ok), f"self-test: {p} must be refused"
+    # F68, planted: a chapter not on the list (the pin may well be right: the list decides), and a listed one missing
+    head = "word\tbook\tverse\tform\tbreak\tby\topens\n"
+    table = head + "1\t1 Nephi\t1:1\tI\t1\tverse\t\n9\t1 Nephi\t2:1\tFor\t1\tverse\t\n"
+    two = ["1 Nephi 1", "1 Nephi 2"]
+    assert not finished_chapters.fault(table, two), "self-test: the listed chapters must pass"
+    assert "not finished: 1 Nephi 3" in finished_chapters.fault(table + "20\t1 Nephi\t3:1\tAnd\t1\tverse\t\n", two), \
+        "self-test: an unlisted chapter must be refused"
+    assert "lacks finished chapters: 1 Nephi 2" in finished_chapters.fault(head + "1\t1 Nephi\t1:1\tI\t1\tverse\t\n", two), \
+        "self-test: a listed chapter that is missing must be refused"
+    assert finished_chapters.fault(table, None), "self-test: a table without a list must be refused"
     for p, t in good:
         assert not faults(p, t, ok), f"self-test: {p} must pass"
 
@@ -107,6 +123,14 @@ def main():
     cleared = {v["table"] for v in json.loads(git("show", ":editions/layers.json")).values()} | KEPT_TABLES
     text = staged(names)
     red = [f"  {n}: {f}" for n in names for f in faults(n, text.get(n, ""), cleared)]
+    # F68: whenever a table of Stan's lines or its list could have changed, the table as staged against the list as staged
+    registry = json.loads(git("show", ":editions/layers.json"))
+    for v in registry.values():
+        path = LAYERS + v["table"]
+        if v.get("reader") == "lines" and (every or path in names or "editions/layers.json" in names):
+            bad = finished_chapters.fault(git("show", ":" + path).decode("utf-8"), v.get("chapters"))
+            if bad:
+                red.append(f"  {path}: {bad}")
     if red:
         sys.exit("private wall: refused\n" + "\n".join(red))
     print(f"private wall: {len(names)} files, nothing private")
