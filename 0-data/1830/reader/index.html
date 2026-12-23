@@ -3011,10 +3011,10 @@
   // endless-scroll backward extend; caller is responsible for scroll-anchor adjustment).
   // A file of this release. Its bytes are checked, since an old or wrong answer from the network must never be shown as this
   // text; one that fails is asked for once more, past the caches.
-  var SHA256 = {"1nephi.html": "83287e25d250477b9ae87d20d829250fdf6f70f531f445342877bc03428a6d55", "2nephi.html": "2954faa1ee4b603098ed9e2239e785c8cbfa9fb30279bfd29fc691825fc23593", "jacob.html": "0797282f5eb1c2c299b8a6b61503fdc14591edba02cf08e2b3aa79452a42ffcc", "enos.html": "3f9acef3cfa6b4e1c09c5f2c413a220731862c87e9269e1f24ee72f095e94f01", "jarom.html": "1c8b1ad78cc51286e3b84ddaa0e1f9d87055e55bf66f0b2f2c60c3422658fa7c", "omni.html": "5846dab9184a628a8fe0a504512a6a33a244b3bb05e04545985275f04e04c0f6", "words-of-mormon.html": "92d4b169de9e0ac14e9829a425bc89d4c293922bf7b2063c63f485f2a5ae845e", "mosiah.html": "b38814ce18d1485776d0ba8cd3b33cf09f0d6d41ce23fbbfbf331597100abd26", "alma.html": "b68dbd03924eb108263eeb44bc64665274aaa5928df6fd0010dedcedb87d2e8e", "helaman.html": "8591dfc2d2a1a5f64300f5a27e0066560455fb23df0b242a9c60ad6a5233fc3b", "3nephi.html": "3f831e200443b15ae1bb5c7cbc6980d5793eef64afd475cac7e5e1f17a6dcb71", "4nephi.html": "7d4b9c26424b98c79110ea46a24b003ab7c43551e9e356aecebaba8ac2060fc8", "mormon.html": "41537fb063d69aba24f5bd0c5b883ac53bc1248544971eda02067b5274d51968", "ether.html": "9b12ffaabdfbb6464790ce13b41161518db6851f182108052d46da303f531fae", "moroni.html": "eab10e993de24e0d2cd871271f03b2fb451d1cf5e727327b1b8f43fc01f5bd32", "search_index.json": "6496014b8f64b2056a8ec0d678f83e07cb9255bef4bf281c7f632546fe55780f", "stem_index.json": "450cecf6a98e3c95005f7d5079c58d7307d56320cade6537dd27888ece4b8f7b"};
+  var SHA256 = {"1nephi.html": "1664aaaf41c0f2c9e6926c1cf6a79146252444603237e38c17a8c4b90c5f3aff", "2nephi.html": "2954faa1ee4b603098ed9e2239e785c8cbfa9fb30279bfd29fc691825fc23593", "jacob.html": "3c3d758d3157029cc9c0838896842d3201a5edf181c5b9114145bdf854c8488b", "enos.html": "3f9acef3cfa6b4e1c09c5f2c413a220731862c87e9269e1f24ee72f095e94f01", "jarom.html": "1c8b1ad78cc51286e3b84ddaa0e1f9d87055e55bf66f0b2f2c60c3422658fa7c", "omni.html": "2624efa0f92d2740958b956868cff848ae9c24f6f1f4a044fb43a2486fcb040b", "words-of-mormon.html": "92d4b169de9e0ac14e9829a425bc89d4c293922bf7b2063c63f485f2a5ae845e", "mosiah.html": "2f387b395be35738a70f6994b29fcb60492933f1d955fbae0c03173d8bb34d7f", "alma.html": "401c23662539f5f9a09a44b8bf3f4784be67f3d0890dd5f65a27f4c486273345", "helaman.html": "8591dfc2d2a1a5f64300f5a27e0066560455fb23df0b242a9c60ad6a5233fc3b", "3nephi.html": "3f831e200443b15ae1bb5c7cbc6980d5793eef64afd475cac7e5e1f17a6dcb71", "4nephi.html": "7d4b9c26424b98c79110ea46a24b003ab7c43551e9e356aecebaba8ac2060fc8", "mormon.html": "41537fb063d69aba24f5bd0c5b883ac53bc1248544971eda02067b5274d51968", "ether.html": "9b12ffaabdfbb6464790ce13b41161518db6851f182108052d46da303f531fae", "moroni.html": "eab10e993de24e0d2cd871271f03b2fb451d1cf5e727327b1b8f43fc01f5bd32", "search_index.json": "759f5a875bc6b5f062c3b0183c9907b82661f1f3bff531b264374e09bb91462d", "stem_index.json": "450cecf6a98e3c95005f7d5079c58d7307d56320cade6537dd27888ece4b8f7b"};
   window.release = function(path) {
     function get(how) {
-      return fetch(path + '?v=febbc41248', { cache: how }).then(function(r) {
+      return fetch(path + '?v=07873ca058', { cache: how }).then(function(r) {
         if (!r.ok) throw new Error('not found: ' + path);
         return r.arrayBuffer();
       }).then(function(bytes) {
@@ -3033,7 +3033,7 @@
   // Until the new edition is saved, a reader's offline copy of an earlier one can still be read, and says what it is. It is
   // taken only from the stores of the releases written down as earlier (editions/earlier-releases.json), newest first, and
   // looked up with caches.match: opening a store would make it again after the worker deleted it (w405).
-  var EARLIER = {"lastOld": 584, "stamps": ["b5cc9f628\x34", "dc0cbd769\x33", "3525fdc93\x61", "dab297302\x35", "0d81ceba3\x65", "89c326a1d\x37", "8514a019c\x36", "18ad8bdcc\x36", "5d67a35d1\x65", "f730715d2\x61", "1056987d3\x30", "798d7d9fc\x31", "0aab9947c\x31", "c47b43eaa\x36", "655d742b7\x36", "d9fa72c9e\x30", "abbe80c55\x34", "070a361ab\x64"]};
+  var EARLIER = {"lastOld": 584, "stamps": ["ab2b0aa6f\x36", "b5cc9f628\x34", "dc0cbd769\x33", "3525fdc93\x61", "dab297302\x35", "0d81ceba3\x65", "89c326a1d\x37", "8514a019c\x36", "18ad8bdcc\x36", "5d67a35d1\x65", "f730715d2\x61", "1056987d3\x30", "798d7d9fc\x31", "0aab9947c\x31", "c47b43eaa\x36", "655d742b7\x36", "d9fa72c9e\x30", "abbe80c55\x34", "070a361ab\x64"]};
   function earlierAt(name) {
     var stamp = name.slice('bomreader-'.length), v = /^v(\d+)$/.exec(stamp), i = EARLIER.stamps.indexOf(stamp);
     if (name.indexOf('bomreader-') !== 0) return null;
@@ -3093,12 +3093,17 @@
     }, 100);
   };
 
-  function loadBook(bookId, callback, position) {
+  function loadBook(bookId, callback, position, seq) {
     position = position || 'append';
     var container = document.getElementById('book-content-container');
+    // endless scroll asks with the move it was made in (seq): a book that comes after another move is not shown at the edge of
+    // the books now shown; it is kept hidden (F84: Alma, asked for at the top of Helaman, came after a move to Ether and was
+    // shown above it, so the address and the top bar named Alma 63 over Ether 1:1, and the arrow keys did nothing)
+    function stale() { return seq !== undefined && seq !== window._moveSeq; }
     // a book shown from the earlier copy is tried again when the reader chooses it (not when scrolling passes it)
     // a book already here, shown at the chain's edge if endless scroll asked for it
     function useLoaded(existing) {
+      if ((position === 'append-visible' || position === 'prepend-visible') && stale()) { if (callback) callback(null); return; }
       if (existing && container && (position === 'append-visible' || position === 'prepend-visible')) {
         // Move to the correct chain edge if not already there. Necessary
         // because previously-loaded-then-hidden books may sit elsewhere in DOM.
@@ -3134,8 +3139,12 @@
         }
         var shown = had && before.style.display === 'block';    // an earlier copy on screen: this one takes its place there
         if (before) before.remove();    // the message of an earlier try, or the earlier release's copy
+        var late = stale();
         if (bookDiv) {
-          if (position === 'append-visible') {
+          if (late) {
+            bookDiv.style.display = 'none';
+            container.appendChild(bookDiv);
+          } else if (position === 'append-visible') {
             bookDiv.style.display = 'block';
             container.appendChild(bookDiv);
           } else if (position === 'prepend-visible') {
@@ -3158,7 +3167,7 @@
             showModern(el);
           });
         }
-        if (callback) callback(bookDiv);
+        if (callback) callback(late ? null : bookDiv);
       })
       .catch(function(err) {
         console.error(err);
@@ -3306,7 +3315,7 @@
     _extendingForward = true;
     loadBook(nextId, function() {
       _extendingForward = false;
-    }, 'append-visible');
+    }, 'append-visible', window._moveSeq);
   }
 
   function _tryExtendBackward() {
@@ -3349,7 +3358,7 @@
       if (delta !== 0) {
         window.scrollBy(0, delta);
       }
-    }, 'prepend-visible');
+    }, 'prepend-visible', window._moveSeq);
   }
 
   // ---- UI TOGGLES ----
@@ -4565,7 +4574,7 @@
 // =========================================================================
 // SERVICE WORKER — offline support
 // =========================================================================
-var THIS_RELEASE = 'febbc41248';
+var THIS_RELEASE = '07873ca058';
 // asks the browser to look for a new worker now; given up after 10 s, as the page goes on either way
 function lookForUpdate() {
   if (!navigator.serviceWorker) return Promise.resolve();

@@ -4,19 +4,19 @@
     "corrections": 216,
     "headings": 115,
     "boundaries": 16,
-    "words": 268377,
-    "readings": 79
+    "words": 268378,
+    "readings": 91
   },
   "sha256": {
-    "1_Nephi.txt": "2ea71a3178f86625d16a7898b6fbf11010fd8f531f91fe93c6f3a1961457ac7e",
+    "1_Nephi.txt": "3cad7643deeb702d5df7af451255e52df6304479b0ff776f8caddb92e7bc4ca9",
     "2_Nephi.txt": "aaa5ee7a75e306728639c09818e1ec3a92ad9b0a378ab83ce7ca1ab63295749f",
-    "Jacob.txt": "f0b519f3c3653df3f6bf466882aeeba98d8006a2cd8dd412a23a2a1cc9e7490d",
+    "Jacob.txt": "3caf5d2a4220984bdeae910e6cdb3cd0a89272aa51408ab0ffff9a69e023f624",
     "Enos.txt": "e4708339f3fb47a8f7db8de4653ec1c8590615c235abb0ddcf9d019466ff100a",
     "Jarom.txt": "b3e969dae197108ee618be86156323557c05ed312f725d7e2e2efd97adfeb342",
-    "Omni.txt": "ed9dcd68f18125d4e1699c6fafe013951ebd5f788444e01bd05945542cc32732",
+    "Omni.txt": "d654126e7beeefbb2554f154cc852f199a38ad60bd5b362dbb57079fcaa3cf28",
     "Words_of_Mormon.txt": "c1ec9000f81909fc7618a99386215cd8edbd3ef3955d190e1006b0d83bd55c0a",
-    "Mosiah.txt": "51dca0f049323f58e26193d9a259d7a71508b6c3b4ea7baf736d69966e2ee699",
-    "Alma.txt": "51c74cd34b13290aee13a71d0bf02f93c30afe6744c9beb7346d909074095f41",
+    "Mosiah.txt": "3eab68792258111aa3a4465c1645d46bdd35a5e21ea065e36746982470786db6",
+    "Alma.txt": "755ad77e01bd9bc61aa4153e23c7a9153b1e5e491956cb4528a97956512d32c3",
     "Helaman.txt": "b326e3156315d0fcb444265fc394a668327c52b3c88b0524bfae0df2b6fa47fe",
     "3_Nephi.txt": "347d988a362b45544fbf60ea0a1f626ea88b2112a614d5fca87b0c848eb4e613",
     "4_Nephi.txt": "7b9c131b7ec639ea575f892d240c6111ab7cd319c5719644cf2cf35a98c9ed7f",
@@ -26,8 +26,8 @@
     "headings.tsv": "43431a0c7044de3007a037818e88cc6644bd7e9de4e9829bf8b52cf3c645dad9",
     "paragraphs.tsv": "3cf46cc20aa661548c84d4503a1654441afa720b2460e3ff4c4f7a49d68feac1",
     "boundaries.tsv": "c17312fc17727eb73e5cee92ca31dabadc727070154bd7e063f5f138810b2088",
-    "words.tsv": "39fd8d650aac0a7e63015006cffa9a8968d18d4b59233d59ff5518c10d4211e0",
-    "marks.tsv": "898eeaa52fdd718966055d3df6292e2512de85d400e4683d2024db51d2ee6c72"
+    "words.tsv": "2a5abdd22f0068793ff007efecc258d18a61270e20332ac2be597699593e2714",
+    "marks.tsv": "01b11b292699da05f3ddb87285621c9bb31deb552f85b7edc7e4c30f1570636e"
   },
-  "readings_sha256": "3a4bde496c568ad3d33617cf3a7336415b4627baf32197193f46af0f4145fb68"
+  "readings_sha256": "67987271716ef30ee7c89e7062d2063ee758c95718c2e7bcd28840c564d60a96"
 }
