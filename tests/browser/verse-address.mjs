@@ -4,10 +4,15 @@
 // 420 px; a real scroll back into the chapter before must change the name. F49: after a typed address, a verse-menu jump,
 // a search result and a chapter link, Back must return to where the reader was and Forward to the jump; Back after a jump
 // and then a 1 px scroll must not undo either. Fails on 9d1ddb9 (both faults), passes on the build that fixes them.
+// The review of 942c8d3 (ClWiki, 2026-12-23) found five things worse than 9d1ddb9 and the upward case; each has a case
+// here, under "after the review": a 1 px scroll up from the first verse; Home, a search result, Back; the front page
+// reloaded; Next, a scroll back into the chapter, Back; Back before a slow book arrives; a second move just after a typed
+// address (F52). They fail on 942c8d3.
 import {spawn} from 'node:child_process'; import {mkdtempSync,rmSync,readFileSync,existsSync,statSync} from 'node:fs'; import {join,extname} from 'node:path'; import http from 'node:http'; import {tmpdir} from 'node:os'
 const R=join(process.argv[2],process.argv[3]||'site-new'); const zz=ms=>new Promise(r=>setTimeout(r,ms))
 const T={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.png':'image/png'}
-const srv=http.createServer((q,r)=>{let f=join(R,decodeURIComponent(new URL(q.url,'http://x').pathname));try{if(statSync(f).isDirectory())f=join(f,'index.html');r.writeHead(200,{'Content-Type':T[extname(f)]||'text/plain'});r.end(readFileSync(f))}catch{r.writeHead(404);r.end()}})
+let slow=null   // {path, ms}: that file is sent late
+const srv=http.createServer(async(q,r)=>{const path=decodeURIComponent(new URL(q.url,'http://x').pathname);if(slow&&path===slow.path)await zz(slow.ms);let f=join(R,path);try{if(statSync(f).isDirectory())f=join(f,'index.html');r.writeHead(200,{'Content-Type':T[extname(f)]||'text/plain'});r.end(readFileSync(f))}catch{r.writeHead(404);r.end()}})
 await new Promise(r=>srv.listen(0,'127.0.0.1',r)); const B=`http://127.0.0.1:${srv.address().port}/`
 let fail=0; const ok=(c,t,x='')=>{if(!c)fail++;console.log((c?'ok   ':'FAIL ')+t+(x!==''?' | '+x:''))}
 const chrome=process.env.CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe'
@@ -30,7 +35,7 @@ async function browser(W,body){
   const click=async(sel,name)=>{const b=await until(()=>box(sel),name);for(const type of ['mousePressed','mouseReleased'])await cmd('Input.dispatchMouseEvent',{type,x:b.x,y:b.y,button:'left',clickCount:1})}
   // the page at the front, once; the next open is by its address, after about:blank has finished loading
   const open=async(hash='')=>{await cmd('Page.navigate',{url:'about:blank'});await until(()=>ev(`location.href==='about:blank'&&document.readyState==='complete'`),'blank');await cmd('Page.navigate',{url:B+hash});await until(()=>ev(`document.readyState==='complete'&&!!window.bookMeta`),'page');await zz(800)}
-  await body({ev,calm,click,open,until})
+  await body({ev,calm,click,open,until,cmd})
  }catch(e){fail++;console.log('STOPPED '+W+' px: '+e.message)}
  finally{ch.kill();await new Promise(r=>ch.exitCode!==null?r():ch.once('exit',r));for(let i=0;i<20;i++){try{rmSync(dir,{recursive:true,force:true});break}catch{await zz(250)}}}
 }
@@ -47,7 +52,8 @@ for(const W of widths){
  for(const [way,go] of Object.entries(ways).filter(([n])=>n.includes(only))) await browser(W,async t=>{
   await t.open(); await go(t); const a=await t.calm('after '+way)
   ok(in32(a)&&a.at==='32:1',`${W} px, Alma 32:1 by ${way}: the address and bar name chapter 32`,JSON.stringify(a))
-  await t.ev('window.scrollBy(0,1)'); const b=await t.calm('1 px'); ok(in32(b),`${W} px, by ${way}, then a 1 px scroll: still chapter 32`,JSON.stringify(b))
+  await t.ev('window.scrollBy(0,-1)'); const u=await t.calm('1 px up'); ok(in32(u),`${W} px, by ${way}, then a 1 px scroll up: still chapter 32 (after the review)`,JSON.stringify(u))
+  await t.ev('window.scrollBy(0,2)'); const b=await t.calm('1 px'); ok(in32(b),`${W} px, by ${way}, then a 1 px scroll: still chapter 32`,JSON.stringify(b))
   for(const [view,id] of [['Lines off','lines-pill'],['Lines on','lines-pill'],['Modern on','aid-pill'],['Modern off','aid-pill']]){
    await t.ev(`document.getElementById('${id}').click()`); const c=await t.calm(view); ok(in32(c)&&c.at==='32:1',`${W} px, by ${way}, then ${view}: chapter 32, 32:1 in place`,JSON.stringify(c))}
   await t.ev('window.scrollBy(0,-160)'); const d=await t.calm('back into 31'); ok(d.hash==='#alma-31'&&d.bar==='31',`${W} px, by ${way}, then a real scroll back into Alma 31: the name changes to 31`,JSON.stringify(d))
@@ -66,6 +72,38 @@ for(const W of widths){
   await t.ev('history.forward()'); const d=await t.calm('forward'); ok((where===null||d.at===where)&&d.hash===hash,`${W} px, ${kind}, Forward: ${hash} again`,JSON.stringify(d))
   await t.ev('history.back()'); await t.calm('back again'); await t.ev('window.scrollBy(0,1)'); const e=await t.calm('back then 1 px'); ok(e.at==='8:13'&&/^#ether-8/.test(e.hash)&&e.bar==='8',`${W} px, ${kind}, Back and then a 1 px scroll: still Ether 8`,JSON.stringify(e))
  })
+// after the review of 942c8d3
+ const home=`JSON.stringify({home:document.body.classList.contains('welcome-active'),hash:location.hash,y:Math.round(scrollY)})`
+ const review={
+  'Home, a search result, Back':async t=>{
+   await t.open(); await t.ev(`openSearch()`);await zz(400);await t.ev(`(()=>{const i=document.getElementById('search-input');i.value='kinsfolks';i.dispatchEvent(new Event('input'))})()`);await t.until(()=>t.ev(`[...document.querySelectorAll('.search-result-ref span:first-child')].some(e=>e.textContent==='Alma 10:11')`),'search hit Alma 10:11');await t.click(`[...document.querySelectorAll('.search-result-ref span:first-child')].find(e=>e.textContent==='Alma 10:11').closest('.search-result')`,'result')
+   const a=await t.calm('result'); ok(a.at==='10:11'&&a.hash==='#alma-10-11',`${W} px, Home, a search result: Alma 10:11`,JSON.stringify(a))
+   await t.ev('history.back()'); await zz(800); const b=JSON.parse(await t.ev(home)); ok(b.home&&b.hash==='',`${W} px, Home, a search result, Back: the front page`,JSON.stringify(b))
+   await t.ev('history.forward()'); const c=await t.calm('forward'); ok(c.at==='10:11'&&c.hash==='#alma-10-11',`${W} px, then Forward: Alma 10:11 again`,JSON.stringify(c))},
+  'the front page reloaded':async t=>{
+   await t.cmd('Emulation.setDeviceMetricsOverride',{width:W,height:400,deviceScaleFactor:1,mobile:W<600})
+   await t.open(); await t.ev('scrollTo(0,300)'); await zz(400); await t.cmd('Page.reload'); await zz(300); await t.until(()=>t.ev(`document.readyState==='complete'&&!!window.bookMeta`),'reloaded'); await zz(1200)
+   const a=JSON.parse(await t.ev(home)); ok(a.home&&Math.abs(a.y-300)<=2,`${W}x400, the front page scrolled 300 px and reloaded: still 300 px down`,JSON.stringify(a))},
+  'Next, a scroll back, Back':async t=>{
+   await t.open('#alma-32'); await t.calm('Alma 32'); await t.ev('floatNavNext()'); const a=await t.calm('Next'); ok(a.hash==='#alma-33'&&a.bar==='33',`${W} px, Alma 32, Next: Alma 33`,JSON.stringify(a))
+   await t.ev(`(()=>{for(const n of document.querySelectorAll('#book-alma .verse-num'))if(n.textContent.trim()==='32:20'){scrollTo(0,n.closest('.verse').getBoundingClientRect().top+scrollY-80);return}})()`); const b=await t.calm('into 32'); ok(b.hash==='#alma-32',`${W} px, then a scroll back into Alma 32: the address says so`,JSON.stringify(b))
+   const y=await t.ev('scrollY'); await t.ev('history.back()'); const c=await t.calm('back'); ok(c.at==='32:1'&&c.hash==='#alma-32-1'&&await t.ev('scrollY')!==y,`${W} px, then Back: Alma 32:1, where the reader was before Next`,JSON.stringify(c))},
+  'Back before a slow book arrives':async t=>{
+   slow={path:'/text/ether.html',ms:2500}
+   try{
+    await t.open('#enos-1'); await t.calm('Enos 1'); await t.ev(`location.hash='#enos-1-9'`); await t.calm('Enos 1:9')
+    await t.ev(`openNavPanel();showVersePopover('ether',8);document.querySelectorAll('#verse-popover-grid .verse-popover-num')[12].click()`); await zz(300); await t.ev('history.back()')
+    await zz(3500); const a=await t.calm('after Ether came'); const shown=await t.ev(`getComputedStyle(document.getElementById('book-ether')||document.body).display!=='block'||!document.getElementById('book-ether')`)
+    ok(a.hash==='#enos-1'&&a.bar==='1'&&shown,`${W} px, a verse-menu jump to a book that is slow, Back before it comes: Enos, and Ether neither shown nor written over the entry`,JSON.stringify(a))
+   }finally{slow=null}},
+  'a second move just after a typed address':async t=>{
+   await t.open('#ether-8-13'); await t.calm('Ether 8:13'); const n0=await t.ev('history.length')
+   await t.ev(`location.hash='#alma-40-5'`); await zz(100); await t.ev(`switchBook('moroni',10)`); const a=await t.calm('Moroni 10')
+   ok(a.hash==='#moroni-10'&&a.len===n0+2,`${W} px, a typed address and 100 ms later another book: two entries`,JSON.stringify(a))
+   await t.ev('history.back()'); const b=await t.calm('back'); ok(/^#alma-40/.test(b.hash)&&b.bar==='40',`${W} px, then Back: Alma 40, the typed address (F52)`,JSON.stringify(b))
+   await t.ev('history.back()'); const c=await t.calm('back again'); ok(/^#ether-8/.test(c.hash),`${W} px, then Back again: Ether 8`,JSON.stringify(c))},
+ }
+ for(const [name,go] of Object.entries(review).filter(([n])=>n.includes(only))) await browser(W,go)
 }
 srv.closeAllConnections();srv.close()
 console.log(fail?fail+' FAILED':'all passed'); process.exit(fail?1:0)
