@@ -1,0 +1,25 @@
+work folder <work>; new e507f2f (e507f2f); old origin/main (e920f57)
+site of origin/main: 233 files in <work>/site-old
+site of b53f7d1: 235 files in <work>/site-v584
+site of e507f2f: 233 files in <work>/site-new
+next release lists c1d8093b2c
+next release THIS_RELEASE = '71ebf1069d' written to <work>/next.html
+switch-fail: exit 0 (18 s)
+switch-fail-from-last: exit 0 (18 s)
+switch: exit 0 (74 s)
+joins: exit 0 (83 s)
+cmp: exit 0 (22 s)
+gear: exit 0 (78 s)
+keys: exit 0 (38 s)
+rapid: exit 0 (74 s)
+vm: exit 0 (223 s)
+page-choice: exit 0 (8 s)
+jump-settle: exit 0 (22 s)
+verse-address: exit 0 (312 s)
+cut-page-cut: exit 0 (15 s)
+cut-page-whole: exit 0 (15 s)
+release-check: exit 0 (6 s)
+fast-search: exit 0 (2 s)
+chapter-address: exit 0 (289 s)
+--- lines with a failure
+all passed (logs in <work>/out)

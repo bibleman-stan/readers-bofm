@@ -18,5 +18,6 @@ for 9d1ddb9 in all of them. A jump's entry also names its verse from the start, 
 book arrives, keeps the front page.
 
 `tests/browser/verse-address.mjs` has the cases under "late text": Next, the right arrow key and a swipe, warm and
-cold; the second typed address; Back twice. On 6e94013, 16 checks fail (`verse-address-late-text-on-6e94013.txt`);
-the whole test on the fix is in the suite's log for the build.
+cold; the second typed address; Back twice. On 6e94013, 16 checks fail (`verse-address-late-text-on-6e94013.txt`).
+On the fix, e507f2f, all 132 pass (`verse-address-on-e507f2f.txt`), and the whole suite passed, 17 of 17, from
+e920f57 as the release readers have now (`suite-e507f2f.log`, 2026-12-23, 1145 s).
