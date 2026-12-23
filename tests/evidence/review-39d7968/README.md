@@ -23,3 +23,10 @@ sends Alma's headers at once and its text late, 2.5 s for the first download and
 - `verse-address-F79-on-live-b5cc9f6284.txt`: the "?" and held-key cases pass. The two-chapter case fails there too, but
   differently: live shows Alma 3, the chapter asked for first, not Alma 5, with its text.
 - `verse-address-F79-on-the-fix.txt`: all pass.
+
+## The full suite on d996556 (the fix), from origin/main d5c5cfe
+
+`suite-d996556.log`: all 24 passed, among them verse-address (152 checks), chapter-address (0 of 1,195 wrong at both
+widths), fast-search, stan-chapters, and the six moves groups. `moves-on-d996556.txt`: 1,958 sequences, 13,087 checks,
+0 failed. The same sequences on the live reader (dab2973025, the reader code still live): 2,030 of 12,083 checks failed
+(`../review-e507f2f/`).
