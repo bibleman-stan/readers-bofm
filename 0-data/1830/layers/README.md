@@ -2,25 +2,25 @@
 
 One row per word of `../text/words.tsv`; `break` 1 opens a line.
 
-## layer-stan.tsv (92160463)
+## layer-stan.tsv (ca41a080)
 
 Stan's own lines, divided by hand, for the chapters he has finished and frozen; exported from his page by the
 wiki (atu-nlp-wiki `admin/gold-study/export_lines.py`). Only the verses of those chapters, each whole. The rows
-carry text 6's word numbers, and the file is the wiki's export byte for byte. The reader's Lines view shows them there and Cola elsewhere (w378, w379); no Analysis view is made from it. `editions/layers.json`
+carry text 7's word numbers, and the file is the wiki's export byte for byte. The reader's Lines view shows them there and Cola elsewhere (w378, w379); no Analysis view is made from it. `editions/layers.json`
 pins its SHA-256, and `make_reader.py` refuses any other file. Beside the pin stands the list of the chapters Stan has
 finished; the commit check and `make_reader.py` refuse the table if it holds a chapter not on the list or lacks one
 that is (F68). The list grows only from a table ClWiki hands over with the chapter names and its SHA-256; list, table and
 pin change in one commit that names ClWiki's message, made by `python editions/stan_chapters.py <table> <sha256>`.
 
-## layer-clause_relative.tsv (4924f4db)
+## layer-clause_relative.tsv (c6580693)
 
 The Clauses and Tags views (w388, w389): the v2 clause lines with one rule of the colometric tradition (Marschall
 2024, §6.1.2; Louw 1973, p. 105). A noun phrase and the relative clause inside it share a line, up to 30 syllables,
 and a relative clause keeps its relative word (or the preposition just before it). Built by CodPipe (settings
-1.7.2-r2) from the text 6 parse as corrected under the written UD rules (UD42; parse manifest 587f1a4d). Line
+1.7.2-r2) from the text 7 parse as corrected under the written UD rules (UD42; parse manifest 7efbe693). Line
 breaks only: 37,343 lines.
 
-## layer-iu.tsv (8e1fb6f7): Speech, version 6
+## layer-iu.tsv (e668a204): Speech, version 6
 
 The Speech view: breaks where speech would pause, under the written rules (atu-nlp-wiki
 `admin/layer-rules/speech.md`), built by CodPipe from the same corrected parse. 32,259 lines. Version 6 makes four
@@ -44,7 +44,7 @@ line of 44 words (Mosiah 25:2). A rule that closes such a pair is left for the n
 The earlier Clauses lines, without that rule. No view reads it; it is kept beside the new table (w388).
 `checks/private_wall.py` clears it by name.
 
-## layer-edu_trained.tsv (38fd95bb)
+## layer-edu_trained.tsv (939cc64e)
 
 EDU breaks predicted by the segmenter of IsaNLP RST Parser v3 (model gumrrg) by Elena Chistova, CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/). Applied to the amended 1830 text; breaks moved to word starts.
 A joining word such as "and" that would stand alone is put at the head of the next line; that step is ours, not the parser's.

@@ -1,0 +1,8 @@
+ok   1. the whole table passes and names 2 Nephi 31 as new
+ok      the table is copied byte for byte
+FAIL 2. run again, 2 Nephi 31 is still named as new
+ok   3. a chapter cut short stops, with the reason: stopped: chapters not whole: 2 Nephi 31 (rows missing, or not the text's words)
+ok      and changes nothing
+ok   4. a SHA-256 that is not the file's stops
+ok      and changes nothing
+1 FAILED
