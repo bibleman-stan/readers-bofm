@@ -2,7 +2,7 @@ book	verse	n	words	printed 1830	this text	kind	checked in	note
 1 Nephi	2:10	6	1	Lemuel	Lemuel	1830 kept	w366	Royal Skousen reports a different wording here in a manuscript. We could not confirm it in a source we may print from, so this text keeps the 1830 wording.
 1 Nephi	2:21	8	1	againt	against	letter slip		The 1830 edition prints “againt”.
 1 Nephi	3:10	10	1	come	come	1830 kept	w366	Royal Skousen reports a different wording here in a manuscript. We could not confirm it in a source we may print from, so this text keeps the 1830 wording.
-1 Nephi	3:25	12	1	and	and	1830 kept	w398	The 1830 edition prints “and”, and this text keeps it. The 1917 RLDS edition leaves it out.
+1 Nephi	3:25	12	0	and		reading	edition 1917 (RLDS)	The 1830 edition adds “and” here. This wording is in the 1917 RLDS edition. Royal Skousen has it too.
 1 Nephi	3:30	7	1	spoken	spoken	1830 kept	w366	Royal Skousen reads differently here. This text keeps the 1830 wording.
 1 Nephi	4:17	26	1	commmandments	commandments	letter slip		The 1830 edition prints “commmandments”.
 1 Nephi	4:27	25	1	walls	walls	1830 kept	w366	Royal Skousen reads differently here. This text keeps the 1830 wording.
@@ -62,11 +62,11 @@ book	verse	n	words	printed 1830	this text	kind	checked in	note
 1 Nephi	19:2	8	1	when	when	1830 kept	w366	Royal Skousen reads differently here. This text keeps the 1830 wording.
 1 Nephi	19:2	50	1	those	those	1830 kept	w366	Royal Skousen reports a different wording here in a manuscript. We could not confirm it in a source we may print from, so this text keeps the 1830 wording.
 1 Nephi	19:4	32	1	And	And	1830 kept	w366	Royal Skousen reads differently here. This text keeps the 1830 wording.
-1 Nephi	19:10	83	1	and	and	1830 kept	w398	The 1830 edition prints “and”, and this text keeps it. The 1840 edition leaves it out.
+1 Nephi	19:10	83	0	and		reading	edition 1840, 1852, 1858 (New York), 1874 (RLDS), 1879, 1883, 1888, 1891, 1900, 1908, 1910, 1911, 1920	The 1830 edition adds “and” here. This wording is in the 1840 edition. Royal Skousen has it too.
 1 Nephi	19:13	12	1		they	reading	edition 1852, 1854, 1879, 1881, 1883, 1888, 1891, 1900, 1908, 1910, 1911, 1920	The 1830 edition does not have this word. This wording is in the 1852 edition. Royal Skousen has it too.
 1 Nephi	19:23	11	1	written	written	1830 kept	w366	Royal Skousen reports a different wording here in a manuscript. We could not confirm it in a source we may print from, so this text keeps the 1830 wording.
 1 Nephi	19:23	14	1	Book	Book	1830 kept	w366	Royal Skousen reports a different wording here in a manuscript. We could not confirm it in a source we may print from, so this text keeps the 1830 wording.
-1 Nephi	19:24	26	1	of	of	1830 kept	w398	The 1830 edition prints “of”, and this text keeps it. The 1840 edition leaves it out.
+1 Nephi	19:24	26	0	of		reading	edition 1840, 1852, 1858 (New York), 1874 (RLDS), 1881, 1883, 1888, 1891, 1900, 1908, 1910, 1911, 1917 (RLDS), 1920	The 1830 edition adds “of” here. This wording is in the 1840 edition. Royal Skousen has it too.
 1 Nephi	20:6	2	1	hast	hast	1830 kept	w366	Royal Skousen reports a different wording here in a manuscript. We could not confirm it in a source we may print from, so this text keeps the 1830 wording.
 1 Nephi	20:6	4	2	and heard	and heard	1830 kept	w366	Royal Skousen reports a different wording here in a manuscript. We could not confirm it in a source we may print from, so this text keeps the 1830 wording.
 1 Nephi	20:9	4	1	name	name	1830 kept	w398	The 1830 edition prints “name”, and this text keeps it. The 1840 edition has “name’s”.
@@ -78,7 +78,7 @@ book	verse	n	words	printed 1830	this text	kind	checked in	note
 1 Nephi	21:20	23	1	straight	strait	reading	edition 1920	The 1830 edition prints “straight”. This wording is in the 1920 edition.
 1 Nephi	22:1	36	1	meaneth	meaneth	1830 kept	w366	Royal Skousen reads differently here. This text keeps the 1830 wording.
 1 Nephi	22:3	17	1	spritual	spiritual	letter slip		The 1830 edition prints “spritual”.
-1 Nephi	22:4	2	1	before	before	1830 kept	w398	The 1830 edition prints “before”, and this text keeps it. The 1840 edition has “behold”.
+1 Nephi	22:4	2	1	before	behold	reading	edition 1840, 1852, 1854, 1858 (New York), 1874 (RLDS), 1879, 1881, 1883, 1888, 1891, 1900, 1908, 1910, 1911, 1916 (RLDS), 1917 (RLDS), 1920	The 1830 edition prints “before”. This wording is in the 1840 edition. Royal Skousen has it too.
 1 Nephi	22:11	35	1	Irsael	Israel	letter slip		The 1830 edition prints “Irsael”.
 1 Nephi	22:14	38	1	that	that	1830 kept	w366	Royal Skousen reads differently here. This text keeps the 1830 wording.
 1 Nephi	22:22	37	1	establised	established	letter slip		The 1830 edition prints “establised”.
@@ -156,7 +156,7 @@ Jacob	1:9	30	8	now according to the reigns of the kings	now according to the rei
 Jacob	1:10	1	1	The	The	1830 kept	w366	Royal Skousen reads differently here. This text keeps the 1830 wording.
 Jacob	1:11	25	1	Nephi	Nephi	1830 kept	w366	Royal Skousen reads differently here. This text keeps the 1830 wording.
 Jacob	2:6	1	1	Yea	Yea	1830 kept	w366	Royal Skousen reads differently here. This text keeps the 1830 wording.
-Jacob	2:6	21	1	might	might	1830 kept	w398	The 1830 edition prints “might”, and this text keeps it. The 1917 RLDS edition has “must”.
+Jacob	2:6	21	1	might	must	reading	edition 1917 (RLDS)	The 1830 edition prints “might”. This wording is in the 1917 RLDS edition. Royal Skousen has it too.
 Jacob	2:12	20	1	began	began	1830 kept	w398	The 1830 edition prints “began”, and this text keeps it. The 1840 edition has “begun”.
 Jacob	2:13	69	1	then	than	letter slip		The 1830 edition prints “then”.
 Jacob	2:22	32	1	excedingly	exceedingly	letter slip		The 1830 edition prints “excedingly”.
@@ -186,7 +186,7 @@ Enos	1:16	19	1	covenated	covenanted	letter slip		The 1830 edition prints “cove
 Enos	1:20	4	1	rerecord	record	letter slip		The 1830 edition prints “rerecord”.
 Enos	1:20	56	1	feading	feeding	letter slip		The 1830 edition prints “feading”.
 Enos	1:23	25	1	and	and	1830 kept	w366	Royal Skousen reads differently here. This text keeps the 1830 wording.
-Omni	1:25	76	1	languages	languages	1830 kept	w398	The 1830 edition does not have “and” here, and this text does not add it. The 1840 edition does.
+Omni	1:25	77	1		and	reading	edition 1840, 1852, 1854, 1858 (New York), 1874 (RLDS), 1879, 1881, 1883, 1888, 1891, 1908, 1911, 1917 (RLDS), 1920	The 1830 edition does not have this word. This wording is in the 1840 edition. Royal Skousen has it too.
 Mosiah	1:11	15	1	distinguised	distinguished	letter slip		The 1830 edition prints “distinguised”.
 Mosiah	2:4	74	1		thereby	reading	edition 1917 (RLDS)	The 1830 edition does not have this word. This wording is in the 1917 RLDS edition. Royal Skousen reports it in a manuscript.
 Mosiah	3:8	16	1	and	and	1830 kept	w366	Royal Skousen reads differently here. This text keeps the 1830 wording.
@@ -208,7 +208,7 @@ Mosiah	16:3	42	1	devlish	devilish	letter slip		The 1830 edition prints “devlis
 Mosiah	17:10	7	1	until	until	1830 kept	w372	The 1830 edition prints “until”, and this text keeps it. Royal Skousen reads “unto”.
 Mosiah	17:13	14	1	scourged	scourged	1830 kept	w366	Royal Skousen reads differently here. This text keeps the 1830 wording.
 Mosiah	18:28	19	1	and	and	1830 kept	w366	Royal Skousen reads differently here. This text keeps the 1830 wording.
-Mosiah	19:21	10	1	and	and	1830 kept	w398	The 1830 edition prints “and”, and this text keeps it. The 1917 RLDS edition has “to”.
+Mosiah	19:21	10	1	and	to	reading	edition 1917 (RLDS)	The 1830 edition prints “and”. This wording is in the 1917 RLDS edition. Royal Skousen has it too.
 Mosiah	19:29	14	0	the		letter slip		The 1830 edition prints “the” twice.
 Mosiah	21:9	16	1	widow	widow	1830 kept	w366	Royal Skousen reads differently here. This text keeps the 1830 wording.
 Mosiah	21:9	25	1	daughter	daughter	1830 kept	w366	Royal Skousen reads differently here. This text keeps the 1830 wording.
@@ -232,9 +232,9 @@ Alma	1:24	17	1	remembered	remembered	1830 kept	w372	The 1830 edition prints “r
 Alma	1:26	4	1	the	the	1830 kept	w366	Royal Skousen reads differently here. This text keeps the 1830 wording.
 Alma	1:29	26	1	an	an	1830 kept	w366	Royal Skousen reads differently here. This text keeps the 1830 wording.
 Alma	1:32	22	1	bablings	babblings	letter slip		The 1830 edition prints “bablings”.
-Alma	1:32	27	1	strife	strife	1830 kept	w398	The 1830 edition does not have “and” here, and this text does not add it. The 1917 RLDS edition does.
-Alma	1:32	41	1		persecuting	reading	edition 1917 (RLDS)	The 1830 edition does not have this word. This wording is in the 1917 RLDS edition. Royal Skousen reports it in a manuscript.
-Alma	1:32	45	1	commiting	committing	letter slip		The 1830 edition prints “commiting”.
+Alma	1:32	28	1		and	reading	edition 1917 (RLDS)	The 1830 edition does not have this word. This wording is in the 1917 RLDS edition. Royal Skousen has it too.
+Alma	1:32	42	1		persecuting	reading	edition 1917 (RLDS)	The 1830 edition does not have this word. This wording is in the 1917 RLDS edition. Royal Skousen reports it in a manuscript.
+Alma	1:32	46	1	commiting	committing	letter slip		The 1830 edition prints “commiting”.
 Alma	2:4	26	1	and	and	1830 kept	w366	Royal Skousen reads differently here. This text keeps the 1830 wording.
 Alma	2:17	13	1	Sidom	Sidon	printer's error		The 1830 edition prints “Sidom”. Corrected as a printer’s error.
 Alma	3:7	34	1	Ismaelitish	Ishmaelitish	letter slip		The 1830 edition prints “Ismaelitish”.
@@ -278,7 +278,7 @@ Alma	12:20	13	1	come	come	1830 kept	w398	The 1830 edition prints “come”, and
 Alma	13:10	9	1	of	of	1830 kept	w366	Royal Skousen reports a different wording here in a manuscript. We could not confirm it in a source we may print from, so this text keeps the 1830 wording.
 Alma	13:10	31	1	the	the	1830 kept	w398	The 1830 edition prints “the”, and this text keeps it. The 1840 edition has “their”.
 Alma	13:13	18	1	mete	meet	letter slip		The 1830 edition prints “mete”.
-Alma	13:14	22	1	order	order	1830 kept	w398	The 1830 edition does not have “of” here, and this text does not add it. The 1881 edition does.
+Alma	13:14	23	1		of	reading	edition 1881	The 1830 edition does not have this word. This wording is in the 1881 edition. Royal Skousen has it too.
 Alma	13:26	6	1	knwon	known	letter slip		The 1830 edition prints “knwon”.
 Alma	14:5	21	1	and	and	1830 kept	w366	Royal Skousen reads differently here. This text keeps the 1830 wording.
 Alma	14:26	33	1	break	brake	letter slip		The 1830 edition prints “break”.
@@ -405,8 +405,8 @@ Alma	51:22	42	1	come	come	1830 kept	w366	Royal Skousen reads differently here. T
 Alma	51:26	14	1	Nephihah	Moroni	reading	the book: 51:23, 51:25 and 59:5 (w377)	The 1830 edition prints “Nephihah”. Changed because 51:25 says that city was not attacked; see 51:23 and 59:5. Royal Skousen proposed the change.
 Alma	51:31	8	1	by	by	1830 kept	w366	Royal Skousen reads differently here. This text keeps the 1830 wording.
 Alma	52:15	9	1	twenty	twenty	1830 kept	w366	Royal Skousen reads differently here. This text keeps the 1830 wording.
-Alma	52:15	40	1	land	land	1830 kept	w398	The 1830 edition does not have “and” here, and this text does not add it. The 1920 edition does.
-Alma	52:15	47	1	land	land	1830 kept	w366	Royal Skousen reads differently here. This text keeps the 1830 wording.
+Alma	52:15	41	1		and	reading	edition 1920	The 1830 edition does not have this word. This wording is in the 1920 edition. Royal Skousen has it too.
+Alma	52:15	48	1	land	land	1830 kept	w366	Royal Skousen reads differently here. This text keeps the 1830 wording.
 Alma	52:23	46	1	to	to	1830 kept	w366	Royal Skousen reports a different wording here in a manuscript. We could not confirm it in a source we may print from, so this text keeps the 1830 wording.
 Alma	52:36	36	1	whether	whither	reading	edition 1852, 1854	The 1830 edition prints “whether”. This wording is in the 1852 edition. Royal Skousen reports it in a manuscript.
 Alma	53:3	5	0	to		letter slip		The 1830 edition prints “to” twice.
