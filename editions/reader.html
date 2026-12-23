@@ -3093,12 +3093,17 @@
     }, 100);
   };
 
-  function loadBook(bookId, callback, position) {
+  function loadBook(bookId, callback, position, seq) {
     position = position || 'append';
     var container = document.getElementById('book-content-container');
+    // endless scroll asks with the move it was made in (seq): a book that comes after another move is not shown at the edge of
+    // the books now shown; it is kept hidden (F84: Alma, asked for at the top of Helaman, came after a move to Ether and was
+    // shown above it, so the address and the top bar named Alma 63 over Ether 1:1, and the arrow keys did nothing)
+    function stale() { return seq !== undefined && seq !== window._moveSeq; }
     // a book shown from the earlier copy is tried again when the reader chooses it (not when scrolling passes it)
     // a book already here, shown at the chain's edge if endless scroll asked for it
     function useLoaded(existing) {
+      if ((position === 'append-visible' || position === 'prepend-visible') && stale()) { if (callback) callback(null); return; }
       if (existing && container && (position === 'append-visible' || position === 'prepend-visible')) {
         // Move to the correct chain edge if not already there. Necessary
         // because previously-loaded-then-hidden books may sit elsewhere in DOM.
@@ -3134,8 +3139,12 @@
         }
         var shown = had && before.style.display === 'block';    // an earlier copy on screen: this one takes its place there
         if (before) before.remove();    // the message of an earlier try, or the earlier release's copy
+        var late = stale();
         if (bookDiv) {
-          if (position === 'append-visible') {
+          if (late) {
+            bookDiv.style.display = 'none';
+            container.appendChild(bookDiv);
+          } else if (position === 'append-visible') {
             bookDiv.style.display = 'block';
             container.appendChild(bookDiv);
           } else if (position === 'prepend-visible') {
@@ -3158,7 +3167,7 @@
             showModern(el);
           });
         }
-        if (callback) callback(bookDiv);
+        if (callback) callback(late ? null : bookDiv);
       })
       .catch(function(err) {
         console.error(err);
@@ -3306,7 +3315,7 @@
     _extendingForward = true;
     loadBook(nextId, function() {
       _extendingForward = false;
-    }, 'append-visible');
+    }, 'append-visible', window._moveSeq);
   }
 
   function _tryExtendBackward() {
@@ -3349,7 +3358,7 @@
       if (delta !== 0) {
         window.scrollBy(0, delta);
       }
-    }, 'prepend-visible');
+    }, 'prepend-visible', window._moveSeq);
   }
 
   // ---- UI TOGGLES ----
