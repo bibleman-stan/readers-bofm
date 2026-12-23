@@ -16,11 +16,16 @@
 // verse wrote no address; "Back to reading" after a late book showed an empty page; on the front page the right arrow key
 // and a swipe opened 1 Nephi 2 with no text. Their cases are named F75 and F76; tests/browser/moves.mjs runs every short
 // sequence of such moves. They fail on e507f2f (F76 on 9d1ddb9 too).
+// The review of 39d7968 (F79): a "?" in the address, then Home and Back, left no address written; a second chapter of a book
+// still arriving, its download coming first, left a blank page; a held arrow key stopped the address for good. Cases named
+// F79; they fail on 67ea8e8.
 import {spawn} from 'node:child_process'; import {mkdtempSync,rmSync,readFileSync,existsSync,statSync} from 'node:fs'; import {join,extname} from 'node:path'; import http from 'node:http'; import {tmpdir} from 'node:os'
 const R=join(process.argv[2],process.argv[3]||'site-new'); const zz=ms=>new Promise(r=>setTimeout(r,ms))
 const T={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.png':'image/png'}
-let slow=null   // {path, ms}: that file is sent late
-const srv=http.createServer(async(q,r)=>{const path=decodeURIComponent(new URL(q.url,'http://x').pathname);if(slow&&path===slow.path)await zz(slow.ms);let f=join(R,path);try{if(statSync(f).isDirectory())f=join(f,'index.html');r.writeHead(200,{'Content-Type':T[extname(f)]||'text/plain'});r.end(readFileSync(f))}catch{r.writeHead(404);r.end()}})
+let slow=null   // {path, ms}: that file is sent late; ms a list: each request takes the next delay (the last one stays)
+// slow.body: the headers go at once and only the text is late (Chrome holds a second request for a file until the first one's
+// headers come, so only then can a later download finish first: the review of 39d7968, F79)
+const srv=http.createServer(async(q,r)=>{const path=decodeURIComponent(new URL(q.url,'http://x').pathname);const late=slow&&path===slow.path?(Array.isArray(slow.ms)?(slow.ms.length>1?slow.ms.shift():slow.ms[0]):slow.ms):0,body=slow&&slow.body;if(late&&!body)await zz(late);let f=join(R,path);try{if(statSync(f).isDirectory())f=join(f,'index.html');const b=readFileSync(f);r.writeHead(200,{'Content-Type':T[extname(f)]||'text/plain'});if(late&&body){r.flushHeaders();await zz(late)}r.end(b)}catch{r.writeHead(404);r.end()}})
 await new Promise(r=>srv.listen(0,'127.0.0.1',r)); const B=`http://127.0.0.1:${srv.address().port}/`
 let fail=0; const ok=(c,t,x='')=>{if(!c)fail++;console.log((c?'ok   ':'FAIL ')+t+(x!==''?' | '+x:''))}
 const chrome=process.env.CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe'
@@ -175,6 +180,26 @@ function late(){const c={}
    const a=JSON.parse(await t.ev(home)); ok(a.home&&a.hash==='',`${W} px, the front page, the right arrow key: still the front page`,JSON.stringify(a))
    await t.ev(`(()=>{const el=document.elementFromPoint(200,400),at=x=>new Touch({identifier:1,target:el,clientX:x,clientY:400});el.dispatchEvent(new TouchEvent('touchstart',{touches:[at(300)],changedTouches:[at(300)],bubbles:true}));el.dispatchEvent(new TouchEvent('touchend',{touches:[],changedTouches:[at(60)],bubbles:true}))})()`); await zz(1000)
    const b=JSON.parse(await t.ev(home)); ok(b.home&&b.hash==='',`${W} px, the front page, a swipe to the left: still the front page`,JSON.stringify(b))},
+  // the review of 39d7968 (F79)
+  'F79: a "?" in the address, a book, Home, Back, another verse':async t=>{
+   const menu=(b,c,v)=>t.ev(`openNavPanel();showVersePopover('${b}',${c});document.querySelectorAll('#verse-popover-grid .verse-popover-num')[${v-1}].click()`)
+   await t.open('?fbclid=abc'); await zz(500); await menu('alma',5,3); await t.calm('Alma 5:3'); await t.ev('showWelcome()'); await zz(600); await t.ev('history.back()'); await zz(900)
+   await menu('ether',3,4); const a=await t.calm('Ether 3:4')
+   ok(a.hash==='#ether-3-4'&&a.at==='3:4',`${W} px, the front page opened as /?fbclid=abc, Alma 5:3, Home, Back, Ether 3:4: its address`,JSON.stringify(a))
+   await t.cmd('Page.reload'); await zz(300); await t.until(()=>t.ev(`document.readyState==='complete'&&!!window.bookMeta`),'reloaded'); const b=await t.calm('reloaded')
+   ok(b.hash==='#ether-3-4'&&b.at==='3:4',`${W} px, then a reload: still Ether 3:4`,JSON.stringify(b))},
+  'F79: two chapters of a book still arriving, the later download first':async t=>{
+   const pick=c=>t.ev(`openNavPanel();showVersePopover('alma',${c});document.getElementById('verse-popover-title').click()`)
+   await t.open('#enos-1-5'); await t.calm('Enos 1:5'); slow={path:'/text/alma.html',ms:[2500,200],body:true}
+   try{await pick(3); await zz(700); await pick(5); await zz(3000); const a=await t.calm('Alma 5')
+    const n=await t.ev(`[...document.querySelectorAll('#book-alma .verse')].filter(v=>v.getBoundingClientRect().height).length`)
+    ok(n>0&&/^#alma-5/.test(a.hash)&&a.bar==='5',`${W} px, Alma 3 chosen (its text 2.5 s late), Alma 5 0.7 s later (0.2 s): Alma 5, with its text`,JSON.stringify(a)+' verses '+n)
+   }finally{slow=null}},
+  'F79: a held arrow key, then another verse':async t=>{
+   const hold=async(key,code,n)=>{for(let i=0;i<n;i++){await t.cmd('Input.dispatchKeyEvent',{type:'keyDown',key,code:key,windowsVirtualKeyCode:code,autoRepeat:i>0});await zz(33)}await t.cmd('Input.dispatchKeyEvent',{type:'keyUp',key,code:key,windowsVirtualKeyCode:code})}
+   await t.open('#alma-1'); await t.calm('Alma 1'); await hold('ArrowRight',39,40); await hold('ArrowLeft',37,40); await zz(11000)
+   await t.ev(`openNavPanel();showVersePopover('ether',3);document.querySelectorAll('#verse-popover-grid .verse-popover-num')[3].click()`); const a=await t.calm('Ether 3:4')
+   ok(a.hash==='#ether-3-4'&&a.at==='3:4',`${W} px, Alma 1, Right held for 40 chapters, Left for 40, 11 s, Ether 3:4: its address`,JSON.stringify(a))},
  }
  for(const [name,go] of Object.entries(review).filter(([n])=>n.includes(only))) await browser(W,go)
 }

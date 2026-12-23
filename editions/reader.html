@@ -3097,8 +3097,8 @@
     position = position || 'append';
     var container = document.getElementById('book-content-container');
     // a book shown from the earlier copy is tried again when the reader chooses it (not when scrolling passes it)
-    if (loadedBooks[bookId] && loadedBooks[bookId] !== 'failed' && !(loadedBooks[bookId] === 'earlier' && position === 'append')) {
-      var existing = document.getElementById('book-' + bookId);
+    // a book already here, shown at the chain's edge if endless scroll asked for it
+    function useLoaded(existing) {
       if (existing && container && (position === 'append-visible' || position === 'prepend-visible')) {
         // Move to the correct chain edge if not already there. Necessary
         // because previously-loaded-then-hidden books may sit elsewhere in DOM.
@@ -3110,6 +3110,9 @@
         existing.style.display = 'block';
       }
       if (callback) callback(existing);
+    }
+    if (loadedBooks[bookId] && loadedBooks[bookId] !== 'failed' && !(loadedBooks[bookId] === 'earlier' && position === 'append')) {
+      useLoaded(document.getElementById('book-' + bookId));
       return;
     }
     release('text/' + bookId + '.html')
@@ -3117,11 +3120,20 @@
         return savedBefore(bookId).then(function(html) { if (!html) throw err; return html; });
       })
       .then(function(html) {
-        var failed = document.getElementById('book-' + bookId);    // the message of an earlier try
-        if (failed) failed.remove();
         var temp = document.createElement('div');
         temp.innerHTML = html;
         var bookDiv = temp.firstElementChild;
+        // another download of this book came first (a second chapter chosen while the book was arriving): its copy stays, and
+        // this move uses it, unless it is an earlier release's copy and this one is not. Replacing it took away the book shown
+        // and left a blank page (F79).
+        var before = document.getElementById('book-' + bookId);
+        var had = before && !before.classList.contains('load-message') ? loadedBooks[bookId] : null;
+        if (had === true || (had === 'earlier' && !(bookDiv && !bookDiv.classList.contains('earlier')))) {
+          useLoaded(before);
+          return;
+        }
+        var shown = had && before.style.display === 'block';    // an earlier copy on screen: this one takes its place there
+        if (before) before.remove();    // the message of an earlier try, or the earlier release's copy
         if (bookDiv) {
           if (position === 'append-visible') {
             bookDiv.style.display = 'block';
@@ -3134,7 +3146,7 @@
               container.appendChild(bookDiv);
             }
           } else {
-            bookDiv.style.display = 'none';
+            bookDiv.style.display = shown ? 'block' : 'none';
             container.appendChild(bookDiv);
           }
         }
@@ -3974,7 +3986,7 @@
     // on the front page opened 1 Nephi 2 with no text)
     var book = document.getElementById('book-' + currentBook);
     if (!book || !book.getClientRects().length) return false;
-    markPlace();
+    if (!window._heldKey) markPlace();    // a held key's moves are one move: its first one marked the place (F79)
     window._moveSeq++;
     window._pendingVerseScroll = null;
     return true;
@@ -4010,12 +4022,25 @@
   // and the introductions write their address over the entry they are opened in, so two entries next to each other can
   // hold the same one (F75: front page, a book, Home, Back, then a verse opened wrote no address, since the entry Back
   // went to was never taken). An address that changed has its hashchange to come, and handleHash takes that entry.
+  // Only a change of the hash has a hashchange to come: an address that differs elsewhere ("?fbclid=..." of a shared link,
+  // the "?_=..." of Settings > Refresh, which Home drops) is taken here too (F79: it was left waiting, and no address was
+  // written again).
+  function hashPart(url) { var i = url.indexOf('#'); return i < 0 ? '' : url.slice(i + 1); }
+  var awaitingHash = false;    // Back or Forward has moved to an entry whose hashchange is still to come
   window.addEventListener('popstate', function() {
     var was = hereURL;
     hereURL = location.href;
-    if (location.href !== was || ours()) return;
+    if (ours()) return;
+    if (location.hash.slice(1) !== hashPart(was)) { awaitingHash = true; return; }
     handleHash({});
   });
+  // The reader holds no entry, and no move of the reader's is still to be handled: the entry it is in is taken (F79: a write
+  // the browser dropped, as it does when many come at once, left the reader holding none for good).
+  function takeIfIdle() {
+    if (awaitingHash || ownHashes.length) return false;
+    takeEntry();
+    return ours();
+  }
   // the addresses writeHash has set by location.hash whose hashchange is still to come; any other hashchange is a move
   // (Back, Forward, a typed address or a link), also when it names the address we set last
   var ownHashes = [];
@@ -4042,12 +4067,15 @@
     }
   }
   function writeHash(hash) {
-    if (!ours()) return;    // the reader has moved to an entry its handler has not reached yet: that move writes it
+    if (!ours() && !takeIfIdle()) return;    // the reader has moved to an entry its handler has not reached yet: that move writes it
     var jump = window._pendingVerseScroll;
     lastHashWeSet = hash;
-    if ((jump && jump.entry) || location.hash.slice(1) === hash) { replaceOwn('#' + hash); return; }
+    // a move made by a held arrow key stays in the entry of the key's first move: Back returns to where the key was first
+    // pressed, and the browser is not sent a write per chapter (F79)
+    if ((jump && jump.entry) || location.hash.slice(1) === hash || window._heldKey) { replaceOwn('#' + hash); return; }
     ownHashes.push(hash);
     window.location.hash = hash;
+    if (location.hash.slice(1) !== hash) { ownHashes.pop(); return; }    // dropped by the browser: the entry held is kept (F79)
     curId = newId();
     replaceOwn(location.href);    // the entry just made is the one held
     if (jump) jump.entry = true;
@@ -4119,6 +4147,7 @@
   // ---- HASH-BASED DEEP LINKING ----
   function handleHash(e) {
     hereURL = location.href;
+    awaitingHash = false;
     if (e && e.newURL) {
       var own = ownHashes.indexOf(e.newURL.split('#')[1] || '');
       if (own >= 0) { ownHashes.splice(own, 1); return; }
@@ -4298,8 +4327,11 @@
     }
     // Arrow keys for chapter nav
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
-    if (e.key === 'ArrowLeft') { floatNavPrev(); }
-    if (e.key === 'ArrowRight') { floatNavNext(); }
+    window._heldKey = e.repeat;    // a key held down repeats; its moves write less (F79)
+    try {
+      if (e.key === 'ArrowLeft') { floatNavPrev(); }
+      if (e.key === 'ArrowRight') { floatNavNext(); }
+    } finally { window._heldKey = false; }
   });
 
   // ════════════════════════════════════════════════════════════
