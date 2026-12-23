@@ -19,6 +19,9 @@
 // The review of 39d7968 (F79): a "?" in the address, then Home and Back, left no address written; a second chapter of a book
 // still arriving, its download coming first, left a blank page; a held arrow key stopped the address for good. Cases named
 // F79; they fail on 67ea8e8.
+// The review of d996556 (ClWiki's and ClAM's, F81, F83): the introductions' Back, after a book that came late, went to its
+// chapter 1, not the verse asked for; a "?" in the address, two verses, Home and Back left no address written for good, the
+// "?" part and the hash both changed and Chrome sends no hashchange then. Cases named F81 and F83; they fail on d996556.
 import {spawn} from 'node:child_process'; import {mkdtempSync,rmSync,readFileSync,existsSync,statSync} from 'node:fs'; import {join,extname} from 'node:path'; import http from 'node:http'; import {tmpdir} from 'node:os'
 const R=join(process.argv[2],process.argv[3]||'site-new'); const zz=ms=>new Promise(r=>setTimeout(r,ms))
 const T={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.png':'image/png'}
@@ -194,6 +197,22 @@ function late(){const c={}
    try{await pick(3); await zz(700); await pick(5); await zz(3000); const a=await t.calm('Alma 5')
     const n=await t.ev(`[...document.querySelectorAll('#book-alma .verse')].filter(v=>v.getBoundingClientRect().height).length`)
     ok(n>0&&/^#alma-5/.test(a.hash)&&a.bar==='5',`${W} px, Alma 3 chosen (its text 2.5 s late), Alma 5 0.7 s later (0.2 s): Alma 5, with its text`,JSON.stringify(a)+' verses '+n)
+   }finally{slow=null}},
+  // the review of d996556 (F81, F83)
+  'F83: a "?" in the address, two verses, Home, Back, another verse':async t=>{
+   const menu=(b,c,v)=>t.ev(`openNavPanel();showVersePopover('${b}',${c});document.querySelectorAll('#verse-popover-grid .verse-popover-num')[${v-1}].click()`)
+   await t.open('?fbclid=abc'); await zz(500); await menu('alma',5,3); await t.calm('Alma 5:3'); await menu('ether',3,4); await t.calm('Ether 3:4')
+   await t.ev('showWelcome()'); await zz(600); await t.ev('history.back()'); const a=await t.calm('back')
+   ok(/^#alma-5/.test(a.hash)&&a.at==='5:3',`${W} px, the front page opened as /?fbclid=abc, Alma 5:3, Ether 3:4, Home, Back: Alma 5:3`,JSON.stringify(a))
+   await menu('moroni',10,4); const b=await t.calm('Moroni 10:4')
+   ok(b.hash==='#moroni-10-4'&&b.at==='10:4',`${W} px, then Moroni 10:4: its address`,JSON.stringify(b))},
+  'F81: a book late, an introduction, its Back after the book came':async t=>{
+   await t.open('#alma-5-3'); await t.calm('Alma 5:3'); slow={path:'/text/ether.html',ms:3000}
+   try{await t.ev(`openNavPanel();showVersePopover('ether',3);document.querySelectorAll('#verse-popover-grid .verse-popover-num')[3].click()`); await zz(200)
+    await t.ev(`openNavPanel();document.querySelector('#nav-ch-grid-omni .nav-ch-intro').click()`); await zz(3500)
+    await t.ev(`document.querySelector('.nav-intro-back').click()`); const a=await t.calm('intro Back')
+    const n=await t.ev(`[...document.querySelectorAll('#book-ether .verse')].filter(v=>v.getBoundingClientRect().height).length`)
+    ok(/^#ether-3/.test(a.hash)&&a.at==='3:4'&&n>0,`${W} px, at Alma 5:3, Ether 3:4 asked for (its text 3 s late), Omni's introduction, its Back after Ether came: Ether 3:4`,JSON.stringify(a)+' verses '+n)
    }finally{slow=null}},
   'F79: a held arrow key, then another verse':async t=>{
    const hold=async(key,code,n)=>{for(let i=0;i<n;i++){await t.cmd('Input.dispatchKeyEvent',{type:'keyDown',key,code:key,windowsVirtualKeyCode:code,autoRepeat:i>0});await zz(33)}await t.cmd('Input.dispatchKeyEvent',{type:'keyUp',key,code:key,windowsVirtualKeyCode:code})}
