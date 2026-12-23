@@ -31,7 +31,7 @@ Public Analysis and Compare use only cleared edition data. Keep credits
 with licensed layers. ClWiki keeps Stan's local comparison viewer and Stan's
 gold page; do not build a second one. Keep Stan's drafts, reasons and
 anything sealed (w304, w323) out of reader assets and pipeline inputs.
-Stan alone makes his divisions by hand. Only Stan can release them.
+Stan alone makes the divisions by hand. Only Stan can release them.
 
 ## Partnership (w353)
 
