@@ -1,0 +1,81 @@
+// Every drawn line of every view, Modern on and off: no line split, glued or left alone where its rule does not allow it.
+// Prints counts; compare with the same run on site-old. node joins.mjs <work> <base url of a site>
+import {spawn} from 'node:child_process'; import {mkdtempSync,rmSync,readFileSync,existsSync,writeFileSync} from 'node:fs'; import {join} from 'node:path'
+const S=process.argv[2], base=process.argv[3]
+const dir=mkdtempSync(join(S,'chr-'))
+const ch=spawn((process.env.CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe'),['--headless=new','--disable-gpu','--no-first-run','--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:'ignore'})
+const pf=join(dir,'DevToolsActivePort'); const zz=ms=>new Promise(r=>setTimeout(r,ms))
+const until=async f=>{for(let i=0;i<200;i++){try{const v=await f();if(v)return v}catch{}await zz(50)}throw Error('timeout '+f)}
+try{
+ const port=await until(()=>existsSync(pf)&&readFileSync(pf,'utf8').split('\n')[0])
+ const t=await until(async()=>(await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x=>x.type==='page'))
+ const ws=new WebSocket(t.webSocketDebuggerUrl); await new Promise(r=>ws.onopen=r); let id=0;const w={}, errors=[]
+ ws.onmessage=m=>{const d=JSON.parse(m.data);if(w[d.id]){w[d.id](d.result);delete w[d.id]}else if(d.method==='Runtime.exceptionThrown')errors.push(d.params.exceptionDetails.exception?.description?.split('\n')[0]);else if(d.method==='Log.entryAdded'&&d.params.entry.level==='error')errors.push((d.params.entry.url||d.params.entry.text))}
+ const cmd=(method,params={})=>new Promise(r=>{w[++id]=r;ws.send(JSON.stringify({id,method,params}))})
+ const ev=async e=>(await cmd('Runtime.evaluate',{expression:e,returnByValue:true,awaitPromise:true})).result?.value
+ await cmd('Runtime.enable');await cmd('Log.enable')
+ await cmd('Emulation.setDeviceMetricsOverride',{width:420,height:860,deviceScaleFactor:1,mobile:true})
+ const shot=async n=>writeFileSync(join(S,n),Buffer.from((await cmd('Page.captureScreenshot',{format:'png'})).data,'base64'))
+ const still=async()=>{let a=-1,n=0;for(let i=0;i<80;i++){const y=await ev("scrollY");n=y===a?n+1:0;a=y;if(n>=8)return;await zz(100)}}
+ const ready=async e=>{await until(()=>ev(`document.readyState==="complete"&&(${e})`));await zz(600);await still()}
+ const drawn=async e=>{await until(()=>ev(`document.readyState==="complete"&&(${e})`));await ev(`document.fonts.ready.then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(1)))))`)}
+ const go=async(u,e)=>{await cmd('Page.navigate',{url:'about:blank'});await cmd('Page.navigate',{url:base+u});await (u.includes("#")?ready(e):drawn(e))}
+ const click=async sel=>{const p=JSON.parse(await ev(`(()=>{const r=document.querySelector('${sel}').getBoundingClientRect();return JSON.stringify([r.x+r.width/2,r.y+r.height/2])})()`));for(const ty of ['mousePressed','mouseReleased'])await cmd('Input.dispatchMouseEvent',{type:ty,x:p[0],y:p[1],button:'left',clickCount:1})}
+ const where=()=>ev(`location.pathname+location.hash`)
+ const look=sel=>ev(`(()=>{const q=[...document.querySelectorAll('${sel}')].filter(e=>e.getClientRects().length);const f=e=>{if(!e)return 'none found';const c=getComputedStyle(e);return c.color+' '+c.textDecorationLine+' '+c.textDecorationStyle};return 'ordinary: '+f(q.find(e=>!/quiet|\\bq\\b/.test(e.className)))+' | common: '+f(q.find(e=>/quiet|\\bq\\b/.test(e.className)))})()`)
+ const J=async e=>JSON.parse(await ev(`JSON.stringify(${e})`)),size=(w,h)=>cmd('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:2,mobile:true})
+ const over=()=>ev(`document.documentElement.scrollWidth-innerWidth`)
+
+ await size(400,860);let fail=0;const check=(n,ok,x='')=>{if(!ok)fail++;console.log(ok?'ok  ':'FAIL',n,x)}
+ const JO=`const J=new Set('and but or nor for yet that if because as soon wherefore therefore nevertheless moreover now then thus also again even yea inasmuch insomuch'.split(' '));const ws=s=>s.split(/\\s+|--|\\u2014/).map(w=>w.toLowerCase().replace(/[^a-z]/g,'')).filter(w=>w);const only=s=>{const w=ws(s);return w.length>0&&w.every(x=>J.has(x))};`
+ // one row per drawn line of a verse: G = group selector, L = line selector, V = verse selector, on = Modern on
+ const scan=(G,L,V,on,orig)=>J(`(()=>{${JO}const o={rows:0,groups:0,parts:0,split:0,glued:0,lone:0,loneKept:0,needless:0,notBlock:0};
+  const plain=e=>{const c=e.cloneNode(true);c.querySelectorAll('${orig[0]}').forEach(u=>{u.textContent=u.getAttribute('${orig[1]}')??u.textContent});return c.textContent};
+  document.querySelectorAll('${V}').forEach(v=>{if(!v.getClientRects().length)return;const ls=[...v.querySelectorAll('${G},${L}')].filter(e=>${on}?!(e.matches('${L}')&&!e.matches('${G}')&&e.closest('${G}')):!e.matches('${G}')).filter(e=>${on}&&e.matches('${G}')||e.getClientRects().length);
+   ls.forEach((l,i)=>{o.rows++;const g=l.matches('${G}');
+    if(g){o.groups++;const k=[...l.children].filter(c=>c.getClientRects().length);o.parts+=k.length;const it=l.innerText.replace(/\\u00a0/g,' ').trim();if(/\\n/.test(it))o.split++;
+     if(ws(it).join(' ')!==k.map(c=>ws(c.textContent).join(' ')).filter(x=>x).join(' '))o.glued++;
+     if(!only(k.slice(0,-1).map(c=>c.textContent).join(' ')))o.needless++}
+    else if(getComputedStyle(l).display!=='block')o.notBlock++;
+    if(i<ls.length-1&&only(l.textContent)){if(only(plain(l)))o.loneKept++;else o.lone++}})});return o})()`)
+ const good=(n,r,on)=>check(n,!r.split&&!r.glued&&!r.needless&&!r.notBlock&&(on?!r.lone:!r.groups),JSON.stringify(r))
+ await go('1830/edu-trained/1-nephi.html','true');if(!await ev(`document.body.classList.contains('aid')`))await ev(`document.querySelector('.mod').click()`)
+ await ev(`(()=>{const g=document.querySelector('.g');[...g.childNodes].forEach(n=>{if(n.nodeType===3)n.remove()})})()`);check('the test catches a missing space',(await scan('.g','.l','.v',true,['u.sw','data-o'])).glued===1)
+ const books=['1-nephi','2-nephi','jacob','enos','jarom','omni','words-of-mormon','mosiah','alma','helaman','3-nephi','4-nephi','mormon','ether','moroni']
+ for(const pg of ['clauses','edu-trained','discourse-units','speech-units','cola','predicted-pauses','printers-marks']){
+  const T={},U={};let heights=0
+  for(const bk of books){await go('1830/'+pg+'/'+bk+'.html','true');if(await ev(`document.body.classList.contains('aid')`))await ev(`document.querySelector('.mod').click()`)
+   const h0=await ev('document.body.scrollHeight');let r=await scan('.g','.l','.v',false,['u.sw','data-o']);for(const k in r)U[k]=(U[k]||0)+r[k]
+   await ev(`document.querySelector('.mod').click()`);r=await scan('.g','.l','.v',true,['u.sw','data-o']);for(const k in r)T[k]=(T[k]||0)+r[k]
+   await ev(`document.querySelector('.mod').click()`);if(await ev('document.body.scrollHeight')!==h0)heights++}
+  good(pg+' Modern on',T,true);good(pg+' Modern off',U,false);check(pg+' turning Modern off puts every page back',heights===0)
+ }
+ // Compare, every version on
+ await ev(`localStorage.setItem('bomreader-compare','clauses,discourse-units,edu-trained,cola,speech-units,printers-marks,predicted-pauses');localStorage.setItem('bomreader-modern','0')`)
+ const C={},D={};let wrong=0
+ for(const [bk,n] of [['1-nephi',22],['alma',12],['3-nephi',10]]){await cmd('Page.navigate',{url:'about:blank'});await go('1830/compare/'+bk+'.html',"document.querySelectorAll('article').length>0")
+  for(let c=1;c<=n;c++){await ev(`location.hash='c${c}'`);await until(()=>ev(`new RegExp(' ${c}$').test(document.querySelector('#title').textContent)`));
+   let r=await scan('.g','.cols>div>div:not(.g),.g>div','article',false,['u.sw','data-o']);for(const k in r)D[k]=(D[k]||0)+r[k];const h=await ev('document.body.scrollHeight')
+   await ev(`document.querySelector('.mod').click()`);
+   r=await J(`(()=>{const o=[];document.querySelectorAll('.cols>div').forEach(d=>o.push(1));return o.length})()`);
+   // each column is its own verse for the rule
+   r=await scan('.g','.cols>div>div:not(.g),.g>div','.cols>div',true,['u.sw','data-o']);for(const k in r)C[k]=(C[k]||0)+r[k]
+   await ev(`document.querySelector('.mod').click()`);if(await ev('document.body.scrollHeight')!==h)wrong++}}
+ good('Compare Modern on',C,true);good('Compare Modern off',D,false);check('Compare goes back',wrong===0);check('Compare sideways',(await over())===0)
+ await ev(`localStorage.setItem('bomreader-modern','1')`);await go('1830/compare/1-nephi.html#v1-7',"document.querySelectorAll('article').length>0");check('Compare opens with Modern off',await ev(`document.querySelector('.mod').getAttribute('aria-pressed')!=='true'&&!document.querySelector('u.sw.on,.aid')`));await ev(`document.querySelector('.mod').click()`);check('Compare leaves the reader setting alone',await ev(`localStorage.getItem('bomreader-modern')`)==='1');await shot('join-compare.png')
+ await go('1830/edu-trained/1-nephi.html#v1-7','true');await shot('join-edu.png')
+ // the preview
+ await ev(`localStorage.setItem('bomreader-modern','0')`)
+ for(const bk of ['1nephi','mosiah','alma','helaman','3nephi','ether']){await cmd('Page.navigate',{url:'about:blank'});await go('#'+bk,`document.querySelectorAll('#book-${bk} .verse').length>0`)
+  await ev(`document.querySelectorAll('#book-${bk} .chapter-content').forEach(c=>c.style.display='block');document.body.classList.remove('transitions-enabled')`);await zz(300)
+  const V='#book-'+bk+' .verse',gaps=()=>ev(`(()=>{const on=document.body.classList.contains('aid-active'),o={};document.querySelectorAll('${V}').forEach(v=>{let p=null;[...v.querySelectorAll('.line-g,.line')].filter(e=>on?!(e.matches('.line')&&e.closest('.line-g')):e.matches('.line')).forEach(e=>{const b=e.getBoundingClientRect();if(p!==null){const g=Math.round(b.top-p);o[g]=(o[g]||0)+1}p=b.bottom})});return Object.keys(o).join(',')})()`)
+  const last=()=>ev(`(()=>{const o={};document.querySelectorAll('${V}').forEach(v=>{const e=[...v.querySelectorAll('.line,.line-g')].filter(x=>getComputedStyle(x).display==='block').pop();if(e){const g=Math.round(v.getBoundingClientRect().bottom-e.getBoundingClientRect().bottom);o[g]=(o[g]||0)+1}});return Object.keys(o).join(',')})()`)
+  const r0=await scan('.line-g','.line',V,false,['.swap','data-orig']),g0=await gaps(),l0=await last(),h0=await ev(`document.querySelector('#book-${bk}').offsetHeight`)
+  await ev('toggleAid()');await zz(300);const r1=await scan('.line-g','.line',V,true,['.swap','data-orig']),g1=await gaps(),l1=await last();if(bk==='1nephi'){await ev(`document.querySelector('.line-g').scrollIntoView({block:'center'})`);await shot('join-reader.png')}
+  await ev('toggleAid()');await zz(300);const h1=await ev(`document.querySelector('#book-${bk}').offsetHeight`)
+  good('preview '+bk+' on',r1,true);good('preview '+bk+' off',r0,false);check('preview '+bk+' spacing',g0===g1&&l0===l1&&!g0.includes(',')&&h0===h1,[g0,g1,l0,l1,h0,h1].join(' | '))
+ }
+ console.log(fail?fail+' FAILED':'all passed')
+ console.log('errors:',errors.filter(e=>!/favicon|manifest|sw\.js/.test(e)).slice(0,6))
+ ws.close()
+}finally{ch.kill();await new Promise(r=>ch.exitCode!==null?r():ch.once('exit',r));for(let i=0;i<20;i++){try{rmSync(dir,{recursive:true,force:true});break}catch{await zz(250)}}}

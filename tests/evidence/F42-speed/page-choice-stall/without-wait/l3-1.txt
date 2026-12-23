@@ -1,0 +1,15 @@
+ok   this release opens and its page is saved | 0d81ceba3e
+ok   the next release lists this one as earlier, escaped, never written out | 43b17159fa
+ok   a whole page of the next release, which lists this stamp among the earlier ones: shown | new
+ok   this release's page again: the saved page is shown | saved
+ok   the mark only, with a closing tag: the saved page is shown | saved
+ok   the next page with two different stamps: the saved page is shown | saved
+ok   the next page without one container: the saved page is shown | saved
+ok   the next page cut short: the saved page is shown | saved
+ok   the next page with its stamp a third time: the saved page is shown | saved
+ok   a whole page naming an earlier release (an old copy from a cache between): the saved page is shown | saved
+ok   the published page (site-old), an earlier release: the saved page is shown | saved
+ok   this release's page with one letter changed: the saved page is shown | saved
+ok   a host's error page sent as 200: the saved page is shown | saved
+ok   and the saved page is still this release's, untouched | 0d81ceba3e
+all passed

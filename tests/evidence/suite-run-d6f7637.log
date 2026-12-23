@@ -1,0 +1,26 @@
+work folder <work>/tw7; new d6f7637 (d6f7637); old 9d1ddb9 (9d1ddb9)
+site of 9d1ddb9: 233 files in <work>/tw7/site-old
+site of b53f7d1: 235 files in <work>/tw7/site-v584
+site of d6f7637: 233 files in <work>/tw7/site-new
+next release lists 851782424a
+next release THIS_RELEASE = '9a7b684f40' written to <work>/tw7/next.html
+switch-fail: exit 0 (17 s)
+switch-fail-from-last: exit 0 (13 s)
+switch: exit 0 (69 s)
+joins: exit 0 (77 s)
+cmp: exit 0 (21 s)
+gear: exit 0 (77 s)
+keys: exit 0 (37 s)
+rapid: exit 0 (72 s)
+vm: exit 0 (220 s)
+page-choice: exit 0 (8 s)
+jump-settle: exit 0 (22 s)
+verse-address: exit 0 (127 s)
+cut-page-cut: exit 0 (15 s)
+cut-page-whole: exit 0 (15 s)
+release-check: exit 0 (4 s)
+fast-search: exit 0 (2 s)
+chapter-address: exit 0 (292 s)
+--- lines with a failure
+all passed (logs in <work>/tw7/out)
+suite exit 0

@@ -1,0 +1,83 @@
+ok   764 px, Alma 32:1 by the chapter grid: the address and bar name chapter 32 | {"len":3,"hash":"#alma-32-1","bar":"32","at":"32:1","pending":false}
+ok   764 px, by the chapter grid, then a 1 px scroll: still chapter 32 | {"len":3,"hash":"#alma-32-1","bar":"32","at":"32:1","pending":false}
+ok   764 px, by the chapter grid, then Lines off: chapter 32, 32:1 in place | {"len":3,"hash":"#alma-32-1","bar":"32","at":"32:1","pending":false}
+ok   764 px, by the chapter grid, then Lines on: chapter 32, 32:1 in place | {"len":3,"hash":"#alma-32-1","bar":"32","at":"32:1","pending":false}
+ok   764 px, by the chapter grid, then Modern on: chapter 32, 32:1 in place | {"len":3,"hash":"#alma-32-1","bar":"32","at":"32:1","pending":false}
+ok   764 px, by the chapter grid, then Modern off: chapter 32, 32:1 in place | {"len":3,"hash":"#alma-32-1","bar":"32","at":"32:1","pending":false}
+ok   764 px, by the chapter grid, then a real scroll back into Alma 31: the name changes to 31 | {"len":3,"hash":"#alma-31","bar":"31","at":"31:38","pending":false}
+ok   764 px, Alma 32:1 by a search result: the address and bar name chapter 32 | {"len":3,"hash":"#alma-32-1","bar":"32","at":"32:1","pending":false}
+ok   764 px, by a search result, then a 1 px scroll: still chapter 32 | {"len":3,"hash":"#alma-32-1","bar":"32","at":"32:1","pending":false}
+ok   764 px, by a search result, then Lines off: chapter 32, 32:1 in place | {"len":3,"hash":"#alma-32-1","bar":"32","at":"32:1","pending":false}
+ok   764 px, by a search result, then Lines on: chapter 32, 32:1 in place | {"len":3,"hash":"#alma-32-1","bar":"32","at":"32:1","pending":false}
+ok   764 px, by a search result, then Modern on: chapter 32, 32:1 in place | {"len":3,"hash":"#alma-32-1","bar":"32","at":"32:1","pending":false}
+ok   764 px, by a search result, then Modern off: chapter 32, 32:1 in place | {"len":3,"hash":"#alma-32-1","bar":"32","at":"32:1","pending":false}
+ok   764 px, by a search result, then a real scroll back into Alma 31: the name changes to 31 | {"len":3,"hash":"#alma-31","bar":"31","at":"31:38","pending":false}
+ok   764 px, Alma 32:1 by a typed address: the address and bar name chapter 32 | {"len":3,"hash":"#alma-32-1","bar":"32","at":"32:1","pending":false}
+ok   764 px, by a typed address, then a 1 px scroll: still chapter 32 | {"len":3,"hash":"#alma-32-1","bar":"32","at":"32:1","pending":false}
+ok   764 px, by a typed address, then Lines off: chapter 32, 32:1 in place | {"len":3,"hash":"#alma-32-1","bar":"32","at":"32:1","pending":false}
+ok   764 px, by a typed address, then Lines on: chapter 32, 32:1 in place | {"len":3,"hash":"#alma-32-1","bar":"32","at":"32:1","pending":false}
+ok   764 px, by a typed address, then Modern on: chapter 32, 32:1 in place | {"len":3,"hash":"#alma-32-1","bar":"32","at":"32:1","pending":false}
+ok   764 px, by a typed address, then Modern off: chapter 32, 32:1 in place | {"len":3,"hash":"#alma-32-1","bar":"32","at":"32:1","pending":false}
+ok   764 px, by a typed address, then a real scroll back into Alma 31: the name changes to 31 | {"len":3,"hash":"#alma-31","bar":"31","at":"31:38","pending":false}
+ok   764 px, Ether 8:13 opened by its address | {"len":2,"hash":"#ether-8-13","bar":"8","at":"8:13","pending":false}
+ok   764 px, a typed address: at 25:23, address #2nephi-25-23 | {"len":3,"hash":"#2nephi-25-23","bar":"25","at":"25:23","pending":false}
+ok   764 px, a typed address, Back: Ether 8:13 again | {"len":3,"hash":"#ether-8-13","bar":"8","at":"8:13","pending":false}
+ok   764 px, a typed address, Forward: #2nephi-25-23 again | {"len":3,"hash":"#2nephi-25-23","bar":"25","at":"25:23","pending":false}
+ok   764 px, a typed address, Back and then a 1 px scroll: still Ether 8 | {"len":3,"hash":"#ether-8-13","bar":"8","at":"8:13","pending":false}
+ok   764 px, Ether 8:13 opened by its address | {"len":2,"hash":"#ether-8-13","bar":"8","at":"8:13","pending":false}
+ok   764 px, a verse-menu jump: at 5:3, address #mosiah-5-3 | {"len":3,"hash":"#mosiah-5-3","bar":"5","at":"5:3","pending":false}
+ok   764 px, a verse-menu jump, Back: Ether 8:13 again | {"len":3,"hash":"#ether-8-13","bar":"8","at":"8:13","pending":false}
+ok   764 px, a verse-menu jump, Forward: #mosiah-5-3 again | {"len":3,"hash":"#mosiah-5-3","bar":"5","at":"5:3","pending":false}
+ok   764 px, a verse-menu jump, Back and then a 1 px scroll: still Ether 8 | {"len":3,"hash":"#ether-8-13","bar":"8","at":"8:13","pending":false}
+ok   764 px, Ether 8:13 opened by its address | {"len":2,"hash":"#ether-8-13","bar":"8","at":"8:13","pending":false}
+ok   764 px, a search result: at 10:11, address #alma-10-11 | {"len":3,"hash":"#alma-10-11","bar":"10","at":"10:11","pending":false}
+ok   764 px, a search result, Back: Ether 8:13 again | {"len":3,"hash":"#ether-8-13","bar":"8","at":"8:13","pending":false}
+ok   764 px, a search result, Forward: #alma-10-11 again | {"len":3,"hash":"#alma-10-11","bar":"10","at":"10:11","pending":false}
+ok   764 px, a search result, Back and then a 1 px scroll: still Ether 8 | {"len":3,"hash":"#ether-8-13","bar":"8","at":"8:13","pending":false}
+ok   764 px, Ether 8:13 opened by its address | {"len":2,"hash":"#ether-8-13","bar":"8","at":"8:13","pending":false}
+ok   764 px, a chapter link: address #helaman-9 | {"len":3,"hash":"#helaman-9","bar":"9","at":"9:1","pending":false}
+ok   764 px, a chapter link, Back: Ether 8:13 again | {"len":3,"hash":"#ether-8-13","bar":"8","at":"8:13","pending":false}
+ok   764 px, a chapter link, Forward: #helaman-9 again | {"len":3,"hash":"#helaman-9","bar":"9","at":"9:1","pending":false}
+ok   764 px, a chapter link, Back and then a 1 px scroll: still Ether 8 | {"len":3,"hash":"#ether-8-13","bar":"8","at":"8:13","pending":false}
+ok   420 px, Alma 32:1 by the chapter grid: the address and bar name chapter 32 | {"len":3,"hash":"#alma-32-1","bar":"32","at":"32:1","pending":false}
+ok   420 px, by the chapter grid, then a 1 px scroll: still chapter 32 | {"len":3,"hash":"#alma-32-1","bar":"32","at":"32:1","pending":false}
+ok   420 px, by the chapter grid, then Lines off: chapter 32, 32:1 in place | {"len":3,"hash":"#alma-32-1","bar":"32","at":"32:1","pending":false}
+ok   420 px, by the chapter grid, then Lines on: chapter 32, 32:1 in place | {"len":3,"hash":"#alma-32-1","bar":"32","at":"32:1","pending":false}
+ok   420 px, by the chapter grid, then Modern on: chapter 32, 32:1 in place | {"len":3,"hash":"#alma-32-1","bar":"32","at":"32:1","pending":false}
+ok   420 px, by the chapter grid, then Modern off: chapter 32, 32:1 in place | {"len":3,"hash":"#alma-32-1","bar":"32","at":"32:1","pending":false}
+ok   420 px, by the chapter grid, then a real scroll back into Alma 31: the name changes to 31 | {"len":3,"hash":"#alma-31","bar":"31","at":"31:38","pending":false}
+ok   420 px, Alma 32:1 by a search result: the address and bar name chapter 32 | {"len":3,"hash":"#alma-32-1","bar":"32","at":"32:1","pending":false}
+ok   420 px, by a search result, then a 1 px scroll: still chapter 32 | {"len":3,"hash":"#alma-32-1","bar":"32","at":"32:1","pending":false}
+ok   420 px, by a search result, then Lines off: chapter 32, 32:1 in place | {"len":3,"hash":"#alma-32-1","bar":"32","at":"32:1","pending":false}
+ok   420 px, by a search result, then Lines on: chapter 32, 32:1 in place | {"len":3,"hash":"#alma-32-1","bar":"32","at":"32:1","pending":false}
+ok   420 px, by a search result, then Modern on: chapter 32, 32:1 in place | {"len":3,"hash":"#alma-32-1","bar":"32","at":"32:1","pending":false}
+ok   420 px, by a search result, then Modern off: chapter 32, 32:1 in place | {"len":3,"hash":"#alma-32-1","bar":"32","at":"32:1","pending":false}
+ok   420 px, by a search result, then a real scroll back into Alma 31: the name changes to 31 | {"len":3,"hash":"#alma-31","bar":"31","at":"31:38","pending":false}
+ok   420 px, Alma 32:1 by a typed address: the address and bar name chapter 32 | {"len":3,"hash":"#alma-32-1","bar":"32","at":"32:1","pending":false}
+ok   420 px, by a typed address, then a 1 px scroll: still chapter 32 | {"len":3,"hash":"#alma-32-1","bar":"32","at":"32:1","pending":false}
+ok   420 px, by a typed address, then Lines off: chapter 32, 32:1 in place | {"len":3,"hash":"#alma-32-1","bar":"32","at":"32:1","pending":false}
+ok   420 px, by a typed address, then Lines on: chapter 32, 32:1 in place | {"len":3,"hash":"#alma-32-1","bar":"32","at":"32:1","pending":false}
+ok   420 px, by a typed address, then Modern on: chapter 32, 32:1 in place | {"len":3,"hash":"#alma-32-1","bar":"32","at":"32:1","pending":false}
+ok   420 px, by a typed address, then Modern off: chapter 32, 32:1 in place | {"len":3,"hash":"#alma-32-1","bar":"32","at":"32:1","pending":false}
+ok   420 px, by a typed address, then a real scroll back into Alma 31: the name changes to 31 | {"len":3,"hash":"#alma-31","bar":"31","at":"31:38","pending":false}
+ok   420 px, Ether 8:13 opened by its address | {"len":2,"hash":"#ether-8-13","bar":"8","at":"8:13","pending":false}
+ok   420 px, a typed address: at 25:23, address #2nephi-25-23 | {"len":3,"hash":"#2nephi-25-23","bar":"25","at":"25:23","pending":false}
+ok   420 px, a typed address, Back: Ether 8:13 again | {"len":3,"hash":"#ether-8-13","bar":"8","at":"8:13","pending":false}
+ok   420 px, a typed address, Forward: #2nephi-25-23 again | {"len":3,"hash":"#2nephi-25-23","bar":"25","at":"25:23","pending":false}
+ok   420 px, a typed address, Back and then a 1 px scroll: still Ether 8 | {"len":3,"hash":"#ether-8-13","bar":"8","at":"8:13","pending":false}
+ok   420 px, Ether 8:13 opened by its address | {"len":2,"hash":"#ether-8-13","bar":"8","at":"8:13","pending":false}
+ok   420 px, a verse-menu jump: at 5:3, address #mosiah-5-3 | {"len":3,"hash":"#mosiah-5-3","bar":"5","at":"5:3","pending":false}
+ok   420 px, a verse-menu jump, Back: Ether 8:13 again | {"len":3,"hash":"#ether-8-13","bar":"8","at":"8:13","pending":false}
+ok   420 px, a verse-menu jump, Forward: #mosiah-5-3 again | {"len":3,"hash":"#mosiah-5-3","bar":"5","at":"5:3","pending":false}
+ok   420 px, a verse-menu jump, Back and then a 1 px scroll: still Ether 8 | {"len":3,"hash":"#ether-8-13","bar":"8","at":"8:13","pending":false}
+ok   420 px, Ether 8:13 opened by its address | {"len":2,"hash":"#ether-8-13","bar":"8","at":"8:13","pending":false}
+ok   420 px, a search result: at 10:11, address #alma-10-11 | {"len":3,"hash":"#alma-10-11","bar":"10","at":"10:11","pending":false}
+ok   420 px, a search result, Back: Ether 8:13 again | {"len":3,"hash":"#ether-8-13","bar":"8","at":"8:13","pending":false}
+ok   420 px, a search result, Forward: #alma-10-11 again | {"len":3,"hash":"#alma-10-11","bar":"10","at":"10:11","pending":false}
+ok   420 px, a search result, Back and then a 1 px scroll: still Ether 8 | {"len":3,"hash":"#ether-8-13","bar":"8","at":"8:13","pending":false}
+ok   420 px, Ether 8:13 opened by its address | {"len":2,"hash":"#ether-8-13","bar":"8","at":"8:13","pending":false}
+ok   420 px, a chapter link: address #helaman-9 | {"len":3,"hash":"#helaman-9","bar":"9","at":"9:1","pending":false}
+ok   420 px, a chapter link, Back: Ether 8:13 again | {"len":3,"hash":"#ether-8-13","bar":"8","at":"8:13","pending":false}
+ok   420 px, a chapter link, Forward: #helaman-9 again | {"len":3,"hash":"#helaman-9","bar":"9","at":"9:1","pending":false}
+ok   420 px, a chapter link, Back and then a 1 px scroll: still Ether 8 | {"len":3,"hash":"#ether-8-13","bar":"8","at":"8:13","pending":false}
+all passed

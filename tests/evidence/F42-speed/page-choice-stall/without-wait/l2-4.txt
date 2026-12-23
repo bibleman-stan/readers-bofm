@@ -1,0 +1,63 @@
+ok   this release opens and its page is saved | 0d81ceba3e
+ok   the next release lists this one as earlier, escaped, never written out | 43b17159fa
+STOPPED no reply in 30 s to Page.navigate {"url":"http://127.0.0.1:60890/"} at: a whole page of the next release, which lists this stamp among the earlier ones
+677 cdp Network.responseReceivedExtraInfo 
+703 cdp Network.responseReceivedExtraInfo 
+703 cdp Network.responseReceived https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,700;1,7..72,400&display=swap 200 sw=false Stylesheet
+720 server /sw.js script
+730 server /index.html empty
+732 server / empty
+737 cdp Network.requestWillBeSent https://fonts.gstatic.com/s/literata/v40/or3PQ6P12-iJxAIgLa78DkTtAoDhk0oVpaK3YLanFLHpPf2TbLi4J_HWTA.woff2 Font
+738 cdp Network.requestWillBeSent https://fonts.gstatic.com/s/literata/v40/or3yQ6P12-iJxAIgLYT1PLs1a-t7PU0AbeE9KK5U5Ck.woff2 Font
+824 cdp Network.requestWillBeSentExtraInfo 
+824 cdp Network.requestWillBeSentExtraInfo 
+830 cdp Network.responseReceived https://www.googletagmanager.com/gtag/js?id=G-RZKBGPM7CR 200 sw=false Script
+886 cdp Network.responseReceivedExtraInfo 
+900 cdp Network.responseReceivedExtraInfo 
+900 cdp Network.requestWillBeSent https://www.google-analytics.com/g/collect?v=2&tid=G-RZKBGPM7CR&gtm=45je6cg1v9247430731za208zd9247430731xf1&_p=1797985577649&gcd=13l3l3l3l1l1&npa=0&dma=0&cid=1920035724.1797985578&frm=0&ngs=1&pscdl=noapi&rcb=17&sr=800x600&uaa=x86&uab=64&uafvl=Google%2520Chrome%3B159.0.8154.108%7CNot%252FA)Brand%3B8.0.0.0%7CChromium%3B159.0.8154.108&uam=&uamb=0&uap=Windows&uapv=19.0.0&uaw=0&ul=en-us&_s=1&tag_exp=115616985~115938465~115938468~120213116~120385422~125040403~125040411&sid=1797985578&sct=1&seg=0&dl=http%3A%2F%2F127.0.0.1%2F&dt=The%20Book%20of%20Mormon%20%E2%80%94%20Reading%20Edition&en=page_view&_fv=1&_nsi=1&_ss=1&_ee=1&tfd=399 Fetch
+968 cdp Network.responseReceived https://fonts.gstatic.com/s/literata/v40/or3yQ6P12-iJxAIgLYT1PLs1a-t7PU0AbeE9KK5U5Ck.woff2 200 sw=false Font
+990 cdp Network.responseReceived https://fonts.gstatic.com/s/literata/v40/or3PQ6P12-iJxAIgLa78DkTtAoDhk0oVpaK3YLanFLHpPf2TbLi4J_HWTA.woff2 200 sw=false Font
+991 cdp Page.frameStoppedLoading 
+992 cdp Network.requestWillBeSent http://127.0.0.1:60890/favicon.ico Other
+992 cdp Network.requestWillBeSent http://127.0.0.1:60890/icon-192.png Other
+993 server /favicon.ico empty
+994 server /icon-192.png empty
+996 cdp Network.responseReceived http://127.0.0.1:60890/favicon.ico 404 sw=true Other
+1001 cdp Network.responseReceived http://127.0.0.1:60890/icon-192.png 200 sw=true Other
+1049 cdp Network.requestWillBeSentExtraInfo 
+1118 cdp Network.responseReceivedExtraInfo 
+1120 cdp Network.responseReceived https://www.google-analytics.com/g/collect?v=2&tid=G-RZKBGPM7CR&gtm=45je6cg1v9247430731za208zd9247430731xf1&_p=1797985577649&gcd=13l3l3l3l1l1&npa=0&dma=0&cid=1920035724.1797985578&frm=0&ngs=1&pscdl=noapi&rcb=17&sr=800x600&uaa=x86&uab=64&uafvl=Google%2520Chrome%3B159.0.8154.108%7CNot%252FA)Brand%3B8.0.0.0%7CChromium%3B159.0.8154.108&uam=&uamb=0&uap=Windows&uapv=19.0.0&uaw=0&ul=en-us&_s=1&tag_exp=115616985~115938465~115938468~120213116~120385422~125040403~125040411&sid=1797985578&sct=1&seg=0&dl=http%3A%2F%2F127.0.0.1%2F&dt=The%20Book%20of%20Mormon%20%E2%80%94%20Reading%20Edition&en=page_view&_fv=1&_nsi=1&_ss=1&_ee=1&tfd=399 204 sw=false Fetch
+1338 send Page.navigate {"url":"about:blank"}
+1342 cdp Page.frameStartedLoading 
+1343 send Page.navigate {"url":"http://127.0.0.1:60890/"}
+1345 cdp Page.frameStartedLoading 
+1346 cdp Network.requestWillBeSent http://127.0.0.1:60890/ Document
+1348 cdp Page.frameNavigated about:blank Navigation
+1348 server / empty
+1354 cdp Page.frameStartedLoading 
+1368 cdp Network.responseReceived http://127.0.0.1:60890/ 200 sw=true Document
+1370 cdp Page.frameNavigated http://127.0.0.1:60890/ Navigation
+1377 cdp Network.requestWillBeSent https://www.googletagmanager.com/gtag/js?id=G-RZKBGPM7CR Script
+1377 cdp Network.requestWillBeSent https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,700;1,7..72,400&display=swap Stylesheet
+1378 cdp Network.requestWillBeSent http://127.0.0.1:60890/manifest.json Manifest
+1379 server /manifest.json empty
+1384 cdp Network.responseReceived http://127.0.0.1:60890/manifest.json 200 sw=true Manifest
+1391 cdp Network.responseReceived https://www.googletagmanager.com/gtag/js?id=G-RZKBGPM7CR 200 sw=false Script
+1422 cdp Network.requestWillBeSent https://www.google-analytics.com/g/collect?v=2&tid=G-RZKBGPM7CR&gtm=45je6cg1v9247430731za208zd9247430731xf1&_p=1797985578506&gcd=13l3l3l3l1l1&npa=0&dma=0&_eu=AAAAAAQ&cid=1920035724.1797985578&frm=0&ngs=1&pscdl=noapi&rcb=18&sr=800x600&uaa=x86&uab=64&uafvl=Google%2520Chrome%3B159.0.8154.108%7CNot%252FA)Brand%3B8.0.0.0%7CChromium%3B159.0.8154.108&uam=&uamb=0&uap=Windows&uapv=19.0.0&uaw=0&ul=en-us&_s=1&tag_exp=115938465~115938468~120213116~120385422~124411064~125040403~125040411&sid=1797985578&sct=1&seg=1&dl=http%3A%2F%2F127.0.0.1%2F&dt=The%20Book%20of%20Mormon%20%E2%80%94%20Reading%20Edition&en=page_view&_ee=1&tfd=75 Fetch
+1424 cdp Network.requestWillBeSentExtraInfo 
+1456 cdp Network.responseReceivedExtraInfo 
+1458 cdp Network.responseReceived https://www.google-analytics.com/g/collect?v=2&tid=G-RZKBGPM7CR&gtm=45je6cg1v9247430731za208zd9247430731xf1&_p=1797985578506&gcd=13l3l3l3l1l1&npa=0&dma=0&_eu=AAAAAAQ&cid=1920035724.1797985578&frm=0&ngs=1&pscdl=noapi&rcb=18&sr=800x600&uaa=x86&uab=64&uafvl=Google%2520Chrome%3B159.0.8154.108%7CNot%252FA)Brand%3B8.0.0.0%7CChromium%3B159.0.8154.108&uam=&uamb=0&uap=Windows&uapv=19.0.0&uaw=0&ul=en-us&_s=1&tag_exp=115938465~115938468~120213116~120385422~124411064~125040403~125040411&sid=1797985578&sct=1&seg=1&dl=http%3A%2F%2F127.0.0.1%2F&dt=The%20Book%20of%20Mormon%20%E2%80%94%20Reading%20Edition&en=page_view&_ee=1&tfd=75 204 sw=false Fetch
+1535 cdp Network.responseReceived https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,700;1,7..72,400&display=swap 200 sw=true Stylesheet
+1539 cdp Network.requestWillBeSent https://fonts.gstatic.com/s/literata/v40/or3yQ6P12-iJxAIgLYT1PLs1a-t7PU0AbeE9KK5U5Ck.woff2 Font
+1539 cdp Network.requestWillBeSent https://fonts.gstatic.com/s/literata/v40/or3PQ6P12-iJxAIgLa78DkTtAoDhk0oVpaK3YLanFLHpPf2TbLi4J_HWTA.woff2 Font
+1544 cdp Network.responseReceived https://fonts.gstatic.com/s/literata/v40/or3yQ6P12-iJxAIgLYT1PLs1a-t7PU0AbeE9KK5U5Ck.woff2 200 sw=true Font
+1557 cdp Network.responseReceived https://fonts.gstatic.com/s/literata/v40/or3PQ6P12-iJxAIgLa78DkTtAoDhk0oVpaK3YLanFLHpPf2TbLi4J_HWTA.woff2 200 sw=true Font
+1558 cdp Page.frameStoppedLoading 
+1560 cdp Network.requestWillBeSent http://127.0.0.1:60890/icon-192.png Other
+1561 cdp Network.responseReceived http://127.0.0.1:60890/icon-192.png 200 sw=true Other
+1916 send Page.navigate {"url":"about:blank"}
+1923 cdp Page.frameStartedLoading 
+1925 send Page.navigate {"url":"http://127.0.0.1:60890/"}
+1928 cdp Page.frameStartedLoading 
+1929 cdp Page.frameNavigated about:blank Navigation
+1937 cdp Page.frameStartedLoading 

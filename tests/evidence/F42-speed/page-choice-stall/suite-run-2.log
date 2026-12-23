@@ -1,0 +1,24 @@
+work folder <work>/tw4; new 9d1ddb9 (9d1ddb9); old 5252837 (5252837)
+site of 5252837: 233 files in <work>/tw4/site-old
+site of b53f7d1: 235 files in <work>/tw4/site-v584
+site of 9d1ddb9: 233 files in <work>/tw4/site-new
+next release lists 0d81ceba3e
+next release THIS_RELEASE = '43b17159fa' written to <work>/tw4/next.html
+switch-fail: exit 0 (35 s)
+switch-fail-from-last: exit 0 (25 s)
+switch: exit 0 (82 s)
+joins: exit 0 (88 s)
+cmp: exit 0 (22 s)
+gear: exit 0 (78 s)
+keys: exit 0 (38 s)
+rapid: exit 0 (71 s)
+vm: exit 0 (220 s)
+page-choice: exit 0 (7 s)
+jump-settle: exit 0 (21 s)
+cut-page-cut: exit 0 (20 s)
+cut-page-whole: exit 0 (18 s)
+release-check: exit 0 (6 s)
+chapter-address: exit 0 (462 s)
+--- lines with a failure
+all passed (logs in <work>/tw4/out)
+suite exit 0

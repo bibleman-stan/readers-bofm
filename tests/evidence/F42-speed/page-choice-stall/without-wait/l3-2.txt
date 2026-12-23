@@ -1,0 +1,72 @@
+ok   this release opens and its page is saved | 0d81ceba3e
+ok   the next release lists this one as earlier, escaped, never written out | 43b17159fa
+ok   a whole page of the next release, which lists this stamp among the earlier ones: shown | new
+ok   this release's page again: the saved page is shown | saved
+ok   the mark only, with a closing tag: the saved page is shown | saved
+ok   the next page with two different stamps: the saved page is shown | saved
+ok   the next page without one container: the saved page is shown | saved
+ok   the next page cut short: the saved page is shown | saved
+ok   the next page with its stamp a third time: the saved page is shown | saved
+ok   a whole page naming an earlier release (an old copy from a cache between): the saved page is shown | saved
+ok   the published page (site-old), an earlier release: the saved page is shown | saved
+STOPPED no reply in 30 s to Page.navigate {"url":"http://127.0.0.1:64110/"} at: this release's page with one letter changed
+4666 cdp Network.responseReceived https://fonts.gstatic.com/s/literata/v40/or3yQ6P12-iJxAIgLYT1PLs1a-t7PU0AbeE9KK5U5Ck.woff2 200 sw=true Font
+4666 cdp Network.requestWillBeSent https://fonts.gstatic.com/s/literata/v40/or3PQ6P12-iJxAIgLa78DkTtAoDhk0oVpaK3YLanFLHpPf2TbLi4J_HWTA.woff2 Font
+4666 cdp Network.responseReceived https://fonts.gstatic.com/s/literata/v40/or3PQ6P12-iJxAIgLa78DkTtAoDhk0oVpaK3YLanFLHpPf2TbLi4J_HWTA.woff2 200 sw=true Font
+4667 cdp Network.requestWillBeSent http://127.0.0.1:64110/manifest.json Manifest
+4672 cdp Network.responseReceived http://127.0.0.1:64110/manifest.json 200 sw=true Manifest
+4673 cdp Page.frameStoppedLoading 
+4682 cdp Network.requestWillBeSent http://127.0.0.1:64110/icon-192.png Other
+4685 cdp Network.responseReceived http://127.0.0.1:64110/icon-192.png 200 sw=true Other
+5035 send Page.navigate {"url":"about:blank"}
+5040 cdp Page.frameStartedLoading 
+5041 send Page.navigate {"url":"http://127.0.0.1:64110/"}
+5044 cdp Page.frameStartedLoading 
+5045 cdp Network.requestWillBeSent http://127.0.0.1:64110/ Document
+5046 cdp Page.frameNavigated about:blank Navigation
+5047 server / empty
+5055 cdp Network.responseReceived http://127.0.0.1:64110/ 200 sw=true Document
+5056 cdp Page.frameStartedLoading 
+5059 cdp Page.frameNavigated http://127.0.0.1:64110/ Navigation
+5065 cdp Network.requestWillBeSent https://www.googletagmanager.com/gtag/js?id=G-RZKBGPM7CR Script
+5065 cdp Network.responseReceived https://www.googletagmanager.com/gtag/js?id=G-RZKBGPM7CR 200 sw=false Script
+5066 cdp Network.requestWillBeSent https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,700;1,7..72,400&display=swap Stylesheet
+5066 cdp Network.responseReceived https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,700;1,7..72,400&display=swap 200 sw=true Stylesheet
+5072 cdp Network.requestWillBeSent https://fonts.gstatic.com/s/literata/v40/or3yQ6P12-iJxAIgLYT1PLs1a-t7PU0AbeE9KK5U5Ck.woff2 Font
+5072 cdp Network.responseReceived https://fonts.gstatic.com/s/literata/v40/or3yQ6P12-iJxAIgLYT1PLs1a-t7PU0AbeE9KK5U5Ck.woff2 200 sw=true Font
+5072 cdp Network.requestWillBeSent https://fonts.gstatic.com/s/literata/v40/or3PQ6P12-iJxAIgLa78DkTtAoDhk0oVpaK3YLanFLHpPf2TbLi4J_HWTA.woff2 Font
+5072 cdp Network.responseReceived https://fonts.gstatic.com/s/literata/v40/or3PQ6P12-iJxAIgLa78DkTtAoDhk0oVpaK3YLanFLHpPf2TbLi4J_HWTA.woff2 200 sw=true Font
+5073 cdp Network.requestWillBeSent http://127.0.0.1:64110/manifest.json Manifest
+5077 cdp Network.responseReceived http://127.0.0.1:64110/manifest.json 200 sw=true Manifest
+5078 cdp Page.frameStoppedLoading 
+5086 cdp Network.requestWillBeSent http://127.0.0.1:64110/icon-192.png Other
+5089 cdp Network.responseReceived http://127.0.0.1:64110/icon-192.png 200 sw=true Other
+5441 send Page.navigate {"url":"about:blank"}
+5445 cdp Page.frameStartedLoading 
+5446 send Page.navigate {"url":"http://127.0.0.1:64110/"}
+5447 cdp Page.frameStartedLoading 
+5448 cdp Network.requestWillBeSent http://127.0.0.1:64110/ Document
+5450 cdp Page.frameNavigated about:blank Navigation
+5450 server / empty
+5459 cdp Network.responseReceived http://127.0.0.1:64110/ 200 sw=true Document
+5460 cdp Page.frameStartedLoading 
+5464 cdp Page.frameNavigated http://127.0.0.1:64110/ Navigation
+5471 cdp Network.requestWillBeSent https://www.googletagmanager.com/gtag/js?id=G-RZKBGPM7CR Script
+5471 cdp Network.responseReceived https://www.googletagmanager.com/gtag/js?id=G-RZKBGPM7CR 200 sw=false Script
+5472 cdp Network.requestWillBeSent https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,700;1,7..72,400&display=swap Stylesheet
+5472 cdp Network.responseReceived https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,700;1,7..72,400&display=swap 200 sw=true Stylesheet
+5474 cdp Network.requestWillBeSent https://fonts.gstatic.com/s/literata/v40/or3yQ6P12-iJxAIgLYT1PLs1a-t7PU0AbeE9KK5U5Ck.woff2 Font
+5474 cdp Network.responseReceived https://fonts.gstatic.com/s/literata/v40/or3yQ6P12-iJxAIgLYT1PLs1a-t7PU0AbeE9KK5U5Ck.woff2 200 sw=true Font
+5475 cdp Network.requestWillBeSent https://fonts.gstatic.com/s/literata/v40/or3PQ6P12-iJxAIgLa78DkTtAoDhk0oVpaK3YLanFLHpPf2TbLi4J_HWTA.woff2 Font
+5475 cdp Network.responseReceived https://fonts.gstatic.com/s/literata/v40/or3PQ6P12-iJxAIgLa78DkTtAoDhk0oVpaK3YLanFLHpPf2TbLi4J_HWTA.woff2 200 sw=true Font
+5475 cdp Network.requestWillBeSent http://127.0.0.1:64110/manifest.json Manifest
+5477 cdp Network.responseReceived http://127.0.0.1:64110/manifest.json 200 sw=true Manifest
+5490 cdp Page.frameStoppedLoading 
+5490 cdp Network.requestWillBeSent http://127.0.0.1:64110/icon-192.png Other
+5494 cdp Network.responseReceived http://127.0.0.1:64110/icon-192.png 200 sw=true Other
+5845 send Page.navigate {"url":"about:blank"}
+5849 cdp Page.frameStartedLoading 
+5850 send Page.navigate {"url":"http://127.0.0.1:64110/"}
+5851 cdp Page.frameStartedLoading 
+5852 cdp Page.frameNavigated about:blank Navigation
+5858 cdp Page.frameStartedLoading 

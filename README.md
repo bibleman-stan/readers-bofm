@@ -85,6 +85,7 @@ Everything that stays has a reason; a file without one goes.
 | `manifest.json`, `icon-*.png` | let a phone keep the reader on its home screen |
 | `.github/` | publishes the site, and only the listed paths |
 | `CNAME` | keeps the address if publishing is ever switched back to the branch |
+| `tests/` | the site's tests, run on every build before it goes to the reviewers (`bash tests/run.sh <new> <old>`), and the records the shared register cites; each test's reason and the earlier build it fails on are in [tests/README.md](tests/README.md) |
 | `checks/` | the one commit check: without it a private, licensed or secret file could be published, and deleting it later would not take it back. It also refuses a quoted reading of Royal Skousen's outside the notes that say the 1830 wording is kept |
 | `audio/`, `narration.js` | Stan's ruling (a28, a50): the recordings are off the site and stay here until Stan decides; see [audio/README.md](audio/README.md) |
 | `private/README.md`, `research/README.md` | say what those local folders hold and that their contents may never be committed |

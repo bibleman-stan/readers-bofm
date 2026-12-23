@@ -1,0 +1,68 @@
+ok   this release opens and its page is saved | 0d81ceba3e
+ok   the next release lists this one as earlier, escaped, never written out | 43b17159fa
+ok   a whole page of the next release, which lists this stamp among the earlier ones: shown | new
+ok   this release's page again: the saved page is shown | saved
+ok   the mark only, with a closing tag: the saved page is shown | saved
+ok   the next page with two different stamps: the saved page is shown | saved
+ok   the next page without one container: the saved page is shown | saved
+STOPPED no reply in 30 s to Page.navigate {"url":"http://127.0.0.1:59921/"} at: the next page cut short
+2774 cdp Network.responseReceived https://fonts.gstatic.com/s/literata/v40/or3yQ6P12-iJxAIgLYT1PLs1a-t7PU0AbeE9KK5U5Ck.woff2 200 sw=true Font
+2774 cdp Network.requestWillBeSent https://fonts.gstatic.com/s/literata/v40/or3PQ6P12-iJxAIgLa78DkTtAoDhk0oVpaK3YLanFLHpPf2TbLi4J_HWTA.woff2 Font
+2775 cdp Network.responseReceived https://fonts.gstatic.com/s/literata/v40/or3PQ6P12-iJxAIgLa78DkTtAoDhk0oVpaK3YLanFLHpPf2TbLi4J_HWTA.woff2 200 sw=true Font
+2775 cdp Network.requestWillBeSent http://127.0.0.1:59921/manifest.json Manifest
+2782 cdp Network.responseReceived http://127.0.0.1:59921/manifest.json 200 sw=true Manifest
+2782 cdp Page.frameStoppedLoading 
+2796 cdp Network.requestWillBeSent http://127.0.0.1:59921/icon-192.png Other
+2799 cdp Network.responseReceived http://127.0.0.1:59921/icon-192.png 200 sw=true Other
+3140 send Page.navigate {"url":"about:blank"}
+3144 cdp Page.frameStartedLoading 
+3145 send Page.navigate {"url":"http://127.0.0.1:59921/"}
+3147 cdp Page.frameStartedLoading 
+3147 cdp Network.requestWillBeSent http://127.0.0.1:59921/ Document
+3148 cdp Page.frameNavigated about:blank Navigation
+3149 server / empty
+3158 cdp Network.responseReceived http://127.0.0.1:59921/ 200 sw=true Document
+3159 cdp Page.frameStartedLoading 
+3162 cdp Page.frameNavigated http://127.0.0.1:59921/ Navigation
+3168 cdp Network.requestWillBeSent https://www.googletagmanager.com/gtag/js?id=G-RZKBGPM7CR Script
+3168 cdp Network.responseReceived https://www.googletagmanager.com/gtag/js?id=G-RZKBGPM7CR 200 sw=false Script
+3169 cdp Network.requestWillBeSent https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,700;1,7..72,400&display=swap Stylesheet
+3169 cdp Network.responseReceived https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,700;1,7..72,400&display=swap 200 sw=true Stylesheet
+3174 cdp Network.requestWillBeSent https://fonts.gstatic.com/s/literata/v40/or3yQ6P12-iJxAIgLYT1PLs1a-t7PU0AbeE9KK5U5Ck.woff2 Font
+3174 cdp Network.responseReceived https://fonts.gstatic.com/s/literata/v40/or3yQ6P12-iJxAIgLYT1PLs1a-t7PU0AbeE9KK5U5Ck.woff2 200 sw=true Font
+3174 cdp Network.requestWillBeSent https://fonts.gstatic.com/s/literata/v40/or3PQ6P12-iJxAIgLa78DkTtAoDhk0oVpaK3YLanFLHpPf2TbLi4J_HWTA.woff2 Font
+3174 cdp Network.responseReceived https://fonts.gstatic.com/s/literata/v40/or3PQ6P12-iJxAIgLa78DkTtAoDhk0oVpaK3YLanFLHpPf2TbLi4J_HWTA.woff2 200 sw=true Font
+3175 cdp Network.requestWillBeSent http://127.0.0.1:59921/manifest.json Manifest
+3180 cdp Network.responseReceived http://127.0.0.1:59921/manifest.json 200 sw=true Manifest
+3180 cdp Page.frameStoppedLoading 
+3192 cdp Network.requestWillBeSent http://127.0.0.1:59921/icon-192.png Other
+3195 cdp Network.responseReceived http://127.0.0.1:59921/icon-192.png 200 sw=true Other
+3543 send Page.navigate {"url":"about:blank"}
+3547 cdp Page.frameStartedLoading 
+3548 send Page.navigate {"url":"http://127.0.0.1:59921/"}
+3551 cdp Page.frameStartedLoading 
+3552 cdp Network.requestWillBeSent http://127.0.0.1:59921/ Document
+3554 cdp Page.frameNavigated about:blank Navigation
+3555 server / empty
+3561 cdp Network.responseReceived http://127.0.0.1:59921/ 200 sw=true Document
+3563 cdp Page.frameStartedLoading 
+3567 cdp Page.frameNavigated http://127.0.0.1:59921/ Navigation
+3574 cdp Network.requestWillBeSent https://www.googletagmanager.com/gtag/js?id=G-RZKBGPM7CR Script
+3574 cdp Network.responseReceived https://www.googletagmanager.com/gtag/js?id=G-RZKBGPM7CR 200 sw=false Script
+3574 cdp Network.requestWillBeSent https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,700;1,7..72,400&display=swap Stylesheet
+3574 cdp Network.responseReceived https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,700;1,7..72,400&display=swap 200 sw=true Stylesheet
+3577 cdp Network.requestWillBeSent https://fonts.gstatic.com/s/literata/v40/or3yQ6P12-iJxAIgLYT1PLs1a-t7PU0AbeE9KK5U5Ck.woff2 Font
+3577 cdp Network.responseReceived https://fonts.gstatic.com/s/literata/v40/or3yQ6P12-iJxAIgLYT1PLs1a-t7PU0AbeE9KK5U5Ck.woff2 200 sw=true Font
+3578 cdp Network.requestWillBeSent https://fonts.gstatic.com/s/literata/v40/or3PQ6P12-iJxAIgLa78DkTtAoDhk0oVpaK3YLanFLHpPf2TbLi4J_HWTA.woff2 Font
+3578 cdp Network.responseReceived https://fonts.gstatic.com/s/literata/v40/or3PQ6P12-iJxAIgLa78DkTtAoDhk0oVpaK3YLanFLHpPf2TbLi4J_HWTA.woff2 200 sw=true Font
+3578 cdp Network.requestWillBeSent http://127.0.0.1:59921/manifest.json Manifest
+3584 cdp Network.responseReceived http://127.0.0.1:59921/manifest.json 200 sw=true Manifest
+3585 cdp Page.frameStoppedLoading 
+3594 cdp Network.requestWillBeSent http://127.0.0.1:59921/icon-192.png Other
+3596 cdp Network.responseReceived http://127.0.0.1:59921/icon-192.png 200 sw=true Other
+3952 send Page.navigate {"url":"about:blank"}
+3957 cdp Page.frameStartedLoading 
+3958 send Page.navigate {"url":"http://127.0.0.1:59921/"}
+3961 cdp Page.frameStartedLoading 
+3962 cdp Page.frameNavigated about:blank Navigation
+3970 cdp Page.frameStartedLoading 

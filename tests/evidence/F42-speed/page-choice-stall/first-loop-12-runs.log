@@ -1,0 +1,12 @@
+run 1 exit 0: all passed 
+run 2 exit 0: all passed 
+run 3 exit 0: all passed 
+run 4 exit 0: all passed 
+run 5 exit 0: all passed 
+run 6 exit 0: all passed 
+run 7 exit 0: all passed 
+run 8 exit 0: all passed 
+run 9 exit 0: all passed 
+run 10 exit 0: all passed 
+run 11 exit 1: STOPPED no reply in 30 s to Page.navigate at: a whole page naming an earlier release (an old copy from a cache between) 
+run 12 exit 0: all passed 
