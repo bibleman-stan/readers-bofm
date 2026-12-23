@@ -1,0 +1,9 @@
+ok   764 px, the front page opened as /?fbclid=abc, Alma 5:3, Home, Back, Ether 3:4: its address | {"len":3,"hash":"#ether-3-4","bar":"3","at":"3:4","pending":false}
+ok   764 px, then a reload: still Ether 3:4 | {"len":3,"hash":"#ether-3-4","bar":"3","at":"3:4","pending":false}
+ok   764 px, Alma 3 chosen (its text 2.5 s late), Alma 5 0.7 s later (0.2 s): Alma 5, with its text | {"len":3,"hash":"#alma-5","bar":"5","at":null,"pending":false} verses 1975
+ok   764 px, Alma 1, Right held for 40 chapters, Left for 40, 11 s, Ether 3:4: its address | {"len":5,"hash":"#ether-3-4","bar":"3","at":"3:4","pending":false}
+ok   420 px, the front page opened as /?fbclid=abc, Alma 5:3, Home, Back, Ether 3:4: its address | {"len":3,"hash":"#ether-3-4","bar":"3","at":"3:4","pending":false}
+ok   420 px, then a reload: still Ether 3:4 | {"len":3,"hash":"#ether-3-4","bar":"3","at":"3:4","pending":false}
+ok   420 px, Alma 3 chosen (its text 2.5 s late), Alma 5 0.7 s later (0.2 s): Alma 5, with its text | {"len":3,"hash":"#alma-5","bar":"5","at":null,"pending":false} verses 1975
+ok   420 px, Alma 1, Right held for 40 chapters, Left for 40, 11 s, Ether 3:4: its address | {"len":5,"hash":"#ether-3-4","bar":"3","at":"3:4","pending":false}
+all passed
