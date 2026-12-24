@@ -1,0 +1,7 @@
+mix part 0 of 6: 8 runs of 8, 48 checks, 0 failed
+mix part 1 of 6: 8 runs of 8, 48 checks, 0 failed
+mix part 2 of 6: 8 runs of 8, 48 checks, 0 failed
+mix part 3 of 6: 8 runs of 8, 48 checks, 0 failed
+mix part 4 of 6: 8 runs of 8, 48 checks, 0 failed
+mix part 5 of 6: 8 runs of 8, 48 checks, 0 failed
+all passed

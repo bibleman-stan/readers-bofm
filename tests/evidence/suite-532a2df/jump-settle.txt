@@ -1,0 +1,12 @@
+   try 1: right after 72, 1.5 s later 72, address #ether-8-13
+   try 2: right after 72, 1.5 s later 72, address #ether-8-13
+   try 3: right after 72, 1.5 s later 72, address #ether-8-13
+ok   a jump stopped 505 px short ends at the verse | worst 0 px off
+ok   the address keeps the verse | #ether-8-13
+ok   a reader who presses a key during the jump is not pulled back | verse at 577
+ok   a search result (the word "kinsfolks") stopped 505 px short ends at the verse | 72
+ok   and the way back to the search is offered
+ok   a reader who presses a key during the search jump is not pulled back | 577
+ok   an ordinary jump ends at the verse | 72
+script errors: none
+all passed

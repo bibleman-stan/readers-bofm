@@ -1,0 +1,7 @@
+quick-intro part 0 of 6: 47 runs of 47, 337 checks, 0 failed
+quick-intro part 1 of 6: 47 runs of 47, 345 checks, 0 failed
+quick-intro part 2 of 6: 47 runs of 47, 345 checks, 0 failed
+quick-intro part 3 of 6: 46 runs of 46, 339 checks, 0 failed
+quick-intro part 4 of 6: 46 runs of 46, 336 checks, 0 failed
+quick-intro part 5 of 6: 46 runs of 46, 332 checks, 0 failed
+all passed

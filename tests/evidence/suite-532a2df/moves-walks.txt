@@ -1,0 +1,7 @@
+walks part 0 of 6: 2 runs of 2, 22 checks, 0 failed
+walks part 1 of 6: 2 runs of 2, 22 checks, 0 failed
+walks part 2 of 6: 2 runs of 2, 20 checks, 0 failed
+walks part 3 of 6: 2 runs of 2, 16 checks, 0 failed
+walks part 4 of 6: 2 runs of 2, 22 checks, 0 failed
+walks part 5 of 6: 2 runs of 2, 22 checks, 0 failed
+all passed

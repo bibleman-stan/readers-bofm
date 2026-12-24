@@ -1,0 +1,18 @@
+stamp a94fffec40
+ok   unbroken          exit 0  ["reader release a94fffec40 agrees with itself: 17 files, the stamps, the page's hash"]
+ok   unbroken       -O exit 0  ["reader release a94fffec40 agrees with itself: 17 files, the stamps, the page's hash"]
+ok   no-closing-tag    exit 1  ['::error::reader release: index.html: the closing tag does not end the page']
+ok   no-closing-tag -O exit 1  ['::error::reader release: index.html: the closing tag does not end the page']
+ok   earlier-literal    exit 1  ['::error::reader release: index.html: earlier stamps written out: 8514a019c6']
+ok   earlier-literal -O exit 1  ['::error::reader release: index.html: earlier stamps written out: 8514a019c6']
+ok   no-container      exit 1  ['::error::reader release: index.html: the two containers']
+ok   no-container   -O exit 1  ['::error::reader release: index.html: the two containers']
+ok   page-crlf         exit 1  ["::error::reader release: sw.js: the page's hash"]
+ok   page-crlf      -O exit 1  ["::error::reader release: sw.js: the page's hash"]
+ok   book-byte         exit 1  ['::error::reader release: index.html: the hashes differ from the files']
+ok   book-byte      -O exit 1  ['::error::reader release: index.html: the hashes differ from the files']
+ok   page-stamp        exit 1  ["::error::reader release: index.html: the page's two stamps are not the worker's"]
+ok   page-stamp     -O exit 1  ["::error::reader release: index.html: the page's two stamps are not the worker's"]
+ok   worker-stamp      exit 1  ["::error::reader release: index.html: the page's two stamps are not the worker's"]
+ok   worker-stamp   -O exit 1  ["::error::reader release: index.html: the page's two stamps are not the worker's"]
+all as expected

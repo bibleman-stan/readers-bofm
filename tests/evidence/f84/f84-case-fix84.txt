@@ -1,0 +1,5 @@
+ok   764 px, at Helaman 1, Alma asked for by a scroll (its text 3 s late), Ether 3:4 chosen: Ether 3:4, Alma not shown above it | {"len":3,"hash":"#ether-3-4","bar":"3","at":"3:4","pending":false} alma none
+ok   764 px, then the right arrow key: Ether 4 | {"len":4,"hash":"#ether-4","bar":"4","at":"4:1","pending":false}
+ok   420 px, at Helaman 1, Alma asked for by a scroll (its text 3 s late), Ether 3:4 chosen: Ether 3:4, Alma not shown above it | {"len":3,"hash":"#ether-3-4","bar":"3","at":"3:4","pending":false} alma none
+ok   420 px, then the right arrow key: Ether 4 | {"len":4,"hash":"#ether-4","bar":"4","at":"4:1","pending":false}
+all passed

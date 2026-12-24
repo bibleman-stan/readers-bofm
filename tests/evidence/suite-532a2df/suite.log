@@ -1,0 +1,34 @@
+work folder /c/tmp/t24fix; new 532a2df (532a2df); old origin/main (1d343e2)
+site of origin/main: 233 files in /c/tmp/t24fix/site-old
+site of b53f7d1: 235 files in /c/tmp/t24fix/site-v584
+site of 532a2df: 233 files in /c/tmp/t24fix/site-new
+next release lists a94fffec40
+next release THIS_RELEASE = 'bfacbdeba6' written to /c/tmp/t24fix/next.html
+switch-fail: exit 0 (17 s)
+switch-fail-from-last: exit 0 (14 s)
+switch: exit 0 (68 s)
+joins: exit 0 (72 s)
+cmp: exit 0 (21 s)
+gear: exit 0 (78 s)
+keys: exit 0 (35 s)
+rapid: exit 0 (73 s)
+vm: exit 0 (224 s)
+page-choice: exit 0 (7 s)
+jump-settle: exit 0 (21 s)
+verse-address: exit 0 (465 s)
+cut-page-cut: exit 0 (14 s)
+cut-page-whole: exit 0 (14 s)
+release-check: exit 0 (4 s)
+fast-search: exit 0 (2 s)
+stan-chapters: exit 0 (1 s)
+chapter-address: exit 0 (291 s)
+moves-quick-front: exit 0 (323 s)
+moves-quick-verse: exit 0 (404 s)
+moves-quick-intro: exit 0 (215 s)
+moves-late-front: exit 0 (404 s)
+moves-late-verse: exit 0 (509 s)
+moves-walks: exit 0 (119 s)
+moves-mix: exit 0 (211 s)
+--- lines with a failure
+all passed (logs in /c/tmp/t24fix/out)
+EXIT 0
