@@ -12,6 +12,7 @@
 // late:  every sequence of 4 moves after a book asked for 2.5 s late, from the front page and from a verse, with
 //        waiting as a move (once), at 764 px; the book must be shown, or the place left for, once it has come.
 // walks: fixed seeds, books 0 to 7 s late, at 764 and 420 px.
+//        quick and late, from the front page and a verse, also run the named longer sequences (NAMED): Intro, its Back, Back, Intro, Read.
 // mix:   ClAM's mixed walks (atu-method reviews/2026-12-23-site-d996556/mix.mjs, its mix() taken verbatim): 24 seeds
 //        at 764 and 420 px, 16 moves each from six starting addresses (some with a "?" part), with verse jumps, held
 //        arrow keys, a query, Back twice, Forward then Back; books on time, late, or with their body sent late (F83,
@@ -172,6 +173,10 @@ const [kind,from]=GROUP.split('-')
 if(kind==='quick'){for(const seq of sequences(VIEW[from],false,4))jobs.push({W:764,start:START[from],seq})
  for(const seq of sequences(VIEW[from],false,3))jobs.push({W:420,start:START[from],seq})}
 if(kind==='late')for(const seq of sequences(VIEW[from],true,4))jobs.push({W:764,start:START[from],seq,late:true})
+// named longer sequences, run in their group on time and late (ClWiki 2026-12-24: the one that was in doubt)
+// (late: after the late book is asked for; on time: after a book is opened, so that there is an entry to go Back to)
+const NAMED=[['intro','introback','back','intro','readintro']]
+if((kind==='quick'||kind==='late')&&from!=='intro')for(const seq of NAMED)jobs.push({W:764,start:START[from],seq:kind==='late'?seq:['open',...seq],late:kind==='late'})
 if(kind==='walks')for(const W of [764,420])for(const seed of [1,2,3,4,5,6])jobs.push({W,seed})
 const onlySeeds=(process.env.ONLYSEEDS||'').split(',').filter(Boolean).map(Number)
 if(kind==='mix')for(const W of [764,420])for(let q=1;q<=+(process.env.SEEDS||24);q++)if(!onlySeeds.length||onlySeeds.includes(q))jobs.push({W,mix:q})
