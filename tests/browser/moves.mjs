@@ -12,11 +12,15 @@
 // late:  every sequence of 4 moves after a book asked for 2.5 s late, from the front page and from a verse, with
 //        waiting as a move (once), at 764 px; the book must be shown, or the place left for, once it has come.
 // walks: fixed seeds, books 0 to 7 s late, at 764 and 420 px.
+// mix:   ClAM's mixed walks (atu-method reviews/2026-12-23-site-d996556/mix.mjs, its mix() taken verbatim): 24 seeds
+//        at 764 and 420 px, 16 moves each from six starting addresses (some with a "?" part), with verse jumps, held
+//        arrow keys, a query, Back twice, Forward then Back; books on time, late, or with their body sent late (F83,
+//        F84). SEEDS=n and ONLYSEEDS=5,7 narrow it.
 // KNOWN lists faults the live site has too, by their number in the shared register; they are counted, not failed.
 import {spawn} from 'node:child_process'; import {tmpdir} from 'node:os'; import {mkdtempSync,rmSync,readFileSync,existsSync,statSync} from 'node:fs'; import {join,extname} from 'node:path'; import http from 'node:http'
 import {fileURLToPath} from 'node:url'
 const W0=process.argv[2], SITE=process.argv[3]||'site-new', GROUP=process.argv[4], PARTS=6; const zz=ms=>new Promise(r=>setTimeout(r,ms))
-const GROUPS=['quick-front','quick-verse','quick-intro','late-front','late-verse','walks']
+const GROUPS=['quick-front','quick-verse','quick-intro','late-front','late-verse','walks','mix']
 if(!W0||!GROUPS.includes(GROUP)){console.log('node moves.mjs <work> <site folder> <'+GROUPS.join('|')+'>');process.exit(2)}
 if(process.argv[5]===undefined){    // the whole group: its parts at once, each in its own Chrome
  const kids=[...Array(PARTS).keys()].map(p=>new Promise(r=>{const c=spawn(process.execPath,[fileURLToPath(import.meta.url),W0,SITE,GROUP,String(p),String(PARTS)],{stdio:['ignore','pipe','inherit']});let o='';c.stdout.on('data',d=>o+=d);c.on('exit',code=>r({code,o}))}))
@@ -25,9 +29,9 @@ if(process.argv[5]===undefined){    // the whole group: its parts at once, each 
 const PART=+process.argv[5], OF=+process.argv[6]
 const KNOWN=[]    // [F-number, what, test(where, fault, state)]: none yet
 const T={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.png':'image/png'}
-let delay=()=>0
+let delay=()=>0, bodyDelay=()=>0
 const srv=http.createServer(async(q,r)=>{const p=decodeURIComponent(new URL(q.url,'http://x').pathname);const d=delay(p);if(d)await zz(d)
- let f=join(W0,SITE,p);try{if(statSync(f).isDirectory())f=join(f,'index.html');r.writeHead(200,{'Content-Type':T[extname(f)]||'application/octet-stream','Cache-Control':'no-store'});r.end(readFileSync(f))}catch{r.writeHead(404);r.end()}})
+ let f=join(W0,SITE,p);try{if(statSync(f).isDirectory())f=join(f,'index.html');const bd=bodyDelay(p);r.writeHead(200,{'Content-Type':T[extname(f)]||'application/octet-stream','Cache-Control':'no-store'});if(bd){r.flushHeaders();await zz(bd)}r.end(readFileSync(f))}catch{r.writeHead(404);r.end()}})
 await new Promise(r=>srv.listen(0,'127.0.0.1',r)); const B=`http://127.0.0.1:${srv.address().port}/`
 
 // the sequences, from a model of the views and the history entries (an About entry shows the front page again)
@@ -134,6 +138,34 @@ async function walk(tab,W,seed,N){let s=seed*7919+1;const rnd=()=>{s=(s*11035152
   if(t.errs.length)no(where,'script errors',[...new Set(t.errs)].join(' ; ').slice(0,200))}
  catch(e){no(where,'stopped',e.message+' after '+log.slice(-6).join(' > '))}finally{await t.close()}}
 
+async function mix(tab,W,seed,N){let s=seed*104729+7;const rnd=()=>{s=(s*1103515245+12345)&0x7fffffff;return (s>>8)/0x7fffff};const R=n=>Math.floor(rnd()*n)%n
+ const t=await tab();runs++;const where=`mix ${seed} ${W}`,log=[];const last=()=>log.slice(-7).join(' > ')
+ const START=['?fbclid=abc','?a=1#alma-5-3','#ether-3-4','?_=9#introductions','','#enos-1-5'],bk=[['alma',63],['ether',15],['mosiah',29],['helaman',16],['jacob',7],['omni',1]]
+ const key=async(k,n)=>{const c=k==='ArrowRight'?39:37;for(let i=0;i<n;i++){await t.cmd('Input.dispatchKeyEvent',{type:'keyDown',key:k,code:k,windowsVirtualKeyCode:c,autoRepeat:i>0});await zz(33)}await t.cmd('Input.dispatchKeyEvent',{type:'keyUp',key:k,code:k,windowsVirtualKeyCode:c})}
+ const mode=seed%3;delay=p=>mode===1&&p.startsWith('/text/')&&rnd()<.5?R(4000):0;bodyDelay=p=>mode===2&&p.startsWith('/text/')&&rnd()<.6?R(4000):0
+ const settle=()=>t.ev(`new Promise(r=>{const g=()=>window._arriving?setTimeout(g,100):r(1);g()})`).catch(()=>0)
+ try{await t.cmd('Page.navigate',{url:B+START[seed%START.length]});await loaded(t)
+  for(let k=0;k<N;k++){const a0=await t.state();const v=a0.views[0]||'book';const o=['pick','pick','pick2','back','back','back2','forward','fwdback']
+   if(v==='book')o.push('home','intro','right','left','hold','hold','query');if(v==='home')o.push('about','intro');if(v==='about')o.push('backread','home');if(v==='intro')o.push('introback','readintro');if(rnd()<.15)o.push('reload')
+   const mv=o[R(o.length)]
+   const pick=async()=>{const [b,n]=bk[R(bk.length)],c=1+R(n);await t.ev(`openNavPanel();showVersePopover('${b}',${c});document.getElementById('verse-popover-title').click();1`);return [b,c,n]}
+   if(mv==='pick')log.push('pick '+(await pick()).slice(0,2).join(' '))
+   else if(mv==='pick2'){const [b,c,n]=await pick();await zz(R(500));const d=1+R(n);await t.ev(`openNavPanel();showVersePopover('${b}',${d});document.getElementById('verse-popover-title').click();1`);log.push(`pick ${b} ${c} then ${d}`)}
+   else if(mv==='back2'){await t.ev('history.back();setTimeout(()=>history.back(),'+R(120)+');1');log.push(mv)}
+   else if(mv==='fwdback'){await t.ev('history.forward();setTimeout(()=>history.back(),'+R(120)+');1');log.push(mv)}
+   else if(mv==='right'||mv==='left'){await key(mv==='right'?'ArrowRight':'ArrowLeft',1);log.push(mv)}
+   else if(mv==='hold'){const n=3+R(12),k2=rnd()<.5?'ArrowRight':'ArrowLeft';await key(k2,n);log.push('hold '+k2+' '+n)}
+   else if(mv==='query'){await t.cmd('Page.navigate',{url:B+'?q='+k+'#jacob-5-40'});await loaded(t);log.push(mv)}
+   else log.push(await move(t,mv,R(15)))
+   await zz(R(700))
+   if((await t.state().catch(()=>({url:''}))).url!=='http:'){await t.cmd('Page.navigate',{url:B+'?z=1#enos-1-5'});await loaded(t);log.push('(reopened)')}
+   if(k%4===3||k===N-1){await settle();const a=await t.calm().catch(e=>({err:e.message}));if(a.err){no(where,'never settles',last()+' '+a.err);break}if(a.url==='http:'){const f0=fail;consistent(a,where+' after '+last(),false);if(fail>f0){console.log('   all moves: '+log.join(' > '));for(const w of [2000,4000]){await zz(w);const z=await t.state();console.log('   '+w+' ms on: '+JSON.stringify({hash:z.hash,bar:z.bar,views:z.views,bk:z.bk,at:z.at,held:z.held}))}}}}}
+  // it still writes addresses, and a reload keeps the place
+  await zz(1500);delay=bodyDelay=()=>0;const a1=await t.state();if(a1.url==='http:'){await t.ev(`openNavPanel();showVersePopover('ether',3);document.querySelectorAll('#verse-popover-grid .verse-popover-num')[3].click();1`);await settle();const a=await t.calm();checks++;if(a.hash!=='ether-3-4'||a.at!=='3:4')no(where,'last move has not its address',last()+JSON.stringify(a))
+   await t.cmd('Page.reload');await zz(300);await loaded(t);const b=await t.calm();checks++;if(b.hash!=='ether-3-4'||b.at!=='3:4')no(where,'reload lost it',last()+JSON.stringify(b))}
+  if(t.errs.length)no(where,'script errors',[...new Set(t.errs)].join(' ; ').slice(0,200))}
+ catch(e){no(where,'stopped',e.message+' after '+last())}finally{await t.close()}}
+
 // the work, dealt round the parts
 const jobs=[], START={front:'',verse:'enos-1-5',intro:'introductions'}, VIEW={front:'home',verse:'book',intro:'intro'}
 const [kind,from]=GROUP.split('-')
@@ -141,10 +173,12 @@ if(kind==='quick'){for(const seq of sequences(VIEW[from],false,4))jobs.push({W:7
  for(const seq of sequences(VIEW[from],false,3))jobs.push({W:420,start:START[from],seq})}
 if(kind==='late')for(const seq of sequences(VIEW[from],true,4))jobs.push({W:764,start:START[from],seq,late:true})
 if(kind==='walks')for(const W of [764,420])for(const seed of [1,2,3,4,5,6])jobs.push({W,seed})
+const onlySeeds=(process.env.ONLYSEEDS||'').split(',').filter(Boolean).map(Number)
+if(kind==='mix')for(const W of [764,420])for(let q=1;q<=+(process.env.SEEDS||24);q++)if(!onlySeeds.length||onlySeeds.includes(q))jobs.push({W,mix:q})
 // ONLY=<moves> runs the sequences that hold them, as written in a failure ("readintro > back"): for finding a fault
 const only=process.env.ONLY||'', mine=jobs.filter(j=>!only||(j.seq||[]).join(' > ').includes(only)).filter((_,j)=>j%OF===PART)
 try{for(const W of [764,420]){const js=mine.filter(j=>j.W===W);if(!js.length)continue
-  await browser(W,async tab=>{for(const j of js)if(j.seed)await walk(tab,W,j.seed,40);else await sequence(tab,W,j.start,j.seq,j.late)})}}
+  await browser(W,async tab=>{for(const j of js)if(j.mix)await mix(tab,W,j.mix,16);else if(j.seed)await walk(tab,W,j.seed,40);else await sequence(tab,W,j.start,j.seq,j.late)})}}
 catch(e){no('part '+PART,'stopped',e.message)}
 srv.closeAllConnections();srv.close()
 const kn=Object.entries(known).map(([k,n])=>k+': '+n).join('; ')
