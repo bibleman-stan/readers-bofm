@@ -1,0 +1,7 @@
+quick-front part 0 of 6: 63 runs of 63, 458 checks, 0 failed
+quick-front part 1 of 6: 63 runs of 63, 455 checks, 0 failed
+quick-front part 2 of 6: 63 runs of 63, 453 checks, 0 failed
+quick-front part 3 of 6: 63 runs of 63, 447 checks, 0 failed
+quick-front part 4 of 6: 63 runs of 63, 456 checks, 0 failed
+quick-front part 5 of 6: 62 runs of 62, 448 checks, 0 failed
+all passed

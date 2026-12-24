@@ -1,0 +1,7 @@
+late-verse part 0 of 6: 77 runs of 77, 302 checks, 0 failed
+late-verse part 1 of 6: 77 runs of 77, 296 checks, 0 failed
+late-verse part 2 of 6: 76 runs of 76, 297 checks, 0 failed
+late-verse part 3 of 6: 76 runs of 76, 292 checks, 0 failed
+late-verse part 4 of 6: 76 runs of 76, 291 checks, 0 failed
+late-verse part 5 of 6: 76 runs of 76, 291 checks, 0 failed
+all passed

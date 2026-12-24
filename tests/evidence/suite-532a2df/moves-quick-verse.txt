@@ -1,0 +1,7 @@
+quick-verse part 0 of 6: 63 runs of 63, 452 checks, 0 failed
+quick-verse part 1 of 6: 62 runs of 62, 451 checks, 0 failed
+quick-verse part 2 of 6: 62 runs of 62, 443 checks, 0 failed
+quick-verse part 3 of 6: 62 runs of 62, 440 checks, 0 failed
+quick-verse part 4 of 6: 62 runs of 62, 441 checks, 0 failed
+quick-verse part 5 of 6: 62 runs of 62, 444 checks, 0 failed
+all passed

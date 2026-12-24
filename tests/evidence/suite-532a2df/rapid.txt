@@ -1,0 +1,29 @@
+ok   jumps 1150 ms apart: alma 2:3 at the top | top 72, address /#alma-2-3
+ok   jumps 1150 ms apart: the address keeps the verse | /#alma-2-3
+ok   after reload (1150 ms): alma 2:3 at the top | top 72, address /#alma-2-3
+ok   after reload (1150 ms): the address keeps the verse | /#alma-2-3
+ok   jumps 600 ms apart: alma 2:3 at the top | top 72, address /#alma-2-3
+ok   jumps 600 ms apart: the address keeps the verse | /#alma-2-3
+ok   after reload (600 ms): alma 2:3 at the top | top 72, address /#alma-2-3
+ok   after reload (600 ms): the address keeps the verse | /#alma-2-3
+ok   jumps 250 ms apart: alma 2:3 at the top | top 72, address /#alma-2-3
+ok   jumps 250 ms apart: the address keeps the verse | /#alma-2-3
+ok   after reload (250 ms): alma 2:3 at the top | top 72, address /#alma-2-3
+ok   after reload (250 ms): the address keeps the verse | /#alma-2-3
+ok   to Helaman and back: alma 2:3 at the top | top 72, address /#alma-2-3
+ok   to Helaman and back: the address keeps the verse | /#alma-2-3
+ok   to Helaman and back, after reload: alma 2:3 at the top | top 72, address /#alma-2-3
+ok   to Helaman and back, after reload: the address keeps the verse | /#alma-2-3
+ok   verse menu twice in 0.4 s: alma 7:3 at the top | top 72, address /#alma-7-3
+ok   verse menu twice in 0.4 s: the address keeps the verse | /#alma-7-3
+ok   search into the earlier copy is labelled | Alma 30:12 | Saved copy of the earlier edition. Search used the new edition; the words may differ here.
+ok   the label fits the screen | {"text":"Saved copy of the earlier edition. Search used the new edition; the words may differ here.","shown":"block","left":105,"right":315,"w":420}
+ok   leaving that book hides the label and resets it | {"text":"Saved copy of the earlier edition","shown":"none"}
+ok   searched into earlier Alma: the search wording | Alma 63:5 | Saved copy of the earlier edition. Search used the new edition; the words may differ here.
+ok   scrolled on into earlier Helaman: the plain label | book-helaman | {"text":"Saved copy of the earlier edition","shown":"block"}
+ok   back in Alma by scrolling: still the plain label (the search is over) | book-alma | {"text":"Saved copy of the earlier edition","shown":"block"}
+ok   all saved: Download All is done | {"status":"All 15 books saved","btn":"Saved","off":true,"note":"Ready for offline reading"}
+ok   search file missing, after reload: Settings says so and offers Download All | removed /data/search_index.json?v=a94fffec40 | {"status":"All 15 books saved; search not saved","btn":"Download All","off":false,"note":""}
+ok   Download All again saves search and closes | {"status":"All 15 books saved","btn":"Saved","off":true,"note":"Ready for offline reading"}
+all passed
+errors []

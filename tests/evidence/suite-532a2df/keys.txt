@@ -1,0 +1,64 @@
+--- 320 wide
+ok   a closed panel is not offered
+ok   the menu button says it is closed
+ok   Enter on Menu: the focus goes into Books | nav-panel
+ok   nothing behind it can be reached
+ok   Books is a dialog and its books are buttons | 17
+ok   Tab stays in Books
+ok   Enter on Ether opens its chapters
+ok   Space on chapter 12: its verses, nothing behind | verse-popover
+ok   Escape goes back to the chapter | Ether 12
+ok   Enter on verse 27 opens it | top 72
+ok   the panels are shut and the page is back
+ok   the focus is on the menu button | topbar-hamburger
+ok   Enter on the gear: the focus goes into Settings
+ok   three switches, by name
+ok   the page behind is not offered
+ok   the chosen size is marked | A Small:false,A Medium:false,A Large:true
+ok   Space turns verse numbers
+ok   Tab stays in Settings
+ok   Escape goes back to the gear | Settings
+ok   a tap opens Settings
+ok   a tap turns Section headings
+ok   a tap beside it shuts it
+ok   Tab stays in Search
+ok   Enter on a result opens it | 2 Nephi 9:47 top 72
+ok   the address names that verse | #2nephi-9-47
+ok   Enter sets a filter
+ok   Escape shuts Search
+ok   Enter on a recent search runs it | harrowed
+ok   no sideways scrolling
+ok   from the first page to Alma 32:21 by keyboard | top 72
+--- 1200 wide
+ok   a closed panel is not offered
+ok   the menu button says it is closed
+ok   Enter on Menu: the focus goes into Books | nav-panel
+ok   nothing behind it can be reached
+ok   Books is a dialog and its books are buttons | 17
+ok   Tab stays in Books
+ok   Enter on Ether opens its chapters
+ok   Space on chapter 12: its verses, nothing behind | verse-popover
+ok   Escape goes back to the chapter | Ether 12
+ok   Enter on verse 27 opens it | top 72
+ok   the panels are shut and the page is back
+ok   the focus is on the menu button | topbar-hamburger
+ok   Enter on the gear: the focus goes into Settings
+ok   three switches, by name
+ok   the page behind is not offered
+ok   the chosen size is marked | A Small:false,A Medium:false,A Large:true
+ok   Space turns verse numbers
+ok   Tab stays in Settings
+ok   Escape goes back to the gear | Settings
+ok   a tap opens Settings
+ok   a tap turns Section headings
+ok   a tap beside it shuts it
+ok   Tab stays in Search
+ok   Enter on a result opens it | 2 Nephi 9:47 top 72
+ok   the address names that verse | #2nephi-9-47
+ok   Enter sets a filter
+ok   Escape shuts Search
+ok   Enter on a recent search runs it | harrowed
+ok   no sideways scrolling
+ok   from the first page to Alma 32:21 by keyboard | top 72
+all passed
+errors []

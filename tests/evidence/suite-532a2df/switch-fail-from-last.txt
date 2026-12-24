@@ -1,0 +1,14 @@
+--- the site of today
+ok   warmed: 15 books and search saved in | bomreader-b26cf08dd6
+--- the saving step fails once
+ok   the old store is still there | bomreader-b26cf08dd6,bomreader-a94fffec40
+ok   the new page works meanwhile | top 72
+ok   the next opening works | top 72
+     worker states: 0.0s a94fffec40
+     the browser's step, installed to taking over: 0.0 s (recorded, not judged), no wait seen
+ok   and the next opening finishes the saving: 15 books | bomreader-a94fffec40
+ok   offline after that
+ok   a page that changed without a new release is renewed in the store
+404s: 404 /favicon.ico
+script errors: none
+all passed

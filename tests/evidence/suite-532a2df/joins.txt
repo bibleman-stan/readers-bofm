@@ -1,0 +1,48 @@
+ok   the test catches a missing space 
+ok   clauses Modern on {"rows":35983,"groups":1360,"parts":2720,"split":0,"glued":0,"lone":0,"loneKept":0,"needless":0,"notBlock":0}
+ok   clauses Modern off {"rows":37343,"groups":0,"parts":0,"split":0,"glued":0,"lone":0,"loneKept":0,"needless":0,"notBlock":0}
+ok   clauses turning Modern off puts every page back 
+ok   edu-trained Modern on {"rows":37055,"groups":1305,"parts":2612,"split":0,"glued":0,"lone":0,"loneKept":0,"needless":0,"notBlock":0}
+ok   edu-trained Modern off {"rows":38362,"groups":0,"parts":0,"split":0,"glued":0,"lone":0,"loneKept":0,"needless":0,"notBlock":0}
+ok   edu-trained turning Modern off puts every page back 
+ok   discourse-units Modern on {"rows":25115,"groups":64,"parts":128,"split":0,"glued":0,"lone":0,"loneKept":0,"needless":0,"notBlock":0}
+ok   discourse-units Modern off {"rows":25179,"groups":0,"parts":0,"split":0,"glued":0,"lone":0,"loneKept":0,"needless":0,"notBlock":0}
+ok   discourse-units turning Modern off puts every page back 
+ok   speech-units Modern on {"rows":32229,"groups":26,"parts":52,"split":0,"glued":0,"lone":0,"loneKept":0,"needless":0,"notBlock":0}
+ok   speech-units Modern off {"rows":32255,"groups":0,"parts":0,"split":0,"glued":0,"lone":0,"loneKept":0,"needless":0,"notBlock":0}
+ok   speech-units turning Modern off puts every page back 
+ok   cola Modern on {"rows":26694,"groups":18,"parts":36,"split":0,"glued":0,"lone":0,"loneKept":0,"needless":0,"notBlock":0}
+ok   cola Modern off {"rows":26712,"groups":0,"parts":0,"split":0,"glued":0,"lone":0,"loneKept":0,"needless":0,"notBlock":0}
+ok   cola turning Modern off puts every page back 
+ok   predicted-pauses Modern on {"rows":40966,"groups":1375,"parts":2750,"split":0,"glued":0,"lone":0,"loneKept":0,"needless":0,"notBlock":0}
+ok   predicted-pauses Modern off {"rows":42341,"groups":0,"parts":0,"split":0,"glued":0,"lone":0,"loneKept":0,"needless":0,"notBlock":0}
+ok   predicted-pauses turning Modern off puts every page back 
+ok   printers-marks Modern on {"rows":33228,"groups":46,"parts":92,"split":0,"glued":0,"lone":0,"loneKept":33,"needless":0,"notBlock":0}
+ok   printers-marks Modern off {"rows":33274,"groups":0,"parts":0,"split":0,"glued":0,"lone":0,"loneKept":33,"needless":0,"notBlock":0}
+ok   printers-marks turning Modern off puts every page back 
+ok   Compare Modern on {"rows":44958,"groups":968,"parts":1936,"split":0,"glued":0,"lone":0,"loneKept":7,"needless":0,"notBlock":0}
+ok   Compare Modern off {"rows":45926,"groups":0,"parts":0,"split":0,"glued":0,"lone":0,"loneKept":8,"needless":0,"notBlock":0}
+ok   Compare goes back 
+ok   Compare sideways 
+ok   Compare opens with Modern off 
+ok   Compare leaves the reader setting alone 
+ok   preview 1nephi on {"rows":2441,"groups":0,"parts":0,"split":0,"glued":0,"lone":0,"loneKept":1,"needless":0,"notBlock":0}
+ok   preview 1nephi off {"rows":2441,"groups":0,"parts":0,"split":0,"glued":0,"lone":0,"loneKept":1,"needless":0,"notBlock":0}
+ok   preview 1nephi spacing 17 | 17 | 0 | 0 | 175001 | 175001
+ok   preview mosiah on {"rows":3204,"groups":2,"parts":4,"split":0,"glued":0,"lone":0,"loneKept":0,"needless":0,"notBlock":0}
+ok   preview mosiah off {"rows":3206,"groups":0,"parts":0,"split":0,"glued":0,"lone":0,"loneKept":0,"needless":0,"notBlock":0}
+ok   preview mosiah spacing 17 | 17 | 0 | 0 | 223791 | 223791
+ok   preview alma on {"rows":8525,"groups":1,"parts":2,"split":0,"glued":0,"lone":0,"loneKept":0,"needless":0,"notBlock":0}
+ok   preview alma off {"rows":8526,"groups":0,"parts":0,"split":0,"glued":0,"lone":0,"loneKept":0,"needless":0,"notBlock":0}
+ok   preview alma spacing 17 | 17 | 0 | 0 | 603511 | 603511
+ok   preview helaman on {"rows":1981,"groups":1,"parts":2,"split":0,"glued":0,"lone":0,"loneKept":0,"needless":0,"notBlock":0}
+ok   preview helaman off {"rows":1982,"groups":0,"parts":0,"split":0,"glued":0,"lone":0,"loneKept":0,"needless":0,"notBlock":0}
+ok   preview helaman spacing 17 | 17 | 0 | 0 | 145238 | 145238
+ok   preview 3nephi on {"rows":2922,"groups":4,"parts":8,"split":0,"glued":0,"lone":0,"loneKept":0,"needless":0,"notBlock":0}
+ok   preview 3nephi off {"rows":2926,"groups":0,"parts":0,"split":0,"glued":0,"lone":0,"loneKept":0,"needless":0,"notBlock":0}
+ok   preview 3nephi spacing 17 | 17 | 0 | 0 | 205475 | 205475
+ok   preview ether on {"rows":1632,"groups":1,"parts":2,"split":0,"glued":0,"lone":0,"loneKept":0,"needless":0,"notBlock":0}
+ok   preview ether off {"rows":1633,"groups":0,"parts":0,"split":0,"glued":0,"lone":0,"loneKept":0,"needless":0,"notBlock":0}
+ok   preview ether spacing 17 | 17 | 0 | 0 | 116991 | 116991
+all passed
+errors: []

@@ -1,0 +1,18 @@
+     16 FAIL mix 5 420 after back > back > back > hold ArrowLeft 11 > left > pick ether 2 then 10 > pick helaman 15: the reader does not hold the entry it is on
+      1 FAIL mix 5 420 after back > home > fwdback > intro enos > back > fwdback > pick alma 30 then 42: the reader does not hold the entry it is on
+      3 FAIL mix 5 420 after back > home > fwdback > intro enos > back > fwdback > pick alma 30 then 52: the reader does not hold the entry it is on
+     16 FAIL mix 5 420 after back2 > pick jacob 4 > back > pick helaman 6 > back > back > back: the reader does not hold the entry it is on
+      4 FAIL mix 5 420 after back2 > pick jacob 4 > back > pick helaman 6 > back > home > fwdback: the reader does not hold the entry it is on
+     20 FAIL mix 5 420 after left > query > back > right > back2 > pick jacob 4 > back: the reader does not hold the entry it is on
+     20 FAIL mix 5 420 after pick helaman 2 > left > query > back: the reader does not hold the entry it is on
+     10 FAIL mix 5 764 after back > back > back > hold ArrowLeft 11 > left > pick ether 2 then 10 > pick helaman 15: the reader does not hold the entry it is on
+      4 FAIL mix 5 764 after back > hold ArrowRight 10 > left > pick jacob 7 > forward > left > pick ether 2 then 10: the reader does not hold the entry it is on
+      1 FAIL mix 5 764 after back > home > fwdback > intro enos > back > fwdback > pick alma 30 then 42: the reader does not hold the entry it is on
+      5 FAIL mix 5 764 after back > home > fwdback > intro enos > back > fwdback > pick alma 30 then 52: the reader does not hold the entry it is on
+     10 FAIL mix 5 764 after back2 > pick jacob 4 > back > pick helaman 6 > back > back > back: the reader does not hold the entry it is on
+      4 FAIL mix 5 764 after back2 > pick jacob 4 > back > pick helaman 6 > back > hold ArrowRight 10 > left: the reader does not hold the entry it is on
+      6 FAIL mix 5 764 after back2 > pick jacob 4 > back > pick helaman 6 > back > home > fwdback: the reader does not hold the entry it is on
+      4 FAIL mix 5 764 after left > back > back > back > back2 > pick jacob 4 > back: the reader does not hold the entry it is on
+     16 FAIL mix 5 764 after left > query > back > right > back2 > pick jacob 4 > back: the reader does not hold the entry it is on
+      4 FAIL mix 5 764 after pick helaman 2 > left > back > back: the reader does not hold the entry it is on
+     16 FAIL mix 5 764 after pick helaman 2 > left > query > back: the reader does not hold the entry it is on

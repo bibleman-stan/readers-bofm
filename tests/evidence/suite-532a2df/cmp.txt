@@ -1,0 +1,16 @@
+arrive [ '#v1-6', '1 Nephi 1', 150.125, 129, 5 ]
+count line 1:613 places marked, 2 by every chosen version | credit: EDU breaks: IsaNLP RST Parser v3 (gumrrg), Elena Chistova, C
+columns = version pages [false,140,27,[["clauses","v1-5",["Wherefore it came to pass, that my father Lehi,","as he went forth,","prayed unto the Lord, yea, even with all his heart, in behalf of his people."],["Wherefore it came to pass,","that my father Lehi,","as he went forth,","prayed unto the Lord, yea, even with all his heart, in behalf of his people."]],["clauses","v1-6",["And it came to pass, as he prayed unto the Lord,","there came a pillar of fire","and dwelt upon a rock before him;","and he saw","and heard","much;","and because of the things which he saw","and heard,","he did quake","and tremble exceedingly."],["And it came to pass,","as he prayed unto the Lord,","there came a pillar of fire","and dwelt upon a rock before him;","and he saw","and heard","much;","and because of the things which he saw","and heard,","he did quake","and tremble","exceedingly."]]]]
+with Modern [true,140,27,[["clauses","v1-5",["And so my father Lehi,","as he went forth,","prayed to the Lord, yes, even with all his heart, in behalf of his people."],["And","so my father Lehi,","as he went forth,","prayed to the Lord, yes, even with all his heart, in behalf of his people."]],["clauses","v1-6",["And then, as he prayed to the Lord,","there came a pillar of fire","and dwelt upon a rock before him;","and he saw","and heard","much;","and because of the things which he saw","and heard,","he quaked","and trembled greatly."],["And then,","as he prayed to the Lord,","there came a pillar of fire","and dwelt upon a rock before him;","and he saw","and heard","much;","and because of the things which he saw","and heard,","he quaked","and","trembled greatly."]]]]
+flow text in Modern And then, CEGMPas he prayed to the Lord, CEGOSMPthere came a pillar of fire CGOSPand dwelt upon a rock before him; CEGOSMPand he saw CGSand heard Cmuch; CGSMPand Ebecause of the things Gwhich he saw C
+after reload: chosen 7 modern false
+none chosen: [ 0, 370, 0 ]
+verse 5:40 stays at 149.8125 149.828125 149.859375 149.484375 149.484375 shown 74
+chapter menu [ '#c6', 'Jacob 6', 0 ]
+back [ '#v5-40', 'Jacob 5' ]
+Reader link ../../#jacob-5-40
+whole-book link ../clauses/jacob.html#v5-40
+phone sideways overflow 0
+Analysis link from the reader 1830/compare/1-nephi.html#v3-7
+tabs Compare Verses Paragraphs Clauses EDU rules EDU trained Cola 1830 marks Speech Pauses Tags
+errors: []
