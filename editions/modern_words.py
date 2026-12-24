@@ -11,6 +11,23 @@ from pathlib import Path
 VERSES = json.loads((Path(__file__).resolve().parent / "modern-verses.json").read_text(encoding="utf-8"))
 
 
+def phrase_swaps(swaps, text, key):
+    """modern-verses.json 'phrase' (F86: the wiki's admin/modern-fixes-1.tsv, each row read by two): a phrase whose Modern
+    wording is chosen in its verse and swapped whole. A row is [1830 words, which of them in the verse (from 0), modern,
+    how often the 1830 words stand in the verse]. The swaps inside the phrase give way to it; a swap reaching across its
+    edge, or a count that has changed, stops the build. swaps: [(start, end, modern, quiet)] in the verse's text"""
+    for old, n, new, total in VERSES["phrase"].get(key, []):
+        at = [m.start() for m in re.finditer(rf"(?<!\w){re.escape(old)}(?!\w)", text)]
+        if len(at) != total:
+            raise ValueError(f"modern-verses.json {key}: '{old}' stood {total} time(s) when this was read, now {len(at)}")
+        x, y = at[n], at[n] + len(old)
+        across = [s for s in swaps if s[0] < y and s[1] > x and (s[0] < x or s[1] > y)]
+        if across:
+            raise ValueError(f"modern-verses.json {key}: '{old}' cuts the swap {across[0]} - refused")
+        swaps = [s for s in swaps if not (s[0] < y and s[1] > x)] + [(x, y, new, False)]
+    return sorted(swaps)
+
+
 def check_counts(verses):
     """the verse-by-verse choices name a word by its place among like words: stop if a verse has more or fewer of them now.
     verses: {verse key: text}"""
@@ -282,13 +299,9 @@ COMPOUND_SWAPS = [
     # was misfiring on adjectival use.
     ("in fine,", "in short,"), ("In fine,", "In short,"),
     ("an account", "a record"), ("lust after", "desire"),
-    ("save two churches only", "only two churches"), ("save a few only", "only a few"),
-    # Class J cleanup 2026-04-12: targeted "have save it be one wife" → "have only one wife"
-    # (Jacob 2:27, 3:5) MUST fire before the bare "save it be → except" rule.
-    ("have save it be one wife", "have only one wife"),
-    ("have save it were one wife", "have only one wife"),
-    ("should have save it be one wife", "should have only one wife"),
-    ("should have save it were one wife", "should have only one wife"),
+    ("save two churches only", "only two churches"),
+    # no rule for "save a few only" or "have save it be one wife": "only a few" and "have only one wife" said the
+    # opposite of the 1830 (1 Ne 17:43, Jacob 2:27; F86). Those verses are read one by one (modern-verses.json "phrase").
     # `save it were/be X` → modernize ONLY the vocabulary item `save` → `except`;
     # preserve the subject+verb (`it were` / `it be`). Earlier collapse to
     # `except` dropped the subject-verb pair, which broke 6 cases where the
