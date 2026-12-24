@@ -674,7 +674,8 @@ def modern(book, ref, text):
         assert h.text == text.replace("--", "\u2014"), f"{key}: the swap list changed the text: {h.text!r}"
         dashes = [m.start() - i for i, m in enumerate(re.finditer("--", text))]    # where each sits in h.text
         back = lambda p: p + sum(d < p for d in dashes)
-        seen = _MODERN[key] = [(back(x), back(y), new, quiet) for x, y, new, quiet in h.swaps]
+        seen = [(back(x), back(y), new, quiet) for x, y, new, quiet in h.swaps]
+        seen = _MODERN[key] = modern_words.phrase_swaps(seen, text, key)    # phrases chosen in their verse (F86)
     return seen
 
 

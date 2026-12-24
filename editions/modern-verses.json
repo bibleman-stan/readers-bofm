@@ -1,5 +1,5 @@
 {
- "about": "Modern words chosen verse by verse, each read in its verse. 'counts' is how often the word stands in the verse: the build stops if that changes, because the places are counted.",
+ "about": "Modern words chosen verse by verse, each read in its verse. 'counts' is how often the word stands in the verse: the build stops if that changes, because the places are counted. 'phrase' is a phrase swapped whole in its verse: [1830 words, which of them in the verse from 0, modern, how often they stand in the verse] (F86, the wiki's admin/modern-fixes-1.tsv).",
  "counts": {
   "1nephi 13:30": {"suffer|suffered|suffereth": 1},
   "1nephi 13:31": {"suffer|suffered|suffereth": 1},
@@ -466,5 +466,21 @@
   "3nephi 5:22": [["insomuch as", "to the degree that"]],
   "alma 12:15": [["meet", "fitting"]],
   "alma 13:13": [["meet", "fitting"]]
+ },
+ "phrase": {
+  "jacob 2:27": [["have save it be one wife", 0, "have more than one wife", 1]],
+  "1nephi 17:43": [["save a few only", 0, "except a few", 1]],
+  "1nephi 14:10": [["there is, save it be, two churches", 0, "there are only two churches", 1]],
+  "jacob 3:5": [["should have, save it were one wife", 0, "should have only one wife", 1]],
+  "2nephi 25:18": [["is save one Messiah", 0, "is only one Messiah", 1]],
+  "1nephi 18:15": [["save that", 0, "unless", 1]],
+  "2nephi 5:16": [["save it were not", 0, "except that it was not", 1]],
+  "2nephi 29:8": [["Wherefore murmur ye", 0, "Why do you grumble", 1]],
+  "2nephi 2:9": [["inasmuch as", 0, "because", 1]],
+  "helaman 11:25": [["inasmuch as", 0, "because", 1]],
+  "helaman 8:24": [["notwithstanding", 0, "despite", 1]],
+  "2nephi 25:11": [["notwithstanding that", 0, "even though", 1]],
+  "3nephi 16:8": [["notwithstanding that", 0, "even though", 1]],
+  "mormon 8:36": [["save a few only", 0, "except a few", 1]]
  }
 }
