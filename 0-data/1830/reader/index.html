@@ -3011,10 +3011,10 @@
   // endless-scroll backward extend; caller is responsible for scroll-anchor adjustment).
   // A file of this release. Its bytes are checked, since an old or wrong answer from the network must never be shown as this
   // text; one that fails is asked for once more, past the caches.
-  var SHA256 = {"1nephi.html": "6df96964b06964046a16fbb79967d0a7cb022c08f5bf9a8a07dfa6f30682b2b1", "2nephi.html": "e8d9cb3b2c2db5463c97ee9ce11649b69a10df0741e617a95a718b6c3f993f49", "jacob.html": "c655e15b6ab340200f7722b932d0d70334eec9221219b898ce702411f821741a", "enos.html": "55d1fb3e321bfb40e0a88ca4691e73523ffbef8702454299a281bbbc10e4e676", "jarom.html": "1dc99e467d5e7e3a6a93532913a43f05e1e097414e4ad79efe52c99931fb2223", "omni.html": "2c486b889d99a2ef13ccc93b542afe4df576086524ac80ff982d54a7ddecf4f4", "words-of-mormon.html": "a0b38a4af561c81ac33ae44434a203e94df7248e72f98695f136b690e2f332fc", "mosiah.html": "208f7c5e042b45d6c0472597217a6d56255592cdea74f725c0baeca8d9608b56", "alma.html": "1324b38e1c376b67b6ceb7331bdce80786ece95825eab327e0187e2ce7c646d1", "helaman.html": "ba269af7051a03427c19beedb1ee1fc0364786a9b40cf97c54f139e3179c91df", "3nephi.html": "7e0130832af4f6fcdc42e470bbdf33be544df711ee7199e7bdedf2d1d6f3ac93", "4nephi.html": "43939e1bb12d15ae10b85b72c35c46dd1acb8c871e0a636ec9407f7e8a732021", "mormon.html": "ef94e2926a7ad7354f2c822b9dd85d5ea45821e7c4b6633359d91387190ecd95", "ether.html": "839f300060eefc56fd99f837484f73a25f6b1ec1233a710259b510d0949d0a83", "moroni.html": "f4b3bb60ea73e5071fd954548cd887fc9dd87ed820ac96d467db87d3ba110ae6", "search_index.json": "759f5a875bc6b5f062c3b0183c9907b82661f1f3bff531b264374e09bb91462d", "stem_index.json": "450cecf6a98e3c95005f7d5079c58d7307d56320cade6537dd27888ece4b8f7b"};
+  var SHA256 = {"1nephi.html": "6df96964b06964046a16fbb79967d0a7cb022c08f5bf9a8a07dfa6f30682b2b1", "2nephi.html": "e8d9cb3b2c2db5463c97ee9ce11649b69a10df0741e617a95a718b6c3f993f49", "jacob.html": "c655e15b6ab340200f7722b932d0d70334eec9221219b898ce702411f821741a", "enos.html": "55d1fb3e321bfb40e0a88ca4691e73523ffbef8702454299a281bbbc10e4e676", "jarom.html": "1dc99e467d5e7e3a6a93532913a43f05e1e097414e4ad79efe52c99931fb2223", "omni.html": "2c486b889d99a2ef13ccc93b542afe4df576086524ac80ff982d54a7ddecf4f4", "words-of-mormon.html": "a0b38a4af561c81ac33ae44434a203e94df7248e72f98695f136b690e2f332fc", "mosiah.html": "208f7c5e042b45d6c0472597217a6d56255592cdea74f725c0baeca8d9608b56", "alma.html": "1324b38e1c376b67b6ceb7331bdce80786ece95825eab327e0187e2ce7c646d1", "helaman.html": "0d05e638fc83ef381a47df841ba0af4ba6443fad6b5e5f6cd18d9e637c11ae7e", "3nephi.html": "7e0130832af4f6fcdc42e470bbdf33be544df711ee7199e7bdedf2d1d6f3ac93", "4nephi.html": "43939e1bb12d15ae10b85b72c35c46dd1acb8c871e0a636ec9407f7e8a732021", "mormon.html": "ef94e2926a7ad7354f2c822b9dd85d5ea45821e7c4b6633359d91387190ecd95", "ether.html": "839f300060eefc56fd99f837484f73a25f6b1ec1233a710259b510d0949d0a83", "moroni.html": "f4b3bb60ea73e5071fd954548cd887fc9dd87ed820ac96d467db87d3ba110ae6", "search_index.json": "759f5a875bc6b5f062c3b0183c9907b82661f1f3bff531b264374e09bb91462d", "stem_index.json": "450cecf6a98e3c95005f7d5079c58d7307d56320cade6537dd27888ece4b8f7b"};
   window.release = function(path) {
     function get(how) {
-      return fetch(path + '?v=2055c3070b', { cache: how }).then(function(r) {
+      return fetch(path + '?v=f9d9448585', { cache: how }).then(function(r) {
         if (!r.ok) throw new Error('not found: ' + path);
         return r.arrayBuffer();
       }).then(function(bytes) {
@@ -4574,7 +4574,7 @@
 // =========================================================================
 // SERVICE WORKER — offline support
 // =========================================================================
-var THIS_RELEASE = '2055c3070b';
+var THIS_RELEASE = 'f9d9448585';
 // asks the browser to look for a new worker now; given up after 10 s, as the page goes on either way
 function lookForUpdate() {
   if (!navigator.serviceWorker) return Promise.resolve();
