@@ -2079,6 +2079,7 @@
   "ether 15:28": [["And it came to pass that", 0, "And", 1]],
   "ether 15:30": [["And it came to pass that", 0, "And", 1]],
   "ether 15:31": [["And it came to pass that", 0, "And", 1], ["that", 1, "", 3]],
-  "ether 15:32": [["And it came to pass that", 0, "And", 1]]
+  "ether 15:32": [["And it came to pass that", 0, "And", 1]],
+  "helaman 11:20": [["And thus it did come to pass that", 0, "And thus", 1]]
  }
 }
