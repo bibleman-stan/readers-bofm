@@ -284,6 +284,10 @@ def modern_at(pieces, book, ref, text):
                      if not re.search(r"\w", text[spans[i][0]:p] + text[q:spans[i][1]])]
             order = whole + [j for j in reversed(range(len(parts))) if j not in whole]
             to = sorted(order[:len(words)])
+            # joining words (and "behold", "yes") stay together, on the lines that need a word ("Behold now it came to pass / that" ->
+            # "Behold now" / "", not "Behold" / "now"; ClWiki, w432)
+            if all(re.sub(r"[^a-z]", "", w.lower()) in JOINING | {"behold", "yes"} for w in words):
+                to = sorted((whole or [0])[:len(words)])    # no whole line: the line the phrase begins on ("Yes, and")
             shares = [""] * len(parts)
             for n_, j in enumerate(to):
                 shares[j] = words[n_] if j != to[-1] else " ".join(words[n_:])
@@ -709,7 +713,9 @@ def marked(piece, start, notes, swaps=(), low=None):
         events.append((p, 1, f"<i class=\"{cls}\" role=\"button\" tabindex=\"0\" title=\"{n}\" aria-label=\"{n}\"></i>"))
     caps = [(x - start, y - start) for x, y in low or () if x < end and y > start]
     for x, y, new, quiet in swaps:    # offsets within this piece
-        inside = [c for c in caps if c[0] < y and c[1] > x]
+        # a capital at the swap's first word goes on the swap; one further in keeps its own mark inside the swap, since
+        # with Modern off the swap shows the 1830 words ("And again: It came to pass that", Mosiah 6:3, w432)
+        inside = [c for c in caps if c[0] <= x < c[1]]
         caps = [c for c in caps if c not in inside]
         # a swap is lowered whole, so only if no later word in either wording is a name
         lower = inside and not any(w[0].isupper() for part in (piece[x:y], new)
@@ -950,5 +956,6 @@ if __name__ == "__main__":
     if OVERLAID:
         print(f"which/who: {len(OVERLAID)} word(s) inside another swap, left as it reads: {sorted(OVERLAID)}")
     assert not EMPTIED, f"Modern leaves a line empty: {sorted(EMPTIED)[:10]}"
+    print(f"phrase rows that took in a space or comma after them: {len(modern_words.TOOK_IN)}")
     used = {w.lower() for seen in _MODERN.values() for s_ in seen for w in re.findall(r"[A-Za-z]+", s_[2])}
     (Path(sys.argv[0]).resolve().parent / "modern-words.txt").write_text("\n".join(sorted(used)) + "\n", encoding="utf-8")

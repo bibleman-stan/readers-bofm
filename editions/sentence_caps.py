@@ -135,7 +135,11 @@ def wrap_html(lines_html, low):
                 if (w, k) not in low:
                     return w
                 swap = next((j for j in reversed(stack) if 'class="swap' in parts[j]), None)
-                if swap is None:
+                # a word further in than the swap's first keeps its own mark inside the swap, which shows the 1830
+                # words while Modern is off ("And again: It came to pass that", Mosiah 6:3, w432)
+                later = swap is not None and (WORD.search(p[:m.start()]) or any(
+                    WORD.search(parts[j]) for j in range(swap + 1, i) if not parts[j].startswith("<")))
+                if swap is None or later:
                     return f'<span class="cap">{w}</span>'
                 # lowercase the whole swap text only if no other word in either wording is capitalized
                 vals = re.findall(r'data-(?:orig|mod)="([^"]*)"', parts[swap])

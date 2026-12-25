@@ -11,6 +11,12 @@ from pathlib import Path
 VERSES = json.loads((Path(__file__).resolve().parent / "modern-verses.json").read_text(encoding="utf-8"))
 
 
+TOOK_IN = []    # the rows that took in a space or comma after them (counted at the end of make_1830.py)
+# what Modern shows where a row leaves no word at all, so a reader can still tap it and see the 1830 words (w432:
+# 1 Nephi 7:1 and 3 Nephi 27:1). A row of a lone "that" shows nothing, as the rules already drop it without a mark.
+MARK = "\u25e6"
+
+
 def phrase_swaps(swaps, text, key):
     """modern-verses.json 'phrase' (F86: the wiki's admin/modern-fixes-1.tsv, each row read by two): a phrase whose Modern
     wording is chosen in its verse and swapped whole. A row is [1830 words, which of them in the verse (from 0), modern,
@@ -21,9 +27,17 @@ def phrase_swaps(swaps, text, key):
         if len(at) != total:
             raise ValueError(f"modern-verses.json {key}: '{old}' stood {total} time(s) when this was read, now {len(at)}")
         x, y = at[n], at[n] + len(old)
+        # a swap that reaches past the row only by a space or comma after it: the row takes those in and wins ("that " ->
+        # "", "And it came to pass," -> "And"; ClWiki, w432)
+        for s in swaps:
+            if x <= s[0] < y < s[1] and re.fullmatch(r"[ ,]+", text[y:s[1]]):
+                y = s[1]
+                TOOK_IN.append(key)
         across = [s for s in swaps if s[0] < y and s[1] > x and (s[0] < x or s[1] > y)]
         if across:
             raise ValueError(f"modern-verses.json {key}: '{old}' cuts the swap {across[0]} - refused")
+        if not new and old.lower() != "that":
+            new = MARK
         swaps = [s for s in swaps if not (s[0] < y and s[1] > x)] + [(x, y, new, False)]
     return sorted(swaps)
 
