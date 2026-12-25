@@ -1,23 +1,24 @@
-# browser/switch-fail.mjs can still fail (F95): three planted cases, each of which must stop or fail it.
+# browser/switch-fail.mjs can still fail (F95): four planted cases, each of which must stop or fail it.
 #   never               the new worker never takes over: the run stops "NOT DECIDED", not a pass
 #   never-missing-book  as never, and a saved book taken out of every store before the books are opened while it waits
 #   never-wrong-book    as never, and that book replaced by an empty page
+#   stale-page          the takeover as usual; the changed Enos page replaced in the store by the one before it
 # bash tests/switch_fail_planted.sh <work folder of tests/run.sh, with site-v584, site-new and site-dbg>
-# Run it whenever browser/switch-fail.mjs changes. Exit 0 only if every case came out as it must. About 5 minutes.
+# Run it whenever browser/switch-fail.mjs changes. Exit 0 only if every case came out as it must. About 6 minutes.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd); W=$(cd "$1" && pwd); O="$W/out-planted"; mkdir -p "$O"; bad=0
 win() { command -v cygpath >/dev/null && cygpath -w "$1" || echo "$1"; }
 must() { grep -q -- "$2" "$O/$1.txt" || { echo "$1: missing \"$2\""; bad=1; }; }
-for c in never never-missing-book never-wrong-book; do
+for c in never never-missing-book never-wrong-book stale-page; do
   PLANT=$c node "$here/browser/switch-fail.mjs" "$(win "$W")" > "$O/$c.txt" 2>&1; rc=$?
   echo "$c: exit $rc"; [ $rc -ne 0 ] || { echo "$c: passed, which it must not"; bad=1; }
-  must $c 'planted: the new sw.js served without its skipWaiting, [1-9]'
-  must $c 'STOPPED NOT DECIDED'
+  case $c in never*) must $c 'planted: the new sw.js served without its skipWaiting, [1-9]'; must $c 'STOPPED NOT DECIDED' ;; esac
   case $c in
     never) must $c '^ok   while the new worker waits, every saved book opens offline | 15 of 15' ;;
     never-missing-book) must $c 'planted: Jarom taken out of [1-9]'; must $c '^FAIL while the new worker waits, every saved book opens offline | 14 of 15' ;;
     never-wrong-book) must $c 'planted: Jarom replaced by an empty page in [1-9]'; must $c '^FAIL while the new worker waits, every saved book opens offline | 14 of 15' ;;
+    stale-page) must $c 'planted: the Enos page before the change put back in [1-9]'; must $c '^ok   offline after that'; must $c '^FAIL a page that changed without a new release is renewed in the store' ;;
   esac
 done
-[ $bad -eq 0 ] && echo "all three planted cases stopped or failed as they must (logs in $O)" || echo "FAILED (logs in $O)"
+[ $bad -eq 0 ] && echo "all four planted cases stopped or failed as they must (logs in $O)" || echo "FAILED (logs in $O)"
 exit $bad

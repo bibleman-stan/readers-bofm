@@ -1,0 +1,16 @@
+--- the site of today
+ok   warmed: 15 books and search saved in | bomreader-v584
+--- the saving step fails once
+ok   the old store is still there | bomreader-v584,bomreader-8fe1bb05dc
+ok   the new page works meanwhile | top 72
+ok   the next opening works | top 72
+     worker states: 0.0s old active activating
+     the browser's step, installed to taking over: 0.0 s (recorded, not judged), no wait seen
+ok   and the next opening finishes the saving: 15 books | bomreader-8fe1bb05dc
+ok   offline after that
+     planted: the Enos page before the change put back in 1 entries
+FAIL a page that changed without a new release is renewed in the store
+404s: 404 /favicon.ico
+script errors: command Runtime.evaluate of tab a, step "the site of today", at 0.5 s: Inspected target navigated or closed
+     page loads (F96): 0.4 s a about:blank | 0.4 s a / | 0.8 s a / | 1.5 s a about:blank | 1.5 s a / | 6.7 s a about:blank | 6.7 s a / | 9.3 s a about:blank | 9.3 s a / | 10.5 s c / | 10.6 s a about:blank | 10.6 s a / | 11.6 s a about:blank | 11.6 s a /1830/enos.html | 12.3 s a about:blank | 12.3 s a /1830/enos.html | 13.0 s a about:blank | 13.0 s a /1830/enos.html
+2 FAILED
