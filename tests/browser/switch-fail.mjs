@@ -2,23 +2,25 @@
 // lost and none is mixed with another release. node switch-fail.mjs <work> [old site folder, default site-v584]
 // PLANT=never, never-missing-book or never-wrong-book (only switch_fail_planted.sh sets it): the new sw.js is served without
 // its skipWaiting, so the new worker never takes over; with -book, a saved book is also taken out of every store, or replaced
-// by an empty page, just before the books are opened while it waits. Each must make the run fail or stop (F95).
+// by an empty page, just before the books are opened while it waits. PLANT=stale-page: the changed Enos page is replaced
+// in every store by the one before it just before going offline, so the store was not renewed. Each must make the run
+// fail or stop (F95). Before every opening offline the browser's own cache is emptied, or it could answer for the store.
 import {spawn} from 'node:child_process'; import {tmpdir} from 'node:os'; import {mkdtempSync,rmSync,readFileSync,existsSync,writeFileSync,statSync} from 'node:fs'; import {join,extname} from 'node:path'; import http from 'node:http'; import {createHash} from 'node:crypto'
 const S=process.argv[2], OLD=process.argv[3]||'site-v584', PLANT=process.env.PLANT||''; let root=join(S,OLD), down=false, undecided=false, step='start'; const zz=ms=>new Promise(r=>setTimeout(r,ms))
 const T={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.png':'image/png'}; let log=[], wrong={}
 const T0=Date.now(),reqs=[];const srv=http.createServer((q,r)=>{reqs.push((Date.now()-T0)+'ms '+q.url+(wrong[decodeURIComponent(new URL(q.url,'http://x').pathname)]?' (fault armed)':''));if(down){q.socket.destroy();return}let p=decodeURIComponent(new URL(q.url,'http://x').pathname);let f=join(root,p);
- try{if(statSync(f).isDirectory()){if(!p.endsWith('/')){r.writeHead(301,{Location:p+'/'});r.end();return}f=join(f,'index.html')}let b=readFileSync(f);if(PLANT&&p==='/sw.js'&&root===join(S,'site-new')&&String(b).includes('self.skipWaiting();')){b=Buffer.from(String(b).replace('self.skipWaiting();',''));log.push('planted /sw.js')}const w=wrong[p];if(w&&w.n-->0){log.push('wrong '+p);if(w.k==='503'){r.writeHead(503);r.end('busy');return}b=w.k==='cut'?b.subarray(0,5000):readFileSync(join(S,'site-v584/books/alma.html'))}const e='"'+createHash('md5').update(b).digest('hex')+'"';log.push(q.url);
+ try{if(statSync(f).isDirectory()){if(!p.endsWith('/')){r.writeHead(301,{Location:p+'/'});r.end();return}f=join(f,'index.html')}let b=readFileSync(f);if(PLANT.startsWith('never')&&p==='/sw.js'&&root===join(S,'site-new')&&String(b).includes('self.skipWaiting();')){b=Buffer.from(String(b).replace('self.skipWaiting();',''));log.push('planted /sw.js')}const w=wrong[p];if(w&&w.n-->0){log.push('wrong '+p);if(w.k==='503'){r.writeHead(503);r.end('busy');return}b=w.k==='cut'?b.subarray(0,5000):readFileSync(join(S,'site-v584/books/alma.html'))}const e='"'+createHash('md5').update(b).digest('hex')+'"';log.push(q.url);
   const h={'Content-Type':T[extname(f)]||'text/plain','Cache-Control':'max-age=600',ETag:e};if(q.headers['if-none-match']===e){r.writeHead(304,h);r.end()}else{r.writeHead(200,h);r.end(b)}}catch{log.push('404 '+q.url);r.writeHead(404);r.end('no')}})
 await new Promise(r=>srv.listen(0,'127.0.0.1',r)); const B=`http://127.0.0.1:${srv.address().port}/`
 const dir=mkdtempSync(join(tmpdir(),'chr-'))
 const ch=spawn((process.env.CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe'),['--headless=new','--disable-gpu','--no-first-run','--remote-debugging-port=0','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','--user-data-dir='+dir,'about:blank'],{stdio:'ignore'})
 const until=async(f,n='')=>{let e;for(let i=0;i<400;i++){try{const v=await f();if(v)return v}catch(x){e=x}await zz(50)}throw Error('timeout '+(n||f)+' '+(e||''))}
 let fail=0; const ok=(c,t,x='')=>{if(!c)fail++;console.log((c?'ok   ':'FAIL ')+t+(x!==''?' | '+String(x).replace(/\s+/g,' ').slice(0,150):''))}
+const errors=[],navs=[],secs=()=>((Date.now()-T0)/1000).toFixed(1)+' s'
 try{
  const port=await until(()=>existsSync(join(dir,'DevToolsActivePort'))&&readFileSync(join(dir,'DevToolsActivePort'),'utf8').split('\n')[0]); const api=`http://127.0.0.1:${port}/json`
  // A command that fails is named with its tab, the step and the time, and every page load of both tabs is kept, so a
  // command cut off by a page that loads again can be read against what loaded (F96)
- const errors=[],navs=[],secs=()=>((Date.now()-T0)/1000).toFixed(1)+' s'
  const tab=async(u='about:blank',name='a')=>{const t=await (await fetch(`${api}/new?${encodeURIComponent(u)}`,{method:'PUT'})).json();const ws=new WebSocket(t.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);let id=0;const w={}
   ws.onmessage=m=>{const d=JSON.parse(m.data);if(w[d.id]){if(d.error)errors.push(`command ${w[d.id].m} of tab ${name}, step "${step}", at ${secs()}: ${d.error.message||JSON.stringify(d.error)}`);w[d.id].r(d.result||{});delete w[d.id]}else if(d.method==='Runtime.exceptionThrown')errors.push(d.params.exceptionDetails.exception?.description?.split('\n')[0])
    else if(d.method==='Page.frameNavigated'&&!d.params.frame.parentId)navs.push(`${secs()} ${name} ${d.params.frame.url.replace(B,'/')}`)}
@@ -67,13 +69,16 @@ try{
   if(st.w&&opened===null){down=true;await a.cmd('Network.clearBrowserCache');if(PLANT.endsWith('-book'))await plantBook();let n=0;for(const b of ids){await a.ev(`location.hash='#${b}-1-1'`);let x=null;try{x=await settled(a,b,'1:1')}catch{}if(x&&x.h>0&&x.t.length>0)n++}down=false;opened=n;booksAt=Date.now()-t2
    ok(n===ids.length,'while the new worker waits, every saved book opens offline',n+' of '+ids.length+', the last by '+(booksAt/1000).toFixed(1)+' s')}
   await zz(500)}
- if(PLANT)console.log('     planted: the new sw.js served without its skipWaiting, '+log.filter(x=>x==='planted /sw.js').length+' times')
+if(PLANT.startsWith('never'))console.log('     planted: the new sw.js served without its skipWaiting, '+log.filter(x=>x==='planted /sw.js').length+' times')
  console.log('     worker states: '+states.join(' -> '));if(took===null){undecided=true;throw Error('NOT DECIDED: the new worker did not take over within 60 s; rerun, this is not a pass')}
  console.log(`     the browser's step, installed to taking over: ${(took/1000).toFixed(1)} s (recorded, not judged)${waited?'':', no wait seen'}${booksAt!==null?', '+((took-booksAt)/1000).toFixed(1)+' s after the last book opened':''}`)
  step='after the takeover';await until(async()=>{const s=Object.keys(JSON.parse(await storesOf(a)));return s.length===1&&s[0]!==old},'old store gone after the takeover');const s2=JSON.parse(await storesOf(a)),k2=Object.keys(s2)[0];ok(s2[k2].filter(u=>/^\/text\//.test(u)).length===15,'and the next opening finishes the saving: 15 books',k2)
- down=true;await a.go('#alma-32-21');ok((await settled(a,'alma','32:21')).top<160,'offline after that');down=false
- const page=`document.readyState==='complete'&&document.title`;await a.go('1830/enos.html');await until(()=>a.ev(page));await zz(500);root=join(S,'site-dbg');await a.cmd('Network.clearBrowserCache');await a.go('1830/enos.html');await until(async()=>(await a.ev(page))==='changed');await zz(500);down=true;await a.go('1830/enos.html');ok(await until(async()=>(await a.ev(page))==='changed'),'a page that changed without a new release is renewed in the store');down=false
+ step='offline after the takeover';await a.cmd('Network.clearBrowserCache');down=true;await a.go('#alma-32-21');ok((await settled(a,'alma','32:21')).top<160,'offline after that');down=false
+ const page=`document.readyState==='complete'&&document.title`;await a.go('1830/enos.html');await until(()=>a.ev(page));await zz(500);root=join(S,'site-dbg');await a.cmd('Network.clearBrowserCache');await a.go('1830/enos.html');await until(async()=>(await a.ev(page))==='changed');await zz(500)
+ step='a changed page offline';if(PLANT==='stale-page')console.log('     planted: the Enos page before the change put back in '+await a.ev(`(async()=>{let n=0;const old=${JSON.stringify(readFileSync(join(S,'site-new/1830/enos.html'),'utf8'))};for(const name of await caches.keys()){const c=await caches.open(name);for(const k of await c.keys())if(/\\/1830\\/enos\\.html/.test(k.url)){n++;await c.put(k,new Response(old,{headers:{'Content-Type':'text/html; charset=utf-8'}}))}}return n+' entries'})()`))
+ await a.cmd('Network.clearBrowserCache');down=true;await a.go('1830/enos.html');let renewed=false;try{renewed=await until(async()=>(await a.ev(page))==='changed','the changed page')}catch{}ok(renewed,'a page that changed without a new release is renewed in the store');down=false
  console.log('404s:',[...new Set(log.filter(x=>x.startsWith('404')))].join(' ')||'none');console.log('script errors:',[...new Set(errors)].join(' / ')||'none');if(errors.length){fail++;console.log('     page loads (F96):',navs.join(' | '))}
  console.log(fail?fail+' FAILED':'all passed')
-}catch(e){console.log('STOPPED',e.message);console.log('   last requests:',reqs.slice(-40).join(' | '));fail++}
+}catch(e){console.log('STOPPED',e.message);console.log('   last requests:',reqs.slice(-40).join(' | '));fail++
+ console.log('script errors:',[...new Set(errors)].join(' / ')||'none');if(errors.length)console.log('     page loads (F96):',navs.join(' | '))}
 finally{ch.kill();await new Promise(r=>ch.exitCode!==null?r():ch.once('exit',r));srv.closeAllConnections();srv.close();for(let i=0;i<20;i++){try{rmSync(dir,{recursive:true,force:true});break}catch{await zz(250)}}process.exit(undecided?2:fail?1:0)}

@@ -1,5 +1,6 @@
 never: exit 2
 never-missing-book: exit 2
 never-wrong-book: exit 2
-all three planted cases stopped or failed as they must (logs in <work>/out-planted)
+stale-page: exit 1
+all four planted cases stopped or failed as they must (logs in <work>/out-planted)
 exit 0
