@@ -18,7 +18,7 @@ says so.
 | Test | What it guards | Fails on |
 |---|---|---|
 | `browser/switch.mjs` | the update from the last edition before 1830 (store bomreader-v584, books under `books/`): every saved book kept and readable offline, every verse address still opens (w405) | not yet shown on an earlier build |
-| `browser/switch-fail.mjs` | the same update with faults forced (a book cut short, a wrong book, a busy server, the connection lost): no saved book lost or mixed; run a second time from the last release (`site-old`) | not yet shown on an earlier build |
+| `browser/switch-fail.mjs` | the same update with faults forced (a book cut short, a wrong book, a busy server, the connection lost): no saved book lost or mixed, and while the new worker waits every saved book opens offline; run a second time from the last release (`site-old`). Its watch for the takeover sends the old worker nothing while a new one waits, since each message put the takeover off again (F90, F95); a command cut off is named with its step and the page loads beside it (F96) | not yet shown on an earlier build; `switch_fail_planted.sh` shows it stops or fails on three planted cases |
 | `browser/page-choice.mjs` | which front page the offline worker shows once one is saved: a true next release is shown; a broken, mixed or earlier page is refused (w405 point 23) | not yet shown on an earlier build |
 | `browser/cut-page.mjs` | a new front page that arrives cut short, or whole: offline, the page and its books still open, never mixed | not yet shown; it passes on revision 4 |
 | `browser/jump-settle.mjs` | a verse jump ends at its verse even when its scroll is stopped on the way; a key pressed during the jump is not undone | not yet shown on an earlier build |
@@ -36,8 +36,8 @@ says so.
 | `release_check_refuses.py` | `editions/reader_release.py` passes the reader as built and refuses each of seven broken copies, for the right reason | the checker of 6ad12a7: three refused for the wrong reason, one passed |
 | `live_matches.py` | after a push: every published file is the built one (by sha256) | shows 173 of 232 differ when the live site is compared with a32b210 |
 
-Helpers: `site_at.sh` (the site as a commit publishes it), `next_release.sh` (a true next release of a build, for
+Helpers: `site_at.sh` (the site as a commit publishes it), `switch_fail_planted.sh` (run whenever `browser/switch-fail.mjs` changes: a new worker that never takes over, and a saved book missing or wrong while it waits, must each stop or fail that test), `next_release.sh` (a true next release of a build, for
 page-choice).
 
 `evidence/` keeps the record each finding in the shared register cites: the runs, scripts and logs that showed the fault
-and its fix (F42 speed with the page-choice stall, F48, F49, the reviews of 942c8d3, 6e94013 and e507f2f, the take-back trial F8). Local paths in the logs are written `<work>`.
+and its fix (F42 speed with the page-choice stall, F48, F49, the reviews of 942c8d3, 6e94013 and e507f2f, the take-back trial F8, the planted cases of F95). Local paths in the logs are written `<work>`.
