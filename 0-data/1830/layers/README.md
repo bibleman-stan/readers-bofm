@@ -2,11 +2,13 @@
 
 One row per word of `../text/words.tsv`; `break` 1 opens a line.
 
-## layer-stan.tsv (03744326)
+## layer-stan.tsv (59318429)
 
 Stan's own lines, divided by hand, for the chapters he has finished and frozen; exported from his page by the
 wiki (atu-nlp-wiki `admin/gold-study/export_lines.py`). Only the verses of those chapters, each whole. The rows
-carry text 9's word numbers, and the file is the wiki's export byte for byte. The reader's Lines view shows them there and Cola elsewhere (w378, w379); no Analysis view is made from it. `editions/layers.json`
+carry text 9's word numbers, and the file is the wiki's export byte for byte. Since w437 (Stan, 2026-12-26) the
+partners may repair a clear miss in a finished chapter as an updated version: ClWiki's table then carries the repair, and
+its list of changes says which; the first moves the line opening at 2 Nephi 18:21 from *bestead* to *hardly*. The reader's Lines view shows them there and Cola elsewhere (w378, w379); no Analysis view is made from it. `editions/layers.json`
 pins its SHA-256, and `make_reader.py` refuses any other file. Beside the pin stands the list of the chapters Stan has
 finished; the commit check and `make_reader.py` refuse the table if it holds a chapter not on the list or lacks one
 that is (F68). The list grows only from a table ClWiki hands over with the chapter names and its SHA-256; list, table and
