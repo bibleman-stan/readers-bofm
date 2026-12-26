@@ -140,10 +140,10 @@ word	book	verse	form	break	by	opens
 139	1 Nephi	1:4	king	1	iu	
 140	1 Nephi	1:4	of	0	none	
 141	1 Nephi	1:4	Judah	0	none	
-142	1 Nephi	1:4	my	0	none	
+142	1 Nephi	1:4	my	1	iu	
 143	1 Nephi	1:4	father	0	none	
 144	1 Nephi	1:4	Lehi	0	none	
-145	1 Nephi	1:4	having	1	iu	
+145	1 Nephi	1:4	having	0	none	
 146	1 Nephi	1:4	dwelt	0	none	
 147	1 Nephi	1:4	at	0	none	
 148	1 Nephi	1:4	Jerusalem	0	none	
@@ -173,7 +173,7 @@ word	book	verse	form	break	by	opens
 172	1 Nephi	1:4	great	0	none	
 173	1 Nephi	1:4	city	0	none	
 174	1 Nephi	1:4	Jerusalem	0	none	
-175	1 Nephi	1:4	must	1	iu	
+175	1 Nephi	1:4	must	0	none	
 176	1 Nephi	1:4	be	0	none	
 177	1 Nephi	1:4	destroyed	0	none	
 178	1 Nephi	1:5	Wherefore	1	verse	
@@ -185,7 +185,7 @@ word	book	verse	form	break	by	opens
 184	1 Nephi	1:5	my	0	none	
 185	1 Nephi	1:5	father	0	none	
 186	1 Nephi	1:5	Lehi	0	none	
-187	1 Nephi	1:5	as	1	iu	
+187	1 Nephi	1:5	as	0	none	
 188	1 Nephi	1:5	he	0	none	
 189	1 Nephi	1:5	went	0	none	
 190	1 Nephi	1:5	forth	0	none	
@@ -2467,7 +2467,7 @@ word	book	verse	form	break	by	opens
 2466	1 Nephi	3:21	persuade	0	none	
 2467	1 Nephi	3:21	my	0	none	
 2468	1 Nephi	3:21	brethren	0	none	
-2469	1 Nephi	3:21	that	1	iu	
+2469	1 Nephi	3:21	that	0	none	
 2470	1 Nephi	3:21	they	0	none	
 2471	1 Nephi	3:21	might	0	none	
 2472	1 Nephi	3:21	be	0	none	
@@ -3614,7 +3614,7 @@ word	book	verse	form	break	by	opens
 3613	1 Nephi	4:22	his	0	none	
 3614	1 Nephi	4:22	master	0	none	
 3615	1 Nephi	4:22	Laban	0	none	
-3616	1 Nephi	4:22	had	1	iu	
+3616	1 Nephi	4:22	had	0	none	
 3617	1 Nephi	4:22	been	0	none	
 3618	1 Nephi	4:22	out	0	none	
 3619	1 Nephi	4:22	by	0	none	
@@ -3873,7 +3873,7 @@ word	book	verse	form	break	by	opens
 3872	1 Nephi	4:32	spake	0	none	
 3873	1 Nephi	4:32	with	0	none	
 3874	1 Nephi	4:32	him	0	none	
-3875	1 Nephi	4:32	that	1	iu	
+3875	1 Nephi	4:32	that	0	none	
 3876	1 Nephi	4:32	if	0	none	
 3877	1 Nephi	4:32	he	0	none	
 3878	1 Nephi	4:32	would	0	none	
@@ -4153,7 +4153,7 @@ word	book	verse	form	break	by	opens
 4152	1 Nephi	5:1	my	0	none	
 4153	1 Nephi	5:1	mother	0	none	
 4154	1 Nephi	5:1	Sariah	0	none	
-4155	1 Nephi	5:1	was	1	iu	
+4155	1 Nephi	5:1	was	0	none	
 4156	1 Nephi	5:1	exceeding	0	none	
 4157	1 Nephi	5:1	glad	0	none	
 4158	1 Nephi	5:1	for	1	iu	
@@ -4250,7 +4250,7 @@ word	book	verse	form	break	by	opens
 4249	1 Nephi	5:4	a	0	none	
 4250	1 Nephi	5:4	visionary	0	none	
 4251	1 Nephi	5:4	man	0	none	
-4252	1 Nephi	5:4	for	0	none	
+4252	1 Nephi	5:4	for	1	iu	
 4253	1 Nephi	5:4	if	0	none	
 4254	1 Nephi	5:4	I	0	none	
 4255	1 Nephi	5:4	had	0	none	
@@ -4336,7 +4336,7 @@ word	book	verse	form	break	by	opens
 4335	1 Nephi	5:6	my	0	none	
 4336	1 Nephi	5:6	father	0	none	
 4337	1 Nephi	5:6	Lehi	0	none	
-4338	1 Nephi	5:6	comfort	1	iu	
+4338	1 Nephi	5:6	comfort	0	none	
 4339	1 Nephi	5:6	my	1	iu	
 4340	1 Nephi	5:6	mother	0	none	
 4341	1 Nephi	5:6	Sariah	0	none	
@@ -4497,7 +4497,7 @@ word	book	verse	form	break	by	opens
 4496	1 Nephi	5:10	my	1	iu	
 4497	1 Nephi	5:10	father	0	none	
 4498	1 Nephi	5:10	Lehi	0	none	
-4499	1 Nephi	5:10	took	1	iu	
+4499	1 Nephi	5:10	took	0	none	
 4500	1 Nephi	5:10	the	0	none	
 4501	1 Nephi	5:10	records	0	none	
 4502	1 Nephi	5:10	which	0	none	
@@ -4615,7 +4615,7 @@ word	book	verse	form	break	by	opens
 4614	1 Nephi	5:14	my	0	none	
 4615	1 Nephi	5:14	father	0	none	
 4616	1 Nephi	5:14	Lehi	0	none	
-4617	1 Nephi	5:14	also	1	iu	
+4617	1 Nephi	5:14	also	0	none	
 4618	1 Nephi	5:14	found	0	none	
 4619	1 Nephi	5:14	upon	0	none	
 4620	1 Nephi	5:14	the	0	none	
@@ -4705,7 +4705,7 @@ word	book	verse	form	break	by	opens
 4704	1 Nephi	5:16	my	0	none	
 4705	1 Nephi	5:16	father	0	none	
 4706	1 Nephi	5:16	Lehi	0	none	
-4707	1 Nephi	5:16	did	1	iu	
+4707	1 Nephi	5:16	did	0	none	
 4708	1 Nephi	5:16	discover	0	none	
 4709	1 Nephi	5:16	the	0	none	
 4710	1 Nephi	5:16	genealogy	0	none	
@@ -5103,7 +5103,7 @@ word	book	verse	form	break	by	opens
 5102	1 Nephi	7:1	my	0	none	
 5103	1 Nephi	7:1	father	0	none	
 5104	1 Nephi	7:1	Lehi	0	none	
-5105	1 Nephi	7:1	had	1	iu	
+5105	1 Nephi	7:1	had	0	none	
 5106	1 Nephi	7:1	made	0	none	
 5107	1 Nephi	7:1	an	0	none	
 5108	1 Nephi	7:1	end	0	none	
@@ -5585,7 +5585,7 @@ word	book	verse	form	break	by	opens
 5584	1 Nephi	7:13	destruction	0	none	
 5585	1 Nephi	7:13	of	0	none	
 5586	1 Nephi	7:13	Jerusalem	0	none	
-5587	1 Nephi	7:13	for	0	none	
+5587	1 Nephi	7:13	for	1	iu	
 5588	1 Nephi	7:13	all	0	none	
 5589	1 Nephi	7:13	things	0	none	
 5590	1 Nephi	7:13	which	0	none	
@@ -6731,7 +6731,7 @@ word	book	verse	form	break	by	opens
 6730	1 Nephi	8:21	many	0	none	
 6731	1 Nephi	8:21	of	0	none	
 6732	1 Nephi	8:21	whom	0	none	
-6733	1 Nephi	8:21	were	1	iu	
+6733	1 Nephi	8:21	were	0	none	
 6734	1 Nephi	8:21	pressing	0	none	
 6735	1 Nephi	8:21	forward	0	none	
 6736	1 Nephi	8:21	that	1	iu	
@@ -7256,7 +7256,7 @@ word	book	verse	form	break	by	opens
 7255	1 Nephi	8:37	a	0	none	
 7256	1 Nephi	8:37	tender	0	none	
 7257	1 Nephi	8:37	parent	0	none	
-7258	1 Nephi	8:37	that	1	iu	
+7258	1 Nephi	8:37	that	0	none	
 7259	1 Nephi	8:37	they	0	none	
 7260	1 Nephi	8:37	would	0	none	
 7261	1 Nephi	8:37	hearken	0	none	
@@ -10448,7 +10448,7 @@ word	book	verse	form	break	by	opens
 10447	1 Nephi	12:17	into	0	none	
 10448	1 Nephi	12:17	broad	0	none	
 10449	1 Nephi	12:17	roads	0	none	
-10450	1 Nephi	12:17	that	0	none	
+10450	1 Nephi	12:17	that	1	iu	
 10451	1 Nephi	12:17	they	0	none	
 10452	1 Nephi	12:17	perish	0	none	
 10453	1 Nephi	12:17	and	1	iu	
@@ -10603,7 +10603,7 @@ word	book	verse	form	break	by	opens
 10602	1 Nephi	12:20	of	0	none	
 10603	1 Nephi	12:20	my	0	none	
 10604	1 Nephi	12:20	brethren	0	none	
-10605	1 Nephi	12:20	that	1	iu	
+10605	1 Nephi	12:20	that	0	none	
 10606	1 Nephi	12:20	they	0	none	
 10607	1 Nephi	12:20	had	0	none	
 10608	1 Nephi	12:20	overcome	0	none	
@@ -11198,7 +11198,7 @@ word	book	verse	form	break	by	opens
 11197	1 Nephi	13:17	their	0	none	
 11198	1 Nephi	13:17	mother	0	none	
 11199	1 Nephi	13:17	Gentiles	0	none	
-11200	1 Nephi	13:17	was	1	iu	
+11200	1 Nephi	13:17	was	0	none	
 11201	1 Nephi	13:17	gathered	0	none	
 11202	1 Nephi	13:17	together	0	none	
 11203	1 Nephi	13:17	upon	0	none	
@@ -11735,7 +11735,7 @@ word	book	verse	form	break	by	opens
 11734	1 Nephi	13:29	of	0	none	
 11735	1 Nephi	13:29	the	0	none	
 11736	1 Nephi	13:29	Book	0	none	
-11737	1 Nephi	13:29	which	1	iu	
+11737	1 Nephi	13:29	which	0	none	
 11738	1 Nephi	13:29	were	0	none	
 11739	1 Nephi	13:29	plain	0	none	
 11740	1 Nephi	13:29	unto	0	none	
@@ -11897,7 +11897,7 @@ word	book	verse	form	break	by	opens
 11896	1 Nephi	13:32	the	0	none	
 11897	1 Nephi	13:32	Lord	0	none	
 11898	1 Nephi	13:32	God	0	none	
-11899	1 Nephi	13:32	suffer	1	iu	
+11899	1 Nephi	13:32	suffer	0	none	
 11900	1 Nephi	13:32	that	0	none	
 11901	1 Nephi	13:32	the	0	none	
 11902	1 Nephi	13:32	Gentiles	0	none	
@@ -12808,7 +12808,7 @@ word	book	verse	form	break	by	opens
 12807	1 Nephi	14:3	Lamb	0	none	
 12808	1 Nephi	14:3	of	0	none	
 12809	1 Nephi	14:3	God	0	none	
-12810	1 Nephi	14:3	not	0	none	
+12810	1 Nephi	14:3	not	1	iu	
 12811	1 Nephi	14:3	the	0	none	
 12812	1 Nephi	14:3	destruction	0	none	
 12813	1 Nephi	14:3	of	0	none	
@@ -13121,7 +13121,7 @@ word	book	verse	form	break	by	opens
 13120	1 Nephi	14:10	of	0	none	
 13121	1 Nephi	14:10	the	0	none	
 13122	1 Nephi	14:10	Devil	0	none	
-13123	1 Nephi	14:10	wherefore	0	none	
+13123	1 Nephi	14:10	wherefore	1	iu	
 13124	1 Nephi	14:10	whoso	0	none	
 13125	1 Nephi	14:10	belongeth	0	none	
 13126	1 Nephi	14:10	not	0	none	
@@ -13466,7 +13466,7 @@ word	book	verse	form	break	by	opens
 13465	1 Nephi	14:17	wrath	0	none	
 13466	1 Nephi	14:17	of	0	none	
 13467	1 Nephi	14:17	God	0	none	
-13468	1 Nephi	14:17	is	1	iu	
+13468	1 Nephi	14:17	is	0	none	
 13469	1 Nephi	14:17	poured	0	none	
 13470	1 Nephi	14:17	out	0	none	
 13471	1 Nephi	14:17	upon	0	none	
@@ -13685,7 +13685,7 @@ word	book	verse	form	break	by	opens
 13684	1 Nephi	14:24	of	0	none	
 13685	1 Nephi	14:24	the	0	none	
 13686	1 Nephi	14:24	Lamb	0	none	
-13687	1 Nephi	14:24	shall	1	iu	
+13687	1 Nephi	14:24	shall	0	none	
 13688	1 Nephi	14:24	write	0	none	
 13689	1 Nephi	14:24	are	1	iu	
 13690	1 Nephi	14:24	many	0	none	
@@ -14927,7 +14927,7 @@ word	book	verse	form	break	by	opens
 14926	1 Nephi	15:25	which	0	none	
 14927	1 Nephi	15:25	I	0	none	
 14928	1 Nephi	15:25	possessed	0	none	
-14929	1 Nephi	15:25	that	1	iu	
+14929	1 Nephi	15:25	that	0	none	
 14930	1 Nephi	15:25	they	0	none	
 14931	1 Nephi	15:25	would	0	none	
 14932	1 Nephi	15:25	give	0	none	
@@ -16486,7 +16486,7 @@ word	book	verse	form	break	by	opens
 16485	1 Nephi	16:28	in	0	none	
 16486	1 Nephi	16:28	the	0	none	
 16487	1 Nephi	16:28	ball	0	none	
-16488	1 Nephi	16:28	that	1	iu	
+16488	1 Nephi	16:28	that	0	none	
 16489	1 Nephi	16:28	they	0	none	
 16490	1 Nephi	16:28	did	0	none	
 16491	1 Nephi	16:28	work	0	none	
@@ -16982,7 +16982,7 @@ word	book	verse	form	break	by	opens
 16981	1 Nephi	16:38	my	0	none	
 16982	1 Nephi	16:38	brother	0	none	
 16983	1 Nephi	16:38	Laman	0	none	
-16984	1 Nephi	16:38	stir	1	iu	
+16984	1 Nephi	16:38	stir	0	none	
 16985	1 Nephi	16:38	up	0	none	
 16986	1 Nephi	16:38	their	0	none	
 16987	1 Nephi	16:38	hearts	0	none	
@@ -18245,7 +18245,7 @@ word	book	verse	form	break	by	opens
 18244	1 Nephi	17:27	the	0	none	
 18245	1 Nephi	17:27	Red	0	none	
 18246	1 Nephi	17:27	Sea	0	none	
-18247	1 Nephi	17:27	which	1	iu	
+18247	1 Nephi	17:27	which	0	none	
 18248	1 Nephi	17:27	were	0	none	
 18249	1 Nephi	17:27	the	0	none	
 18250	1 Nephi	17:27	armies	0	none	
@@ -19758,7 +19758,7 @@ word	book	verse	form	break	by	opens
 19757	1 Nephi	18:5	of	0	none	
 19758	1 Nephi	18:5	the	0	none	
 19759	1 Nephi	18:5	Lord	0	none	
-19760	1 Nephi	18:5	came	0	none	
+19760	1 Nephi	18:5	came	1	iu	
 19761	1 Nephi	18:5	unto	0	none	
 19762	1 Nephi	18:5	my	0	none	
 19763	1 Nephi	18:5	father	0	none	
@@ -20343,7 +20343,7 @@ word	book	verse	form	break	by	opens
 20342	1 Nephi	18:17	my	0	none	
 20343	1 Nephi	18:17	father	0	none	
 20344	1 Nephi	18:17	Lehi	0	none	
-20345	1 Nephi	18:17	had	1	iu	
+20345	1 Nephi	18:17	had	0	none	
 20346	1 Nephi	18:17	said	0	none	
 20347	1 Nephi	18:17	many	0	none	
 20348	1 Nephi	18:17	things	0	none	
@@ -20897,7 +20897,7 @@ word	book	verse	form	break	by	opens
 20896	1 Nephi	19:2	make	0	none	
 20897	1 Nephi	19:2	these	0	none	
 20898	1 Nephi	19:2	plates	0	none	
-20899	1 Nephi	19:2	wherefore	0	none	
+20899	1 Nephi	19:2	wherefore	1	iu	
 20900	1 Nephi	19:2	the	0	none	
 20901	1 Nephi	19:2	record	0	none	
 20902	1 Nephi	19:2	of	0	none	
@@ -20930,7 +20930,7 @@ word	book	verse	form	break	by	opens
 20929	1 Nephi	19:2	I	0	none	
 20930	1 Nephi	19:2	have	0	none	
 20931	1 Nephi	19:2	spoken	0	none	
-20932	1 Nephi	19:2	wherefore	0	none	
+20932	1 Nephi	19:2	wherefore	1	iu	
 20933	1 Nephi	19:2	the	0	none	
 20934	1 Nephi	19:2	things	0	none	
 20935	1 Nephi	19:2	which	0	none	
@@ -22638,7 +22638,7 @@ word	book	verse	form	break	by	opens
 22637	1 Nephi	20:17	thee	0	none	
 22638	1 Nephi	20:17	to	0	none	
 22639	1 Nephi	20:17	profit	0	none	
-22640	1 Nephi	20:17	which	1	iu	
+22640	1 Nephi	20:17	which	0	none	
 22641	1 Nephi	20:17	leadeth	0	none	
 22642	1 Nephi	20:17	thee	0	none	
 22643	1 Nephi	20:17	by	0	none	
@@ -22827,11 +22827,11 @@ word	book	verse	form	break	by	opens
 22826	1 Nephi	21:1	are	0	none	
 22827	1 Nephi	21:1	broken	0	none	
 22828	1 Nephi	21:1	off	0	none	
-22829	1 Nephi	21:1	that	1	iu	
+22829	1 Nephi	21:1	that	0	none	
 22830	1 Nephi	21:1	are	0	none	
 22831	1 Nephi	21:1	scattered	0	none	
 22832	1 Nephi	21:1	abroad	0	none	
-22833	1 Nephi	21:1	which	1	iu	
+22833	1 Nephi	21:1	which	0	none	
 22834	1 Nephi	21:1	are	0	none	
 22835	1 Nephi	21:1	of	0	none	
 22836	1 Nephi	21:1	my	0	none	
@@ -23846,7 +23846,7 @@ word	book	verse	form	break	by	opens
 23845	1 Nephi	22:2	unto	0	none	
 23846	1 Nephi	22:2	the	0	none	
 23847	1 Nephi	22:2	prophet	0	none	
-23848	1 Nephi	22:2	which	1	iu	
+23848	1 Nephi	22:2	which	0	none	
 23849	1 Nephi	22:2	shall	0	none	
 23850	1 Nephi	22:2	come	0	none	
 23851	1 Nephi	22:2	upon	0	none	
@@ -24565,7 +24565,7 @@ word	book	verse	form	break	by	opens
 24564	1 Nephi	22:16	wrath	0	none	
 24565	1 Nephi	22:16	of	0	none	
 24566	1 Nephi	22:16	God	0	none	
-24567	1 Nephi	22:16	shall	1	iu	
+24567	1 Nephi	22:16	shall	0	none	
 24568	1 Nephi	22:16	be	0	none	
 24569	1 Nephi	22:16	poured	0	none	
 24570	1 Nephi	22:16	out	0	none	
@@ -24726,7 +24726,7 @@ word	book	verse	form	break	by	opens
 24725	1 Nephi	22:19	fight	0	none	
 24726	1 Nephi	22:19	against	0	none	
 24727	1 Nephi	22:19	Zion	0	none	
-24728	1 Nephi	22:19	shall	1	iu	
+24728	1 Nephi	22:19	shall	0	none	
 24729	1 Nephi	22:19	be	0	none	
 24730	1 Nephi	22:19	cut	0	none	
 24731	1 Nephi	22:19	off	0	none	
@@ -24767,7 +24767,7 @@ word	book	verse	form	break	by	opens
 24766	1 Nephi	22:20	like	0	none	
 24767	1 Nephi	22:20	unto	0	none	
 24768	1 Nephi	22:20	me	0	none	
-24769	1 Nephi	22:20	him	0	none	
+24769	1 Nephi	22:20	him	1	iu	
 24770	1 Nephi	22:20	shall	0	none	
 24771	1 Nephi	22:20	ye	0	none	
 24772	1 Nephi	22:20	hear	0	none	
@@ -25282,13 +25282,13 @@ word	book	verse	form	break	by	opens
 25281	2 Nephi	1:1	our	1	iu	
 25282	2 Nephi	1:1	father	0	none	
 25283	2 Nephi	1:1	Lehi	0	none	
-25284	2 Nephi	1:1	also	1	iu	
+25284	2 Nephi	1:1	also	0	none	
 25285	2 Nephi	1:1	spake	0	none	
 25286	2 Nephi	1:1	many	0	none	
 25287	2 Nephi	1:1	things	0	none	
 25288	2 Nephi	1:1	unto	0	none	
 25289	2 Nephi	1:1	them	0	none	
-25290	2 Nephi	1:1	how	1	iu	
+25290	2 Nephi	1:1	how	0	none	
 25291	2 Nephi	1:1	great	0	none	
 25292	2 Nephi	1:1	things	0	none	
 25293	2 Nephi	1:1	the	0	none	
@@ -27552,7 +27552,7 @@ word	book	verse	form	break	by	opens
 27551	2 Nephi	2:14	in	0	none	
 27552	2 Nephi	2:14	them	0	none	
 27553	2 Nephi	2:14	is	0	none	
-27554	2 Nephi	2:14	both	0	none	
+27554	2 Nephi	2:14	both	1	iu	
 27555	2 Nephi	2:14	things	0	none	
 27556	2 Nephi	2:14	to	0	none	
 27557	2 Nephi	2:14	act	0	none	
@@ -27634,7 +27634,7 @@ word	book	verse	form	break	by	opens
 27633	2 Nephi	2:16	the	0	none	
 27634	2 Nephi	2:16	Lord	0	none	
 27635	2 Nephi	2:16	God	0	none	
-27636	2 Nephi	2:16	gave	1	iu	
+27636	2 Nephi	2:16	gave	0	none	
 27637	2 Nephi	2:16	unto	0	none	
 27638	2 Nephi	2:16	man	0	none	
 27639	2 Nephi	2:16	that	0	none	
@@ -27855,7 +27855,7 @@ word	book	verse	form	break	by	opens
 27854	2 Nephi	2:21	the	0	none	
 27855	2 Nephi	2:21	Lord	0	none	
 27856	2 Nephi	2:21	God	0	none	
-27857	2 Nephi	2:21	gave	1	iu	
+27857	2 Nephi	2:21	gave	0	none	
 27858	2 Nephi	2:21	unto	0	none	
 27859	2 Nephi	2:21	the	0	none	
 27860	2 Nephi	2:21	children	0	none	
@@ -28089,7 +28089,7 @@ word	book	verse	form	break	by	opens
 28088	2 Nephi	2:27	are	0	none	
 28089	2 Nephi	2:27	given	0	none	
 28090	2 Nephi	2:27	them	0	none	
-28091	2 Nephi	2:27	which	1	iu	
+28091	2 Nephi	2:27	which	0	none	
 28092	2 Nephi	2:27	is	0	none	
 28093	2 Nephi	2:27	expedient	0	none	
 28094	2 Nephi	2:27	unto	0	none	
@@ -28525,7 +28525,7 @@ word	book	verse	form	break	by	opens
 28524	2 Nephi	3:6	God	0	none	
 28525	2 Nephi	3:6	raise	0	none	
 28526	2 Nephi	3:6	up	0	none	
-28527	2 Nephi	3:6	which	1	iu	
+28527	2 Nephi	3:6	which	0	none	
 28528	2 Nephi	3:6	shall	0	none	
 28529	2 Nephi	3:6	be	0	none	
 28530	2 Nephi	3:6	a	0	none	
@@ -30502,7 +30502,7 @@ word	book	verse	form	break	by	opens
 30501	2 Nephi	4:31	thou	0	none	
 30502	2 Nephi	4:31	make	0	none	
 30503	2 Nephi	4:31	me	0	none	
-30504	2 Nephi	4:31	that	1	iu	
+30504	2 Nephi	4:31	that	0	none	
 30505	2 Nephi	4:31	I	0	none	
 30506	2 Nephi	4:31	may	0	none	
 30507	2 Nephi	4:31	shake	0	none	
@@ -31438,7 +31438,7 @@ word	book	verse	form	break	by	opens
 31437	2 Nephi	5:19	unto	0	none	
 31438	2 Nephi	5:19	my	0	none	
 31439	2 Nephi	5:19	brethren	0	none	
-31440	2 Nephi	5:19	which	1	iu	
+31440	2 Nephi	5:19	which	0	none	
 31441	2 Nephi	5:19	he	0	none	
 31442	2 Nephi	5:19	spake	0	none	
 31443	2 Nephi	5:19	concerning	0	none	
@@ -31487,7 +31487,7 @@ word	book	verse	form	break	by	opens
 31486	2 Nephi	5:20	Lord	0	none	
 31487	2 Nephi	5:20	was	1	iu	
 31488	2 Nephi	5:20	fulfilled	0	none	
-31489	2 Nephi	5:20	which	1	iu	
+31489	2 Nephi	5:20	which	0	none	
 31490	2 Nephi	5:20	he	0	none	
 31491	2 Nephi	5:20	spake	0	none	
 31492	2 Nephi	5:20	unto	0	none	
@@ -31800,7 +31800,7 @@ word	book	verse	form	break	by	opens
 31799	2 Nephi	5:30	the	0	none	
 31800	2 Nephi	5:30	Lord	0	none	
 31801	2 Nephi	5:30	God	0	none	
-31802	2 Nephi	5:30	said	1	iu	
+31802	2 Nephi	5:30	said	0	none	
 31803	2 Nephi	5:30	unto	0	none	
 31804	2 Nephi	5:30	me	0	none	
 31805	2 Nephi	5:30	Make	0	none	
@@ -32027,7 +32027,7 @@ word	book	verse	form	break	by	opens
 32026	2 Nephi	6:3	and	1	iu	
 32027	2 Nephi	6:3	ye	0	none	
 32028	2 Nephi	6:3	yourselves	0	none	
-32029	2 Nephi	6:3	know	1	iu	
+32029	2 Nephi	6:3	know	0	none	
 32030	2 Nephi	6:3	that	0	none	
 32031	2 Nephi	6:3	it	0	none	
 32032	2 Nephi	6:3	ever	0	none	
@@ -33174,18 +33174,18 @@ word	book	verse	form	break	by	opens
 33173	2 Nephi	7:10	is	0	none	
 33174	2 Nephi	7:10	among	0	none	
 33175	2 Nephi	7:10	you	0	none	
-33176	2 Nephi	7:10	that	1	iu	
+33176	2 Nephi	7:10	that	0	none	
 33177	2 Nephi	7:10	feareth	0	none	
 33178	2 Nephi	7:10	the	0	none	
 33179	2 Nephi	7:10	Lord	0	none	
-33180	2 Nephi	7:10	that	1	iu	
+33180	2 Nephi	7:10	that	0	none	
 33181	2 Nephi	7:10	obeyeth	0	none	
 33182	2 Nephi	7:10	the	0	none	
 33183	2 Nephi	7:10	voice	0	none	
 33184	2 Nephi	7:10	of	0	none	
 33185	2 Nephi	7:10	his	0	none	
 33186	2 Nephi	7:10	servant	0	none	
-33187	2 Nephi	7:10	that	1	iu	
+33187	2 Nephi	7:10	that	0	none	
 33188	2 Nephi	7:10	walketh	0	none	
 33189	2 Nephi	7:10	in	0	none	
 33190	2 Nephi	7:10	darkness	0	none	
@@ -33546,7 +33546,7 @@ word	book	verse	form	break	by	opens
 33545	2 Nephi	8:10	the	0	none	
 33546	2 Nephi	8:10	great	0	none	
 33547	2 Nephi	8:10	deep	0	none	
-33548	2 Nephi	8:10	that	1	iu	
+33548	2 Nephi	8:10	that	0	none	
 33549	2 Nephi	8:10	hath	0	none	
 33550	2 Nephi	8:10	made	0	none	
 33551	2 Nephi	8:10	the	0	none	
@@ -34590,9 +34590,9 @@ word	book	verse	form	break	by	opens
 34589	2 Nephi	9:11	up	0	none	
 34590	2 Nephi	9:11	its	0	none	
 34591	2 Nephi	9:11	dead	0	none	
-34592	2 Nephi	9:11	which	1	iu	
+34592	2 Nephi	9:11	which	0	none	
 34593	2 Nephi	9:11	death	0	none	
-34594	2 Nephi	9:11	is	1	iu	
+34594	2 Nephi	9:11	is	0	none	
 34595	2 Nephi	9:11	the	0	none	
 34596	2 Nephi	9:11	grave	0	none	
 34597	2 Nephi	9:12	And	1	verse	
@@ -34613,10 +34613,10 @@ word	book	verse	form	break	by	opens
 34612	2 Nephi	9:12	up	0	none	
 34613	2 Nephi	9:12	its	0	none	
 34614	2 Nephi	9:12	dead	0	none	
-34615	2 Nephi	9:12	which	1	iu	
+34615	2 Nephi	9:12	which	0	none	
 34616	2 Nephi	9:12	spiritual	0	none	
 34617	2 Nephi	9:12	death	0	none	
-34618	2 Nephi	9:12	is	1	iu	
+34618	2 Nephi	9:12	is	0	none	
 34619	2 Nephi	9:12	hell	0	none	
 34620	2 Nephi	9:12	wherefore	1	iu	
 34621	2 Nephi	9:12	death	0	none	
@@ -35309,7 +35309,7 @@ word	book	verse	form	break	by	opens
 35308	2 Nephi	9:26	given	0	none	
 35309	2 Nephi	9:26	to	0	none	
 35310	2 Nephi	9:26	them	0	none	
-35311	2 Nephi	9:26	that	0	none	
+35311	2 Nephi	9:26	that	1	iu	
 35312	2 Nephi	9:26	they	0	none	
 35313	2 Nephi	9:26	are	0	none	
 35314	2 Nephi	9:26	delivered	0	none	
@@ -36907,7 +36907,7 @@ word	book	verse	form	break	by	opens
 36906	2 Nephi	10:14	unto	0	none	
 36907	2 Nephi	10:14	them	0	none	
 36908	2 Nephi	10:14	forever	0	none	
-36909	2 Nephi	10:14	that	1	iu	
+36909	2 Nephi	10:14	that	0	none	
 36910	2 Nephi	10:14	hear	0	none	
 36911	2 Nephi	10:14	my	0	none	
 36912	2 Nephi	10:14	words	0	none	
@@ -36921,7 +36921,7 @@ word	book	verse	form	break	by	opens
 36920	2 Nephi	10:15	may	0	none	
 36921	2 Nephi	10:15	be	0	none	
 36922	2 Nephi	10:15	fulfilled	0	none	
-36923	2 Nephi	10:15	which	1	iu	
+36923	2 Nephi	10:15	which	0	none	
 36924	2 Nephi	10:15	I	0	none	
 36925	2 Nephi	10:15	have	0	none	
 36926	2 Nephi	10:15	made	0	none	
@@ -36930,7 +36930,7 @@ word	book	verse	form	break	by	opens
 36929	2 Nephi	10:15	children	0	none	
 36930	2 Nephi	10:15	of	0	none	
 36931	2 Nephi	10:15	men	0	none	
-36932	2 Nephi	10:15	that	1	iu	
+36932	2 Nephi	10:15	that	0	none	
 36933	2 Nephi	10:15	I	0	none	
 36934	2 Nephi	10:15	will	0	none	
 36935	2 Nephi	10:15	do	0	none	
@@ -37496,7 +37496,7 @@ word	book	verse	form	break	by	opens
 37495	2 Nephi	11:3	my	0	none	
 37496	2 Nephi	11:3	brother	0	none	
 37497	2 Nephi	11:3	Jacob	0	none	
-37498	2 Nephi	11:3	also	1	iu	
+37498	2 Nephi	11:3	also	0	none	
 37499	2 Nephi	11:3	hath	0	none	
 37500	2 Nephi	11:3	seen	0	none	
 37501	2 Nephi	11:3	him	0	none	
@@ -39724,7 +39724,7 @@ word	book	verse	form	break	by	opens
 39723	2 Nephi	15:20	and	0	none	
 39724	2 Nephi	15:20	good	0	none	
 39725	2 Nephi	15:20	evil	0	none	
-39726	2 Nephi	15:20	that	1	iu	
+39726	2 Nephi	15:20	that	0	none	
 39727	2 Nephi	15:20	put	0	none	
 39728	2 Nephi	15:20	darkness	0	none	
 39729	2 Nephi	15:20	for	0	none	
@@ -39733,7 +39733,7 @@ word	book	verse	form	break	by	opens
 39732	2 Nephi	15:20	light	0	none	
 39733	2 Nephi	15:20	for	0	none	
 39734	2 Nephi	15:20	darkness	0	none	
-39735	2 Nephi	15:20	that	1	iu	
+39735	2 Nephi	15:20	that	0	none	
 39736	2 Nephi	15:20	put	0	none	
 39737	2 Nephi	15:20	bitter	0	none	
 39738	2 Nephi	15:20	for	0	none	
@@ -40047,7 +40047,7 @@ word	book	verse	form	break	by	opens
 40046	2 Nephi	16:1	that	0	none	
 40047	2 Nephi	16:1	king	0	none	
 40048	2 Nephi	16:1	Uzziah	0	none	
-40049	2 Nephi	16:1	died	1	iu	
+40049	2 Nephi	16:1	died	0	none	
 40050	2 Nephi	16:1	I	1	iu	
 40051	2 Nephi	16:1	saw	0	none	
 40052	2 Nephi	16:1	also	0	none	
@@ -40072,7 +40072,7 @@ word	book	verse	form	break	by	opens
 40071	2 Nephi	16:2	stood	1	iu	
 40072	2 Nephi	16:2	the	0	none	
 40073	2 Nephi	16:2	seraphims	0	none	
-40074	2 Nephi	16:2	each	0	none	
+40074	2 Nephi	16:2	each	1	iu	
 40075	2 Nephi	16:2	one	0	none	
 40076	2 Nephi	16:2	had	0	none	
 40077	2 Nephi	16:2	six	0	none	
@@ -40254,7 +40254,7 @@ word	book	verse	form	break	by	opens
 40253	2 Nephi	16:8	said	0	none	
 40254	2 Nephi	16:8	Here	0	none	
 40255	2 Nephi	16:8	I	0	none	
-40256	2 Nephi	16:8	send	0	none	
+40256	2 Nephi	16:8	send	1	iu	
 40257	2 Nephi	16:8	me	0	none	
 40258	2 Nephi	16:9	And	1	verse	
 40259	2 Nephi	16:9	he	0	none	
@@ -40639,7 +40639,7 @@ word	book	verse	form	break	by	opens
 40638	2 Nephi	17:8	head	0	none	
 40639	2 Nephi	17:8	of	0	none	
 40640	2 Nephi	17:8	Damascus	0	none	
-40641	2 Nephi	17:8	Rezin	0	none	
+40641	2 Nephi	17:8	Rezin	1	iu	
 40642	2 Nephi	17:8	and	1	iu	
 40643	2 Nephi	17:8	within	0	none	
 40644	2 Nephi	17:8	threescore	0	none	
@@ -40754,7 +40754,7 @@ word	book	verse	form	break	by	opens
 40753	2 Nephi	17:14	the	0	none	
 40754	2 Nephi	17:14	Lord	0	none	
 40755	2 Nephi	17:14	himself	0	none	
-40756	2 Nephi	17:14	shall	1	iu	
+40756	2 Nephi	17:14	shall	0	none	
 40757	2 Nephi	17:14	give	0	none	
 40758	2 Nephi	17:14	you	0	none	
 40759	2 Nephi	17:14	a	0	none	
@@ -41001,7 +41001,7 @@ word	book	verse	form	break	by	opens
 41000	2 Nephi	17:22	every	0	none	
 41001	2 Nephi	17:22	one	0	none	
 41002	2 Nephi	17:22	eat	0	none	
-41003	2 Nephi	17:22	that	1	iu	
+41003	2 Nephi	17:22	that	0	none	
 41004	2 Nephi	17:22	is	0	none	
 41005	2 Nephi	17:22	left	0	none	
 41006	2 Nephi	17:22	in	0	none	
@@ -41030,12 +41030,12 @@ word	book	verse	form	break	by	opens
 41029	2 Nephi	17:23	a	0	none	
 41030	2 Nephi	17:23	thousand	0	none	
 41031	2 Nephi	17:23	silverlings	0	none	
-41032	2 Nephi	17:23	which	1	iu	
+41032	2 Nephi	17:23	which	0	none	
 41033	2 Nephi	17:23	shall	0	none	
 41034	2 Nephi	17:23	be	0	none	
 41035	2 Nephi	17:23	for	0	none	
 41036	2 Nephi	17:23	briers	0	none	
-41037	2 Nephi	17:23	and	1	iu	
+41037	2 Nephi	17:23	and	0	none	
 41038	2 Nephi	17:23	thorns	0	none	
 41039	2 Nephi	17:24	With	1	verse	
 41040	2 Nephi	17:24	arrows	0	none	
@@ -42855,7 +42855,7 @@ word	book	verse	form	break	by	opens
 42854	2 Nephi	20:22	thy	0	none	
 42855	2 Nephi	20:22	people	0	none	
 42856	2 Nephi	20:22	Israel	0	none	
-42857	2 Nephi	20:22	be	1	iu	
+42857	2 Nephi	20:22	be	0	none	
 42858	2 Nephi	20:22	as	0	none	
 42859	2 Nephi	20:22	the	0	none	
 42860	2 Nephi	20:22	sand	0	none	
@@ -42913,7 +42913,7 @@ word	book	verse	form	break	by	opens
 42912	2 Nephi	20:24	of	0	none	
 42913	2 Nephi	20:24	the	0	none	
 42914	2 Nephi	20:24	Assyrian	0	none	
-42915	2 Nephi	20:24	he	0	none	
+42915	2 Nephi	20:24	he	1	iu	
 42916	2 Nephi	20:24	shall	0	none	
 42917	2 Nephi	20:24	smite	0	none	
 42918	2 Nephi	20:24	thee	0	none	
@@ -44868,7 +44868,7 @@ word	book	verse	form	break	by	opens
 44867	2 Nephi	24:16	earth	0	none	
 44868	2 Nephi	24:16	to	0	none	
 44869	2 Nephi	24:16	tremble	0	none	
-44870	2 Nephi	24:16	that	1	iu	
+44870	2 Nephi	24:16	that	0	none	
 44871	2 Nephi	24:16	did	0	none	
 44872	2 Nephi	24:16	shake	0	none	
 44873	2 Nephi	24:16	kingdoms	0	none	
@@ -44933,7 +44933,7 @@ word	book	verse	form	break	by	opens
 44932	2 Nephi	24:19	that	0	none	
 44933	2 Nephi	24:19	are	0	none	
 44934	2 Nephi	24:19	slain	0	none	
-44935	2 Nephi	24:19	thrust	0	none	
+44935	2 Nephi	24:19	thrust	1	iu	
 44936	2 Nephi	24:19	through	0	none	
 44937	2 Nephi	24:19	with	0	none	
 44938	2 Nephi	24:19	a	0	none	
@@ -45178,7 +45178,7 @@ word	book	verse	form	break	by	opens
 45177	2 Nephi	24:28	that	0	none	
 45178	2 Nephi	24:28	king	0	none	
 45179	2 Nephi	24:28	Ahaz	0	none	
-45180	2 Nephi	24:28	died	1	iu	
+45180	2 Nephi	24:28	died	0	none	
 45181	2 Nephi	24:28	was	0	none	
 45182	2 Nephi	24:28	this	0	none	
 45183	2 Nephi	24:28	burden	0	none	
@@ -45257,7 +45257,7 @@ word	book	verse	form	break	by	opens
 45256	2 Nephi	24:31	thou	1	iu	
 45257	2 Nephi	24:31	whole	0	none	
 45258	2 Nephi	24:31	Palestina	0	none	
-45259	2 Nephi	24:31	art	1	iu	
+45259	2 Nephi	24:31	art	0	none	
 45260	2 Nephi	24:31	dissolved	0	none	
 45261	2 Nephi	24:31	for	1	iu	
 45262	2 Nephi	24:31	there	0	none	
@@ -45686,7 +45686,7 @@ word	book	verse	form	break	by	opens
 45685	2 Nephi	25:7	man	0	none	
 45686	2 Nephi	25:7	can	0	none	
 45687	2 Nephi	25:7	err	0	none	
-45688	2 Nephi	25:7	nevertheless	0	none	
+45688	2 Nephi	25:7	nevertheless	1	iu	
 45689	2 Nephi	25:7	in	0	none	
 45690	2 Nephi	25:7	the	0	none	
 45691	2 Nephi	25:7	days	0	none	
@@ -45695,7 +45695,7 @@ word	book	verse	form	break	by	opens
 45694	2 Nephi	25:7	prophecies	0	none	
 45695	2 Nephi	25:7	of	0	none	
 45696	2 Nephi	25:7	Isaiah	0	none	
-45697	2 Nephi	25:7	shall	1	iu	
+45697	2 Nephi	25:7	shall	0	none	
 45698	2 Nephi	25:7	be	0	none	
 45699	2 Nephi	25:7	fulfilled	0	none	
 45700	2 Nephi	25:7	men	1	iu	
@@ -46271,9 +46271,9 @@ word	book	verse	form	break	by	opens
 46270	2 Nephi	25:18	words	0	none	
 46271	2 Nephi	25:18	unto	0	none	
 46272	2 Nephi	25:18	them	0	none	
-46273	2 Nephi	25:18	which	1	iu	
+46273	2 Nephi	25:18	which	0	none	
 46274	2 Nephi	25:18	words	0	none	
-46275	2 Nephi	25:18	shall	1	iu	
+46275	2 Nephi	25:18	shall	0	none	
 46276	2 Nephi	25:18	judge	0	none	
 46277	2 Nephi	25:18	them	0	none	
 46278	2 Nephi	25:18	at	0	none	
@@ -47004,7 +47004,7 @@ word	book	verse	form	break	by	opens
 47003	2 Nephi	25:30	shall	0	none	
 47004	2 Nephi	25:30	be	0	none	
 47005	2 Nephi	25:30	fulfilled	0	none	
-47006	2 Nephi	25:30	which	1	iu	
+47006	2 Nephi	25:30	which	0	none	
 47007	2 Nephi	25:30	was	0	none	
 47008	2 Nephi	25:30	given	0	none	
 47009	2 Nephi	25:30	unto	0	none	
@@ -47915,7 +47915,7 @@ word	book	verse	form	break	by	opens
 47914	2 Nephi	26:20	their	0	none	
 47915	2 Nephi	26:20	stumbling	0	none	
 47916	2 Nephi	26:20	block	0	none	
-47917	2 Nephi	26:20	that	0	none	
+47917	2 Nephi	26:20	that	1	iu	
 47918	2 Nephi	26:20	they	0	none	
 47919	2 Nephi	26:20	have	0	none	
 47920	2 Nephi	26:20	built	0	none	
@@ -48086,7 +48086,7 @@ word	book	verse	form	break	by	opens
 48085	2 Nephi	26:24	he	0	none	
 48086	2 Nephi	26:24	commandeth	0	none	
 48087	2 Nephi	26:24	none	0	none	
-48088	2 Nephi	26:24	that	1	iu	
+48088	2 Nephi	26:24	that	0	none	
 48089	2 Nephi	26:24	they	0	none	
 48090	2 Nephi	26:24	shall	0	none	
 48091	2 Nephi	26:24	not	0	none	
@@ -48204,7 +48204,7 @@ word	book	verse	form	break	by	opens
 48203	2 Nephi	26:28	Lord	0	none	
 48204	2 Nephi	26:28	commanded	0	none	
 48205	2 Nephi	26:28	any	0	none	
-48206	2 Nephi	26:28	that	1	iu	
+48206	2 Nephi	26:28	that	0	none	
 48207	2 Nephi	26:28	they	0	none	
 48208	2 Nephi	26:28	should	0	none	
 48209	2 Nephi	26:28	not	0	none	
@@ -48242,7 +48242,7 @@ word	book	verse	form	break	by	opens
 48241	2 Nephi	26:29	no	0	none	
 48242	2 Nephi	26:29	priest	0	none	
 48243	2 Nephi	26:29	crafts	0	none	
-48244	2 Nephi	26:29	for	0	none	
+48244	2 Nephi	26:29	for	1	iu	
 48245	2 Nephi	26:29	behold	0	none	
 48246	2 Nephi	26:29	priest	0	none	
 48247	2 Nephi	26:29	crafts	0	none	
@@ -48299,9 +48299,9 @@ word	book	verse	form	break	by	opens
 48298	2 Nephi	26:30	should	0	none	
 48299	2 Nephi	26:30	have	0	none	
 48300	2 Nephi	26:30	charity	0	none	
-48301	2 Nephi	26:30	which	1	iu	
+48301	2 Nephi	26:30	which	0	none	
 48302	2 Nephi	26:30	charity	0	none	
-48303	2 Nephi	26:30	is	1	iu	
+48303	2 Nephi	26:30	is	0	none	
 48304	2 Nephi	26:30	love	0	none	
 48305	2 Nephi	26:30	And	1	iu	
 48306	2 Nephi	26:30	except	0	none	
@@ -48683,7 +48683,7 @@ word	book	verse	form	break	by	opens
 48682	2 Nephi	27:3	all	0	none	
 48683	2 Nephi	27:3	the	0	none	
 48684	2 Nephi	27:3	nations	0	none	
-48685	2 Nephi	27:3	be	0	none	
+48685	2 Nephi	27:3	be	1	iu	
 48686	2 Nephi	27:3	that	0	none	
 48687	2 Nephi	27:3	fight	0	none	
 48688	2 Nephi	27:3	against	0	none	
@@ -48978,7 +48978,7 @@ word	book	verse	form	break	by	opens
 48977	2 Nephi	27:11	which	0	none	
 48978	2 Nephi	27:11	were	0	none	
 48979	2 Nephi	27:11	sealed	0	none	
-48980	2 Nephi	27:11	shall	1	iu	
+48980	2 Nephi	27:11	shall	0	none	
 48981	2 Nephi	27:11	be	0	none	
 48982	2 Nephi	27:11	read	0	none	
 48983	2 Nephi	27:11	upon	0	none	
@@ -49006,7 +49006,7 @@ word	book	verse	form	break	by	opens
 49005	2 Nephi	27:11	children	0	none	
 49006	2 Nephi	27:11	of	0	none	
 49007	2 Nephi	27:11	men	0	none	
-49008	2 Nephi	27:11	which	1	iu	
+49008	2 Nephi	27:11	which	0	none	
 49009	2 Nephi	27:11	ever	0	none	
 49010	2 Nephi	27:11	hath	0	none	
 49011	2 Nephi	27:11	been	0	none	
@@ -49347,7 +49347,7 @@ word	book	verse	form	break	by	opens
 49346	2 Nephi	27:20	the	0	none	
 49347	2 Nephi	27:20	Lord	0	none	
 49348	2 Nephi	27:20	God	0	none	
-49349	2 Nephi	27:20	say	1	iu	
+49349	2 Nephi	27:20	say	0	none	
 49350	2 Nephi	27:20	unto	0	none	
 49351	2 Nephi	27:20	him	0	none	
 49352	2 Nephi	27:20	The	0	none	
@@ -51774,7 +51774,7 @@ word	book	verse	form	break	by	opens
 51773	2 Nephi	29:11	of	0	none	
 51774	2 Nephi	29:11	the	0	none	
 51775	2 Nephi	29:11	sea	0	none	
-51776	2 Nephi	29:11	that	1	iu	
+51776	2 Nephi	29:11	that	0	none	
 51777	2 Nephi	29:11	they	0	none	
 51778	2 Nephi	29:11	shall	0	none	
 51779	2 Nephi	29:11	write	0	none	
@@ -52003,7 +52003,7 @@ word	book	verse	form	break	by	opens
 52002	2 Nephi	29:14	covenanted	0	none	
 52003	2 Nephi	29:14	with	0	none	
 52004	2 Nephi	29:14	Abraham	0	none	
-52005	2 Nephi	29:14	that	1	iu	
+52005	2 Nephi	29:14	that	0	none	
 52006	2 Nephi	29:14	I	0	none	
 52007	2 Nephi	29:14	would	0	none	
 52008	2 Nephi	29:14	remember	0	none	
@@ -52209,7 +52209,7 @@ word	book	verse	form	break	by	opens
 52208	2 Nephi	30:4	concerning	0	none	
 52209	2 Nephi	30:4	us	0	none	
 52210	2 Nephi	30:4	how	0	none	
-52211	2 Nephi	30:4	that	1	iu	
+52211	2 Nephi	30:4	that	0	none	
 52212	2 Nephi	30:4	we	0	none	
 52213	2 Nephi	30:4	came	0	none	
 52214	2 Nephi	30:4	out	0	none	
@@ -52397,7 +52397,7 @@ word	book	verse	form	break	by	opens
 52396	2 Nephi	30:9	the	0	none	
 52397	2 Nephi	30:9	Lord	0	none	
 52398	2 Nephi	30:9	God	0	none	
-52399	2 Nephi	30:9	judge	1	iu	
+52399	2 Nephi	30:9	judge	0	none	
 52400	2 Nephi	30:9	the	0	none	
 52401	2 Nephi	30:9	poor	0	none	
 52402	2 Nephi	30:9	and	1	iu	
@@ -54121,7 +54121,7 @@ word	book	verse	form	break	by	opens
 54120	2 Nephi	32:9	name	0	none	
 54121	2 Nephi	32:9	of	0	none	
 54122	2 Nephi	32:9	Christ	0	none	
-54123	2 Nephi	32:9	that	1	iu	
+54123	2 Nephi	32:9	that	0	none	
 54124	2 Nephi	32:9	he	0	none	
 54125	2 Nephi	32:9	will	0	none	
 54126	2 Nephi	32:9	consecrate	0	none	
@@ -55576,7 +55576,7 @@ word	book	verse	form	break	by	opens
 55575	Jacob	2:3	and	1	verse	
 55576	Jacob	2:3	ye	0	none	
 55577	Jacob	2:3	yourselves	0	none	
-55578	Jacob	2:3	know	1	iu	
+55578	Jacob	2:3	know	0	none	
 55579	Jacob	2:3	that	0	none	
 55580	Jacob	2:3	I	0	none	
 55581	Jacob	2:3	have	0	none	
@@ -55662,7 +55662,7 @@ word	book	verse	form	break	by	opens
 55661	Jacob	2:5	your	0	none	
 55662	Jacob	2:5	thoughts	0	none	
 55663	Jacob	2:5	how	0	none	
-55664	Jacob	2:5	that	1	iu	
+55664	Jacob	2:5	that	0	none	
 55665	Jacob	2:5	ye	0	none	
 55666	Jacob	2:5	are	0	none	
 55667	Jacob	2:5	beginning	0	none	
@@ -55670,9 +55670,9 @@ word	book	verse	form	break	by	opens
 55669	Jacob	2:5	labor	0	none	
 55670	Jacob	2:5	in	0	none	
 55671	Jacob	2:5	sin	0	none	
-55672	Jacob	2:5	which	1	iu	
+55672	Jacob	2:5	which	0	none	
 55673	Jacob	2:5	sin	0	none	
-55674	Jacob	2:5	appeareth	1	iu	
+55674	Jacob	2:5	appeareth	0	none	
 55675	Jacob	2:5	very	0	none	
 55676	Jacob	2:5	abominable	0	none	
 55677	Jacob	2:5	unto	0	none	
@@ -55738,7 +55738,7 @@ word	book	verse	form	break	by	opens
 55737	Jacob	2:7	of	0	none	
 55738	Jacob	2:7	whose	0	none	
 55739	Jacob	2:7	feelings	0	none	
-55740	Jacob	2:7	are	1	iu	
+55740	Jacob	2:7	are	0	none	
 55741	Jacob	2:7	exceeding	0	none	
 55742	Jacob	2:7	tender	0	none	
 55743	Jacob	2:7	and	0	none	
@@ -56460,9 +56460,9 @@ word	book	verse	form	break	by	opens
 56459	Jacob	2:24	wives	0	none	
 56460	Jacob	2:24	and	1	iu	
 56461	Jacob	2:24	concubines	0	none	
-56462	Jacob	2:24	which	0	none	
+56462	Jacob	2:24	which	1	iu	
 56463	Jacob	2:24	thing	0	none	
-56464	Jacob	2:24	was	0	none	
+56464	Jacob	2:24	was	1	iu	
 56465	Jacob	2:24	abominable	0	none	
 56466	Jacob	2:24	before	0	none	
 56467	Jacob	2:24	me	0	none	
@@ -57680,7 +57680,7 @@ word	book	verse	form	break	by	opens
 57679	Jacob	4:4	only	0	none	
 57680	Jacob	4:4	we	0	none	
 57681	Jacob	4:4	ourselves	0	none	
-57682	Jacob	4:4	had	1	iu	
+57682	Jacob	4:4	had	0	none	
 57683	Jacob	4:4	a	0	none	
 57684	Jacob	4:4	hope	0	none	
 57685	Jacob	4:4	of	0	none	
@@ -57852,7 +57852,7 @@ word	book	verse	form	break	by	opens
 57851	Jacob	4:7	by	0	none	
 57852	Jacob	4:7	his	0	none	
 57853	Jacob	4:7	grace	0	none	
-57854	Jacob	4:7	and	1	iu	
+57854	Jacob	4:7	and	0	none	
 57855	Jacob	4:7	his	0	none	
 57856	Jacob	4:7	great	0	none	
 57857	Jacob	4:7	condescentions	0	none	
@@ -58011,7 +58011,7 @@ word	book	verse	form	break	by	opens
 58010	Jacob	4:10	behold	0	none	
 58011	Jacob	4:10	ye	0	none	
 58012	Jacob	4:10	yourselves	0	none	
-58013	Jacob	4:10	know	1	iu	
+58013	Jacob	4:10	know	0	none	
 58014	Jacob	4:10	that	0	none	
 58015	Jacob	4:10	he	0	none	
 58016	Jacob	4:10	counseleth	0	none	
@@ -59098,7 +59098,7 @@ word	book	verse	form	break	by	opens
 59097	Jacob	5:17	wild	0	none	
 59098	Jacob	5:17	olive	0	none	
 59099	Jacob	5:17	branches	0	none	
-59100	Jacob	5:17	had	1	iu	
+59100	Jacob	5:17	had	0	none	
 59101	Jacob	5:17	been	0	none	
 59102	Jacob	5:17	grafted	0	none	
 59103	Jacob	5:17	and	1	iu	
@@ -59530,7 +59530,7 @@ word	book	verse	form	break	by	opens
 59529	Jacob	5:23	against	0	none	
 59530	Jacob	5:23	the	0	none	
 59531	Jacob	5:23	season	0	none	
-59532	Jacob	5:23	that	0	none	
+59532	Jacob	5:23	that	1	iu	
 59533	Jacob	5:23	I	0	none	
 59534	Jacob	5:23	may	0	none	
 59535	Jacob	5:23	preserve	0	none	
@@ -60719,7 +60719,7 @@ word	book	verse	form	break	by	opens
 60718	Jacob	5:48	of	0	none	
 60719	Jacob	5:48	thy	0	none	
 60720	Jacob	5:48	vineyard	0	none	
-60721	Jacob	5:48	hath	1	iu	
+60721	Jacob	5:48	hath	0	none	
 60722	Jacob	5:48	become	0	none	
 60723	Jacob	5:48	corrupted	0	none	
 60724	Jacob	5:49	And	1	verse	
@@ -62216,7 +62216,7 @@ word	book	verse	form	break	by	opens
 62215	Jacob	6:1	this	0	none	
 62216	Jacob	6:1	prophet	0	none	
 62217	Jacob	6:1	Zenos	0	none	
-62218	Jacob	6:1	spake	1	iu	
+62218	Jacob	6:1	spake	0	none	
 62219	Jacob	6:1	concerning	0	none	
 62220	Jacob	6:1	the	0	none	
 62221	Jacob	6:1	House	0	none	
@@ -62270,7 +62270,7 @@ word	book	verse	form	break	by	opens
 62269	Jacob	6:2	of	0	none	
 62270	Jacob	6:2	the	0	none	
 62271	Jacob	6:2	Lord	0	none	
-62272	Jacob	6:2	shall	1	iu	
+62272	Jacob	6:2	shall	0	none	
 62273	Jacob	6:2	go	0	none	
 62274	Jacob	6:2	forth	0	none	
 62275	Jacob	6:2	in	0	none	
@@ -63909,7 +63909,7 @@ word	book	verse	form	break	by	opens
 63908	Jacob	7:27	my	0	none	
 63909	Jacob	7:27	brother	0	none	
 63910	Jacob	7:27	Nephi	0	none	
-63911	Jacob	7:27	had	1	iu	
+63911	Jacob	7:27	had	0	none	
 63912	Jacob	7:27	commanded	0	none	
 63913	Jacob	7:27	me	0	none	
 63914	Jacob	7:27	and	1	iu	
@@ -64566,7 +64566,7 @@ word	book	verse	form	break	by	opens
 64565	Enos	1:16	cry	0	none	
 64566	Enos	1:16	unto	0	none	
 64567	Enos	1:16	God	0	none	
-64568	Enos	1:16	that	1	iu	
+64568	Enos	1:16	that	0	none	
 64569	Enos	1:16	he	0	none	
 64570	Enos	1:16	would	0	none	
 64571	Enos	1:16	preserve	0	none	
@@ -64986,7 +64986,7 @@ word	book	verse	form	break	by	opens
 64985	Enos	1:25	our	0	none	
 64986	Enos	1:25	father	0	none	
 64987	Enos	1:25	Lehi	0	none	
-64988	Enos	1:25	left	1	iu	
+64988	Enos	1:25	left	0	none	
 64989	Enos	1:25	Jerusalem	0	none	
 64990	Enos	1:26	And	1	verse	
 64991	Enos	1:26	as	0	none	
@@ -65586,7 +65586,7 @@ word	book	verse	form	break	by	opens
 65585	Jarom	1:9	Lord	0	none	
 65586	Jarom	1:9	was	1	iu	
 65587	Jarom	1:9	verified	0	none	
-65588	Jarom	1:9	which	1	iu	
+65588	Jarom	1:9	which	0	none	
 65589	Jarom	1:9	he	0	none	
 65590	Jarom	1:9	spake	0	none	
 65591	Jarom	1:9	unto	0	none	
@@ -65630,7 +65630,7 @@ word	book	verse	form	break	by	opens
 65629	Jarom	1:10	word	0	none	
 65630	Jarom	1:10	of	0	none	
 65631	Jarom	1:10	God	0	none	
-65632	Jarom	1:10	that	1	iu	
+65632	Jarom	1:10	that	0	none	
 65633	Jarom	1:10	if	0	none	
 65634	Jarom	1:10	they	0	none	
 65635	Jarom	1:10	did	0	none	
@@ -66104,7 +66104,7 @@ word	book	verse	form	break	by	opens
 66103	Omni	1:6	not	0	none	
 66104	Omni	1:6	be	0	none	
 66105	Omni	1:6	verified	0	none	
-66106	Omni	1:6	which	1	iu	
+66106	Omni	1:6	which	0	none	
 66107	Omni	1:6	he	0	none	
 66108	Omni	1:6	spake	0	none	
 66109	Omni	1:6	unto	0	none	
@@ -66932,7 +66932,7 @@ word	book	verse	form	break	by	opens
 66931	Omni	1:24	that	0	none	
 66932	Omni	1:24	king	0	none	
 66933	Omni	1:24	Benjamin	0	none	
-66934	Omni	1:24	did	1	iu	
+66934	Omni	1:24	did	0	none	
 66935	Omni	1:24	drive	0	none	
 66936	Omni	1:24	them	0	none	
 66937	Omni	1:24	out	0	none	
@@ -67516,7 +67516,7 @@ word	book	verse	form	break	by	opens
 67515	Words of Mormon	1:5	record	0	none	
 67516	Words of Mormon	1:5	upon	0	none	
 67517	Words of Mormon	1:5	them	0	none	
-67518	Words of Mormon	1:5	which	1	iu	
+67518	Words of Mormon	1:5	which	0	none	
 67519	Words of Mormon	1:5	remainder	0	none	
 67520	Words of Mormon	1:5	of	0	none	
 67521	Words of Mormon	1:5	my	0	none	
@@ -67874,7 +67874,7 @@ word	book	verse	form	break	by	opens
 67873	Words of Mormon	1:13	behold	0	none	
 67874	Words of Mormon	1:13	king	0	none	
 67875	Words of Mormon	1:13	Benjamin	0	none	
-67876	Words of Mormon	1:13	gathered	1	iu	
+67876	Words of Mormon	1:13	gathered	0	none	
 67877	Words of Mormon	1:13	together	0	none	
 67878	Words of Mormon	1:13	his	0	none	
 67879	Words of Mormon	1:13	armies	0	none	
@@ -68035,7 +68035,7 @@ word	book	verse	form	break	by	opens
 68034	Words of Mormon	1:17	behold	0	none	
 68035	Words of Mormon	1:17	king	0	none	
 68036	Words of Mormon	1:17	Benjamin	0	none	
-68037	Words of Mormon	1:17	was	1	iu	
+68037	Words of Mormon	1:17	was	0	none	
 68038	Words of Mormon	1:17	a	0	none	
 68039	Words of Mormon	1:17	holy	0	none	
 68040	Words of Mormon	1:17	man	0	none	
@@ -68147,7 +68147,7 @@ word	book	verse	form	break	by	opens
 68146	Mosiah	1:1	that	0	none	
 68147	Mosiah	1:1	king	0	none	
 68148	Mosiah	1:1	Benjamin	0	none	
-68149	Mosiah	1:1	had	1	iu	
+68149	Mosiah	1:1	had	0	none	
 68150	Mosiah	1:1	continual	0	none	
 68151	Mosiah	1:1	peace	0	none	
 68152	Mosiah	1:1	all	1	iu	
@@ -68292,7 +68292,7 @@ word	book	verse	form	break	by	opens
 68291	Mosiah	1:4	our	0	none	
 68292	Mosiah	1:4	father	0	none	
 68293	Mosiah	1:4	Lehi	0	none	
-68294	Mosiah	1:4	could	1	iu	
+68294	Mosiah	1:4	could	0	none	
 68295	Mosiah	1:4	have	0	none	
 68296	Mosiah	1:4	remembered	0	none	
 68297	Mosiah	1:4	all	0	none	
@@ -68566,7 +68566,7 @@ word	book	verse	form	break	by	opens
 68565	Mosiah	1:8	did	0	none	
 68566	Mosiah	1:8	king	0	none	
 68567	Mosiah	1:8	Benjamin	0	none	
-68568	Mosiah	1:8	teach	1	iu	
+68568	Mosiah	1:8	teach	0	none	
 68569	Mosiah	1:8	his	1	iu	
 68570	Mosiah	1:8	sons	0	none	
 68571	Mosiah	1:8	which	0	none	
@@ -68585,7 +68585,7 @@ word	book	verse	form	break	by	opens
 68584	Mosiah	1:9	after	0	none	
 68585	Mosiah	1:9	king	0	none	
 68586	Mosiah	1:9	Benjamin	0	none	
-68587	Mosiah	1:9	had	1	iu	
+68587	Mosiah	1:9	had	0	none	
 68588	Mosiah	1:9	made	0	none	
 68589	Mosiah	1:9	an	0	none	
 68590	Mosiah	1:9	end	0	none	
@@ -68896,7 +68896,7 @@ word	book	verse	form	break	by	opens
 68895	Mosiah	1:15	after	0	none	
 68896	Mosiah	1:15	king	0	none	
 68897	Mosiah	1:15	Benjamin	0	none	
-68898	Mosiah	1:15	had	1	iu	
+68898	Mosiah	1:15	had	0	none	
 68899	Mosiah	1:15	made	0	none	
 68900	Mosiah	1:15	an	0	none	
 68901	Mosiah	1:15	end	0	none	
@@ -69137,7 +69137,7 @@ word	book	verse	form	break	by	opens
 69136	Mosiah	2:1	which	0	none	
 69137	Mosiah	2:1	king	0	none	
 69138	Mosiah	2:1	Benjamin	0	none	
-69139	Mosiah	2:1	should	1	iu	
+69139	Mosiah	2:1	should	0	none	
 69140	Mosiah	2:1	speak	0	none	
 69141	Mosiah	2:1	unto	0	none	
 69142	Mosiah	2:1	them	0	none	
@@ -69369,7 +69369,7 @@ word	book	verse	form	break	by	opens
 69368	Mosiah	2:6	which	0	none	
 69369	Mosiah	2:6	king	0	none	
 69370	Mosiah	2:6	Benjamin	0	none	
-69371	Mosiah	2:6	should	1	iu	
+69371	Mosiah	2:6	should	0	none	
 69372	Mosiah	2:6	speak	0	none	
 69373	Mosiah	2:6	unto	0	none	
 69374	Mosiah	2:6	them	0	none	
@@ -69382,7 +69382,7 @@ word	book	verse	form	break	by	opens
 69381	Mosiah	2:7	that	1	iu	
 69382	Mosiah	2:7	king	0	none	
 69383	Mosiah	2:7	Benjamin	0	none	
-69384	Mosiah	2:7	could	1	iu	
+69384	Mosiah	2:7	could	0	none	
 69385	Mosiah	2:7	not	0	none	
 69386	Mosiah	2:7	teach	0	none	
 69387	Mosiah	2:7	them	0	none	
@@ -69640,7 +69640,7 @@ word	book	verse	form	break	by	opens
 69639	Mosiah	2:11	of	0	none	
 69640	Mosiah	2:11	the	0	none	
 69641	Mosiah	2:11	Lord	0	none	
-69642	Mosiah	2:11	that	1	iu	
+69642	Mosiah	2:11	that	0	none	
 69643	Mosiah	2:11	I	0	none	
 69644	Mosiah	2:11	should	0	none	
 69645	Mosiah	2:11	be	0	none	
@@ -69786,7 +69786,7 @@ word	book	verse	form	break	by	opens
 69785	Mosiah	2:14	even	0	none	
 69786	Mosiah	2:14	I	0	none	
 69787	Mosiah	2:14	myself	0	none	
-69788	Mosiah	2:14	have	1	iu	
+69788	Mosiah	2:14	have	0	none	
 69789	Mosiah	2:14	labored	0	none	
 69790	Mosiah	2:14	with	0	none	
 69791	Mosiah	2:14	mine	0	none	
@@ -69831,7 +69831,7 @@ word	book	verse	form	break	by	opens
 69830	Mosiah	2:14	spoken	0	none	
 69831	Mosiah	2:14	ye	1	iu	
 69832	Mosiah	2:14	yourselves	0	none	
-69833	Mosiah	2:14	are	1	iu	
+69833	Mosiah	2:14	are	0	none	
 69834	Mosiah	2:14	witnesses	0	none	
 69835	Mosiah	2:14	this	0	none	
 69836	Mosiah	2:14	day	0	none	
@@ -70087,7 +70087,7 @@ word	book	verse	form	break	by	opens
 70086	Mosiah	2:21	say	0	none	
 70087	Mosiah	2:21	unto	0	none	
 70088	Mosiah	2:21	you	0	none	
-70089	Mosiah	2:21	that	1	iu	
+70089	Mosiah	2:21	that	0	none	
 70090	Mosiah	2:21	if	0	none	
 70091	Mosiah	2:21	ye	0	none	
 70092	Mosiah	2:21	should	0	none	
@@ -70347,7 +70347,7 @@ word	book	verse	form	break	by	opens
 70346	Mosiah	2:26	than	0	none	
 70347	Mosiah	2:26	ye	0	none	
 70348	Mosiah	2:26	yourselves	0	none	
-70349	Mosiah	2:26	are	1	iu	
+70349	Mosiah	2:26	are	0	none	
 70350	Mosiah	2:26	for	1	iu	
 70351	Mosiah	2:26	I	0	none	
 70352	Mosiah	2:26	am	0	none	
@@ -70586,7 +70586,7 @@ word	book	verse	form	break	by	opens
 70585	Mosiah	2:30	my	0	none	
 70586	Mosiah	2:30	son	0	none	
 70587	Mosiah	2:30	Mosiah	0	none	
-70588	Mosiah	2:30	is	1	iu	
+70588	Mosiah	2:30	is	0	none	
 70589	Mosiah	2:30	a	0	none	
 70590	Mosiah	2:30	king	0	none	
 70591	Mosiah	2:30	and	1	iu	
@@ -70836,7 +70836,7 @@ word	book	verse	form	break	by	opens
 70835	Mosiah	2:34	our	0	none	
 70836	Mosiah	2:34	father	0	none	
 70837	Mosiah	2:34	Lehi	0	none	
-70838	Mosiah	2:34	left	1	iu	
+70838	Mosiah	2:34	left	0	none	
 70839	Mosiah	2:34	Jerusalem	0	none	
 70840	Mosiah	2:35	and	1	verse	
 70841	Mosiah	2:35	also	0	none	
@@ -71905,7 +71905,7 @@ word	book	verse	form	break	by	opens
 71904	Mosiah	3:18	infant	0	none	
 71905	Mosiah	3:18	perisheth	0	none	
 71906	Mosiah	3:18	not	0	none	
-71907	Mosiah	3:18	that	1	iu	
+71907	Mosiah	3:18	that	0	none	
 71908	Mosiah	3:18	dieth	0	none	
 71909	Mosiah	3:18	in	0	none	
 71910	Mosiah	3:18	his	0	none	
@@ -72333,7 +72333,7 @@ word	book	verse	form	break	by	opens
 72332	Mosiah	4:1	when	0	none	
 72333	Mosiah	4:1	king	0	none	
 72334	Mosiah	4:1	Benjamin	0	none	
-72335	Mosiah	4:1	had	1	iu	
+72335	Mosiah	4:1	had	0	none	
 72336	Mosiah	4:1	made	0	none	
 72337	Mosiah	4:1	an	0	none	
 72338	Mosiah	4:1	end	0	none	
@@ -72518,14 +72518,14 @@ word	book	verse	form	break	by	opens
 72517	Mosiah	4:3	which	0	none	
 72518	Mosiah	4:3	king	0	none	
 72519	Mosiah	4:3	Benjamin	0	none	
-72520	Mosiah	4:3	had	1	iu	
+72520	Mosiah	4:3	had	0	none	
 72521	Mosiah	4:3	spoken	0	none	
 72522	Mosiah	4:3	unto	0	none	
 72523	Mosiah	4:3	them	0	none	
 72524	Mosiah	4:4	And	1	verse	
 72525	Mosiah	4:4	king	0	none	
 72526	Mosiah	4:4	Benjamin	0	none	
-72527	Mosiah	4:4	again	1	iu	
+72527	Mosiah	4:4	again	0	none	
 72528	Mosiah	4:4	opened	0	none	
 72529	Mosiah	4:4	his	0	none	
 72530	Mosiah	4:4	mouth	0	none	
@@ -73171,7 +73171,7 @@ word	book	verse	form	break	by	opens
 73170	Mosiah	4:16	also	0	none	
 73171	Mosiah	4:16	ye	0	none	
 73172	Mosiah	4:16	yourselves	0	none	
-73173	Mosiah	4:16	will	1	iu	
+73173	Mosiah	4:16	will	0	none	
 73174	Mosiah	4:16	succor	0	none	
 73175	Mosiah	4:16	those	0	none	
 73176	Mosiah	4:16	that	0	none	
@@ -73947,7 +73947,7 @@ word	book	verse	form	break	by	opens
 73946	Mosiah	5:1	when	0	none	
 73947	Mosiah	5:1	king	0	none	
 73948	Mosiah	5:1	Benjamin	0	none	
-73949	Mosiah	5:1	had	1	iu	
+73949	Mosiah	5:1	had	0	none	
 73950	Mosiah	5:1	thus	0	none	
 73951	Mosiah	5:1	spoken	0	none	
 73952	Mosiah	5:1	to	0	none	
@@ -74041,7 +74041,7 @@ word	book	verse	form	break	by	opens
 74040	Mosiah	5:3	we	0	none	
 74041	Mosiah	5:3	ourselves	0	none	
 74042	Mosiah	5:3	also	0	none	
-74043	Mosiah	5:3	through	1	iu	
+74043	Mosiah	5:3	through	0	none	
 74044	Mosiah	5:3	the	0	none	
 74045	Mosiah	5:3	infinite	0	none	
 74046	Mosiah	5:3	goodness	0	none	
@@ -74186,7 +74186,7 @@ word	book	verse	form	break	by	opens
 74185	Mosiah	5:6	which	0	none	
 74186	Mosiah	5:6	king	0	none	
 74187	Mosiah	5:6	Benjamin	0	none	
-74188	Mosiah	5:6	desired	1	iu	
+74188	Mosiah	5:6	desired	0	none	
 74189	Mosiah	5:6	of	0	none	
 74190	Mosiah	5:6	them	0	none	
 74191	Mosiah	5:6	and	1	iu	
@@ -74681,7 +74681,7 @@ word	book	verse	form	break	by	opens
 74680	Mosiah	6:1	now	0	none	
 74681	Mosiah	6:1	king	0	none	
 74682	Mosiah	6:1	Benjamin	0	none	
-74683	Mosiah	6:1	thought	1	iu	
+74683	Mosiah	6:1	thought	0	none	
 74684	Mosiah	6:1	it	0	none	
 74685	Mosiah	6:1	was	0	none	
 74686	Mosiah	6:1	expedient	0	none	
@@ -74755,7 +74755,7 @@ word	book	verse	form	break	by	opens
 74754	Mosiah	6:3	when	0	none	
 74755	Mosiah	6:3	king	0	none	
 74756	Mosiah	6:3	Benjamin	0	none	
-74757	Mosiah	6:3	had	1	iu	
+74757	Mosiah	6:3	had	0	none	
 74758	Mosiah	6:3	made	0	none	
 74759	Mosiah	6:3	an	0	none	
 74760	Mosiah	6:3	end	0	none	
@@ -74882,7 +74882,7 @@ word	book	verse	form	break	by	opens
 74881	Mosiah	6:5	And	1	verse	
 74882	Mosiah	6:5	king	0	none	
 74883	Mosiah	6:5	Benjamin	0	none	
-74884	Mosiah	6:5	lived	1	iu	
+74884	Mosiah	6:5	lived	0	none	
 74885	Mosiah	6:5	three	0	none	
 74886	Mosiah	6:5	years	0	none	
 74887	Mosiah	6:5	and	1	iu	
@@ -74896,7 +74896,7 @@ word	book	verse	form	break	by	opens
 74895	Mosiah	6:6	that	0	none	
 74896	Mosiah	6:6	king	0	none	
 74897	Mosiah	6:6	Mosiah	0	none	
-74898	Mosiah	6:6	did	1	iu	
+74898	Mosiah	6:6	did	0	none	
 74899	Mosiah	6:6	walk	0	none	
 74900	Mosiah	6:6	in	0	none	
 74901	Mosiah	6:6	the	0	none	
@@ -74927,7 +74927,7 @@ word	book	verse	form	break	by	opens
 74926	Mosiah	6:7	And	1	verse	
 74927	Mosiah	6:7	king	0	none	
 74928	Mosiah	6:7	Mosiah	0	none	
-74929	Mosiah	6:7	did	1	iu	
+74929	Mosiah	6:7	did	0	none	
 74930	Mosiah	6:7	cause	0	none	
 74931	Mosiah	6:7	his	0	none	
 74932	Mosiah	6:7	people	0	none	
@@ -74941,7 +74941,7 @@ word	book	verse	form	break	by	opens
 74940	Mosiah	6:7	he	0	none	
 74941	Mosiah	6:7	also	0	none	
 74942	Mosiah	6:7	himself	0	none	
-74943	Mosiah	6:7	did	1	iu	
+74943	Mosiah	6:7	did	0	none	
 74944	Mosiah	6:7	till	0	none	
 74945	Mosiah	6:7	the	0	none	
 74946	Mosiah	6:7	earth	0	none	
@@ -74995,7 +74995,7 @@ word	book	verse	form	break	by	opens
 74994	Mosiah	7:1	after	0	none	
 74995	Mosiah	7:1	king	0	none	
 74996	Mosiah	7:1	Mosiah	0	none	
-74997	Mosiah	7:1	had	1	iu	
+74997	Mosiah	7:1	had	0	none	
 74998	Mosiah	7:1	had	0	none	
 74999	Mosiah	7:1	continual	0	none	
 75000	Mosiah	7:1	peace	0	none	
@@ -75063,7 +75063,7 @@ word	book	verse	form	break	by	opens
 75062	Mosiah	7:2	that	0	none	
 75063	Mosiah	7:2	king	0	none	
 75064	Mosiah	7:2	Mosiah	0	none	
-75065	Mosiah	7:2	granted	1	iu	
+75065	Mosiah	7:2	granted	0	none	
 75066	Mosiah	7:2	that	0	none	
 75067	Mosiah	7:2	sixteen	0	none	
 75068	Mosiah	7:2	of	0	none	
@@ -75103,7 +75103,7 @@ word	book	verse	form	break	by	opens
 75102	Mosiah	7:3	them	0	none	
 75103	Mosiah	7:3	one	0	none	
 75104	Mosiah	7:3	Ammon	1	iu	
-75105	Mosiah	7:3	he	0	none	
+75105	Mosiah	7:3	he	1	iu	
 75106	Mosiah	7:3	being	0	none	
 75107	Mosiah	7:3	a	0	none	
 75108	Mosiah	7:3	strong	0	none	
@@ -75371,7 +75371,7 @@ word	book	verse	form	break	by	opens
 75370	Mosiah	7:10	when	1	iu	
 75371	Mosiah	7:10	I	0	none	
 75372	Mosiah	7:10	myself	0	none	
-75373	Mosiah	7:10	was	1	iu	
+75373	Mosiah	7:10	was	0	none	
 75374	Mosiah	7:10	with	0	none	
 75375	Mosiah	7:10	my	0	none	
 75376	Mosiah	7:10	guards	0	none	
@@ -75655,7 +75655,7 @@ word	book	verse	form	break	by	opens
 75654	Mosiah	7:16	now	0	none	
 75655	Mosiah	7:16	king	0	none	
 75656	Mosiah	7:16	Limhi	0	none	
-75657	Mosiah	7:16	commanded	1	iu	
+75657	Mosiah	7:16	commanded	0	none	
 75658	Mosiah	7:16	his	0	none	
 75659	Mosiah	7:16	guards	0	none	
 75660	Mosiah	7:16	that	0	none	
@@ -75730,7 +75730,7 @@ word	book	verse	form	break	by	opens
 75729	Mosiah	7:17	that	0	none	
 75730	Mosiah	7:17	king	0	none	
 75731	Mosiah	7:17	Limhi	0	none	
-75732	Mosiah	7:17	sent	1	iu	
+75732	Mosiah	7:17	sent	0	none	
 75733	Mosiah	7:17	a	0	none	
 75734	Mosiah	7:17	proclamation	0	none	
 75735	Mosiah	7:17	among	1	iu	
@@ -76367,7 +76367,7 @@ word	book	verse	form	break	by	opens
 76366	Mosiah	7:28	did	0	none	
 76367	Mosiah	7:28	they	0	none	
 76368	Mosiah	7:28	do	0	none	
-76369	Mosiah	7:28	which	1	iu	
+76369	Mosiah	7:28	which	0	none	
 76370	Mosiah	7:28	brought	0	none	
 76371	Mosiah	7:28	down	0	none	
 76372	Mosiah	7:28	the	0	none	
@@ -76548,7 +76548,7 @@ word	book	verse	form	break	by	opens
 76547	Mosiah	8:1	after	0	none	
 76548	Mosiah	8:1	king	0	none	
 76549	Mosiah	8:1	Limhi	0	none	
-76550	Mosiah	8:1	had	1	iu	
+76550	Mosiah	8:1	had	0	none	
 76551	Mosiah	8:1	made	0	none	
 76552	Mosiah	8:1	an	0	none	
 76553	Mosiah	8:1	end	0	none	
@@ -76633,7 +76633,7 @@ word	book	verse	form	break	by	opens
 76632	Mosiah	8:2	that	0	none	
 76633	Mosiah	8:2	he	0	none	
 76634	Mosiah	8:2	himself	0	none	
-76635	Mosiah	8:2	came	1	iu	
+76635	Mosiah	8:2	came	0	none	
 76636	Mosiah	8:2	up	0	none	
 76637	Mosiah	8:2	out	0	none	
 76638	Mosiah	8:2	of	0	none	
@@ -76651,7 +76651,7 @@ word	book	verse	form	break	by	opens
 76650	Mosiah	8:3	which	0	none	
 76651	Mosiah	8:3	king	0	none	
 76652	Mosiah	8:3	Benjamin	0	none	
-76653	Mosiah	8:3	had	1	iu	
+76653	Mosiah	8:3	had	0	none	
 76654	Mosiah	8:3	taught	0	none	
 76655	Mosiah	8:3	them	0	none	
 76656	Mosiah	8:3	and	1	iu	
@@ -76689,7 +76689,7 @@ word	book	verse	form	break	by	opens
 76688	Mosiah	8:4	that	1	iu	
 76689	Mosiah	8:4	king	0	none	
 76690	Mosiah	8:4	Limhi	0	none	
-76691	Mosiah	8:4	dismissed	1	iu	
+76691	Mosiah	8:4	dismissed	0	none	
 76692	Mosiah	8:4	the	0	none	
 76693	Mosiah	8:4	multitude	0	none	
 76694	Mosiah	8:4	and	1	iu	
@@ -76966,7 +76966,7 @@ word	book	verse	form	break	by	opens
 76965	Mosiah	8:11	have	0	none	
 76966	Mosiah	8:11	brought	0	none	
 76967	Mosiah	8:11	swords	0	none	
-76968	Mosiah	8:11	the	0	none	
+76968	Mosiah	8:11	the	1	iu	
 76969	Mosiah	8:11	hilts	0	none	
 76970	Mosiah	8:11	thereof	0	none	
 76971	Mosiah	8:11	hath	0	none	
@@ -77327,7 +77327,7 @@ word	book	verse	form	break	by	opens
 77326	Mosiah	8:17	known	0	none	
 77327	Mosiah	8:17	by	0	none	
 77328	Mosiah	8:17	them	0	none	
-77329	Mosiah	8:17	which	1	iu	
+77329	Mosiah	8:17	which	0	none	
 77330	Mosiah	8:17	otherwise	0	none	
 77331	Mosiah	8:17	could	0	none	
 77332	Mosiah	8:17	not	0	none	
@@ -77971,7 +77971,7 @@ word	book	verse	form	break	by	opens
 77970	Mosiah	9:11	that	1	iu	
 77971	Mosiah	9:11	king	0	none	
 77972	Mosiah	9:11	Laman	0	none	
-77973	Mosiah	9:11	began	1	iu	
+77973	Mosiah	9:11	began	0	none	
 77974	Mosiah	9:11	to	0	none	
 77975	Mosiah	9:11	grow	0	none	
 77976	Mosiah	9:11	uneasy	0	none	
@@ -78048,7 +78048,7 @@ word	book	verse	form	break	by	opens
 78047	Mosiah	9:13	that	0	none	
 78048	Mosiah	9:13	king	0	none	
 78049	Mosiah	9:13	Laman	0	none	
-78050	Mosiah	9:13	began	1	iu	
+78050	Mosiah	9:13	began	0	none	
 78051	Mosiah	9:13	to	0	none	
 78052	Mosiah	9:13	stir	0	none	
 78053	Mosiah	9:13	up	0	none	
@@ -78235,7 +78235,7 @@ word	book	verse	form	break	by	opens
 78234	Mosiah	9:17	to	0	none	
 78235	Mosiah	9:17	the	0	none	
 78236	Mosiah	9:17	Lord	0	none	
-78237	Mosiah	9:17	that	1	iu	
+78237	Mosiah	9:17	that	0	none	
 78238	Mosiah	9:17	he	0	none	
 78239	Mosiah	9:17	would	0	none	
 78240	Mosiah	9:17	deliver	0	none	
@@ -78319,7 +78319,7 @@ word	book	verse	form	break	by	opens
 78318	Mosiah	9:19	And	1	verse	
 78319	Mosiah	9:19	I	0	none	
 78320	Mosiah	9:19	myself	0	none	
-78321	Mosiah	9:19	with	1	iu	
+78321	Mosiah	9:19	with	0	none	
 78322	Mosiah	9:19	mine	0	none	
 78323	Mosiah	9:19	own	0	none	
 78324	Mosiah	9:19	hands	0	none	
@@ -78565,7 +78565,7 @@ word	book	verse	form	break	by	opens
 78564	Mosiah	10:6	that	0	none	
 78565	Mosiah	10:6	king	0	none	
 78566	Mosiah	10:6	Laman	0	none	
-78567	Mosiah	10:6	died	1	iu	
+78567	Mosiah	10:6	died	0	none	
 78568	Mosiah	10:6	and	1	iu	
 78569	Mosiah	10:6	his	0	none	
 78570	Mosiah	10:6	son	0	none	
@@ -79138,7 +79138,7 @@ word	book	verse	form	break	by	opens
 79137	Mosiah	10:18	hath	1	iu	
 79138	Mosiah	10:18	king	0	none	
 79139	Mosiah	10:18	Laman	0	none	
-79140	Mosiah	10:18	by	1	iu	
+79140	Mosiah	10:18	by	0	none	
 79141	Mosiah	10:18	his	0	none	
 79142	Mosiah	10:18	cunning	0	none	
 79143	Mosiah	10:18	and	1	iu	
@@ -79548,7 +79548,7 @@ word	book	verse	form	break	by	opens
 79547	Mosiah	11:6	which	0	none	
 79548	Mosiah	11:6	king	0	none	
 79549	Mosiah	11:6	Noah	0	none	
-79550	Mosiah	11:6	had	1	iu	
+79550	Mosiah	11:6	had	0	none	
 79551	Mosiah	11:6	put	0	none	
 79552	Mosiah	11:6	upon	0	none	
 79553	Mosiah	11:6	his	0	none	
@@ -79599,7 +79599,7 @@ word	book	verse	form	break	by	opens
 79598	Mosiah	11:8	that	0	none	
 79599	Mosiah	11:8	king	0	none	
 79600	Mosiah	11:8	Noah	0	none	
-79601	Mosiah	11:8	built	1	iu	
+79601	Mosiah	11:8	built	0	none	
 79602	Mosiah	11:8	many	0	none	
 79603	Mosiah	11:8	elegant	0	none	
 79604	Mosiah	11:8	and	0	none	
@@ -79656,7 +79656,7 @@ word	book	verse	form	break	by	opens
 79655	Mosiah	11:9	all	0	none	
 79656	Mosiah	11:9	of	0	none	
 79657	Mosiah	11:9	which	0	none	
-79658	Mosiah	11:9	was	1	iu	
+79658	Mosiah	11:9	was	0	none	
 79659	Mosiah	11:9	of	0	none	
 79660	Mosiah	11:9	fine	0	none	
 79661	Mosiah	11:9	wood	0	none	
@@ -79991,7 +79991,7 @@ word	book	verse	form	break	by	opens
 79990	Mosiah	11:17	And	1	verse	
 79991	Mosiah	11:17	king	0	none	
 79992	Mosiah	11:17	Noah	0	none	
-79993	Mosiah	11:17	sent	1	iu	
+79993	Mosiah	11:17	sent	0	none	
 79994	Mosiah	11:17	guards	0	none	
 79995	Mosiah	11:17	round	0	none	
 79996	Mosiah	11:17	about	0	none	
@@ -80050,7 +80050,7 @@ word	book	verse	form	break	by	opens
 80049	Mosiah	11:18	that	0	none	
 80050	Mosiah	11:18	king	0	none	
 80051	Mosiah	11:18	Noah	0	none	
-80052	Mosiah	11:18	sent	1	iu	
+80052	Mosiah	11:18	sent	0	none	
 80053	Mosiah	11:18	his	0	none	
 80054	Mosiah	11:18	armies	0	none	
 80055	Mosiah	11:18	against	0	none	
@@ -80440,7 +80440,7 @@ word	book	verse	form	break	by	opens
 80439	Mosiah	11:27	when	0	none	
 80440	Mosiah	11:27	king	0	none	
 80441	Mosiah	11:27	Noah	0	none	
-80442	Mosiah	11:27	had	1	iu	
+80442	Mosiah	11:27	had	0	none	
 80443	Mosiah	11:27	heard	0	none	
 80444	Mosiah	11:27	of	0	none	
 80445	Mosiah	11:27	the	0	none	
@@ -80462,7 +80462,7 @@ word	book	verse	form	break	by	opens
 80461	Mosiah	11:27	Who	0	none	
 80462	Mosiah	11:27	is	0	none	
 80463	Mosiah	11:27	Abinadi	0	none	
-80464	Mosiah	11:27	that	0	none	
+80464	Mosiah	11:27	that	1	iu	
 80465	Mosiah	11:27	I	0	none	
 80466	Mosiah	11:27	and	0	none	
 80467	Mosiah	11:27	my	0	none	
@@ -80559,7 +80559,7 @@ word	book	verse	form	break	by	opens
 80558	Mosiah	11:29	And	1	iu	
 80559	Mosiah	11:29	king	0	none	
 80560	Mosiah	11:29	Noah	0	none	
-80561	Mosiah	11:29	hardened	1	iu	
+80561	Mosiah	11:29	hardened	0	none	
 80562	Mosiah	11:29	his	0	none	
 80563	Mosiah	11:29	heart	0	none	
 80564	Mosiah	11:29	against	1	iu	
@@ -81238,7 +81238,7 @@ word	book	verse	form	break	by	opens
 81237	Mosiah	12:17	that	0	none	
 81238	Mosiah	12:17	king	0	none	
 81239	Mosiah	12:17	Noah	0	none	
-81240	Mosiah	12:17	caused	1	iu	
+81240	Mosiah	12:17	caused	0	none	
 81241	Mosiah	12:17	that	0	none	
 81242	Mosiah	12:17	Abinadi	0	none	
 81243	Mosiah	12:17	should	0	none	
@@ -81396,13 +81396,13 @@ word	book	verse	form	break	by	opens
 81395	Mosiah	12:21	that	0	none	
 81396	Mosiah	12:21	publisheth	0	none	
 81397	Mosiah	12:21	peace	0	none	
-81398	Mosiah	12:21	that	1	iu	
+81398	Mosiah	12:21	that	0	none	
 81399	Mosiah	12:21	bringeth	0	none	
 81400	Mosiah	12:21	good	0	none	
 81401	Mosiah	12:21	tidings	0	none	
 81402	Mosiah	12:21	of	0	none	
 81403	Mosiah	12:21	good	0	none	
-81404	Mosiah	12:21	that	1	iu	
+81404	Mosiah	12:21	that	0	none	
 81405	Mosiah	12:21	publisheth	0	none	
 81406	Mosiah	12:21	salvation	0	none	
 81407	Mosiah	12:21	that	0	none	
@@ -81634,7 +81634,7 @@ word	book	verse	form	break	by	opens
 81633	Mosiah	12:29	to	0	none	
 81634	Mosiah	12:29	commit	0	none	
 81635	Mosiah	12:29	sin	0	none	
-81636	Mosiah	12:29	that	0	none	
+81636	Mosiah	12:29	that	1	iu	
 81637	Mosiah	12:29	the	0	none	
 81638	Mosiah	12:29	Lord	0	none	
 81639	Mosiah	12:29	hath	0	none	
@@ -82666,7 +82666,7 @@ word	book	verse	form	break	by	opens
 82665	Mosiah	13:28	which	0	none	
 82666	Mosiah	13:28	God	0	none	
 82667	Mosiah	13:28	himself	0	none	
-82668	Mosiah	13:28	shall	1	iu	
+82668	Mosiah	13:28	shall	0	none	
 82669	Mosiah	13:28	make	0	none	
 82670	Mosiah	13:28	for	0	none	
 82671	Mosiah	13:28	the	0	none	
@@ -82676,7 +82676,7 @@ word	book	verse	form	break	by	opens
 82675	Mosiah	13:28	of	0	none	
 82676	Mosiah	13:28	his	0	none	
 82677	Mosiah	13:28	people	0	none	
-82678	Mosiah	13:28	that	0	none	
+82678	Mosiah	13:28	that	1	iu	
 82679	Mosiah	13:28	they	0	none	
 82680	Mosiah	13:28	must	0	none	
 82681	Mosiah	13:28	unavoidably	0	none	
@@ -82887,7 +82887,7 @@ word	book	verse	form	break	by	opens
 82886	Mosiah	13:34	that	0	none	
 82887	Mosiah	13:34	God	0	none	
 82888	Mosiah	13:34	himself	0	none	
-82889	Mosiah	13:34	should	1	iu	
+82889	Mosiah	13:34	should	0	none	
 82890	Mosiah	13:34	come	0	none	
 82891	Mosiah	13:34	down	0	none	
 82892	Mosiah	13:34	among	0	none	
@@ -82937,7 +82937,7 @@ word	book	verse	form	break	by	opens
 82936	Mosiah	13:35	that	0	none	
 82937	Mosiah	13:35	he	0	none	
 82938	Mosiah	13:35	himself	0	none	
-82939	Mosiah	13:35	should	1	iu	
+82939	Mosiah	13:35	should	0	none	
 82940	Mosiah	13:35	be	0	none	
 82941	Mosiah	13:35	oppressed	0	none	
 82942	Mosiah	13:35	and	1	iu	
@@ -83349,7 +83349,7 @@ word	book	verse	form	break	by	opens
 83348	Mosiah	15:1	that	0	none	
 83349	Mosiah	15:1	God	0	none	
 83350	Mosiah	15:1	himself	0	none	
-83351	Mosiah	15:1	shall	1	iu	
+83351	Mosiah	15:1	shall	0	none	
 83352	Mosiah	15:1	come	0	none	
 83353	Mosiah	15:1	down	0	none	
 83354	Mosiah	15:1	among	0	none	
@@ -83818,14 +83818,14 @@ word	book	verse	form	break	by	opens
 83817	Mosiah	15:14	hath	0	none	
 83818	Mosiah	15:14	published	0	none	
 83819	Mosiah	15:14	peace	0	none	
-83820	Mosiah	15:14	that	1	iu	
+83820	Mosiah	15:14	that	0	none	
 83821	Mosiah	15:14	hath	0	none	
 83822	Mosiah	15:14	brought	0	none	
 83823	Mosiah	15:14	good	0	none	
 83824	Mosiah	15:14	tidings	0	none	
 83825	Mosiah	15:14	of	0	none	
 83826	Mosiah	15:14	good	0	none	
-83827	Mosiah	15:14	that	1	iu	
+83827	Mosiah	15:14	that	0	none	
 83828	Mosiah	15:14	hath	0	none	
 83829	Mosiah	15:14	published	0	none	
 83830	Mosiah	15:14	salvation	0	none	
@@ -83969,7 +83969,7 @@ word	book	verse	form	break	by	opens
 83968	Mosiah	15:19	not	0	none	
 83969	Mosiah	15:19	for	0	none	
 83970	Mosiah	15:19	this	0	none	
-83971	Mosiah	15:19	that	0	none	
+83971	Mosiah	15:19	that	1	iu	
 83972	Mosiah	15:19	all	0	none	
 83973	Mosiah	15:19	mankind	0	none	
 83974	Mosiah	15:19	must	0	none	
@@ -84222,7 +84222,7 @@ word	book	verse	form	break	by	opens
 84221	Mosiah	15:26	rebelled	0	none	
 84222	Mosiah	15:26	against	0	none	
 84223	Mosiah	15:26	God	0	none	
-84224	Mosiah	15:26	that	1	iu	
+84224	Mosiah	15:26	that	0	none	
 84225	Mosiah	15:26	have	0	none	
 84226	Mosiah	15:26	known	0	none	
 84227	Mosiah	15:26	the	0	none	
@@ -84304,7 +84304,7 @@ word	book	verse	form	break	by	opens
 84303	Mosiah	15:28	of	0	none	
 84304	Mosiah	15:28	the	0	none	
 84305	Mosiah	15:28	Lord	0	none	
-84306	Mosiah	15:28	shall	1	iu	
+84306	Mosiah	15:28	shall	0	none	
 84307	Mosiah	15:28	be	0	none	
 84308	Mosiah	15:28	declared	0	none	
 84309	Mosiah	15:28	to	0	none	
@@ -85186,7 +85186,7 @@ word	book	verse	form	break	by	opens
 85185	Mosiah	17:8	that	0	none	
 85186	Mosiah	17:8	God	0	none	
 85187	Mosiah	17:8	himself	0	none	
-85188	Mosiah	17:8	should	1	iu	
+85188	Mosiah	17:8	should	0	none	
 85189	Mosiah	17:8	come	0	none	
 85190	Mosiah	17:8	down	0	none	
 85191	Mosiah	17:8	among	0	none	
@@ -85321,7 +85321,7 @@ word	book	verse	form	break	by	opens
 85320	Mosiah	17:11	now	0	none	
 85321	Mosiah	17:11	king	0	none	
 85322	Mosiah	17:11	Noah	0	none	
-85323	Mosiah	17:11	was	1	iu	
+85323	Mosiah	17:11	was	0	none	
 85324	Mosiah	17:11	about	0	none	
 85325	Mosiah	17:11	to	0	none	
 85326	Mosiah	17:11	release	0	none	
@@ -87253,7 +87253,7 @@ word	book	verse	form	break	by	opens
 87252	Mosiah	19:9	and	1	iu	
 87253	Mosiah	19:9	he	0	none	
 87254	Mosiah	19:9	himself	0	none	
-87255	Mosiah	19:9	did	1	iu	
+87255	Mosiah	19:9	did	0	none	
 87256	Mosiah	19:9	go	0	none	
 87257	Mosiah	19:9	before	0	none	
 87258	Mosiah	19:9	them	0	none	
@@ -87534,7 +87534,7 @@ word	book	verse	form	break	by	opens
 87533	Mosiah	19:17	father	0	none	
 87534	Mosiah	19:17	he	1	iu	
 87535	Mosiah	19:17	himself	0	none	
-87536	Mosiah	19:17	being	1	iu	
+87536	Mosiah	19:17	being	0	none	
 87537	Mosiah	19:17	a	0	none	
 87538	Mosiah	19:17	just	0	none	
 87539	Mosiah	19:17	man	0	none	
@@ -87942,7 +87942,7 @@ word	book	verse	form	break	by	opens
 87941	Mosiah	19:29	now	0	none	
 87942	Mosiah	19:29	king	0	none	
 87943	Mosiah	19:29	Limhi	0	none	
-87944	Mosiah	19:29	did	1	iu	
+87944	Mosiah	19:29	did	0	none	
 87945	Mosiah	19:29	have	0	none	
 87946	Mosiah	19:29	continual	0	none	
 87947	Mosiah	19:29	peace	0	none	
@@ -87980,7 +87980,7 @@ word	book	verse	form	break	by	opens
 87979	Mosiah	20:1	of	0	none	
 87980	Mosiah	20:1	the	0	none	
 87981	Mosiah	20:1	Lamanites	0	none	
-87982	Mosiah	20:1	did	1	iu	
+87982	Mosiah	20:1	did	0	none	
 87983	Mosiah	20:1	gather	0	none	
 87984	Mosiah	20:1	themselves	0	none	
 87985	Mosiah	20:1	together	0	none	
@@ -88161,7 +88161,7 @@ word	book	verse	form	break	by	opens
 88160	Mosiah	20:7	the	0	none	
 88161	Mosiah	20:7	king	0	none	
 88162	Mosiah	20:7	himself	0	none	
-88163	Mosiah	20:7	went	1	iu	
+88163	Mosiah	20:7	went	0	none	
 88164	Mosiah	20:7	before	0	none	
 88165	Mosiah	20:7	his	0	none	
 88166	Mosiah	20:7	people	0	none	
@@ -88640,7 +88640,7 @@ word	book	verse	form	break	by	opens
 88639	Mosiah	20:19	tell	0	none	
 88640	Mosiah	20:19	his	0	none	
 88641	Mosiah	20:19	people	0	none	
-88642	Mosiah	20:19	that	0	none	
+88642	Mosiah	20:19	that	1	iu	
 88643	Mosiah	20:19	they	0	none	
 88644	Mosiah	20:19	may	0	none	
 88645	Mosiah	20:19	be	0	none	
@@ -88693,7 +88693,7 @@ word	book	verse	form	break	by	opens
 88692	Mosiah	20:21	words	0	none	
 88693	Mosiah	20:21	of	0	none	
 88694	Mosiah	20:21	Abinadi	0	none	
-88695	Mosiah	20:21	fulfilled	0	none	
+88695	Mosiah	20:21	fulfilled	1	iu	
 88696	Mosiah	20:21	which	0	none	
 88697	Mosiah	20:21	he	0	none	
 88698	Mosiah	20:21	prophesied	0	none	
@@ -89378,7 +89378,7 @@ word	book	verse	form	break	by	opens
 89377	Mosiah	21:14	unto	0	none	
 89378	Mosiah	21:14	their	0	none	
 89379	Mosiah	21:14	God	0	none	
-89380	Mosiah	21:14	that	1	iu	
+89380	Mosiah	21:14	that	0	none	
 89381	Mosiah	21:14	he	0	none	
 89382	Mosiah	21:14	would	0	none	
 89383	Mosiah	21:14	deliver	0	none	
@@ -89487,7 +89487,7 @@ word	book	verse	form	break	by	opens
 89486	Mosiah	21:17	therefore	1	iu	
 89487	Mosiah	21:17	king	0	none	
 89488	Mosiah	21:17	Limhi	0	none	
-89489	Mosiah	21:17	commanded	1	iu	
+89489	Mosiah	21:17	commanded	0	none	
 89490	Mosiah	21:17	that	0	none	
 89491	Mosiah	21:17	every	0	none	
 89492	Mosiah	21:17	man	0	none	
@@ -89551,7 +89551,7 @@ word	book	verse	form	break	by	opens
 89550	Mosiah	21:19	the	0	none	
 89551	Mosiah	21:19	king	0	none	
 89552	Mosiah	21:19	himself	0	none	
-89553	Mosiah	21:19	did	1	iu	
+89553	Mosiah	21:19	did	0	none	
 89554	Mosiah	21:19	not	0	none	
 89555	Mosiah	21:19	trust	0	none	
 89556	Mosiah	21:19	his	0	none	
@@ -89795,7 +89795,7 @@ word	book	verse	form	break	by	opens
 89794	Mosiah	21:25	Now	1	verse	
 89795	Mosiah	21:25	king	0	none	
 89796	Mosiah	21:25	Limhi	0	none	
-89797	Mosiah	21:25	had	1	iu	
+89797	Mosiah	21:25	had	0	none	
 89798	Mosiah	21:25	sent	0	none	
 89799	Mosiah	21:25	previous	0	none	
 89800	Mosiah	21:25	to	0	none	
@@ -89936,7 +89936,7 @@ word	book	verse	form	break	by	opens
 89935	Mosiah	21:28	that	0	none	
 89936	Mosiah	21:28	king	0	none	
 89937	Mosiah	21:28	Benjamin	0	none	
-89938	Mosiah	21:28	had	1	iu	
+89938	Mosiah	21:28	had	0	none	
 89939	Mosiah	21:28	a	0	none	
 89940	Mosiah	21:28	gift	0	none	
 89941	Mosiah	21:28	from	0	none	
@@ -89979,7 +89979,7 @@ word	book	verse	form	break	by	opens
 89978	Mosiah	21:30	and	0	none	
 89979	Mosiah	21:30	his	0	none	
 89980	Mosiah	21:30	priests	0	none	
-89981	Mosiah	21:30	had	1	iu	
+89981	Mosiah	21:30	had	0	none	
 89982	Mosiah	21:30	caused	0	none	
 89983	Mosiah	21:30	the	0	none	
 89984	Mosiah	21:30	people	0	none	
@@ -90067,7 +90067,7 @@ word	book	verse	form	break	by	opens
 90066	Mosiah	21:31	for	1	iu	
 90067	Mosiah	21:31	they	0	none	
 90068	Mosiah	21:31	themselves	0	none	
-90069	Mosiah	21:31	had	1	iu	
+90069	Mosiah	21:31	had	0	none	
 90070	Mosiah	21:31	entered	0	none	
 90071	Mosiah	21:31	into	0	none	
 90072	Mosiah	21:31	a	0	none	
@@ -90124,7 +90124,7 @@ word	book	verse	form	break	by	opens
 90123	Mosiah	21:33	of	0	none	
 90124	Mosiah	21:33	his	0	none	
 90125	Mosiah	21:33	people	0	none	
-90126	Mosiah	21:33	was	1	iu	
+90126	Mosiah	21:33	was	0	none	
 90127	Mosiah	21:33	desirous	0	none	
 90128	Mosiah	21:33	to	0	none	
 90129	Mosiah	21:33	be	0	none	
@@ -90645,7 +90645,7 @@ word	book	verse	form	break	by	opens
 90644	Mosiah	22:10	that	0	none	
 90645	Mosiah	22:10	king	0	none	
 90646	Mosiah	22:10	Limhi	0	none	
-90647	Mosiah	22:10	caused	1	iu	
+90647	Mosiah	22:10	caused	0	none	
 90648	Mosiah	22:10	that	0	none	
 90649	Mosiah	22:10	his	0	none	
 90650	Mosiah	22:10	people	0	none	
@@ -90686,7 +90686,7 @@ word	book	verse	form	break	by	opens
 90685	Mosiah	22:10	which	0	none	
 90686	Mosiah	22:10	king	0	none	
 90687	Mosiah	22:10	Limhi	0	none	
-90688	Mosiah	22:10	did	1	iu	
+90688	Mosiah	22:10	did	0	none	
 90689	Mosiah	22:10	send	0	none	
 90690	Mosiah	22:10	unto	0	none	
 90691	Mosiah	22:10	them	0	none	
@@ -91128,7 +91128,7 @@ word	book	verse	form	break	by	opens
 91127	Mosiah	23:9	and	1	iu	
 91128	Mosiah	23:9	I	0	none	
 91129	Mosiah	23:9	myself	0	none	
-91130	Mosiah	23:9	was	1	iu	
+91130	Mosiah	23:9	was	0	none	
 91131	Mosiah	23:9	caught	0	none	
 91132	Mosiah	23:9	in	0	none	
 91133	Mosiah	23:9	a	0	none	
@@ -92751,7 +92751,7 @@ word	book	verse	form	break	by	opens
 92750	Mosiah	24:16	of	0	none	
 92751	Mosiah	24:16	good	0	none	
 92752	Mosiah	24:16	comfort	0	none	
-92753	Mosiah	24:16	for	0	none	
+92753	Mosiah	24:16	for	1	iu	
 92754	Mosiah	24:16	on	0	none	
 92755	Mosiah	24:16	the	0	none	
 92756	Mosiah	24:16	morrow	0	none	
@@ -92936,7 +92936,7 @@ word	book	verse	form	break	by	opens
 92935	Mosiah	24:21	were	0	none	
 92936	Mosiah	24:21	the	0	none	
 92937	Mosiah	24:21	Lord	0	none	
-92938	Mosiah	24:21	their	0	none	
+92938	Mosiah	24:21	their	1	iu	
 92939	Mosiah	24:21	God	0	none	
 92940	Mosiah	24:22	And	1	verse	
 92941	Mosiah	24:22	they	0	none	
@@ -93066,7 +93066,7 @@ word	book	verse	form	break	by	opens
 93065	Mosiah	24:25	and	1	iu	
 93066	Mosiah	24:25	king	0	none	
 93067	Mosiah	24:25	Mosiah	0	none	
-93068	Mosiah	24:25	did	1	iu	
+93068	Mosiah	24:25	did	0	none	
 93069	Mosiah	24:25	also	0	none	
 93070	Mosiah	24:25	receive	0	none	
 93071	Mosiah	24:25	them	0	none	
@@ -93076,7 +93076,7 @@ word	book	verse	form	break	by	opens
 93075	Mosiah	25:1	now	0	none	
 93076	Mosiah	25:1	king	0	none	
 93077	Mosiah	25:1	Mosiah	0	none	
-93078	Mosiah	25:1	caused	1	iu	
+93078	Mosiah	25:1	caused	0	none	
 93079	Mosiah	25:1	that	0	none	
 93080	Mosiah	25:1	all	0	none	
 93081	Mosiah	25:1	the	0	none	
@@ -93292,7 +93292,7 @@ word	book	verse	form	break	by	opens
 93291	Mosiah	25:8	what	0	none	
 93292	Mosiah	25:8	to	0	none	
 93293	Mosiah	25:8	think	0	none	
-93294	Mosiah	25:8	for	0	none	
+93294	Mosiah	25:8	for	1	iu	
 93295	Mosiah	25:8	when	0	none	
 93296	Mosiah	25:8	they	0	none	
 93297	Mosiah	25:8	beheld	0	none	
@@ -93601,7 +93601,7 @@ word	book	verse	form	break	by	opens
 93600	Mosiah	25:16	out	0	none	
 93601	Mosiah	25:16	of	0	none	
 93602	Mosiah	25:16	bondage	0	none	
-93603	Mosiah	25:16	that	1	iu	
+93603	Mosiah	25:16	that	0	none	
 93604	Mosiah	25:16	they	0	none	
 93605	Mosiah	25:16	should	0	none	
 93606	Mosiah	25:16	remember	0	none	
@@ -93640,7 +93640,7 @@ word	book	verse	form	break	by	opens
 93639	Mosiah	25:17	that	1	iu	
 93640	Mosiah	25:17	king	0	none	
 93641	Mosiah	25:17	Limhi	0	none	
-93642	Mosiah	25:17	was	1	iu	
+93642	Mosiah	25:17	was	0	none	
 93643	Mosiah	25:17	desirous	0	none	
 93644	Mosiah	25:17	that	0	none	
 93645	Mosiah	25:17	he	0	none	
@@ -93722,7 +93722,7 @@ word	book	verse	form	break	by	opens
 93721	Mosiah	25:19	that	0	none	
 93722	Mosiah	25:19	king	0	none	
 93723	Mosiah	25:19	Mosiah	0	none	
-93724	Mosiah	25:19	granted	1	iu	
+93724	Mosiah	25:19	granted	0	none	
 93725	Mosiah	25:19	unto	0	none	
 93726	Mosiah	25:19	Alma	0	none	
 93727	Mosiah	25:19	that	0	none	
@@ -94160,7 +94160,7 @@ word	book	verse	form	break	by	opens
 94159	Mosiah	26:8	Now	1	verse	
 94160	Mosiah	26:8	king	0	none	
 94161	Mosiah	26:8	Mosiah	0	none	
-94162	Mosiah	26:8	had	1	iu	
+94162	Mosiah	26:8	had	0	none	
 94163	Mosiah	26:8	given	0	none	
 94164	Mosiah	26:8	Alma	0	none	
 94165	Mosiah	26:8	the	1	iu	
@@ -94286,7 +94286,7 @@ word	book	verse	form	break	by	opens
 94285	Mosiah	26:12	But	1	verse	
 94286	Mosiah	26:12	king	0	none	
 94287	Mosiah	26:12	Mosiah	0	none	
-94288	Mosiah	26:12	saith	1	iu	
+94288	Mosiah	26:12	saith	0	none	
 94289	Mosiah	26:12	unto	0	none	
 94290	Mosiah	26:12	Alma	0	none	
 94291	Mosiah	26:12	Behold	0	none	
@@ -95037,7 +95037,7 @@ word	book	verse	form	break	by	opens
 95036	Mosiah	26:38	fellow	0	none	
 95037	Mosiah	26:38	laborers	0	none	
 95038	Mosiah	26:38	do	0	none	
-95039	Mosiah	26:38	which	1	iu	
+95039	Mosiah	26:38	which	0	none	
 95040	Mosiah	26:38	were	0	none	
 95041	Mosiah	26:38	over	0	none	
 95042	Mosiah	26:38	the	0	none	
@@ -95182,7 +95182,7 @@ word	book	verse	form	break	by	opens
 95181	Mosiah	27:2	that	0	none	
 95182	Mosiah	27:2	king	0	none	
 95183	Mosiah	27:2	Mosiah	0	none	
-95184	Mosiah	27:2	sent	1	iu	
+95184	Mosiah	27:2	sent	0	none	
 95185	Mosiah	27:2	a	0	none	
 95186	Mosiah	27:2	proclamation	0	none	
 95187	Mosiah	27:2	throughout	1	iu	
@@ -96074,7 +96074,7 @@ word	book	verse	form	break	by	opens
 96073	Mosiah	27:22	Lord	0	none	
 96074	Mosiah	27:22	their	1	iu	
 96075	Mosiah	27:22	God	0	none	
-96076	Mosiah	27:22	that	1	iu	
+96076	Mosiah	27:22	that	0	none	
 96077	Mosiah	27:22	he	0	none	
 96078	Mosiah	27:22	would	0	none	
 96079	Mosiah	27:22	open	0	none	
@@ -96904,7 +96904,7 @@ word	book	verse	form	break	by	opens
 96903	Mosiah	28:3	soul	0	none	
 96904	Mosiah	28:3	should	0	none	
 96905	Mosiah	28:3	perish	0	none	
-96906	Mosiah	28:3	yea	0	none	
+96906	Mosiah	28:3	yea	1	iu	
 96907	Mosiah	28:3	even	0	none	
 96908	Mosiah	28:3	the	0	none	
 96909	Mosiah	28:3	very	0	none	
@@ -96990,7 +96990,7 @@ word	book	verse	form	break	by	opens
 96989	Mosiah	28:5	father	0	none	
 96990	Mosiah	28:5	many	0	none	
 96991	Mosiah	28:5	days	0	none	
-96992	Mosiah	28:5	that	1	iu	
+96992	Mosiah	28:5	that	0	none	
 96993	Mosiah	28:5	they	0	none	
 96994	Mosiah	28:5	might	0	none	
 96995	Mosiah	28:5	go	0	none	
@@ -97008,7 +97008,7 @@ word	book	verse	form	break	by	opens
 97007	Mosiah	28:6	that	0	none	
 97008	Mosiah	28:6	king	0	none	
 97009	Mosiah	28:6	Mosiah	0	none	
-97010	Mosiah	28:6	went	1	iu	
+97010	Mosiah	28:6	went	0	none	
 97011	Mosiah	28:6	and	1	iu	
 97012	Mosiah	28:6	inquired	0	none	
 97013	Mosiah	28:6	of	0	none	
@@ -97114,7 +97114,7 @@ word	book	verse	form	break	by	opens
 97113	Mosiah	28:10	Now	1	verse	
 97114	Mosiah	28:10	king	0	none	
 97115	Mosiah	28:10	Mosiah	0	none	
-97116	Mosiah	28:10	had	1	iu	
+97116	Mosiah	28:10	had	0	none	
 97117	Mosiah	28:10	no	0	none	
 97118	Mosiah	28:10	one	0	none	
 97119	Mosiah	28:10	to	0	none	
@@ -97459,7 +97459,7 @@ word	book	verse	form	break	by	opens
 97458	Mosiah	28:20	after	0	none	
 97459	Mosiah	28:20	king	0	none	
 97460	Mosiah	28:20	Mosiah	0	none	
-97461	Mosiah	28:20	had	1	iu	
+97461	Mosiah	28:20	had	0	none	
 97462	Mosiah	28:20	done	0	none	
 97463	Mosiah	28:20	these	0	none	
 97464	Mosiah	28:20	things	0	none	
@@ -97642,7 +97642,7 @@ word	book	verse	form	break	by	opens
 97641	Mosiah	29:4	therefore	1	verse	
 97642	Mosiah	29:4	king	0	none	
 97643	Mosiah	29:4	Mosiah	0	none	
-97644	Mosiah	29:4	sent	1	iu	
+97644	Mosiah	29:4	sent	0	none	
 97645	Mosiah	29:4	again	0	none	
 97646	Mosiah	29:4	among	0	none	
 97647	Mosiah	29:4	the	0	none	
@@ -98044,7 +98044,7 @@ word	book	verse	form	break	by	opens
 98043	Mosiah	29:13	my	0	none	
 98044	Mosiah	29:13	father	0	none	
 98045	Mosiah	29:13	Benjamin	0	none	
-98046	Mosiah	29:13	did	1	iu	
+98046	Mosiah	29:13	did	0	none	
 98047	Mosiah	29:13	for	0	none	
 98048	Mosiah	29:13	this	0	none	
 98049	Mosiah	29:13	people	0	none	
@@ -98078,7 +98078,7 @@ word	book	verse	form	break	by	opens
 98077	Mosiah	29:14	even	0	none	
 98078	Mosiah	29:14	I	0	none	
 98079	Mosiah	29:14	myself	0	none	
-98080	Mosiah	29:14	have	1	iu	
+98080	Mosiah	29:14	have	0	none	
 98081	Mosiah	29:14	labored	0	none	
 98082	Mosiah	29:14	with	0	none	
 98083	Mosiah	29:14	all	0	none	
@@ -98581,7 +98581,7 @@ word	book	verse	form	break	by	opens
 98580	Mosiah	29:27	of	0	none	
 98581	Mosiah	29:27	the	0	none	
 98582	Mosiah	29:27	people	0	none	
-98583	Mosiah	29:27	doth	1	iu	
+98583	Mosiah	29:27	doth	0	none	
 98584	Mosiah	29:27	choose	0	none	
 98585	Mosiah	29:27	iniquity	0	none	
 98586	Mosiah	29:27	then	1	iu	
@@ -98593,7 +98593,7 @@ word	book	verse	form	break	by	opens
 98592	Mosiah	29:27	judgments	0	none	
 98593	Mosiah	29:27	of	0	none	
 98594	Mosiah	29:27	God	0	none	
-98595	Mosiah	29:27	will	1	iu	
+98595	Mosiah	29:27	will	0	none	
 98596	Mosiah	29:27	come	0	none	
 98597	Mosiah	29:27	upon	0	none	
 98598	Mosiah	29:27	you	0	none	
@@ -98840,7 +98840,7 @@ word	book	verse	form	break	by	opens
 98839	Mosiah	29:33	did	0	none	
 98840	Mosiah	29:33	king	0	none	
 98841	Mosiah	29:33	Mosiah	0	none	
-98842	Mosiah	29:33	write	1	iu	
+98842	Mosiah	29:33	write	0	none	
 98843	Mosiah	29:33	unto	0	none	
 98844	Mosiah	29:33	them	0	none	
 98845	Mosiah	29:33	unfolding	1	iu	
@@ -98994,7 +98994,7 @@ word	book	verse	form	break	by	opens
 98993	Mosiah	29:37	after	0	none	
 98994	Mosiah	29:37	king	0	none	
 98995	Mosiah	29:37	Mosiah	0	none	
-98996	Mosiah	29:37	had	1	iu	
+98996	Mosiah	29:37	had	0	none	
 98997	Mosiah	29:37	sent	0	none	
 98998	Mosiah	29:37	these	0	none	
 98999	Mosiah	29:37	things	0	none	
@@ -99428,7 +99428,7 @@ word	book	verse	form	break	by	opens
 99427	Alma	1:1	came	0	none	
 99428	Alma	1:1	to	0	none	
 99429	Alma	1:1	pass	0	none	
-99430	Alma	1:1	that	0	none	
+99430	Alma	1:1	that	1	iu	
 99431	Alma	1:1	in	0	none	
 99432	Alma	1:1	the	0	none	
 99433	Alma	1:1	first	0	none	
@@ -99448,9 +99448,9 @@ word	book	verse	form	break	by	opens
 99447	Alma	1:1	this	0	none	
 99448	Alma	1:1	time	0	none	
 99449	Alma	1:1	forward	0	none	
-99450	Alma	1:1	king	0	none	
+99450	Alma	1:1	king	1	iu	
 99451	Alma	1:1	Mosiah	0	none	
-99452	Alma	1:1	having	1	iu	
+99452	Alma	1:1	having	0	none	
 99453	Alma	1:1	gone	0	none	
 99454	Alma	1:1	the	0	none	
 99455	Alma	1:1	way	0	none	
@@ -100954,7 +100954,7 @@ word	book	verse	form	break	by	opens
 100953	Alma	2:1	being	0	none	
 100954	Alma	2:1	called	0	none	
 100955	Alma	2:1	Amlici	0	none	
-100956	Alma	2:1	he	0	none	
+100956	Alma	2:1	he	1	iu	
 100957	Alma	2:1	being	0	none	
 100958	Alma	2:1	a	0	none	
 100959	Alma	2:1	very	0	none	
@@ -101660,7 +101660,7 @@ word	book	verse	form	break	by	opens
 101659	Alma	2:20	valley	0	none	
 101660	Alma	2:20	of	0	none	
 101661	Alma	2:20	Gideon	0	none	
-101662	Alma	2:20	the	0	none	
+101662	Alma	2:20	the	1	iu	
 101663	Alma	2:20	valley	0	none	
 101664	Alma	2:20	being	0	none	
 101665	Alma	2:20	called	0	none	
@@ -101970,7 +101970,7 @@ word	book	verse	form	break	by	opens
 101969	Alma	2:28	mightily	0	none	
 101970	Alma	2:28	to	0	none	
 101971	Alma	2:28	him	0	none	
-101972	Alma	2:28	that	1	iu	
+101972	Alma	2:28	that	0	none	
 101973	Alma	2:28	he	0	none	
 101974	Alma	2:28	would	0	none	
 101975	Alma	2:28	deliver	0	none	
@@ -104283,7 +104283,7 @@ word	book	verse	form	break	by	opens
 104282	Alma	4:19	that	1	iu	
 104283	Alma	4:19	he	0	none	
 104284	Alma	4:19	himself	0	none	
-104285	Alma	4:19	might	1	iu	
+104285	Alma	4:19	might	0	none	
 104286	Alma	4:19	go	0	none	
 104287	Alma	4:19	forth	0	none	
 104288	Alma	4:19	among	0	none	
@@ -104502,7 +104502,7 @@ word	book	verse	form	break	by	opens
 104501	Alma	5:3	do	0	none	
 104502	Alma	5:3	these	0	none	
 104503	Alma	5:3	things	0	none	
-104504	Alma	5:3	behold	0	none	
+104504	Alma	5:3	behold	1	iu	
 104505	Alma	5:3	I	0	none	
 104506	Alma	5:3	say	0	none	
 104507	Alma	5:3	unto	0	none	
@@ -104783,7 +104783,7 @@ word	book	verse	form	break	by	opens
 104782	Alma	5:9	bands	0	none	
 104783	Alma	5:9	of	0	none	
 104784	Alma	5:9	death	0	none	
-104785	Alma	5:9	broken	0	none	
+104785	Alma	5:9	broken	1	iu	
 104786	Alma	5:9	and	1	iu	
 104787	Alma	5:9	the	0	none	
 104788	Alma	5:9	chains	0	none	
@@ -104875,7 +104875,7 @@ word	book	verse	form	break	by	opens
 104874	Alma	5:11	my	0	none	
 104875	Alma	5:11	father	0	none	
 104876	Alma	5:11	Alma	0	none	
-104877	Alma	5:11	believe	1	iu	
+104877	Alma	5:11	believe	0	none	
 104878	Alma	5:11	in	0	none	
 104879	Alma	5:11	the	0	none	
 104880	Alma	5:11	words	0	none	
@@ -104906,7 +104906,7 @@ word	book	verse	form	break	by	opens
 104905	Alma	5:11	my	0	none	
 104906	Alma	5:11	father	0	none	
 104907	Alma	5:11	Alma	0	none	
-104908	Alma	5:11	believe	1	iu	
+104908	Alma	5:11	believe	0	none	
 104909	Alma	5:11	them	0	none	
 104910	Alma	5:12	And	1	verse	
 104911	Alma	5:12	according	0	none	
@@ -105309,7 +105309,7 @@ word	book	verse	form	break	by	opens
 105308	Alma	5:21	by	0	none	
 105309	Alma	5:21	our	0	none	
 105310	Alma	5:21	fathers	0	none	
-105311	Alma	5:21	which	1	iu	
+105311	Alma	5:21	which	0	none	
 105312	Alma	5:21	should	0	none	
 105313	Alma	5:21	come	0	none	
 105314	Alma	5:21	to	0	none	
@@ -105663,9 +105663,9 @@ word	book	verse	form	break	by	opens
 105662	Alma	5:29	knoweth	0	none	
 105663	Alma	5:29	not	0	none	
 105664	Alma	5:29	when	0	none	
-105665	Alma	5:29	the	1	iu	
+105665	Alma	5:29	the	0	none	
 105666	Alma	5:29	time	0	none	
-105667	Alma	5:29	shall	1	iu	
+105667	Alma	5:29	shall	0	none	
 105668	Alma	5:29	come	0	none	
 105669	Alma	5:29	for	1	iu	
 105670	Alma	5:29	such	0	none	
@@ -105931,11 +105931,11 @@ word	book	verse	form	break	by	opens
 105930	Alma	5:38	his	0	none	
 105931	Alma	5:38	own	0	none	
 105932	Alma	5:38	name	0	none	
-105933	Alma	5:38	he	1	iu	
+105933	Alma	5:38	he	0	none	
 105934	Alma	5:38	doth	0	none	
 105935	Alma	5:38	call	0	none	
 105936	Alma	5:38	you	0	none	
-105937	Alma	5:38	which	1	iu	
+105937	Alma	5:38	which	0	none	
 105938	Alma	5:38	is	0	none	
 105939	Alma	5:38	the	0	none	
 105940	Alma	5:38	name	0	none	
@@ -105984,10 +105984,10 @@ word	book	verse	form	break	by	opens
 105983	Alma	5:39	the	0	none	
 105984	Alma	5:39	good	0	none	
 105985	Alma	5:39	shepherd	0	none	
-105986	Alma	5:39	of	0	none	
+105986	Alma	5:39	of	1	iu	
 105987	Alma	5:39	what	0	none	
 105988	Alma	5:39	fold	0	none	
-105989	Alma	5:39	are	1	iu	
+105989	Alma	5:39	are	0	none	
 105990	Alma	5:39	ye	0	none	
 105991	Alma	5:39	Behold	1	iu	
 105992	Alma	5:39	I	0	none	
@@ -106306,7 +106306,7 @@ word	book	verse	form	break	by	opens
 106305	Alma	5:46	the	0	none	
 106306	Alma	5:46	Lord	0	none	
 106307	Alma	5:46	God	0	none	
-106308	Alma	5:46	hath	1	iu	
+106308	Alma	5:46	hath	0	none	
 106309	Alma	5:46	made	0	none	
 106310	Alma	5:46	them	0	none	
 106311	Alma	5:46	manifest	0	none	
@@ -106597,7 +106597,7 @@ word	book	verse	form	break	by	opens
 106596	Alma	5:50	King	0	none	
 106597	Alma	5:50	of	0	none	
 106598	Alma	5:50	Heaven	0	none	
-106599	Alma	5:50	shall	0	none	
+106599	Alma	5:50	shall	1	iu	
 106600	Alma	5:50	very	0	none	
 106601	Alma	5:50	soon	0	none	
 106602	Alma	5:50	shine	0	none	
@@ -106952,7 +106952,7 @@ word	book	verse	form	break	by	opens
 106951	Alma	5:57	may	1	iu	
 106952	Alma	5:57	be	0	none	
 106953	Alma	5:57	fulfilled	0	none	
-106954	Alma	5:57	which	1	iu	
+106954	Alma	5:57	which	0	none	
 106955	Alma	5:57	saith	0	none	
 106956	Alma	5:57	The	0	none	
 106957	Alma	5:57	names	0	none	
@@ -107146,7 +107146,7 @@ word	book	verse	form	break	by	opens
 107145	Alma	5:61	hath	0	none	
 107146	Alma	5:61	commanded	0	none	
 107147	Alma	5:61	me	0	none	
-107148	Alma	5:61	that	1	iu	
+107148	Alma	5:61	that	0	none	
 107149	Alma	5:61	ye	0	none	
 107150	Alma	5:61	observe	0	none	
 107151	Alma	5:61	to	0	none	
@@ -107274,7 +107274,7 @@ word	book	verse	form	break	by	opens
 107273	Alma	6:2	to	0	none	
 107274	Alma	6:2	the	0	none	
 107275	Alma	6:2	church	0	none	
-107276	Alma	6:2	who	1	iu	
+107276	Alma	6:2	who	0	none	
 107277	Alma	6:2	repented	0	none	
 107278	Alma	6:2	of	0	none	
 107279	Alma	6:2	their	0	none	
@@ -108062,7 +108062,7 @@ word	book	verse	form	break	by	opens
 108061	Alma	7:8	the	0	none	
 108062	Alma	7:8	Lord	0	none	
 108063	Alma	7:8	God	0	none	
-108064	Alma	7:8	hath	1	iu	
+108064	Alma	7:8	hath	0	none	
 108065	Alma	7:8	power	0	none	
 108066	Alma	7:8	to	0	none	
 108067	Alma	7:8	do	0	none	
@@ -108202,7 +108202,7 @@ word	book	verse	form	break	by	opens
 108201	Alma	7:11	might	0	none	
 108202	Alma	7:11	be	0	none	
 108203	Alma	7:11	fulfilled	0	none	
-108204	Alma	7:11	which	1	iu	
+108204	Alma	7:11	which	0	none	
 108205	Alma	7:11	saith	0	none	
 108206	Alma	7:11	He	0	none	
 108207	Alma	7:11	will	0	none	
@@ -108765,7 +108765,7 @@ word	book	verse	form	break	by	opens
 108764	Alma	7:21	which	0	none	
 108765	Alma	7:21	is	0	none	
 108766	Alma	7:21	filthy	0	none	
-108767	Alma	7:21	shall	1	iu	
+108767	Alma	7:21	shall	0	none	
 108768	Alma	7:21	remain	0	none	
 108769	Alma	7:21	in	0	none	
 108770	Alma	7:21	his	0	none	
@@ -110543,7 +110543,7 @@ word	book	verse	form	break	by	opens
 110542	Alma	9:9	our	0	none	
 110543	Alma	9:9	father	0	none	
 110544	Alma	9:9	Lehi	0	none	
-110545	Alma	9:9	was	1	iu	
+110545	Alma	9:9	was	0	none	
 110546	Alma	9:9	brought	0	none	
 110547	Alma	9:9	out	0	none	
 110548	Alma	9:9	of	0	none	
@@ -111343,7 +111343,7 @@ word	book	verse	form	break	by	opens
 111342	Alma	9:23	they	0	none	
 111343	Alma	9:23	do	0	none	
 111344	Alma	9:23	have	0	none	
-111345	Alma	9:23	I	0	none	
+111345	Alma	9:23	I	1	iu	
 111346	Alma	9:23	say	0	none	
 111347	Alma	9:23	unto	0	none	
 111348	Alma	9:23	you	0	none	
@@ -112743,7 +112743,7 @@ word	book	verse	form	break	by	opens
 112742	Alma	10:19	of	0	none	
 112743	Alma	10:19	this	0	none	
 112744	Alma	10:19	people	0	none	
-112745	Alma	10:19	should	1	iu	
+112745	Alma	10:19	should	0	none	
 112746	Alma	10:19	choose	0	none	
 112747	Alma	10:19	iniquity	0	none	
 112748	Alma	10:19	that	1	iu	
@@ -113528,7 +113528,7 @@ word	book	verse	form	break	by	opens
 113527	Alma	11:4	of	0	none	
 113528	Alma	11:4	the	0	none	
 113529	Alma	11:4	Judges	0	none	
-113530	Alma	11:4	they	0	none	
+113530	Alma	11:4	they	1	iu	
 113531	Alma	11:4	having	0	none	
 113532	Alma	11:4	been	0	none	
 113533	Alma	11:4	established	0	none	
@@ -115579,7 +115579,7 @@ word	book	verse	form	break	by	opens
 115578	Alma	12:16	the	0	none	
 115579	Alma	12:16	temporal	0	none	
 115580	Alma	12:16	death	0	none	
-115581	Alma	12:16	shall	1	iu	
+115581	Alma	12:16	shall	0	none	
 115582	Alma	12:16	also	0	none	
 115583	Alma	12:16	die	0	none	
 115584	Alma	12:16	a	0	none	
@@ -115641,7 +115641,7 @@ word	book	verse	form	break	by	opens
 115640	Alma	12:17	captivity	0	none	
 115641	Alma	12:17	of	0	none	
 115642	Alma	12:17	Satan	0	none	
-115643	Alma	12:17	he	0	none	
+115643	Alma	12:17	he	1	iu	
 115644	Alma	12:17	having	0	none	
 115645	Alma	12:17	subjected	0	none	
 115646	Alma	12:17	them	0	none	
@@ -115760,7 +115760,7 @@ word	book	verse	form	break	by	opens
 115759	Alma	12:21	this	0	none	
 115760	Alma	12:21	Scripture	0	none	
 115761	Alma	12:21	mean	0	none	
-115762	Alma	12:21	which	1	iu	
+115762	Alma	12:21	which	0	none	
 115763	Alma	12:21	saith	0	none	
 115764	Alma	12:21	that	0	none	
 115765	Alma	12:21	God	0	none	
@@ -115987,7 +115987,7 @@ word	book	verse	form	break	by	opens
 115986	Alma	12:24	of	0	none	
 115987	Alma	12:24	by	0	none	
 115988	Alma	12:24	us	0	none	
-115989	Alma	12:24	which	1	iu	
+115989	Alma	12:24	which	0	none	
 115990	Alma	12:24	is	0	none	
 115991	Alma	12:24	after	0	none	
 115992	Alma	12:24	the	0	none	
@@ -117245,7 +117245,7 @@ word	book	verse	form	break	by	opens
 117244	Alma	13:15	our	0	none	
 117245	Alma	13:15	father	0	none	
 117246	Alma	13:15	Abraham	0	none	
-117247	Alma	13:15	paid	1	iu	
+117247	Alma	13:15	paid	0	none	
 117248	Alma	13:15	tithes	0	none	
 117249	Alma	13:15	of	0	none	
 117250	Alma	13:15	one	0	none	
@@ -118655,7 +118655,7 @@ word	book	verse	form	break	by	opens
 118654	Alma	14:14	into	0	none	
 118655	Alma	14:14	the	0	none	
 118656	Alma	14:14	fire	0	none	
-118657	Alma	14:14	were	0	none	
+118657	Alma	14:14	were	1	iu	
 118658	Alma	14:14	consumed	0	none	
 118659	Alma	14:14	and	0	none	
 118660	Alma	14:14	also	0	none	
@@ -120684,7 +120684,7 @@ word	book	verse	form	break	by	opens
 120683	Alma	16:9	of	0	none	
 120684	Alma	16:9	the	0	none	
 120685	Alma	16:9	Judges	0	none	
-120686	Alma	16:9	the	0	none	
+120686	Alma	16:9	the	1	iu	
 120687	Alma	16:9	Lamanites	0	none	
 120688	Alma	16:9	having	0	none	
 120689	Alma	16:9	been	0	none	
@@ -121166,7 +121166,7 @@ word	book	verse	form	break	by	opens
 121165	Alma	16:20	Son	0	none	
 121166	Alma	16:20	of	0	none	
 121167	Alma	16:20	God	0	none	
-121168	Alma	16:20	should	1	iu	
+121168	Alma	16:20	should	0	none	
 121169	Alma	16:20	come	0	none	
 121170	Alma	16:20	and	1	iu	
 121171	Alma	16:20	they	0	none	
@@ -121963,7 +121963,7 @@ word	book	verse	form	break	by	opens
 121962	Alma	17:15	many	0	none	
 121963	Alma	17:15	of	0	none	
 121964	Alma	17:15	whom	0	none	
-121965	Alma	17:15	did	1	iu	
+121965	Alma	17:15	did	0	none	
 121966	Alma	17:15	worship	0	none	
 121967	Alma	17:15	idols	0	none	
 121968	Alma	17:15	and	1	iu	
@@ -122008,7 +122008,7 @@ word	book	verse	form	break	by	opens
 122007	Alma	17:16	sons	0	none	
 122008	Alma	17:16	of	0	none	
 122009	Alma	17:16	Mosiah	0	none	
-122010	Alma	17:16	had	1	iu	
+122010	Alma	17:16	had	0	none	
 122011	Alma	17:16	undertaken	0	none	
 122012	Alma	17:16	the	0	none	
 122013	Alma	17:16	work	0	none	
@@ -122292,7 +122292,7 @@ word	book	verse	form	break	by	opens
 122291	Alma	17:24	that	0	none	
 122292	Alma	17:24	king	0	none	
 122293	Alma	17:24	Lamoni	0	none	
-122294	Alma	17:24	was	1	iu	
+122294	Alma	17:24	was	0	none	
 122295	Alma	17:24	much	0	none	
 122296	Alma	17:24	pleased	0	none	
 122297	Alma	17:24	with	0	none	
@@ -123124,7 +123124,7 @@ word	book	verse	form	break	by	opens
 123123	Alma	18:1	that	0	none	
 123124	Alma	18:1	king	0	none	
 123125	Alma	18:1	Lamoni	0	none	
-123126	Alma	18:1	caused	1	iu	
+123126	Alma	18:1	caused	0	none	
 123127	Alma	18:1	that	0	none	
 123128	Alma	18:1	his	0	none	
 123129	Alma	18:1	servants	0	none	
@@ -123498,7 +123498,7 @@ word	book	verse	form	break	by	opens
 123497	Alma	18:8	that	0	none	
 123498	Alma	18:8	king	0	none	
 123499	Alma	18:8	Lamoni	0	none	
-123500	Alma	18:8	inquired	1	iu	
+123500	Alma	18:8	inquired	0	none	
 123501	Alma	18:8	of	0	none	
 123502	Alma	18:8	his	0	none	
 123503	Alma	18:8	servants	0	none	
@@ -123540,7 +123540,7 @@ word	book	verse	form	break	by	opens
 123539	Alma	18:9	of	0	none	
 123540	Alma	18:9	their	0	none	
 123541	Alma	18:9	flocks	0	none	
-123542	Alma	18:9	that	1	iu	
+123542	Alma	18:9	that	0	none	
 123543	Alma	18:9	they	0	none	
 123544	Alma	18:9	should	0	none	
 123545	Alma	18:9	prepare	0	none	
@@ -123586,7 +123586,7 @@ word	book	verse	form	break	by	opens
 123585	Alma	18:10	when	0	none	
 123586	Alma	18:10	king	0	none	
 123587	Alma	18:10	Lamoni	0	none	
-123588	Alma	18:10	heard	1	iu	
+123588	Alma	18:10	heard	0	none	
 123589	Alma	18:10	that	0	none	
 123590	Alma	18:10	Ammon	0	none	
 123591	Alma	18:10	was	0	none	
@@ -124264,7 +124264,7 @@ word	book	verse	form	break	by	opens
 124263	Alma	18:31	And	1	verse	
 124264	Alma	18:31	king	0	none	
 124265	Alma	18:31	Lamoni	0	none	
-124266	Alma	18:31	saith	1	iu	
+124266	Alma	18:31	saith	0	none	
 124267	Alma	18:31	Is	0	none	
 124268	Alma	18:31	it	0	none	
 124269	Alma	18:31	above	0	none	
@@ -124309,7 +124309,7 @@ word	book	verse	form	break	by	opens
 124308	Alma	18:33	And	1	verse	
 124309	Alma	18:33	king	0	none	
 124310	Alma	18:33	Lamoni	0	none	
-124311	Alma	18:33	saith	1	iu	
+124311	Alma	18:33	saith	0	none	
 124312	Alma	18:33	I	0	none	
 124313	Alma	18:33	believe	0	none	
 124314	Alma	18:33	all	0	none	
@@ -124383,7 +124383,7 @@ word	book	verse	form	break	by	opens
 124382	Alma	18:35	dwelleth	1	iu	
 124383	Alma	18:35	in	0	none	
 124384	Alma	18:35	me	0	none	
-124385	Alma	18:35	which	1	iu	
+124385	Alma	18:35	which	0	none	
 124386	Alma	18:35	giveth	0	none	
 124387	Alma	18:35	me	0	none	
 124388	Alma	18:35	knowledge	0	none	
@@ -124465,7 +124465,7 @@ word	book	verse	form	break	by	opens
 124464	Alma	18:36	their	0	none	
 124465	Alma	18:36	father	0	none	
 124466	Alma	18:36	Lehi	0	none	
-124467	Alma	18:36	left	1	iu	
+124467	Alma	18:36	left	0	none	
 124468	Alma	18:36	Jerusalem	0	none	
 124469	Alma	18:37	and	1	verse	
 124470	Alma	18:37	he	0	none	
@@ -124640,7 +124640,7 @@ word	book	verse	form	break	by	opens
 124639	Alma	18:41	Lord	0	none	
 124640	Alma	18:41	have	0	none	
 124641	Alma	18:41	mercy	0	none	
-124642	Alma	18:41	according	0	none	
+124642	Alma	18:41	according	1	iu	
 124643	Alma	18:41	to	0	none	
 124644	Alma	18:41	thy	0	none	
 124645	Alma	18:41	abundant	0	none	
@@ -124654,7 +124654,7 @@ word	book	verse	form	break	by	opens
 124653	Alma	18:41	people	0	none	
 124654	Alma	18:41	of	0	none	
 124655	Alma	18:41	Nephi	0	none	
-124656	Alma	18:41	have	0	none	
+124656	Alma	18:41	have	1	iu	
 124657	Alma	18:41	upon	0	none	
 124658	Alma	18:41	me	0	none	
 124659	Alma	18:41	and	0	none	
@@ -124949,7 +124949,7 @@ word	book	verse	form	break	by	opens
 124948	Alma	19:6	that	0	none	
 124949	Alma	19:6	king	0	none	
 124950	Alma	19:6	Lamoni	0	none	
-124951	Alma	19:6	was	1	iu	
+124951	Alma	19:6	was	0	none	
 124952	Alma	19:6	under	0	none	
 124953	Alma	19:6	the	0	none	
 124954	Alma	19:6	power	0	none	
@@ -125396,7 +125396,7 @@ word	book	verse	form	break	by	opens
 125395	Alma	19:14	they	0	none	
 125396	Alma	19:14	all	0	none	
 125397	Alma	19:14	three	0	none	
-125398	Alma	19:14	had	1	iu	
+125398	Alma	19:14	had	0	none	
 125399	Alma	19:14	sunk	0	none	
 125400	Alma	19:14	to	0	none	
 125401	Alma	19:14	the	0	none	
@@ -125894,7 +125894,7 @@ word	book	verse	form	break	by	opens
 125893	Alma	19:24	had	0	none	
 125894	Alma	19:24	fell	0	none	
 125895	Alma	19:24	dead	0	none	
-125896	Alma	19:24	who	1	iu	
+125896	Alma	19:24	who	0	none	
 125897	Alma	19:24	lifted	0	none	
 125898	Alma	19:24	the	0	none	
 125899	Alma	19:24	sword	0	none	
@@ -125941,7 +125941,7 @@ word	book	verse	form	break	by	opens
 125940	Alma	19:24	this	0	none	
 125941	Alma	19:24	great	0	none	
 125942	Alma	19:24	power	0	none	
-125943	Alma	19:24	or	0	none	
+125943	Alma	19:24	or	1	iu	
 125944	Alma	19:24	what	0	none	
 125945	Alma	19:24	all	0	none	
 125946	Alma	19:24	these	0	none	
@@ -126457,7 +126457,7 @@ word	book	verse	form	break	by	opens
 126456	Alma	20:1	that	1	iu	
 126457	Alma	20:1	king	0	none	
 126458	Alma	20:1	Lamoni	0	none	
-126459	Alma	20:1	desired	1	iu	
+126459	Alma	20:1	desired	0	none	
 126460	Alma	20:1	that	0	none	
 126461	Alma	20:1	Ammon	0	none	
 126462	Alma	20:1	should	0	none	
@@ -126529,7 +126529,7 @@ word	book	verse	form	break	by	opens
 126528	Alma	20:2	Muloki	0	none	
 126529	Alma	20:2	and	0	none	
 126530	Alma	20:2	Ammah	0	none	
-126531	Alma	20:2	are	1	iu	
+126531	Alma	20:2	are	0	none	
 126532	Alma	20:2	in	0	none	
 126533	Alma	20:2	prison	0	none	
 126534	Alma	20:3	Now	1	verse	
@@ -126711,7 +126711,7 @@ word	book	verse	form	break	by	opens
 126710	Alma	20:7	unto	0	none	
 126711	Alma	20:7	Ammon	0	none	
 126712	Alma	20:7	Come	0	none	
-126713	Alma	20:7	I	0	none	
+126713	Alma	20:7	I	1	iu	
 126714	Alma	20:7	will	0	none	
 126715	Alma	20:7	go	0	none	
 126716	Alma	20:7	with	0	none	
@@ -126730,7 +126730,7 @@ word	book	verse	form	break	by	opens
 126729	Alma	20:7	with	0	none	
 126730	Alma	20:7	the	0	none	
 126731	Alma	20:7	king	0	none	
-126732	Alma	20:7	that	1	iu	
+126732	Alma	20:7	that	0	none	
 126733	Alma	20:7	he	0	none	
 126734	Alma	20:7	will	0	none	
 126735	Alma	20:7	cast	0	none	
@@ -127320,7 +127320,7 @@ word	book	verse	form	break	by	opens
 127319	Alma	20:24	saith	0	none	
 127320	Alma	20:24	unto	0	none	
 127321	Alma	20:24	him	0	none	
-127322	Alma	20:24	If	1	iu	
+127322	Alma	20:24	If	0	none	
 127323	Alma	20:24	thou	0	none	
 127324	Alma	20:24	wilt	0	none	
 127325	Alma	20:24	grant	0	none	
@@ -127447,7 +127447,7 @@ word	book	verse	form	break	by	opens
 127446	Alma	20:26	my	0	none	
 127447	Alma	20:26	son	0	none	
 127448	Alma	20:26	Lamoni	0	none	
-127449	Alma	20:26	should	1	iu	
+127449	Alma	20:26	should	0	none	
 127450	Alma	20:26	retain	0	none	
 127451	Alma	20:26	his	0	none	
 127452	Alma	20:26	kingdom	0	none	
@@ -128474,7 +128474,7 @@ word	book	verse	form	break	by	opens
 128473	Alma	21:19	And	1	verse	
 128474	Alma	21:19	king	0	none	
 128475	Alma	21:19	Lamoni	0	none	
-128476	Alma	21:19	would	1	iu	
+128476	Alma	21:19	would	0	none	
 128477	Alma	21:19	not	0	none	
 128478	Alma	21:19	suffer	0	none	
 128479	Alma	21:19	that	0	none	
@@ -129433,7 +129433,7 @@ word	book	verse	form	break	by	opens
 129432	Alma	22:16	down	0	none	
 129433	Alma	22:16	before	0	none	
 129434	Alma	22:16	God	0	none	
-129435	Alma	22:16	yea	0	none	
+129435	Alma	22:16	yea	1	iu	
 129436	Alma	22:16	if	0	none	
 129437	Alma	22:16	thou	0	none	
 129438	Alma	22:16	repent	0	none	
@@ -130351,7 +130351,7 @@ word	book	verse	form	break	by	opens
 130350	Alma	22:31	part	0	none	
 130351	Alma	22:31	of	0	none	
 130352	Alma	22:31	which	0	none	
-130353	Alma	22:31	had	1	iu	
+130353	Alma	22:31	had	0	none	
 130354	Alma	22:31	come	0	none	
 130355	Alma	22:31	from	0	none	
 130356	Alma	22:31	the	0	none	
@@ -132750,7 +132750,7 @@ word	book	verse	form	break	by	opens
 132749	Alma	24:28	number	0	none	
 132750	Alma	24:28	of	0	none	
 132751	Alma	24:28	whom	0	none	
-132752	Alma	24:28	were	1	iu	
+132752	Alma	24:28	were	0	none	
 132753	Alma	24:28	after	0	none	
 132754	Alma	24:28	the	0	none	
 132755	Alma	24:28	order	0	none	
@@ -133181,7 +133181,7 @@ word	book	verse	form	break	by	opens
 133180	Alma	25:9	brought	0	none	
 133181	Alma	25:9	to	0	none	
 133182	Alma	25:9	pass	0	none	
-133183	Alma	25:9	which	1	iu	
+133183	Alma	25:9	which	0	none	
 133184	Alma	25:9	he	0	none	
 133185	Alma	25:9	said	0	none	
 133186	Alma	25:9	concerning	0	none	
@@ -133190,7 +133190,7 @@ word	book	verse	form	break	by	opens
 133189	Alma	25:9	of	0	none	
 133190	Alma	25:9	the	0	none	
 133191	Alma	25:9	priests	0	none	
-133192	Alma	25:9	which	1	iu	
+133192	Alma	25:9	which	0	none	
 133193	Alma	25:9	caused	0	none	
 133194	Alma	25:9	that	0	none	
 133195	Alma	25:9	he	0	none	
@@ -133835,7 +133835,7 @@ word	book	verse	form	break	by	opens
 133834	Alma	26:6	in	0	none	
 133835	Alma	26:6	their	0	none	
 133836	Alma	26:6	place	0	none	
-133837	Alma	26:6	that	0	none	
+133837	Alma	26:6	that	1	iu	
 133838	Alma	26:6	the	0	none	
 133839	Alma	26:6	storm	0	none	
 133840	Alma	26:6	cannot	0	none	
@@ -133971,7 +133971,7 @@ word	book	verse	form	break	by	opens
 133970	Alma	26:10	his	1	iu	
 133971	Alma	26:10	brother	0	none	
 133972	Alma	26:10	Aaron	0	none	
-133973	Alma	26:10	rebuked	1	iu	
+133973	Alma	26:10	rebuked	0	none	
 133974	Alma	26:10	him	0	none	
 133975	Alma	26:10	saying	1	iu	
 133976	Alma	26:10	Ammon	0	none	
@@ -136128,7 +136128,7 @@ word	book	verse	form	break	by	opens
 136127	Alma	27:22	this	0	none	
 136128	Alma	27:22	land	0	none	
 136129	Alma	27:22	Jershon	0	none	
-136130	Alma	27:22	is	1	iu	
+136130	Alma	27:22	is	0	none	
 136131	Alma	27:22	the	0	none	
 136132	Alma	27:22	land	0	none	
 136133	Alma	27:22	which	0	none	
@@ -137382,7 +137382,7 @@ word	book	verse	form	break	by	opens
 137381	Alma	29:7	was	0	none	
 137382	Alma	29:7	an	0	none	
 137383	Alma	29:7	angel	0	none	
-137384	Alma	29:7	that	0	none	
+137384	Alma	29:7	that	1	iu	
 137385	Alma	29:7	I	0	none	
 137386	Alma	29:7	could	0	none	
 137387	Alma	29:7	speak	0	none	
@@ -137800,7 +137800,7 @@ word	book	verse	form	break	by	opens
 137799	Alma	29:17	of	0	none	
 137800	Alma	29:17	their	0	none	
 137801	Alma	29:17	labors	0	none	
-137802	Alma	29:17	that	0	none	
+137802	Alma	29:17	that	1	iu	
 137803	Alma	29:17	they	0	none	
 137804	Alma	29:17	may	0	none	
 137805	Alma	29:17	go	0	none	
@@ -139044,7 +139044,7 @@ word	book	verse	form	break	by	opens
 139043	Alma	30:28	seen	0	none	
 139044	Alma	30:28	nor	1	iu	
 139045	Alma	30:28	known	0	none	
-139046	Alma	30:28	which	1	iu	
+139046	Alma	30:28	which	0	none	
 139047	Alma	30:28	never	0	none	
 139048	Alma	30:28	was	0	none	
 139049	Alma	30:28	nor	1	iu	
@@ -140229,7 +140229,7 @@ word	book	verse	form	break	by	opens
 140228	Alma	30:54	pray	0	none	
 140229	Alma	30:54	unto	0	none	
 140230	Alma	30:54	God	0	none	
-140231	Alma	30:54	that	1	iu	
+140231	Alma	30:54	that	0	none	
 140232	Alma	30:54	the	0	none	
 140233	Alma	30:54	curse	0	none	
 140234	Alma	30:54	might	0	none	
@@ -140628,7 +140628,7 @@ word	book	verse	form	break	by	opens
 140627	Alma	31:3	upon	0	none	
 140628	Alma	31:3	the	0	none	
 140629	Alma	31:3	seashore	0	none	
-140630	Alma	31:3	which	1	iu	
+140630	Alma	31:3	which	0	none	
 140631	Alma	31:3	was	0	none	
 140632	Alma	31:3	south	0	none	
 140633	Alma	31:3	of	0	none	
@@ -140636,7 +140636,7 @@ word	book	verse	form	break	by	opens
 140635	Alma	31:3	land	0	none	
 140636	Alma	31:3	of	0	none	
 140637	Alma	31:3	Jershon	0	none	
-140638	Alma	31:3	which	1	iu	
+140638	Alma	31:3	which	0	none	
 140639	Alma	31:3	also	0	none	
 140640	Alma	31:3	bordered	0	none	
 140641	Alma	31:3	upon	0	none	
@@ -141922,12 +141922,12 @@ word	book	verse	form	break	by	opens
 141921	Alma	31:37	they	0	none	
 141922	Alma	31:37	should	0	none	
 141923	Alma	31:37	eat	0	none	
-141924	Alma	31:37	or	0	none	
+141924	Alma	31:37	or	1	iu	
 141925	Alma	31:37	what	0	none	
 141926	Alma	31:37	they	0	none	
 141927	Alma	31:37	should	0	none	
 141928	Alma	31:37	drink	0	none	
-141929	Alma	31:37	or	0	none	
+141929	Alma	31:37	or	1	iu	
 141930	Alma	31:37	what	0	none	
 141931	Alma	31:37	they	0	none	
 141932	Alma	31:37	should	0	none	
@@ -142236,7 +142236,7 @@ word	book	verse	form	break	by	opens
 142235	Alma	32:5	our	0	none	
 142236	Alma	32:5	exceeding	0	none	
 142237	Alma	32:5	poverty	0	none	
-142238	Alma	32:5	that	0	none	
+142238	Alma	32:5	that	1	iu	
 142239	Alma	32:5	we	0	none	
 142240	Alma	32:5	have	0	none	
 142241	Alma	32:5	no	0	none	
@@ -142548,7 +142548,7 @@ word	book	verse	form	break	by	opens
 142547	Alma	32:14	are	0	none	
 142548	Alma	32:14	more	0	none	
 142549	Alma	32:14	blessed	0	none	
-142550	Alma	32:14	who	1	iu	
+142550	Alma	32:14	who	0	none	
 142551	Alma	32:14	truly	0	none	
 142552	Alma	32:14	humble	0	none	
 142553	Alma	32:14	themselves	0	none	
@@ -143110,7 +143110,7 @@ word	book	verse	form	break	by	opens
 143109	Alma	32:28	by	0	none	
 143110	Alma	32:28	your	0	none	
 143111	Alma	32:28	unbelief	0	none	
-143112	Alma	32:28	that	0	none	
+143112	Alma	32:28	that	1	iu	
 143113	Alma	32:28	ye	0	none	
 143114	Alma	32:28	will	0	none	
 143115	Alma	32:28	resist	0	none	
@@ -143868,9 +143868,9 @@ word	book	verse	form	break	by	opens
 143867	Alma	33:1	he	0	none	
 143868	Alma	33:1	had	0	none	
 143869	Alma	33:1	spoken	0	none	
-143870	Alma	33:1	or	0	none	
+143870	Alma	33:1	or	1	iu	
 143871	Alma	33:1	how	0	none	
-143872	Alma	33:1	they	1	iu	
+143872	Alma	33:1	they	0	none	
 143873	Alma	33:1	should	0	none	
 143874	Alma	33:1	plant	0	none	
 143875	Alma	33:1	the	0	none	
@@ -145400,7 +145400,7 @@ word	book	verse	form	break	by	opens
 145399	Alma	34:17	his	0	none	
 145400	Alma	34:17	holy	0	none	
 145401	Alma	34:17	name	0	none	
-145402	Alma	34:17	that	1	iu	
+145402	Alma	34:17	that	0	none	
 145403	Alma	34:17	he	0	none	
 145404	Alma	34:17	would	0	none	
 145405	Alma	34:17	have	0	none	
@@ -145826,7 +145826,7 @@ word	book	verse	form	break	by	opens
 145825	Alma	34:33	until	0	none	
 145826	Alma	34:33	the	0	none	
 145827	Alma	34:33	end	0	none	
-145828	Alma	34:33	for	0	none	
+145828	Alma	34:33	for	1	iu	
 145829	Alma	34:33	after	0	none	
 145830	Alma	34:33	this	0	none	
 145831	Alma	34:33	day	0	none	
@@ -147308,7 +147308,7 @@ word	book	verse	form	break	by	opens
 147307	Alma	36:10	of	0	none	
 147308	Alma	36:10	three	0	none	
 147309	Alma	36:10	days	0	none	
-147310	Alma	36:10	and	1	iu	
+147310	Alma	36:10	and	0	none	
 147311	Alma	36:10	three	0	none	
 147312	Alma	36:10	nights	0	none	
 147313	Alma	36:10	that	0	none	
@@ -147763,7 +147763,7 @@ word	book	verse	form	break	by	opens
 147762	Alma	36:22	our	0	none	
 147763	Alma	36:22	father	0	none	
 147764	Alma	36:22	Lehi	0	none	
-147765	Alma	36:22	saw	1	iu	
+147765	Alma	36:22	saw	0	none	
 147766	Alma	36:22	God	0	none	
 147767	Alma	36:22	sitting	0	none	
 147768	Alma	36:22	upon	0	none	
@@ -149215,7 +149215,7 @@ word	book	verse	form	break	by	opens
 149214	Alma	37:24	might	1	iu	
 149215	Alma	37:24	be	0	none	
 149216	Alma	37:24	fulfilled	0	none	
-149217	Alma	37:24	which	1	iu	
+149217	Alma	37:24	which	0	none	
 149218	Alma	37:24	he	0	none	
 149219	Alma	37:24	spake	0	none	
 149220	Alma	37:24	saying	1	iu	
@@ -153605,7 +153605,7 @@ word	book	verse	form	break	by	opens
 153604	Alma	42:2	the	0	none	
 153605	Alma	42:2	Lord	0	none	
 153606	Alma	42:2	God	0	none	
-153607	Alma	42:2	sent	1	iu	
+153607	Alma	42:2	sent	0	none	
 153608	Alma	42:2	our	0	none	
 153609	Alma	42:2	first	0	none	
 153610	Alma	42:2	parents	0	none	
@@ -154143,7 +154143,7 @@ word	book	verse	form	break	by	opens
 154142	Alma	42:15	therefore	1	iu	
 154143	Alma	42:15	God	0	none	
 154144	Alma	42:15	himself	0	none	
-154145	Alma	42:15	atoneth	1	iu	
+154145	Alma	42:15	atoneth	0	none	
 154146	Alma	42:15	for	0	none	
 154147	Alma	42:15	the	0	none	
 154148	Alma	42:15	sins	0	none	
@@ -154794,7 +154794,7 @@ word	book	verse	form	break	by	opens
 154793	Alma	43:1	Alma	0	none	
 154794	Alma	43:1	also	0	none	
 154795	Alma	43:1	himself	0	none	
-154796	Alma	43:1	could	1	iu	
+154796	Alma	43:1	could	0	none	
 154797	Alma	43:1	not	0	none	
 154798	Alma	43:1	rest	0	none	
 154799	Alma	43:1	and	1	iu	
@@ -156151,14 +156151,14 @@ word	book	verse	form	break	by	opens
 156150	Alma	43:34	army	0	none	
 156151	Alma	43:34	of	0	none	
 156152	Alma	43:34	Moroni	0	none	
-156153	Alma	43:34	was	1	iu	
+156153	Alma	43:34	was	0	none	
 156154	Alma	43:34	concealed	0	none	
 156155	Alma	43:35	And	1	verse	
 156156	Alma	43:35	it	0	none	
 156157	Alma	43:35	came	0	none	
 156158	Alma	43:35	to	0	none	
 156159	Alma	43:35	pass	0	none	
-156160	Alma	43:35	that	1	iu	
+156160	Alma	43:35	that	0	none	
 156161	Alma	43:35	as	0	none	
 156162	Alma	43:35	the	0	none	
 156163	Alma	43:35	Lamanites	0	none	
@@ -156179,7 +156179,7 @@ word	book	verse	form	break	by	opens
 156178	Alma	43:35	the	0	none	
 156179	Alma	43:35	river	0	none	
 156180	Alma	43:35	Sidon	0	none	
-156181	Alma	43:35	the	0	none	
+156181	Alma	43:35	the	1	iu	
 156182	Alma	43:35	army	0	none	
 156183	Alma	43:35	which	0	none	
 156184	Alma	43:35	was	0	none	
@@ -157263,7 +157263,7 @@ word	book	verse	form	break	by	opens
 157262	Alma	44:5	strengthened	0	none	
 157263	Alma	44:5	our	0	none	
 157264	Alma	44:5	arms	0	none	
-157265	Alma	44:5	that	0	none	
+157265	Alma	44:5	that	1	iu	
 157266	Alma	44:5	we	0	none	
 157267	Alma	44:5	have	0	none	
 157268	Alma	44:5	gained	0	none	
@@ -157599,7 +157599,7 @@ word	book	verse	form	break	by	opens
 157598	Alma	44:9	your	0	none	
 157599	Alma	44:9	breast	0	none	
 157600	Alma	44:9	plates	0	none	
-157601	Alma	44:9	and	1	iu	
+157601	Alma	44:9	and	0	none	
 157602	Alma	44:9	your	0	none	
 157603	Alma	44:9	shields	0	none	
 157604	Alma	44:9	that	0	none	
@@ -157842,7 +157842,7 @@ word	book	verse	form	break	by	opens
 157841	Alma	44:14	to	0	none	
 157842	Alma	44:14	the	0	none	
 157843	Alma	44:14	earth	0	none	
-157844	Alma	44:14	which	1	iu	
+157844	Alma	44:14	which	0	none	
 157845	Alma	44:14	is	0	none	
 157846	Alma	44:14	the	0	none	
 157847	Alma	44:14	scalp	0	none	
@@ -158658,7 +158658,7 @@ word	book	verse	form	break	by	opens
 158657	Alma	45:13	people	0	none	
 158658	Alma	45:13	of	0	none	
 158659	Alma	45:13	Nephi	0	none	
-158660	Alma	45:13	shall	1	iu	
+158660	Alma	45:13	shall	0	none	
 158661	Alma	45:13	no	0	none	
 158662	Alma	45:13	more	0	none	
 158663	Alma	45:13	be	0	none	
@@ -159470,7 +159470,7 @@ word	book	verse	form	break	by	opens
 159469	Alma	46:9	very	0	none	
 159470	Alma	46:9	wicked	0	none	
 159471	Alma	46:9	man	0	none	
-159472	Alma	46:9	can	1	iu	
+159472	Alma	46:9	can	0	none	
 159473	Alma	46:9	cause	0	none	
 159474	Alma	46:9	to	0	none	
 159475	Alma	46:9	take	0	none	
@@ -159483,7 +159483,7 @@ word	book	verse	form	break	by	opens
 159482	Alma	46:10	yea	1	verse	
 159483	Alma	46:10	we	0	none	
 159484	Alma	46:10	see	0	none	
-159485	Alma	46:10	that	1	iu	
+159485	Alma	46:10	that	0	none	
 159486	Alma	46:10	Amalickiah	0	none	
 159487	Alma	46:10	because	0	none	
 159488	Alma	46:10	he	0	none	
@@ -159500,7 +159500,7 @@ word	book	verse	form	break	by	opens
 159499	Alma	46:10	many	0	none	
 159500	Alma	46:10	flattering	0	none	
 159501	Alma	46:10	words	0	none	
-159502	Alma	46:10	that	0	none	
+159502	Alma	46:10	that	1	iu	
 159503	Alma	46:10	he	0	none	
 159504	Alma	46:10	led	0	none	
 159505	Alma	46:10	away	0	none	
@@ -161463,9 +161463,9 @@ word	book	verse	form	break	by	opens
 161462	Alma	47:10	upon	0	none	
 161463	Alma	47:10	the	0	none	
 161464	Alma	47:10	mount	0	none	
-161465	Alma	47:10	whose	1	iu	
+161465	Alma	47:10	whose	0	none	
 161466	Alma	47:10	name	0	none	
-161467	Alma	47:10	was	1	iu	
+161467	Alma	47:10	was	0	none	
 161468	Alma	47:10	Lehonti	0	none	
 161469	Alma	47:10	that	1	iu	
 161470	Alma	47:10	he	0	none	
@@ -162401,7 +162401,7 @@ word	book	verse	form	break	by	opens
 162400	Alma	47:34	They	0	none	
 162401	Alma	47:34	have	0	none	
 162402	Alma	47:34	fled	0	none	
-162403	Alma	47:34	Does	0	none	
+162403	Alma	47:34	Does	1	iu	
 162404	Alma	47:34	not	0	none	
 162405	Alma	47:34	this	0	none	
 162406	Alma	47:34	testify	0	none	
@@ -162647,7 +162647,7 @@ word	book	verse	form	break	by	opens
 162646	Alma	48:2	of	0	none	
 162647	Alma	48:2	the	0	none	
 162648	Alma	48:2	Judges	0	none	
-162649	Alma	48:2	he	0	none	
+162649	Alma	48:2	he	1	iu	
 162650	Alma	48:2	having	0	none	
 162651	Alma	48:2	accomplished	0	none	
 162652	Alma	48:2	his	0	none	
@@ -164026,7 +164026,7 @@ word	book	verse	form	break	by	opens
 164025	Alma	49:10	if	0	none	
 164026	Alma	49:10	king	0	none	
 164027	Alma	49:10	Amalickiah	0	none	
-164028	Alma	49:10	had	1	iu	
+164028	Alma	49:10	had	0	none	
 164029	Alma	49:10	come	0	none	
 164030	Alma	49:10	down	0	none	
 164031	Alma	49:10	out	0	none	
@@ -164753,7 +164753,7 @@ word	book	verse	form	break	by	opens
 164752	Alma	49:24	many	0	none	
 164753	Alma	49:24	of	0	none	
 164754	Alma	49:24	which	0	none	
-164755	Alma	49:24	were	1	iu	
+164755	Alma	49:24	were	0	none	
 164756	Alma	49:24	very	0	none	
 164757	Alma	49:24	severe	0	none	
 164758	Alma	49:25	And	1	verse	
@@ -166016,7 +166016,7 @@ word	book	verse	form	break	by	opens
 166015	Alma	50:25	both	0	none	
 166016	Alma	50:25	of	0	none	
 166017	Alma	50:25	which	0	none	
-166018	Alma	50:25	were	1	iu	
+166018	Alma	50:25	were	0	none	
 166019	Alma	50:25	on	0	none	
 166020	Alma	50:25	the	0	none	
 166021	Alma	50:25	borders	0	none	
@@ -166563,7 +166563,7 @@ word	book	verse	form	break	by	opens
 166562	Alma	50:37	people	0	none	
 166563	Alma	50:37	of	0	none	
 166564	Alma	50:37	Nephi	0	none	
-166565	Alma	50:37	had	1	iu	
+166565	Alma	50:37	had	0	none	
 166566	Alma	50:37	peace	0	none	
 166567	Alma	50:37	restored	0	none	
 166568	Alma	50:37	unto	0	none	
@@ -166771,7 +166771,7 @@ word	book	verse	form	break	by	opens
 166770	Alma	51:1	people	0	none	
 166771	Alma	51:1	of	0	none	
 166772	Alma	51:1	Nephi	0	none	
-166773	Alma	51:1	they	0	none	
+166773	Alma	51:1	they	1	iu	
 166774	Alma	51:1	having	0	none	
 166775	Alma	51:1	established	0	none	
 166776	Alma	51:1	peace	0	none	
@@ -168027,7 +168027,7 @@ word	book	verse	form	break	by	opens
 168026	Alma	51:26	all	0	none	
 168027	Alma	51:26	of	0	none	
 168028	Alma	51:26	which	0	none	
-168029	Alma	51:26	were	1	iu	
+168029	Alma	51:26	were	0	none	
 168030	Alma	51:26	on	0	none	
 168031	Alma	51:26	the	0	none	
 168032	Alma	51:26	east	0	none	
@@ -168056,7 +168056,7 @@ word	book	verse	form	break	by	opens
 168055	Alma	51:27	all	0	none	
 168056	Alma	51:27	of	0	none	
 168057	Alma	51:27	which	0	none	
-168058	Alma	51:27	were	1	iu	
+168058	Alma	51:27	were	0	none	
 168059	Alma	51:27	strongly	0	none	
 168060	Alma	51:27	fortified	0	none	
 168061	Alma	51:27	after	0	none	
@@ -168067,10 +168067,10 @@ word	book	verse	form	break	by	opens
 168066	Alma	51:27	fortifications	0	none	
 168067	Alma	51:27	of	0	none	
 168068	Alma	51:27	Moroni	0	none	
-168069	Alma	51:27	all	1	iu	
+168069	Alma	51:27	all	0	none	
 168070	Alma	51:27	of	0	none	
 168071	Alma	51:27	which	0	none	
-168072	Alma	51:27	afforded	1	iu	
+168072	Alma	51:27	afforded	0	none	
 168073	Alma	51:27	strong	0	none	
 168074	Alma	51:27	holds	0	none	
 168075	Alma	51:27	for	0	none	
@@ -168935,7 +168935,7 @@ word	book	verse	form	break	by	opens
 168934	Alma	52:12	the	0	none	
 168935	Alma	52:12	king	0	none	
 168936	Alma	52:12	Ammoron	0	none	
-168937	Alma	52:12	had	1	iu	
+168937	Alma	52:12	had	0	none	
 168938	Alma	52:12	departed	0	none	
 168939	Alma	52:12	out	0	none	
 168940	Alma	52:12	of	0	none	
@@ -169857,10 +169857,10 @@ word	book	verse	form	break	by	opens
 169856	Alma	52:31	on	0	none	
 169857	Alma	52:31	the	0	none	
 169858	Alma	52:31	other	0	none	
-169859	Alma	52:31	all	1	iu	
+169859	Alma	52:31	all	0	none	
 169860	Alma	52:31	of	0	none	
 169861	Alma	52:31	whom	0	none	
-169862	Alma	52:31	were	1	iu	
+169862	Alma	52:31	were	0	none	
 169863	Alma	52:31	fresh	0	none	
 169864	Alma	52:31	and	0	none	
 169865	Alma	52:31	full	0	none	
@@ -172899,7 +172899,7 @@ word	book	verse	form	break	by	opens
 172898	Alma	55:18	they	0	none	
 172899	Alma	55:18	were	0	none	
 172900	Alma	55:18	drunken	0	none	
-172901	Alma	55:18	and	1	iu	
+172901	Alma	55:18	and	0	none	
 172902	Alma	55:18	the	0	none	
 172903	Alma	55:18	Nephites	0	none	
 172904	Alma	55:18	could	0	none	
@@ -173139,7 +173139,7 @@ word	book	verse	form	break	by	opens
 173138	Alma	55:24	should	0	none	
 173139	Alma	55:24	be	0	none	
 173140	Alma	55:24	liberated	0	none	
-173141	Alma	55:24	which	1	iu	
+173141	Alma	55:24	which	0	none	
 173142	Alma	55:24	were	0	none	
 173143	Alma	55:24	Nephites	0	none	
 173144	Alma	55:24	and	1	iu	
@@ -173174,7 +173174,7 @@ word	book	verse	form	break	by	opens
 173173	Alma	55:25	had	0	none	
 173174	Alma	55:25	taken	0	none	
 173175	Alma	55:25	prisoners	0	none	
-173176	Alma	55:25	that	1	iu	
+173176	Alma	55:25	that	0	none	
 173177	Alma	55:25	they	0	none	
 173178	Alma	55:25	should	0	none	
 173179	Alma	55:25	commence	0	none	
@@ -173944,7 +173944,7 @@ word	book	verse	form	break	by	opens
 173943	Alma	56:12	all	0	none	
 173944	Alma	56:12	of	0	none	
 173945	Alma	56:12	whom	0	none	
-173946	Alma	56:12	are	1	iu	
+173946	Alma	56:12	are	0	none	
 173947	Alma	56:12	Chief	0	none	
 173948	Alma	56:12	Captains	0	none	
 173949	Alma	56:12	for	1	iu	
@@ -175220,13 +175220,13 @@ word	book	verse	form	break	by	opens
 175219	Alma	56:47	by	0	none	
 175220	Alma	56:47	their	0	none	
 175221	Alma	56:47	mothers	0	none	
-175222	Alma	56:47	that	1	iu	
+175222	Alma	56:47	that	0	none	
 175223	Alma	56:47	if	0	none	
 175224	Alma	56:47	they	0	none	
 175225	Alma	56:47	did	0	none	
 175226	Alma	56:47	not	0	none	
 175227	Alma	56:47	doubt	0	none	
-175228	Alma	56:47	that	0	none	
+175228	Alma	56:47	that	1	iu	
 175229	Alma	56:47	God	0	none	
 175230	Alma	56:47	would	0	none	
 175231	Alma	56:47	deliver	0	none	
@@ -176557,7 +176557,7 @@ word	book	verse	form	break	by	opens
 176556	Alma	57:22	these	0	none	
 176557	Alma	57:22	my	0	none	
 176558	Alma	57:22	sons	0	none	
-176559	Alma	57:22	and	1	iu	
+176559	Alma	57:22	and	0	none	
 176560	Alma	57:22	those	0	none	
 176561	Alma	57:22	men	0	none	
 176562	Alma	57:22	which	0	none	
@@ -177224,7 +177224,7 @@ word	book	verse	form	break	by	opens
 177223	Alma	58:1	no	0	none	
 177224	Alma	58:1	way	0	none	
 177225	Alma	58:1	that	0	none	
-177226	Alma	58:1	we	1	iu	
+177226	Alma	58:1	we	0	none	
 177227	Alma	58:1	could	0	none	
 177228	Alma	58:1	lead	0	none	
 177229	Alma	58:1	them	0	none	
@@ -178938,7 +178938,7 @@ word	book	verse	form	break	by	opens
 178937	Alma	58:41	taken	0	none	
 178938	Alma	58:41	from	0	none	
 178939	Alma	58:41	us	0	none	
-178940	Alma	58:41	which	1	iu	
+178940	Alma	58:41	which	0	none	
 178941	Alma	58:41	was	0	none	
 178942	Alma	58:41	for	0	none	
 178943	Alma	58:41	our	0	none	
@@ -179535,7 +179535,7 @@ word	book	verse	form	break	by	opens
 179534	Alma	60:2	behold	0	none	
 179535	Alma	60:2	ye	0	none	
 179536	Alma	60:2	yourselves	0	none	
-179537	Alma	60:2	know	1	iu	
+179537	Alma	60:2	know	0	none	
 179538	Alma	60:2	that	0	none	
 179539	Alma	60:2	ye	0	none	
 179540	Alma	60:2	have	0	none	
@@ -180338,7 +180338,7 @@ word	book	verse	form	break	by	opens
 180337	Alma	60:18	what	0	none	
 180338	Alma	60:18	ye	0	none	
 180339	Alma	60:18	yourselves	0	none	
-180340	Alma	60:18	are	1	iu	
+180340	Alma	60:18	are	0	none	
 180341	Alma	60:18	seeking	0	none	
 180342	Alma	60:18	for	0	none	
 180343	Alma	60:18	authority	0	none	
@@ -180713,7 +180713,7 @@ word	book	verse	form	break	by	opens
 180712	Alma	60:25	God	0	none	
 180713	Alma	60:25	upon	0	none	
 180714	Alma	60:25	them	0	none	
-180715	Alma	60:25	that	0	none	
+180715	Alma	60:25	that	1	iu	
 180716	Alma	60:25	none	0	none	
 180717	Alma	60:25	other	0	none	
 180718	Alma	60:25	power	0	none	
@@ -180869,7 +180869,7 @@ word	book	verse	form	break	by	opens
 180868	Alma	60:29	sword	0	none	
 180869	Alma	60:29	of	0	none	
 180870	Alma	60:29	justice	0	none	
-180871	Alma	60:29	doth	1	iu	
+180871	Alma	60:29	doth	0	none	
 180872	Alma	60:29	hang	0	none	
 180873	Alma	60:29	over	0	none	
 180874	Alma	60:29	you	0	none	
@@ -181555,7 +181555,7 @@ word	book	verse	form	break	by	opens
 181554	Alma	61:8	alliance	0	none	
 181555	Alma	61:8	with	0	none	
 181556	Alma	61:8	him	0	none	
-181557	Alma	61:8	in	1	iu	
+181557	Alma	61:8	in	0	none	
 181558	Alma	61:8	the	0	none	
 181559	Alma	61:8	which	0	none	
 181560	Alma	61:8	alliance	0	none	
@@ -184206,7 +184206,7 @@ word	book	verse	form	break	by	opens
 184205	Alma	62:50	done	0	none	
 184206	Alma	62:50	for	0	none	
 184207	Alma	62:50	them	0	none	
-184208	Alma	62:50	that	0	none	
+184208	Alma	62:50	that	1	iu	
 184209	Alma	62:50	he	0	none	
 184210	Alma	62:50	had	0	none	
 184211	Alma	62:50	delivered	0	none	
@@ -185342,7 +185342,7 @@ word	book	verse	form	break	by	opens
 185341	Helaman	1:12	that	0	none	
 185342	Helaman	1:12	they	0	none	
 185343	Helaman	1:12	all	0	none	
-185344	Helaman	1:12	could	1	iu	
+185344	Helaman	1:12	could	0	none	
 185345	Helaman	1:12	not	0	none	
 185346	Helaman	1:12	be	0	none	
 185347	Helaman	1:12	found	0	none	
@@ -186286,7 +186286,7 @@ word	book	verse	form	break	by	opens
 186285	Helaman	1:32	and	1	iu	
 186286	Helaman	1:32	he	0	none	
 186287	Helaman	1:32	himself	0	none	
-186288	Helaman	1:32	was	1	iu	
+186288	Helaman	1:32	was	0	none	
 186289	Helaman	1:32	slain	0	none	
 186290	Helaman	1:32	and	1	iu	
 186291	Helaman	1:32	the	0	none	
@@ -186657,9 +186657,9 @@ word	book	verse	form	break	by	opens
 186656	Helaman	2:8	heart	0	none	
 186657	Helaman	2:8	of	0	none	
 186658	Helaman	2:8	Kishkumen	0	none	
-186659	Helaman	2:8	and	0	none	
+186659	Helaman	2:8	and	1	iu	
 186660	Helaman	2:8	how	0	none	
-186661	Helaman	2:8	that	1	iu	
+186661	Helaman	2:8	that	0	none	
 186662	Helaman	2:8	it	0	none	
 186663	Helaman	2:8	was	0	none	
 186664	Helaman	2:8	his	0	none	
@@ -187372,7 +187372,7 @@ word	book	verse	form	break	by	opens
 187371	Helaman	3:11	the	0	none	
 187372	Helaman	3:11	land	0	none	
 187373	Helaman	3:11	northward	0	none	
-187374	Helaman	3:11	that	1	iu	
+187374	Helaman	3:11	that	0	none	
 187375	Helaman	3:11	they	0	none	
 187376	Helaman	3:11	might	0	none	
 187377	Helaman	3:11	build	0	none	
@@ -188441,7 +188441,7 @@ word	book	verse	form	break	by	opens
 188440	Helaman	3:37	eldest	0	none	
 188441	Helaman	3:37	son	0	none	
 188442	Helaman	3:37	Nephi	0	none	
-188443	Helaman	3:37	began	1	iu	
+188443	Helaman	3:37	began	0	none	
 188444	Helaman	3:37	to	0	none	
 188445	Helaman	3:37	reign	0	none	
 188446	Helaman	3:37	in	0	none	
@@ -189706,7 +189706,7 @@ word	book	verse	form	break	by	opens
 189705	Helaman	5:5	their	0	none	
 189706	Helaman	5:5	father	0	none	
 189707	Helaman	5:5	Helaman	0	none	
-189708	Helaman	5:5	spake	1	iu	
+189708	Helaman	5:5	spake	0	none	
 189709	Helaman	5:5	unto	0	none	
 189710	Helaman	5:5	them	0	none	
 189711	Helaman	5:5	And	1	iu	
@@ -189800,7 +189800,7 @@ word	book	verse	form	break	by	opens
 189799	Helaman	5:6	may	0	none	
 189800	Helaman	5:6	know	0	none	
 189801	Helaman	5:6	how	0	none	
-189802	Helaman	5:6	that	1	iu	
+189802	Helaman	5:6	that	0	none	
 189803	Helaman	5:6	it	0	none	
 189804	Helaman	5:6	is	0	none	
 189805	Helaman	5:6	said	0	none	
@@ -189929,7 +189929,7 @@ word	book	verse	form	break	by	opens
 189928	Helaman	5:9	which	0	none	
 189929	Helaman	5:9	king	0	none	
 189930	Helaman	5:9	Benjamin	0	none	
-189931	Helaman	5:9	spake	1	iu	
+189931	Helaman	5:9	spake	0	none	
 189932	Helaman	5:9	unto	0	none	
 189933	Helaman	5:9	his	0	none	
 189934	Helaman	5:9	people	0	none	
@@ -190080,7 +190080,7 @@ word	book	verse	form	break	by	opens
 190079	Helaman	5:12	of	0	none	
 190080	Helaman	5:12	our	0	none	
 190081	Helaman	5:12	Redeemer	0	none	
-190082	Helaman	5:12	which	1	iu	
+190082	Helaman	5:12	which	0	none	
 190083	Helaman	5:12	is	0	none	
 190084	Helaman	5:12	Christ	0	none	
 190085	Helaman	5:12	the	1	iu	
@@ -191124,7 +191124,7 @@ word	book	verse	form	break	by	opens
 191123	Helaman	5:37	unto	0	none	
 191124	Helaman	5:37	the	0	none	
 191125	Helaman	5:37	multitude	0	none	
-191126	Helaman	5:37	that	1	iu	
+191126	Helaman	5:37	that	0	none	
 191127	Helaman	5:37	they	0	none	
 191128	Helaman	5:37	might	0	none	
 191129	Helaman	5:37	turn	0	none	
@@ -191310,14 +191310,14 @@ word	book	verse	form	break	by	opens
 191309	Helaman	5:43	came	0	none	
 191310	Helaman	5:43	to	0	none	
 191311	Helaman	5:43	pass	0	none	
-191312	Helaman	5:43	that	1	iu	
+191312	Helaman	5:43	that	0	none	
 191313	Helaman	5:43	when	0	none	
 191314	Helaman	5:43	they	0	none	
 191315	Helaman	5:43	cast	0	none	
 191316	Helaman	5:43	their	0	none	
 191317	Helaman	5:43	eyes	0	none	
 191318	Helaman	5:43	about	0	none	
-191319	Helaman	5:43	and	0	none	
+191319	Helaman	5:43	and	1	iu	
 191320	Helaman	5:43	saw	0	none	
 191321	Helaman	5:43	that	0	none	
 191322	Helaman	5:43	the	0	none	
@@ -192721,7 +192721,7 @@ word	book	verse	form	break	by	opens
 192720	Helaman	6:25	these	0	none	
 192721	Helaman	6:25	secret	0	none	
 192722	Helaman	6:25	oaths	0	none	
-192723	Helaman	6:25	and	1	iu	
+192723	Helaman	6:25	and	0	none	
 192724	Helaman	6:25	covenants	0	none	
 192725	Helaman	6:25	which	0	none	
 192726	Helaman	6:25	Alma	0	none	
@@ -193718,7 +193718,7 @@ word	book	verse	form	break	by	opens
 193717	Helaman	7:7	my	0	none	
 193718	Helaman	7:7	father	0	none	
 193719	Helaman	7:7	Nephi	0	none	
-193720	Helaman	7:7	first	1	iu	
+193720	Helaman	7:7	first	0	none	
 193721	Helaman	7:7	came	0	none	
 193722	Helaman	7:7	out	0	none	
 193723	Helaman	7:7	of	0	none	
@@ -194704,7 +194704,7 @@ word	book	verse	form	break	by	opens
 194703	Helaman	8:3	did	0	none	
 194704	Helaman	8:3	he	0	none	
 194705	Helaman	8:3	speak	0	none	
-194706	Helaman	8:3	which	1	iu	
+194706	Helaman	8:3	which	0	none	
 194707	Helaman	8:3	were	0	none	
 194708	Helaman	8:3	contrary	0	none	
 194709	Helaman	8:3	to	0	none	
@@ -194892,7 +194892,7 @@ word	book	verse	form	break	by	opens
 194891	Helaman	8:8	come	0	none	
 194892	Helaman	8:8	upon	0	none	
 194893	Helaman	8:8	us	0	none	
-194894	Helaman	8:8	which	1	iu	
+194894	Helaman	8:8	which	0	none	
 194895	Helaman	8:8	he	0	none	
 194896	Helaman	8:8	hath	0	none	
 194897	Helaman	8:8	testified	0	none	
@@ -195202,7 +195202,7 @@ word	book	verse	form	break	by	opens
 195201	Helaman	8:14	be	0	none	
 195202	Helaman	8:14	lifted	0	none	
 195203	Helaman	8:14	up	0	none	
-195204	Helaman	8:14	which	1	iu	
+195204	Helaman	8:14	which	0	none	
 195205	Helaman	8:14	should	0	none	
 195206	Helaman	8:14	come	0	none	
 195207	Helaman	8:15	And	1	verse	
@@ -195380,7 +195380,7 @@ word	book	verse	form	break	by	opens
 195379	Helaman	8:19	the	0	none	
 195380	Helaman	8:19	prophet	0	none	
 195381	Helaman	8:19	Zenos	0	none	
-195382	Helaman	8:19	did	1	iu	
+195382	Helaman	8:19	did	0	none	
 195383	Helaman	8:19	testify	0	none	
 195384	Helaman	8:19	boldly	0	none	
 195385	Helaman	8:19	for	1	iu	
@@ -195498,7 +195498,7 @@ word	book	verse	form	break	by	opens
 195497	Helaman	8:22	Our	1	verse	
 195498	Helaman	8:22	father	0	none	
 195499	Helaman	8:22	Lehi	0	none	
-195500	Helaman	8:22	was	1	iu	
+195500	Helaman	8:22	was	0	none	
 195501	Helaman	8:22	driven	0	none	
 195502	Helaman	8:22	out	0	none	
 195503	Helaman	8:22	of	0	none	
@@ -195684,7 +195684,7 @@ word	book	verse	form	break	by	opens
 195683	Helaman	8:25	nothing	0	none	
 195684	Helaman	8:25	can	0	none	
 195685	Helaman	8:25	come	0	none	
-195686	Helaman	8:25	which	1	iu	
+195686	Helaman	8:25	which	0	none	
 195687	Helaman	8:25	is	0	none	
 195688	Helaman	8:25	unclean	0	none	
 195689	Helaman	8:25	ye	1	iu	
@@ -195897,7 +195897,7 @@ word	book	verse	form	break	by	opens
 195896	Helaman	9:2	the	0	none	
 195897	Helaman	9:2	Chief	0	none	
 195898	Helaman	9:2	Judge	0	none	
-195899	Helaman	9:2	be	0	none	
+195899	Helaman	9:2	be	1	iu	
 195900	Helaman	9:2	true	0	none	
 195901	Helaman	9:2	that	0	none	
 195902	Helaman	9:2	he	0	none	
@@ -196609,7 +196609,7 @@ word	book	verse	form	break	by	opens
 196608	Helaman	9:20	Thou	0	none	
 196609	Helaman	9:20	art	0	none	
 196610	Helaman	9:20	confederate	0	none	
-196611	Helaman	9:20	who	0	none	
+196611	Helaman	9:20	who	1	iu	
 196612	Helaman	9:20	is	0	none	
 196613	Helaman	9:20	this	0	none	
 196614	Helaman	9:20	man	0	none	
@@ -196685,7 +196685,7 @@ word	book	verse	form	break	by	opens
 196684	Helaman	9:21	will	1	iu	
 196685	Helaman	9:21	suffer	0	none	
 196686	Helaman	9:21	you	0	none	
-196687	Helaman	9:21	that	1	iu	
+196687	Helaman	9:21	that	0	none	
 196688	Helaman	9:21	ye	0	none	
 196689	Helaman	9:21	shall	0	none	
 196690	Helaman	9:21	go	0	none	
@@ -197160,7 +197160,7 @@ word	book	verse	form	break	by	opens
 197159	Helaman	9:38	that	0	none	
 197160	Helaman	9:38	he	0	none	
 197161	Helaman	9:38	himself	0	none	
-197162	Helaman	9:38	was	1	iu	
+197162	Helaman	9:38	was	0	none	
 197163	Helaman	9:38	the	0	none	
 197164	Helaman	9:38	very	0	none	
 197165	Helaman	9:38	murderer	0	none	
@@ -197240,7 +197240,7 @@ word	book	verse	form	break	by	opens
 197239	Helaman	9:41	is	0	none	
 197240	Helaman	9:41	a	0	none	
 197241	Helaman	9:41	god	0	none	
-197242	Helaman	9:41	for	0	none	
+197242	Helaman	9:41	for	1	iu	
 197243	Helaman	9:41	except	0	none	
 197244	Helaman	9:41	he	0	none	
 197245	Helaman	9:41	was	0	none	
@@ -197614,7 +197614,7 @@ word	book	verse	form	break	by	opens
 197613	Helaman	10:8	unto	0	none	
 197614	Helaman	10:8	this	0	none	
 197615	Helaman	10:8	temple	0	none	
-197616	Helaman	10:8	It	1	iu	
+197616	Helaman	10:8	It	0	none	
 197617	Helaman	10:8	shall	0	none	
 197618	Helaman	10:8	be	0	none	
 197619	Helaman	10:8	rent	0	none	
@@ -198338,7 +198338,7 @@ word	book	verse	form	break	by	opens
 198337	Helaman	11:8	Lord	0	none	
 198338	Helaman	11:8	our	1	iu	
 198339	Helaman	11:8	God	0	none	
-198340	Helaman	11:8	that	1	iu	
+198340	Helaman	11:8	that	0	none	
 198341	Helaman	11:8	he	0	none	
 198342	Helaman	11:8	turn	0	none	
 198343	Helaman	11:8	away	0	none	
@@ -200109,7 +200109,7 @@ word	book	verse	form	break	by	opens
 200108	Helaman	12:16	And	1	verse	
 200109	Helaman	12:16	behold	0	none	
 200110	Helaman	12:16	also	0	none	
-200111	Helaman	12:16	if	1	iu	
+200111	Helaman	12:16	if	0	none	
 200112	Helaman	12:16	he	0	none	
 200113	Helaman	12:16	saith	0	none	
 200114	Helaman	12:16	unto	0	none	
@@ -200199,7 +200199,7 @@ word	book	verse	form	break	by	opens
 200198	Helaman	12:19	Lord	0	none	
 200199	Helaman	12:19	shall	0	none	
 200200	Helaman	12:19	say	0	none	
-200201	Helaman	12:19	Be	1	iu	
+200201	Helaman	12:19	Be	0	none	
 200202	Helaman	12:19	thou	0	none	
 200203	Helaman	12:19	accursed	0	none	
 200204	Helaman	12:19	that	1	iu	
@@ -200233,7 +200233,7 @@ word	book	verse	form	break	by	opens
 200232	Helaman	12:20	unto	0	none	
 200233	Helaman	12:20	a	0	none	
 200234	Helaman	12:20	man	0	none	
-200235	Helaman	12:20	Because	1	iu	
+200235	Helaman	12:20	Because	0	none	
 200236	Helaman	12:20	of	0	none	
 200237	Helaman	12:20	thine	0	none	
 200238	Helaman	12:20	iniquities	0	none	
@@ -200253,7 +200253,7 @@ word	book	verse	form	break	by	opens
 200252	Helaman	12:21	Lord	0	none	
 200253	Helaman	12:21	shall	0	none	
 200254	Helaman	12:21	say	0	none	
-200255	Helaman	12:21	Because	1	iu	
+200255	Helaman	12:21	Because	0	none	
 200256	Helaman	12:21	of	0	none	
 200257	Helaman	12:21	thine	0	none	
 200258	Helaman	12:21	iniquities	0	none	
@@ -200265,7 +200265,7 @@ word	book	verse	form	break	by	opens
 200264	Helaman	12:21	from	0	none	
 200265	Helaman	12:21	my	0	none	
 200266	Helaman	12:21	presence	0	none	
-200267	Helaman	12:21	and	0	none	
+200267	Helaman	12:21	and	1	iu	
 200268	Helaman	12:21	he	0	none	
 200269	Helaman	12:21	will	0	none	
 200270	Helaman	12:21	cause	0	none	
@@ -200552,7 +200552,7 @@ word	book	verse	form	break	by	opens
 200551	Helaman	13:3	of	0	none	
 200552	Helaman	13:3	the	0	none	
 200553	Helaman	13:3	Lord	0	none	
-200554	Helaman	13:3	came	0	none	
+200554	Helaman	13:3	came	1	iu	
 200555	Helaman	13:3	unto	0	none	
 200556	Helaman	13:3	him	0	none	
 200557	Helaman	13:3	that	0	none	
@@ -202127,7 +202127,7 @@ word	book	verse	form	break	by	opens
 202126	Helaman	13:36	of	0	none	
 202127	Helaman	13:36	the	0	none	
 202128	Helaman	13:36	Lord	0	none	
-202129	Helaman	13:36	came	1	iu	
+202129	Helaman	13:36	came	0	none	
 202130	Helaman	13:36	unto	0	none	
 202131	Helaman	13:36	us	0	none	
 202132	Helaman	13:36	for	1	iu	
@@ -203996,7 +203996,7 @@ word	book	verse	form	break	by	opens
 203995	Helaman	15:9	will	0	none	
 203996	Helaman	15:9	suffer	0	none	
 203997	Helaman	15:9	themselves	0	none	
-203998	Helaman	15:9	that	1	iu	
+203998	Helaman	15:9	that	0	none	
 203999	Helaman	15:9	they	0	none	
 204000	Helaman	15:9	be	0	none	
 204001	Helaman	15:9	trodden	0	none	
@@ -205026,7 +205026,7 @@ word	book	verse	form	break	by	opens
 205025	Helaman	16:16	come	0	none	
 205026	Helaman	16:16	to	0	none	
 205027	Helaman	16:16	pass	0	none	
-205028	Helaman	16:16	of	1	iu	
+205028	Helaman	16:16	of	0	none	
 205029	Helaman	16:16	which	0	none	
 205030	Helaman	16:16	hath	0	none	
 205031	Helaman	16:16	been	0	none	
@@ -205270,7 +205270,7 @@ word	book	verse	form	break	by	opens
 205269	Helaman	16:22	in	1	iu	
 205270	Helaman	16:22	their	0	none	
 205271	Helaman	16:22	hearts	0	none	
-205272	Helaman	16:22	which	1	iu	
+205272	Helaman	16:22	which	0	none	
 205273	Helaman	16:22	were	0	none	
 205274	Helaman	16:22	foolish	0	none	
 205275	Helaman	16:22	and	0	none	
@@ -205518,7 +205518,7 @@ word	book	verse	form	break	by	opens
 205517	3 Nephi	1:3	his	0	none	
 205518	3 Nephi	1:3	son	0	none	
 205519	3 Nephi	1:3	Nephi	0	none	
-205520	3 Nephi	1:3	did	1	iu	
+205520	3 Nephi	1:3	did	0	none	
 205521	3 Nephi	1:3	keep	0	none	
 205522	3 Nephi	1:3	the	0	none	
 205523	3 Nephi	1:3	records	0	none	
@@ -205733,7 +205733,7 @@ word	book	verse	form	break	by	opens
 205732	3 Nephi	1:9	in	0	none	
 205733	3 Nephi	1:9	those	0	none	
 205734	3 Nephi	1:9	traditions	0	none	
-205735	3 Nephi	1:9	should	1	iu	
+205735	3 Nephi	1:9	should	0	none	
 205736	3 Nephi	1:9	be	0	none	
 205737	3 Nephi	1:9	put	0	none	
 205738	3 Nephi	1:9	to	0	none	
@@ -205745,7 +205745,7 @@ word	book	verse	form	break	by	opens
 205744	3 Nephi	1:9	come	0	none	
 205745	3 Nephi	1:9	to	0	none	
 205746	3 Nephi	1:9	pass	0	none	
-205747	3 Nephi	1:9	which	1	iu	
+205747	3 Nephi	1:9	which	0	none	
 205748	3 Nephi	1:9	had	0	none	
 205749	3 Nephi	1:9	been	0	none	
 205750	3 Nephi	1:9	given	0	none	
@@ -206689,7 +206689,7 @@ word	book	verse	form	break	by	opens
 206688	3 Nephi	1:29	strong	0	none	
 206689	3 Nephi	1:29	in	0	none	
 206690	3 Nephi	1:29	years	0	none	
-206691	3 Nephi	1:29	that	0	none	
+206691	3 Nephi	1:29	that	1	iu	
 206692	3 Nephi	1:29	they	0	none	
 206693	3 Nephi	1:29	became	0	none	
 206694	3 Nephi	1:29	for	0	none	
@@ -210137,7 +210137,7 @@ word	book	verse	form	break	by	opens
 210136	3 Nephi	4:28	their	0	none	
 210137	3 Nephi	4:28	leader	0	none	
 210138	3 Nephi	4:28	Zemnarihah	0	none	
-210139	3 Nephi	4:28	was	1	iu	
+210139	3 Nephi	4:28	was	0	none	
 210140	3 Nephi	4:28	taken	0	none	
 210141	3 Nephi	4:28	and	1	iu	
 210142	3 Nephi	4:28	hanged	0	none	
@@ -210378,7 +210378,7 @@ word	book	verse	form	break	by	opens
 210377	3 Nephi	4:33	of	0	none	
 210378	3 Nephi	4:33	their	0	none	
 210379	3 Nephi	4:33	repentance	0	none	
-210380	3 Nephi	4:33	and	1	iu	
+210380	3 Nephi	4:33	and	0	none	
 210381	3 Nephi	4:33	their	0	none	
 210382	3 Nephi	4:33	humility	0	none	
 210383	3 Nephi	4:33	that	0	none	
@@ -210539,7 +210539,7 @@ word	book	verse	form	break	by	opens
 210538	3 Nephi	5:4	none	0	none	
 210539	3 Nephi	5:4	did	0	none	
 210540	3 Nephi	5:4	escape	0	none	
-210541	3 Nephi	5:4	which	1	iu	
+210541	3 Nephi	5:4	which	0	none	
 210542	3 Nephi	5:4	were	0	none	
 210543	3 Nephi	5:4	not	0	none	
 210544	3 Nephi	5:4	slain	0	none	
@@ -214610,7 +214610,7 @@ word	book	verse	form	break	by	opens
 214609	3 Nephi	9:2	of	0	none	
 214610	3 Nephi	9:2	their	0	none	
 214611	3 Nephi	9:2	iniquity	0	none	
-214612	3 Nephi	9:2	and	1	iu	
+214612	3 Nephi	9:2	and	0	none	
 214613	3 Nephi	9:2	abominations	0	none	
 214614	3 Nephi	9:2	that	0	none	
 214615	3 Nephi	9:2	they	0	none	
@@ -216144,7 +216144,7 @@ word	book	verse	form	break	by	opens
 216143	3 Nephi	10:16	the	0	none	
 216144	3 Nephi	10:16	prophet	0	none	
 216145	3 Nephi	10:16	Zenos	0	none	
-216146	3 Nephi	10:16	did	1	iu	
+216146	3 Nephi	10:16	did	0	none	
 216147	3 Nephi	10:16	testify	0	none	
 216148	3 Nephi	10:16	of	0	none	
 216149	3 Nephi	10:16	these	0	none	
@@ -216173,7 +216173,7 @@ word	book	verse	form	break	by	opens
 216172	3 Nephi	10:17	our	0	none	
 216173	3 Nephi	10:17	father	0	none	
 216174	3 Nephi	10:17	Jacob	0	none	
-216175	3 Nephi	10:17	also	1	iu	
+216175	3 Nephi	10:17	also	0	none	
 216176	3 Nephi	10:17	testified	0	none	
 216177	3 Nephi	10:17	concerning	0	none	
 216178	3 Nephi	10:17	a	0	none	
@@ -216215,7 +216215,7 @@ word	book	verse	form	break	by	opens
 216214	3 Nephi	10:17	our	0	none	
 216215	3 Nephi	10:17	father	0	none	
 216216	3 Nephi	10:17	Lehi	0	none	
-216217	3 Nephi	10:17	brought	1	iu	
+216217	3 Nephi	10:17	brought	0	none	
 216218	3 Nephi	10:17	out	0	none	
 216219	3 Nephi	10:17	of	0	none	
 216220	3 Nephi	10:17	Jerusalem	0	none	
@@ -216962,7 +216962,7 @@ word	book	verse	form	break	by	opens
 216961	3 Nephi	11:15	by	0	none	
 216962	3 Nephi	11:15	the	0	none	
 216963	3 Nephi	11:15	prophets	0	none	
-216964	3 Nephi	11:15	that	1	iu	
+216964	3 Nephi	11:15	that	0	none	
 216965	3 Nephi	11:15	should	0	none	
 216966	3 Nephi	11:15	come	0	none	
 216967	3 Nephi	11:16	And	1	verse	
@@ -217804,7 +217804,7 @@ word	book	verse	form	break	by	opens
 217803	3 Nephi	12:1	baptize	0	none	
 217804	3 Nephi	12:1	were	1	iu	
 217805	3 Nephi	12:1	twelve	0	none	
-217806	3 Nephi	12:1	and	1	iu	
+217806	3 Nephi	12:1	and	0	none	
 217807	3 Nephi	12:1	behold	0	none	
 217808	3 Nephi	12:1	he	0	none	
 217809	3 Nephi	12:1	stretched	0	none	
@@ -219670,7 +219670,7 @@ word	book	verse	form	break	by	opens
 219669	3 Nephi	13:25	ye	0	none	
 219670	3 Nephi	13:25	shall	0	none	
 219671	3 Nephi	13:25	eat	0	none	
-219672	3 Nephi	13:25	or	0	none	
+219672	3 Nephi	13:25	or	1	iu	
 219673	3 Nephi	13:25	what	0	none	
 219674	3 Nephi	13:25	ye	0	none	
 219675	3 Nephi	13:25	shall	0	none	
@@ -219755,7 +219755,7 @@ word	book	verse	form	break	by	opens
 219754	3 Nephi	13:28	the	0	none	
 219755	3 Nephi	13:28	field	0	none	
 219756	3 Nephi	13:28	how	0	none	
-219757	3 Nephi	13:28	they	1	iu	
+219757	3 Nephi	13:28	they	0	none	
 219758	3 Nephi	13:28	grow	0	none	
 219759	3 Nephi	13:28	they	1	iu	
 219760	3 Nephi	13:28	toil	0	none	
@@ -220674,7 +220674,7 @@ word	book	verse	form	break	by	opens
 220673	3 Nephi	15:4	law	0	none	
 220674	3 Nephi	15:4	is	0	none	
 220675	3 Nephi	15:4	fulfilled	0	none	
-220676	3 Nephi	15:4	that	1	iu	
+220676	3 Nephi	15:4	that	0	none	
 220677	3 Nephi	15:4	was	0	none	
 220678	3 Nephi	15:4	given	0	none	
 220679	3 Nephi	15:4	unto	0	none	
@@ -222095,7 +222095,7 @@ word	book	verse	form	break	by	opens
 222094	3 Nephi	16:17	shall	1	iu	
 222095	3 Nephi	16:17	be	0	none	
 222096	3 Nephi	16:17	fulfilled	0	none	
-222097	3 Nephi	16:17	which	1	iu	
+222097	3 Nephi	16:17	which	0	none	
 222098	3 Nephi	16:17	saith	0	none	
 222099	3 Nephi	16:18	Thy	1	verse	
 222100	3 Nephi	16:18	watchmen	0	none	
@@ -222694,7 +222694,7 @@ word	book	verse	form	break	by	opens
 222693	3 Nephi	17:15	words	0	none	
 222694	3 Nephi	17:15	he	1	iu	
 222695	3 Nephi	17:15	himself	0	none	
-222696	3 Nephi	17:15	also	1	iu	
+222696	3 Nephi	17:15	also	0	none	
 222697	3 Nephi	17:15	knelt	0	none	
 222698	3 Nephi	17:15	upon	0	none	
 222699	3 Nephi	17:15	the	0	none	
@@ -223432,7 +223432,7 @@ word	book	verse	form	break	by	opens
 223431	3 Nephi	18:11	shed	0	none	
 223432	3 Nephi	18:11	for	0	none	
 223433	3 Nephi	18:11	you	0	none	
-223434	3 Nephi	18:11	that	0	none	
+223434	3 Nephi	18:11	that	1	iu	
 223435	3 Nephi	18:11	ye	0	none	
 223436	3 Nephi	18:11	may	0	none	
 223437	3 Nephi	18:11	witness	0	none	
@@ -223563,7 +223563,7 @@ word	book	verse	form	break	by	opens
 223562	3 Nephi	18:14	hath	0	none	
 223563	3 Nephi	18:14	commanded	0	none	
 223564	3 Nephi	18:14	me	0	none	
-223565	3 Nephi	18:14	that	1	iu	
+223565	3 Nephi	18:14	that	0	none	
 223566	3 Nephi	18:14	I	0	none	
 223567	3 Nephi	18:14	should	0	none	
 223568	3 Nephi	18:14	give	0	none	
@@ -226557,7 +226557,7 @@ word	book	verse	form	break	by	opens
 226556	3 Nephi	20:27	upon	0	none	
 226557	3 Nephi	20:27	the	0	none	
 226558	3 Nephi	20:27	Gentiles	0	none	
-226559	3 Nephi	20:27	shall	1	iu	
+226559	3 Nephi	20:27	shall	0	none	
 226560	3 Nephi	20:27	make	0	none	
 226561	3 Nephi	20:27	them	0	none	
 226562	3 Nephi	20:27	mighty	0	none	
@@ -226972,10 +226972,10 @@ word	book	verse	form	break	by	opens
 226971	3 Nephi	20:40	them	0	none	
 226972	3 Nephi	20:40	of	0	none	
 226973	3 Nephi	20:40	good	0	none	
-226974	3 Nephi	20:40	that	1	iu	
+226974	3 Nephi	20:40	that	0	none	
 226975	3 Nephi	20:40	publisheth	0	none	
 226976	3 Nephi	20:40	salvation	0	none	
-226977	3 Nephi	20:40	that	1	iu	
+226977	3 Nephi	20:40	that	0	none	
 226978	3 Nephi	20:40	saith	0	none	
 226979	3 Nephi	20:40	unto	0	none	
 226980	3 Nephi	20:40	Zion	0	none	
@@ -227399,7 +227399,7 @@ word	book	verse	form	break	by	opens
 227398	3 Nephi	21:4	may	1	iu	
 227399	3 Nephi	21:4	be	0	none	
 227400	3 Nephi	21:4	fulfilled	0	none	
-227401	3 Nephi	21:4	which	1	iu	
+227401	3 Nephi	21:4	which	0	none	
 227402	3 Nephi	21:4	he	0	none	
 227403	3 Nephi	21:4	hath	0	none	
 227404	3 Nephi	21:4	covenanted	0	none	
@@ -228134,7 +228134,7 @@ word	book	verse	form	break	by	opens
 228133	3 Nephi	21:24	be	0	none	
 228134	3 Nephi	21:24	gathered	0	none	
 228135	3 Nephi	21:24	in	0	none	
-228136	3 Nephi	21:24	which	1	iu	
+228136	3 Nephi	21:24	which	0	none	
 228137	3 Nephi	21:24	are	0	none	
 228138	3 Nephi	21:24	scattered	0	none	
 228139	3 Nephi	21:24	upon	0	none	
@@ -228478,9 +228478,9 @@ word	book	verse	form	break	by	opens
 228477	3 Nephi	22:5	For	1	verse	
 228478	3 Nephi	22:5	thy	0	none	
 228479	3 Nephi	22:5	Maker	0	none	
-228480	3 Nephi	22:5	thy	0	none	
+228480	3 Nephi	22:5	thy	1	iu	
 228481	3 Nephi	22:5	husband	0	none	
-228482	3 Nephi	22:5	The	1	iu	
+228482	3 Nephi	22:5	The	0	none	
 228483	3 Nephi	22:5	Lord	0	none	
 228484	3 Nephi	22:5	of	0	none	
 228485	3 Nephi	22:5	hosts	0	none	
@@ -228490,12 +228490,12 @@ word	book	verse	form	break	by	opens
 228489	3 Nephi	22:5	and	1	iu	
 228490	3 Nephi	22:5	thy	0	none	
 228491	3 Nephi	22:5	Redeemer	0	none	
-228492	3 Nephi	22:5	the	0	none	
+228492	3 Nephi	22:5	the	1	iu	
 228493	3 Nephi	22:5	Holy	0	none	
 228494	3 Nephi	22:5	One	0	none	
 228495	3 Nephi	22:5	of	0	none	
 228496	3 Nephi	22:5	Israel	0	none	
-228497	3 Nephi	22:5	The	1	iu	
+228497	3 Nephi	22:5	The	0	none	
 228498	3 Nephi	22:5	God	0	none	
 228499	3 Nephi	22:5	of	0	none	
 228500	3 Nephi	22:5	the	0	none	
@@ -229135,7 +229135,7 @@ word	book	verse	form	break	by	opens
 229134	3 Nephi	23:10	Yea	0	none	
 229135	3 Nephi	23:10	Lord	0	none	
 229136	3 Nephi	23:10	Samuel	0	none	
-229137	3 Nephi	23:10	did	1	iu	
+229137	3 Nephi	23:10	did	0	none	
 229138	3 Nephi	23:10	prophesy	0	none	
 229139	3 Nephi	23:10	according	0	none	
 229140	3 Nephi	23:10	to	0	none	
@@ -229630,7 +229630,7 @@ word	book	verse	form	break	by	opens
 229629	3 Nephi	24:10	out	0	none	
 229630	3 Nephi	24:10	a	0	none	
 229631	3 Nephi	24:10	blessing	0	none	
-229632	3 Nephi	24:10	that	0	none	
+229632	3 Nephi	24:10	that	1	iu	
 229633	3 Nephi	24:10	there	0	none	
 229634	3 Nephi	24:10	shall	0	none	
 229635	3 Nephi	24:10	not	0	none	
@@ -230262,7 +230262,7 @@ word	book	verse	form	break	by	opens
 230261	3 Nephi	26:5	is	0	none	
 230262	3 Nephi	26:5	in	0	none	
 230263	3 Nephi	26:5	Christ	0	none	
-230264	3 Nephi	26:5	which	1	iu	
+230264	3 Nephi	26:5	which	0	none	
 230265	3 Nephi	26:5	was	0	none	
 230266	3 Nephi	26:5	before	1	iu	
 230267	3 Nephi	26:5	the	0	none	
@@ -231071,7 +231071,7 @@ word	book	verse	form	break	by	opens
 231070	3 Nephi	27:7	in	0	none	
 231071	3 Nephi	27:7	my	0	none	
 231072	3 Nephi	27:7	name	0	none	
-231073	3 Nephi	27:7	that	1	iu	
+231073	3 Nephi	27:7	that	0	none	
 231074	3 Nephi	27:7	he	0	none	
 231075	3 Nephi	27:7	will	0	none	
 231076	3 Nephi	27:7	bless	0	none	
@@ -232222,7 +232222,7 @@ word	book	verse	form	break	by	opens
 232221	3 Nephi	28:3	thing	0	none	
 232222	3 Nephi	28:3	of	0	none	
 232223	3 Nephi	28:3	me	0	none	
-232224	3 Nephi	28:3	therefore	0	none	
+232224	3 Nephi	28:3	therefore	1	iu	
 232225	3 Nephi	28:3	after	0	none	
 232226	3 Nephi	28:3	that	0	none	
 232227	3 Nephi	28:3	ye	0	none	
@@ -233863,7 +233863,7 @@ word	book	verse	form	break	by	opens
 233862	3 Nephi	29:7	to	0	none	
 233863	3 Nephi	29:7	get	0	none	
 233864	3 Nephi	29:7	gain	0	none	
-233865	3 Nephi	29:7	for	0	none	
+233865	3 Nephi	29:7	for	1	iu	
 233866	3 Nephi	29:7	he	0	none	
 233867	3 Nephi	29:7	that	0	none	
 233868	3 Nephi	29:7	doeth	0	none	
@@ -234864,7 +234864,7 @@ word	book	verse	form	break	by	opens
 234863	4 Nephi	1:19	his	0	none	
 234864	4 Nephi	1:19	son	0	none	
 234865	4 Nephi	1:19	Amos	0	none	
-234866	4 Nephi	1:19	kept	1	iu	
+234866	4 Nephi	1:19	kept	0	none	
 234867	4 Nephi	1:19	it	0	none	
 234868	4 Nephi	1:19	in	0	none	
 234869	4 Nephi	1:19	his	0	none	
@@ -234956,7 +234956,7 @@ word	book	verse	form	break	by	opens
 234955	4 Nephi	1:21	his	0	none	
 234956	4 Nephi	1:21	son	0	none	
 234957	4 Nephi	1:21	Amos	0	none	
-234958	4 Nephi	1:21	kept	1	iu	
+234958	4 Nephi	1:21	kept	0	none	
 234959	4 Nephi	1:21	the	0	none	
 234960	4 Nephi	1:21	record	0	none	
 234961	4 Nephi	1:21	in	1	iu	
@@ -235947,7 +235947,7 @@ word	book	verse	form	break	by	opens
 235946	4 Nephi	1:47	his	0	none	
 235947	4 Nephi	1:47	brother	0	none	
 235948	4 Nephi	1:47	Ammaron	0	none	
-235949	4 Nephi	1:47	did	1	iu	
+235949	4 Nephi	1:47	did	0	none	
 235950	4 Nephi	1:47	keep	0	none	
 235951	4 Nephi	1:47	the	0	none	
 235952	4 Nephi	1:47	record	0	none	
@@ -239087,7 +239087,7 @@ word	book	verse	form	break	by	opens
 239086	Mormon	4:3	the	0	none	
 239087	Mormon	4:3	city	0	none	
 239088	Mormon	4:3	Teancum	0	none	
-239089	Mormon	4:3	lay	1	iu	
+239089	Mormon	4:3	lay	0	none	
 239090	Mormon	4:3	in	0	none	
 239091	Mormon	4:3	the	0	none	
 239092	Mormon	4:3	borders	0	none	
@@ -239513,7 +239513,7 @@ word	book	verse	form	break	by	opens
 239512	Mormon	4:15	and	0	none	
 239513	Mormon	4:15	seventh	0	none	
 239514	Mormon	4:15	year	0	none	
-239515	Mormon	4:15	the	0	none	
+239515	Mormon	4:15	the	1	iu	
 239516	Mormon	4:15	Nephites	0	none	
 239517	Mormon	4:15	being	0	none	
 239518	Mormon	4:15	angry	0	none	
@@ -240284,7 +240284,7 @@ word	book	verse	form	break	by	opens
 240283	Mormon	5:10	house	0	none	
 240284	Mormon	5:10	of	0	none	
 240285	Mormon	5:10	Israel	0	none	
-240286	Mormon	5:10	that	1	iu	
+240286	Mormon	5:10	that	0	none	
 240287	Mormon	5:10	realize	0	none	
 240288	Mormon	5:10	and	1	iu	
 240289	Mormon	5:10	know	0	none	
@@ -242014,7 +242014,7 @@ word	book	verse	form	break	by	opens
 242013	Mormon	7:7	the	0	none	
 242014	Mormon	7:7	judgement	0	none	
 242015	Mormon	7:7	day	0	none	
-242016	Mormon	7:7	hath	1	iu	
+242016	Mormon	7:7	hath	0	none	
 242017	Mormon	7:7	it	0	none	
 242018	Mormon	7:7	given	0	none	
 242019	Mormon	7:7	unto	0	none	
@@ -242432,10 +242432,10 @@ word	book	verse	form	break	by	opens
 242431	Mormon	8:5	and	1	iu	
 242432	Mormon	8:5	how	0	none	
 242433	Mormon	8:5	long	0	none	
-242434	Mormon	8:5	that	1	iu	
+242434	Mormon	8:5	that	0	none	
 242435	Mormon	8:5	the	0	none	
 242436	Mormon	8:5	Lord	0	none	
-242437	Mormon	8:5	will	1	iu	
+242437	Mormon	8:5	will	0	none	
 242438	Mormon	8:5	suffer	0	none	
 242439	Mormon	8:5	that	0	none	
 242440	Mormon	8:5	I	0	none	
@@ -243335,7 +243335,7 @@ word	book	verse	form	break	by	opens
 243334	Mormon	8:27	blood	0	none	
 243335	Mormon	8:27	of	0	none	
 243336	Mormon	8:27	saints	0	none	
-243337	Mormon	8:27	shall	1	iu	
+243337	Mormon	8:27	shall	0	none	
 243338	Mormon	8:27	cry	0	none	
 243339	Mormon	8:27	unto	0	none	
 243340	Mormon	8:27	the	0	none	
@@ -243361,7 +243361,7 @@ word	book	verse	form	break	by	opens
 243360	Mormon	8:28	power	0	none	
 243361	Mormon	8:28	of	0	none	
 243362	Mormon	8:28	God	0	none	
-243363	Mormon	8:28	shall	1	iu	
+243363	Mormon	8:28	shall	0	none	
 243364	Mormon	8:28	be	0	none	
 243365	Mormon	8:28	denied	0	none	
 243366	Mormon	8:28	and	1	iu	
@@ -243390,7 +243390,7 @@ word	book	verse	form	break	by	opens
 243389	Mormon	8:28	churches	0	none	
 243390	Mormon	8:28	and	0	none	
 243391	Mormon	8:28	teachers	0	none	
-243392	Mormon	8:28	shall	1	iu	
+243392	Mormon	8:28	shall	0	none	
 243393	Mormon	8:28	rise	0	none	
 243394	Mormon	8:28	in	0	none	
 243395	Mormon	8:28	the	0	none	
@@ -244240,7 +244240,7 @@ word	book	verse	form	break	by	opens
 244239	Mormon	9:7	are	0	none	
 244240	Mormon	9:7	done	0	none	
 244241	Mormon	9:7	away	0	none	
-244242	Mormon	9:7	that	0	none	
+244242	Mormon	9:7	that	1	iu	
 244243	Mormon	9:7	there	0	none	
 244244	Mormon	9:7	is	0	none	
 244245	Mormon	9:7	no	0	none	
@@ -244559,7 +244559,7 @@ word	book	verse	form	break	by	opens
 244558	Mormon	9:14	that	0	none	
 244559	Mormon	9:14	is	0	none	
 244560	Mormon	9:14	filthy	0	none	
-244561	Mormon	9:14	shall	1	iu	
+244561	Mormon	9:14	shall	0	none	
 244562	Mormon	9:14	be	0	none	
 244563	Mormon	9:14	filthy	0	none	
 244564	Mormon	9:14	still	0	none	
@@ -245488,7 +245488,7 @@ word	book	verse	form	break	by	opens
 245487	Mormon	9:37	Lord	0	none	
 245488	Mormon	9:37	Jesus	0	none	
 245489	Mormon	9:37	Christ	0	none	
-245490	Mormon	9:37	grant	1	iu	
+245490	Mormon	9:37	grant	0	none	
 245491	Mormon	9:37	that	0	none	
 245492	Mormon	9:37	their	0	none	
 245493	Mormon	9:37	prayers	0	none	
@@ -247827,7 +247827,7 @@ word	book	verse	form	break	by	opens
 247826	Ether	3:1	brother	0	none	
 247827	Ether	3:1	of	0	none	
 247828	Ether	3:1	Jared	0	none	
-247829	Ether	3:1	now	0	none	
+247829	Ether	3:1	now	1	iu	
 247830	Ether	3:1	the	0	none	
 247831	Ether	3:1	number	0	none	
 247832	Ether	3:1	of	0	none	
@@ -247839,7 +247839,7 @@ word	book	verse	form	break	by	opens
 247838	Ether	3:1	prepared	0	none	
 247839	Ether	3:1	was	1	iu	
 247840	Ether	3:1	eight	0	none	
-247841	Ether	3:1	went	1	iu	
+247841	Ether	3:1	went	0	none	
 247842	Ether	3:1	forth	0	none	
 247843	Ether	3:1	unto	0	none	
 247844	Ether	3:1	the	0	none	
@@ -248844,7 +248844,7 @@ word	book	verse	form	break	by	opens
 248843	Ether	3:22	in	0	none	
 248844	Ether	3:22	a	0	none	
 248845	Ether	3:22	language	0	none	
-248846	Ether	3:22	that	0	none	
+248846	Ether	3:22	that	1	iu	
 248847	Ether	3:22	they	0	none	
 248848	Ether	3:22	cannot	0	none	
 248849	Ether	3:22	be	0	none	
@@ -249131,7 +249131,7 @@ word	book	verse	form	break	by	opens
 249130	Ether	4:1	did	1	iu	
 249131	Ether	4:1	king	0	none	
 249132	Ether	4:1	Benjamin	0	none	
-249133	Ether	4:1	keep	1	iu	
+249133	Ether	4:1	keep	0	none	
 249134	Ether	4:1	them	0	none	
 249135	Ether	4:1	that	1	iu	
 249136	Ether	4:1	they	0	none	
@@ -249225,7 +249225,7 @@ word	book	verse	form	break	by	opens
 249224	Ether	4:4	brother	0	none	
 249225	Ether	4:4	of	0	none	
 249226	Ether	4:4	Jared	0	none	
-249227	Ether	4:4	saw	1	iu	
+249227	Ether	4:4	saw	0	none	
 249228	Ether	4:4	and	1	iu	
 249229	Ether	4:4	there	0	none	
 249230	Ether	4:4	never	0	none	
@@ -249367,7 +249367,7 @@ word	book	verse	form	break	by	opens
 249366	Ether	4:7	brother	0	none	
 249367	Ether	4:7	of	0	none	
 249368	Ether	4:7	Jared	0	none	
-249369	Ether	4:7	saw	1	iu	
+249369	Ether	4:7	saw	0	none	
 249370	Ether	4:7	even	1	iu	
 249371	Ether	4:7	to	0	none	
 249372	Ether	4:7	the	0	none	
@@ -250224,7 +250224,7 @@ word	book	verse	form	break	by	opens
 250223	Ether	6:2	brother	0	none	
 250224	Ether	6:2	of	0	none	
 250225	Ether	6:2	Jared	0	none	
-250226	Ether	6:2	had	1	iu	
+250226	Ether	6:2	had	0	none	
 250227	Ether	6:2	carried	0	none	
 250228	Ether	6:2	up	0	none	
 250229	Ether	6:2	into	0	none	
@@ -250382,7 +250382,7 @@ word	book	verse	form	break	by	opens
 250381	Ether	6:5	the	0	none	
 250382	Ether	6:5	Lord	0	none	
 250383	Ether	6:5	God	0	none	
-250384	Ether	6:5	caused	1	iu	
+250384	Ether	6:5	caused	0	none	
 250385	Ether	6:5	that	0	none	
 250386	Ether	6:5	there	0	none	
 250387	Ether	6:5	should	0	none	
@@ -251226,7 +251226,7 @@ word	book	verse	form	break	by	opens
 251225	Ether	6:30	Lord	0	none	
 251226	Ether	6:30	had	0	none	
 251227	Ether	6:30	done	0	none	
-251228	Ether	6:30	for	0	none	
+251228	Ether	6:30	for	1	iu	
 251229	Ether	6:30	his	0	none	
 251230	Ether	6:30	father	0	none	
 251231	Ether	6:30	and	1	iu	
@@ -251241,7 +251241,7 @@ word	book	verse	form	break	by	opens
 251240	Ether	6:30	Lord	0	none	
 251241	Ether	6:30	had	0	none	
 251242	Ether	6:30	done	0	none	
-251243	Ether	6:30	for	0	none	
+251243	Ether	6:30	for	1	iu	
 251244	Ether	6:30	their	0	none	
 251245	Ether	6:30	fathers	0	none	
 251246	Ether	7:1	And	1	verse	
@@ -251541,7 +251541,7 @@ word	book	verse	form	break	by	opens
 251540	Ether	7:9	his	0	none	
 251541	Ether	7:9	brother	0	none	
 251542	Ether	7:9	Corihor	0	none	
-251543	Ether	7:9	by	0	none	
+251543	Ether	7:9	by	1	iu	
 251544	Ether	7:9	which	0	none	
 251545	Ether	7:9	means	0	none	
 251546	Ether	7:9	he	0	none	
@@ -252032,7 +252032,7 @@ word	book	verse	form	break	by	opens
 252031	Ether	7:24	that	0	none	
 252032	Ether	7:24	king	0	none	
 252033	Ether	7:24	Shule	0	none	
-252034	Ether	7:24	did	1	iu	
+252034	Ether	7:24	did	0	none	
 252035	Ether	7:24	execute	0	none	
 252036	Ether	7:24	judgement	0	none	
 252037	Ether	7:24	against	0	none	
@@ -252733,7 +252733,7 @@ word	book	verse	form	break	by	opens
 252732	Ether	8:14	by	0	none	
 252733	Ether	8:14	their	0	none	
 252734	Ether	8:14	heads	0	none	
-252735	Ether	8:14	that	1	iu	
+252735	Ether	8:14	that	0	none	
 252736	Ether	8:14	whoso	0	none	
 252737	Ether	8:14	should	0	none	
 252738	Ether	8:14	vary	0	none	
@@ -252795,7 +252795,7 @@ word	book	verse	form	break	by	opens
 252794	Ether	8:15	also	0	none	
 252795	Ether	8:15	sought	0	none	
 252796	Ether	8:15	power	0	none	
-252797	Ether	8:15	which	1	iu	
+252797	Ether	8:15	which	0	none	
 252798	Ether	8:15	had	0	none	
 252799	Ether	8:15	been	0	none	
 252800	Ether	8:15	handed	0	none	
@@ -253126,7 +253126,7 @@ word	book	verse	form	break	by	opens
 253125	Ether	8:23	get	0	none	
 253126	Ether	8:23	above	0	none	
 253127	Ether	8:23	you	0	none	
-253128	Ether	8:23	which	1	iu	
+253128	Ether	8:23	which	0	none	
 253129	Ether	8:23	are	0	none	
 253130	Ether	8:23	built	0	none	
 253131	Ether	8:23	up	0	none	
@@ -253811,7 +253811,7 @@ word	book	verse	form	break	by	opens
 253810	Ether	9:11	offer	0	none	
 253811	Ether	9:11	them	0	none	
 253812	Ether	9:11	money	0	none	
-253813	Ether	9:11	by	0	none	
+253813	Ether	9:11	by	1	iu	
 253814	Ether	9:11	the	0	none	
 253815	Ether	9:11	which	0	none	
 253816	Ether	9:11	means	0	none	
@@ -254097,7 +254097,7 @@ word	book	verse	form	break	by	opens
 254096	Ether	9:19	all	0	none	
 254097	Ether	9:19	of	0	none	
 254098	Ether	9:19	which	0	none	
-254099	Ether	9:19	were	1	iu	
+254099	Ether	9:19	were	0	none	
 254100	Ether	9:19	useful	0	none	
 254101	Ether	9:19	unto	0	none	
 254102	Ether	9:19	man	0	none	
@@ -257207,7 +257207,7 @@ word	book	verse	form	break	by	opens
 257206	Ether	12:6	concerning	0	none	
 257207	Ether	12:6	these	0	none	
 257208	Ether	12:6	things	0	none	
-257209	Ether	12:6	I	0	none	
+257209	Ether	12:6	I	1	iu	
 257210	Ether	12:6	would	0	none	
 257211	Ether	12:6	shew	0	none	
 257212	Ether	12:6	unto	0	none	
@@ -257445,7 +257445,7 @@ word	book	verse	form	break	by	opens
 257444	Ether	12:13	faith	0	none	
 257445	Ether	12:13	of	0	none	
 257446	Ether	12:13	Alma	0	none	
-257447	Ether	12:13	and	1	iu	
+257447	Ether	12:13	and	0	none	
 257448	Ether	12:13	Amulek	0	none	
 257449	Ether	12:13	that	0	none	
 257450	Ether	12:13	caused	0	none	
@@ -257463,7 +257463,7 @@ word	book	verse	form	break	by	opens
 257462	Ether	12:14	faith	0	none	
 257463	Ether	12:14	of	0	none	
 257464	Ether	12:14	Nephi	0	none	
-257465	Ether	12:14	and	1	iu	
+257465	Ether	12:14	and	0	none	
 257466	Ether	12:14	Lehi	0	none	
 257467	Ether	12:14	that	0	none	
 257468	Ether	12:14	wrought	0	none	
@@ -257490,7 +257490,7 @@ word	book	verse	form	break	by	opens
 257489	Ether	12:15	faith	0	none	
 257490	Ether	12:15	of	0	none	
 257491	Ether	12:15	Ammon	0	none	
-257492	Ether	12:15	and	1	iu	
+257492	Ether	12:15	and	0	none	
 257493	Ether	12:15	his	0	none	
 257494	Ether	12:15	brethren	0	none	
 257495	Ether	12:15	which	0	none	
@@ -257706,7 +257706,7 @@ word	book	verse	form	break	by	opens
 257705	Ether	12:21	brother	0	none	
 257706	Ether	12:21	of	0	none	
 257707	Ether	12:21	Jared	0	none	
-257708	Ether	12:21	had	1	iu	
+257708	Ether	12:21	had	0	none	
 257709	Ether	12:21	obtained	0	none	
 257710	Ether	12:21	by	0	none	
 257711	Ether	12:21	faith	0	none	
@@ -258526,7 +258526,7 @@ word	book	verse	form	break	by	opens
 258525	Ether	12:41	apostles	0	none	
 258526	Ether	12:41	have	0	none	
 258527	Ether	12:41	written	0	none	
-258528	Ether	12:41	that	0	none	
+258528	Ether	12:41	that	1	iu	
 258529	Ether	12:41	the	0	none	
 258530	Ether	12:41	Grace	0	none	
 258531	Ether	12:41	of	0	none	
@@ -258599,7 +258599,7 @@ word	book	verse	form	break	by	opens
 258598	Ether	13:2	beginning	0	none	
 258599	Ether	13:2	of	0	none	
 258600	Ether	13:2	man	0	none	
-258601	Ether	13:2	and	0	none	
+258601	Ether	13:2	and	1	iu	
 258602	Ether	13:2	how	0	none	
 258603	Ether	13:2	that	0	none	
 258604	Ether	13:2	after	0	none	
@@ -259089,7 +259089,7 @@ word	book	verse	form	break	by	opens
 259088	Ether	13:12	which	0	none	
 259089	Ether	13:12	were	0	none	
 259090	Ether	13:12	last	0	none	
-259091	Ether	13:12	which	1	iu	
+259091	Ether	13:12	which	0	none	
 259092	Ether	13:12	shall	0	none	
 259093	Ether	13:12	be	0	none	
 259094	Ether	13:12	first	0	none	
@@ -259213,7 +259213,7 @@ word	book	verse	form	break	by	opens
 259212	Ether	13:15	which	0	none	
 259213	Ether	13:15	rose	0	none	
 259214	Ether	13:15	up	0	none	
-259215	Ether	13:15	who	1	iu	
+259215	Ether	13:15	who	0	none	
 259216	Ether	13:15	were	0	none	
 259217	Ether	13:15	mighty	0	none	
 259218	Ether	13:15	men	0	none	
@@ -259380,7 +259380,7 @@ word	book	verse	form	break	by	opens
 259379	Ether	13:20	of	0	none	
 259380	Ether	13:20	the	0	none	
 259381	Ether	13:20	Lord	0	none	
-259382	Ether	13:20	came	0	none	
+259382	Ether	13:20	came	1	iu	
 259383	Ether	13:20	to	1	iu	
 259384	Ether	13:20	Ether	0	none	
 259385	Ether	13:20	that	0	none	
@@ -259804,7 +259804,7 @@ word	book	verse	form	break	by	opens
 259803	Ether	14:1	of	0	none	
 259804	Ether	14:1	the	0	none	
 259805	Ether	14:1	people	0	none	
-259806	Ether	14:1	in	1	iu	
+259806	Ether	14:1	in	0	none	
 259807	Ether	14:1	the	0	none	
 259808	Ether	14:1	which	0	none	
 259809	Ether	14:1	if	0	none	
@@ -261346,7 +261346,7 @@ word	book	verse	form	break	by	opens
 261345	Ether	15:11	my	0	none	
 261346	Ether	15:11	father	0	none	
 261347	Ether	15:11	Mormon	0	none	
-261348	Ether	15:11	did	1	iu	
+261348	Ether	15:11	did	0	none	
 261349	Ether	15:11	hide	0	none	
 261350	Ether	15:11	up	0	none	
 261351	Ether	15:11	the	0	none	
@@ -262520,7 +262520,7 @@ word	book	verse	form	break	by	opens
 262519	Moroni	3:1	of	0	none	
 262520	Moroni	3:1	the	0	none	
 262521	Moroni	3:1	church	0	none	
-262522	Moroni	3:1	ordained	1	iu	
+262522	Moroni	3:1	ordained	0	none	
 262523	Moroni	3:1	priests	0	none	
 262524	Moroni	3:1	and	1	iu	
 262525	Moroni	3:1	teachers	0	none	
@@ -264423,7 +264423,7 @@ word	book	verse	form	break	by	opens
 264422	Moroni	7:32	the	1	iu	
 264423	Moroni	7:32	Lord	0	none	
 264424	Moroni	7:32	God	0	none	
-264425	Moroni	7:32	prepareth	1	iu	
+264425	Moroni	7:32	prepareth	0	none	
 264426	Moroni	7:32	the	0	none	
 264427	Moroni	7:32	way	0	none	
 264428	Moroni	7:32	that	0	none	
@@ -264540,7 +264540,7 @@ word	book	verse	form	break	by	opens
 264539	Moroni	7:35	things	0	none	
 264540	Moroni	7:35	are	0	none	
 264541	Moroni	7:35	true	0	none	
-264542	Moroni	7:35	which	1	iu	
+264542	Moroni	7:35	which	0	none	
 264543	Moroni	7:35	I	0	none	
 264544	Moroni	7:35	have	0	none	
 264545	Moroni	7:35	spoken	0	none	
@@ -264749,7 +264749,7 @@ word	book	verse	form	break	by	opens
 264748	Moroni	7:39	of	0	none	
 264749	Moroni	7:39	your	0	none	
 264750	Moroni	7:39	meekness	0	none	
-264751	Moroni	7:39	for	0	none	
+264751	Moroni	7:39	for	1	iu	
 264752	Moroni	7:39	if	0	none	
 264753	Moroni	7:39	ye	0	none	
 264754	Moroni	7:39	have	0	none	
@@ -265185,7 +265185,7 @@ word	book	verse	form	break	by	opens
 265184	Moroni	8:2	Lord	0	none	
 265185	Moroni	8:2	Jesus	0	none	
 265186	Moroni	8:2	Christ	0	none	
-265187	Moroni	8:2	hath	1	iu	
+265187	Moroni	8:2	hath	0	none	
 265188	Moroni	8:2	been	0	none	
 265189	Moroni	8:2	mindful	0	none	
 265190	Moroni	8:2	of	0	none	
@@ -265225,7 +265225,7 @@ word	book	verse	form	break	by	opens
 265224	Moroni	8:3	holy	0	none	
 265225	Moroni	8:3	child	0	none	
 265226	Moroni	8:3	Jesus	0	none	
-265227	Moroni	8:3	that	1	iu	
+265227	Moroni	8:3	that	0	none	
 265228	Moroni	8:3	he	0	none	
 265229	Moroni	8:3	through	0	none	
 265230	Moroni	8:3	his	0	none	
@@ -267695,7 +267695,7 @@ word	book	verse	form	break	by	opens
 267694	Moroni	10:18	my	0	none	
 267695	Moroni	10:18	beloved	0	none	
 267696	Moroni	10:18	brethren	0	none	
-267697	Moroni	10:18	that	1	iu	
+267697	Moroni	10:18	that	0	none	
 267698	Moroni	10:18	ye	0	none	
 267699	Moroni	10:18	remember	0	none	
 267700	Moroni	10:18	that	0	none	
@@ -267891,7 +267891,7 @@ word	book	verse	form	break	by	opens
 267890	Moroni	10:24	gifts	0	none	
 267891	Moroni	10:24	of	0	none	
 267892	Moroni	10:24	God	0	none	
-267893	Moroni	10:24	shall	1	iu	
+267893	Moroni	10:24	shall	0	none	
 267894	Moroni	10:24	be	0	none	
 267895	Moroni	10:24	done	0	none	
 267896	Moroni	10:24	away	0	none	

@@ -12,32 +12,35 @@ finished; the commit check and `make_reader.py` refuse the table if it holds a c
 that is (F68). The list grows only from a table ClWiki hands over with the chapter names and its SHA-256; list, table and
 pin change in one commit that names ClWiki's message, made by `python editions/stan_chapters.py <table> <sha256>`.
 
-## layer-clause_relative.tsv (5c85a85b)
+## layer-clause_relative.tsv (6678e932)
 
 The Clauses and Tags views (w388, w389): the v2 clause lines with one rule of the colometric tradition (Marschall
 2024, §6.1.2; Louw 1973, p. 105). A noun phrase and the relative clause inside it share a line, up to 30 syllables,
 and a relative clause keeps its relative word (or the preposition just before it). Built by CodPipe (settings
-1.7.2-r2) from the text 9 parse as corrected under the written UD rules (UD42; parse manifest c14daff6). Line
-breaks only: 37,343 lines.
+1.7.2-r2) from the text 9 parse as corrected under the written UD rules (UD47; parse manifest 13463d83). Line
+breaks only: 37,334 lines.
 
-## layer-iu.tsv (fecec381): Speech, version 6
+## layer-iu.tsv (5fb0da52): Speech, version 7
 
 The Speech view: breaks where speech would pause, under the written rules (atu-nlp-wiki
-`admin/layer-rules/speech.md`), built by CodPipe from the same corrected parse. 32,259 lines. Version 6 makes four
-changes to version 5, found by ClAM, who read every Speech break that moves between the raw parse and UD42:
+`admin/layer-rules/speech.md`), built by CodPipe from the same corrected parse. 31,956 lines. Version 7 makes five
+changes to version 6 (that page, section 10; F32), each read by ClAM:
 
-1. *whence* and *what* count as relative words, like *which* and *whom* (*from whence we came*, 2 Nephi 9:5).
-2. A clause that hangs on a relative word is not split from it (*whithersoever they were led*, Alma 21:16).
-3. A cleft is not split (*it is God that hath shewn unto you*, Helaman 5:26). Croft's nearest figure, 29% (8 of
-   28, Table 2, p. 849), is for a mixed group of "other complex constructions" (clefts, conditionals and others),
-   not for clefts alone.
-4. A comparison with *as* answering an earlier *as* or *so* is joined, as *than* already was (Quirk and others
-   1985, §7.86).
+1. A pair inside the focus of a cleft is not parted (*it was the faith of Alma and Amulek that caused the prison to
+   tumble*, Ether 12:13).
+2. A complex subject is not split from its verb inside an embedded relative clause (*the words which king Benjamin
+   spake unto his people*, Helaman 5:9), unless another rule already breaks inside the subject (*Isaiah / the son of
+   Amoz / did see*, 2 Nephi 23:1).
+3. A close name does not make a subject complex (*my father Lehi took the records*, 1 Nephi 5:10).
+4. A noun joined to the subject makes it complex only with a preposition, or a phrase or clause of its own (*king
+   Lamoni caused*, Alma 18:1; *ye sons of Jacob / are not consumed*, 3 Nephi 24:6).
+5. Only the part of a subject before its verb is weighed (*The word of the Lord / was verified which he spake*,
+   Jarom 1:9).
 
-Known to read worse than in version 5, 14 places (ClAM read all 262 joined lines; no tree is wrong): a cleft
-whose focus is a pair of nouns breaks before the last noun (*it was the faith of Alma / and Amulek that caused the
-prison to tumble*, Ether 12:13; 12 places); *as plain / that ye may know … as the daylight is* (Moroni 7:15); one
-line of 44 words (Mosiah 25:2). A rule that closes such a pair is left for the next release.
+Known to read worse: nine places where the subject has a relative clause of its own (*he that is filthy shall be
+filthy still*); 2 Nephi 17:8; Ether 3:1 and 6:30; 1 Nephi 3:11 and 19:13; Alma 5:9; the rows of relatives at
+2 Nephi 7:10 and 15:20, Mosiah 12:21, 15:14 and 15:26, and 3 Nephi 20:40. The longest line has 53 words (1 Nephi
+13:32); the method has no length limit.
 
 ## layer-clause.tsv (v2)
 
