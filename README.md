@@ -12,7 +12,7 @@ lines in several ways (clauses, discourse units, cola, the 1830 punctuation and 
 
 The site serves two audiences (w384). Lay readers use the reader, made easier to read, with helps that are labelled
 as such, the Modern words among them. Scholars use the Analysis pages, the parse and the line tables, which are made by
-programs anyone can run again, with Stan's own lines as the human standard; the Text-Fabric dataset is made from the same
+programs anyone can run again, beside Stan's own lines, a separate edition made by hand that nothing is scored against (w391); the Text-Fabric dataset is made from the same
 text in `atu-pipeline`. The reader's helps and the Modern words are never part of the parse or of Text-Fabric (Stan,
 2026-12-26).
 
