@@ -460,7 +460,6 @@ COMPOUND_SWAPS = [
     ("stout against", "harsh against"),
     ("cunning artificer", "skilled craftsman"),
     ("round tires like the moon", "crescent ornaments"),
-    ("pleasant pictures", "beautiful craft"),
     ("wanton eyes", "flirtatious eyes"),
     ("walking and mincing as they go", "walking and taking dainty steps"),
     ("peep and mutter", "chirp and mutter"),
