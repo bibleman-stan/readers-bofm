@@ -10,6 +10,12 @@ The work is the **1830 edition**: the text of the first edition in today's chapt
 [bomreader.com/1830](https://bomreader.com/1830/), show the same text by verse, by the 1830 paragraphs, or divided into
 lines in several ways (clauses, discourse units, cola, the 1830 punctuation and others), with a switch for modern words.
 
+The site serves two audiences (w384). Lay readers use the reader, made easier to read, with helps that are labelled
+as such, the Modern words among them. Scholars use the Analysis pages, the parse and the line tables, which are made by
+programs anyone can run again, with Stan's own lines as the human standard; the Text-Fabric dataset is made from the same
+text in `atu-pipeline`. The reader's helps and the Modern words are never part of the parse or of Text-Fabric (Stan,
+2026-12-26).
+
 An earlier edition, based on the 2020 text, was the front page until this one replaced it (w376). It is in Git before
 that commit, and the programs and records that made it are at the tag `before-clean-slate-2026-12-19`. Never move or delete that tag: a privacy check in `atu-method` reads from it.
 
