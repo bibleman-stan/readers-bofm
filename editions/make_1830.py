@@ -24,7 +24,7 @@ import sentence_caps    # capitals that only open a sentence
 import modern_words    # the word lists for Modern, and the verse-by-verse choices
 
 PINNED = "5256f46040182b8a871c97c505e84aae583be6128d0d8fc12de9a3f491471e6b"
-PARSE_PINNED = "c14daff66ea7ca4d0a0ed740e8c169c12b436ca01797f1df51e9cce8d60b3000"
+PARSE_PINNED = "13463d83cdfef06334eb78bc585e4a7fdf5596cb293314e2b5620887732ebf70"
 DATA = Path(__file__).resolve().parents[1] / "0-data" / "1830"
 OUT = DATA / "pages"
 NOTES_PINNED = "292293d7"
@@ -486,7 +486,7 @@ def load_parse(folder, words):
     m = folder / "manifest.json"
     assert hashlib.sha256(m.read_bytes()).hexdigest() == PARSE_PINNED, "not the pinned parse"
     info = json.loads(m.read_text(encoding="utf-8"))
-    assert info["text_manifest_sha256"] == PINNED    # the corrected parse (UD42): its corrections are counted in the pinned manifest
+    assert info["text_manifest_sha256"] == PINNED    # the corrected parse (UD47): its corrections are counted in the pinned manifest
     for name, h in info["sha256"].items():
         assert hashlib.sha256((folder / name).read_bytes()).hexdigest() == h, f"{name} does not match the manifest"
     verses = {b: json.loads((folder / f"{b.replace(' ', '_')}.json").read_text(encoding="utf-8")) for b in BOOKS}
