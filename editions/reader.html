@@ -1450,8 +1450,8 @@
   }
 
   /* === ISAIAH HELP (w434, w436) === */
-  .isa-head, .isa-intro, .isa-who, .isa-mark, .isa-end, .isa-on-only { display: none; }
-  body.isa-on .isa-head, body.isa-on .isa-intro, body.isa-on .isa-who, body.isa-on .isa-end { display: block; }
+  .isa-head, .isa-intro, .isa-who, .isa-mark, .isa-on-only { display: none; }
+  body.isa-on .isa-head, body.isa-on .isa-intro, body.isa-on .isa-who { display: block; }
   body.isa-on .isa-on-only { display: inline; }
   body.isa-on .isa-off-only { display: none; }
   /* the help written out at the head of the chapter: the only thing shown with the help off */
@@ -1460,19 +1460,8 @@
     font: 500 0.8em system-ui, -apple-system, sans-serif; user-select: none; -webkit-user-select: none; }
   body.isa-on .isa-invite { background: rgba(124,175,194,0.22); border-color: rgba(124,175,194,0.55); }
   .isa-invite { margin-bottom: 0.4em; }
-  .isa-end { font: 0.82em/1.5 system-ui, -apple-system, sans-serif; margin: 1.6em 0 0.6em; padding-top: 0.6em;
-    border-top: 1px solid rgba(154,170,187,0.2); user-select: none; -webkit-user-select: none; }
-  .isa-end-title { color: #9ab; margin-bottom: 0.3em; }
-  .isa-end ul { margin: 0; padding-left: 1.1em; }
-  .isa-end li { margin: 0.3em 0; }
-  .isa-ref { opacity: 0.6; margin-right: 0.3em; }
-.isa-end summary { cursor: pointer; padding: 0.3em 0; }
-.isa-end-src { font-size: 0.85em; opacity: 0.6; margin: 0.2em 0 0.4em; }
-.isa-kj { display: block; }
   /* while the help is on, its headings stand in for the editorial section titles in a chapter that has help */
   body.isa-on .chapter-content:has(.isa-invite) .pericope-header { display: none !important; }
-  .isa-sources { display: none; font: 0.78em/1.5 system-ui, -apple-system, sans-serif; opacity: 0.6; margin: 1.2em 0 0.4em; }
-  body.isa-on .isa-sources { display: block; }
   .isa-who { font: 0.85em/1.5 system-ui, -apple-system, sans-serif; margin: 0.2em 0 1em; user-select: none; -webkit-user-select: none; }
 .isa-who-title { color: #9ab; margin-bottom: 0.2em; }
 .isa-who ul { margin: 0; padding-left: 1.1em; }
@@ -2843,6 +2832,9 @@
     old.forEach(function(book) {
       book.querySelectorAll('[class^="isa-"], [class*=" isa-"]').forEach(function(e) { e.remove(); });
     });
+    // a book saved by an earlier release may end its Isaiah chapters with a list of other differences from the King James
+    // and a line on the headings; nothing of ours follows a chapter's last verse now, in a saved book too (Stan, F127)
+    root.querySelectorAll('.isa-end, .isa-sources').forEach(function(e) { e.remove(); });
     root.querySelectorAll('.isa-invite').forEach(function(b) {
       var s = b.querySelector('.isa-state');
       b.setAttribute('aria-pressed', isaOn); if (s) s.textContent = isaOn ? 'on' : 'off';

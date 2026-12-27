@@ -201,8 +201,6 @@ def book_html(book, verses, headings, cuts):
                 p.append(heading(headings[book, ref]))
             p += isaiah.blocks(NOTES.get((book, ref), []))
             p.append(verse(book, ref, text, cuts))
-        if here:
-            p += [isaiah.end_list(here), isaiah.SOURCES]
         if ch == max(chapters) and (book, "end") in headings:
             p.append(heading(headings[book, "end"]))
         p.append("</div>")

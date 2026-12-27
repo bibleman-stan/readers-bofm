@@ -1450,8 +1450,8 @@
   }
 
   /* === ISAIAH HELP (w434, w436) === */
-  .isa-head, .isa-intro, .isa-who, .isa-mark, .isa-end, .isa-on-only { display: none; }
-  body.isa-on .isa-head, body.isa-on .isa-intro, body.isa-on .isa-who, body.isa-on .isa-end { display: block; }
+  .isa-head, .isa-intro, .isa-who, .isa-mark, .isa-on-only { display: none; }
+  body.isa-on .isa-head, body.isa-on .isa-intro, body.isa-on .isa-who { display: block; }
   body.isa-on .isa-on-only { display: inline; }
   body.isa-on .isa-off-only { display: none; }
   /* the help written out at the head of the chapter: the only thing shown with the help off */
@@ -1460,19 +1460,8 @@
     font: 500 0.8em system-ui, -apple-system, sans-serif; user-select: none; -webkit-user-select: none; }
   body.isa-on .isa-invite { background: rgba(124,175,194,0.22); border-color: rgba(124,175,194,0.55); }
   .isa-invite { margin-bottom: 0.4em; }
-  .isa-end { font: 0.82em/1.5 system-ui, -apple-system, sans-serif; margin: 1.6em 0 0.6em; padding-top: 0.6em;
-    border-top: 1px solid rgba(154,170,187,0.2); user-select: none; -webkit-user-select: none; }
-  .isa-end-title { color: #9ab; margin-bottom: 0.3em; }
-  .isa-end ul { margin: 0; padding-left: 1.1em; }
-  .isa-end li { margin: 0.3em 0; }
-  .isa-ref { opacity: 0.6; margin-right: 0.3em; }
-.isa-end summary { cursor: pointer; padding: 0.3em 0; }
-.isa-end-src { font-size: 0.85em; opacity: 0.6; margin: 0.2em 0 0.4em; }
-.isa-kj { display: block; }
   /* while the help is on, its headings stand in for the editorial section titles in a chapter that has help */
   body.isa-on .chapter-content:has(.isa-invite) .pericope-header { display: none !important; }
-  .isa-sources { display: none; font: 0.78em/1.5 system-ui, -apple-system, sans-serif; opacity: 0.6; margin: 1.2em 0 0.4em; }
-  body.isa-on .isa-sources { display: block; }
   .isa-who { font: 0.85em/1.5 system-ui, -apple-system, sans-serif; margin: 0.2em 0 1em; user-select: none; -webkit-user-select: none; }
 .isa-who-title { color: #9ab; margin-bottom: 0.2em; }
 .isa-who ul { margin: 0; padding-left: 1.1em; }
@@ -2843,6 +2832,9 @@
     old.forEach(function(book) {
       book.querySelectorAll('[class^="isa-"], [class*=" isa-"]').forEach(function(e) { e.remove(); });
     });
+    // a book saved by an earlier release may end its Isaiah chapters with a list of other differences from the King James
+    // and a line on the headings; nothing of ours follows a chapter's last verse now, in a saved book too (Stan, F127)
+    root.querySelectorAll('.isa-end, .isa-sources').forEach(function(e) { e.remove(); });
     root.querySelectorAll('.isa-invite').forEach(function(b) {
       var s = b.querySelector('.isa-state');
       b.setAttribute('aria-pressed', isaOn); if (s) s.textContent = isaOn ? 'on' : 'off';
@@ -3154,10 +3146,10 @@
   // endless-scroll backward extend; caller is responsible for scroll-anchor adjustment).
   // A file of this release. Its bytes are checked, since an old or wrong answer from the network must never be shown as this
   // text; one that fails is asked for once more, past the caches.
-  var SHA256 = {"1nephi.html": "6e3e639d32f16c08cee05faa6d1fa45cfa83c83d84671bd1d11648f9c7262e7f", "2nephi.html": "6a3c9f2fb48093e2597e8aa06bbd60d83c42de78f89f7ec7ec41321d80c20e76", "jacob.html": "78c68eaf0eb12c8d7fae7465945a369f67134f9ed86962cd0f4d297e530a8eaf", "enos.html": "55d1fb3e321bfb40e0a88ca4691e73523ffbef8702454299a281bbbc10e4e676", "jarom.html": "1dc99e467d5e7e3a6a93532913a43f05e1e097414e4ad79efe52c99931fb2223", "omni.html": "2c486b889d99a2ef13ccc93b542afe4df576086524ac80ff982d54a7ddecf4f4", "words-of-mormon.html": "a0b38a4af561c81ac33ae44434a203e94df7248e72f98695f136b690e2f332fc", "mosiah.html": "43a44f46f627b2ad28e7199f8fc8347de0f4361dc5f2115fb679d9ba55104e62", "alma.html": "c695026d182e3d1c51d27417b93f9d86f335f78bb78442c84d1f5e30b7dac35d", "helaman.html": "e698519c0dd7ab3c38f7701859b0882572e3e5fd7188a0edc796fe771d9e1a93", "3nephi.html": "9f7be7c807fda54ba5684e8c8e093811ac0e68353de52ba7e2eabdb2f66bf412", "4nephi.html": "43939e1bb12d15ae10b85b72c35c46dd1acb8c871e0a636ec9407f7e8a732021", "mormon.html": "3e4a9773eaf003b096a4d362811b8a17c0225ad0333e366893179a154be9c71b", "ether.html": "6ca4271797b34a3d7f369c5e37a4fac7c9a45befeeac81658a293a0d813b2dc5", "moroni.html": "ed3a087ae242baa4ad6ffdc51a3ccd10152156791f0a09876bd01c0aa68ccb0a", "search_index.json": "759f5a875bc6b5f062c3b0183c9907b82661f1f3bff531b264374e09bb91462d", "stem_index.json": "450cecf6a98e3c95005f7d5079c58d7307d56320cade6537dd27888ece4b8f7b"};
+  var SHA256 = {"1nephi.html": "b6d4e7315c3ea943848e2d31db6e2bc8f91c2cb243d1df967a7f1d5abe561106", "2nephi.html": "6d0129b94b604a0e05cd8470c90d39965624e4766889433b73399c0ca6c6a032", "jacob.html": "78c68eaf0eb12c8d7fae7465945a369f67134f9ed86962cd0f4d297e530a8eaf", "enos.html": "55d1fb3e321bfb40e0a88ca4691e73523ffbef8702454299a281bbbc10e4e676", "jarom.html": "1dc99e467d5e7e3a6a93532913a43f05e1e097414e4ad79efe52c99931fb2223", "omni.html": "2c486b889d99a2ef13ccc93b542afe4df576086524ac80ff982d54a7ddecf4f4", "words-of-mormon.html": "a0b38a4af561c81ac33ae44434a203e94df7248e72f98695f136b690e2f332fc", "mosiah.html": "55131bfe215b8fd8cbb54ef64dbd05bd8a2b36c2d0308d413a6e1f46ae4ed212", "alma.html": "c695026d182e3d1c51d27417b93f9d86f335f78bb78442c84d1f5e30b7dac35d", "helaman.html": "e698519c0dd7ab3c38f7701859b0882572e3e5fd7188a0edc796fe771d9e1a93", "3nephi.html": "e164be3f0879f5519a974c6144f5b6f97c69ec691303252051d534f25a6c9bf4", "4nephi.html": "43939e1bb12d15ae10b85b72c35c46dd1acb8c871e0a636ec9407f7e8a732021", "mormon.html": "3e4a9773eaf003b096a4d362811b8a17c0225ad0333e366893179a154be9c71b", "ether.html": "6ca4271797b34a3d7f369c5e37a4fac7c9a45befeeac81658a293a0d813b2dc5", "moroni.html": "ed3a087ae242baa4ad6ffdc51a3ccd10152156791f0a09876bd01c0aa68ccb0a", "search_index.json": "759f5a875bc6b5f062c3b0183c9907b82661f1f3bff531b264374e09bb91462d", "stem_index.json": "450cecf6a98e3c95005f7d5079c58d7307d56320cade6537dd27888ece4b8f7b"};
   window.release = function(path) {
     function get(how) {
-      return fetch(path + '?v=695724ffb8', { cache: how }).then(function(r) {
+      return fetch(path + '?v=c3fb14d230', { cache: how }).then(function(r) {
         if (!r.ok) throw new Error('not found: ' + path);
         return r.arrayBuffer();
       }).then(function(bytes) {
@@ -3176,7 +3168,7 @@
   // Until the new edition is saved, a reader's offline copy of an earlier one can still be read, and says what it is. It is
   // taken only from the stores of the releases written down as earlier (editions/earlier-releases.json), newest first, and
   // looked up with caches.match: opening a store would make it again after the worker deleted it (w405).
-  var EARLIER = {"lastOld": 584, "stamps": ["68c61adf1\x36", "e2dbb2ce4\x30", "8b2d40713\x30", "2232385f2\x65", "1e07e13c0\x66", "b47a965ee\x38", "8fe1bb05d\x63", "eaa0cc991\x62", "f9d944858\x35", "b9d0f9b09\x61", "9607f4df3\x32", "b26cf08dd\x36", "51b4dbee8\x30", "ab2b0aa6f\x36", "b5cc9f628\x34", "dc0cbd769\x33", "3525fdc93\x61", "dab297302\x35", "0d81ceba3\x65", "89c326a1d\x37", "8514a019c\x36", "18ad8bdcc\x36", "5d67a35d1\x65", "f730715d2\x61", "1056987d3\x30", "798d7d9fc\x31", "0aab9947c\x31", "c47b43eaa\x36", "655d742b7\x36", "d9fa72c9e\x30", "abbe80c55\x34", "070a361ab\x64"]};
+  var EARLIER = {"lastOld": 584, "stamps": ["695724ffb\x38", "68c61adf1\x36", "e2dbb2ce4\x30", "8b2d40713\x30", "2232385f2\x65", "1e07e13c0\x66", "b47a965ee\x38", "8fe1bb05d\x63", "eaa0cc991\x62", "f9d944858\x35", "b9d0f9b09\x61", "9607f4df3\x32", "b26cf08dd\x36", "51b4dbee8\x30", "ab2b0aa6f\x36", "b5cc9f628\x34", "dc0cbd769\x33", "3525fdc93\x61", "dab297302\x35", "0d81ceba3\x65", "89c326a1d\x37", "8514a019c\x36", "18ad8bdcc\x36", "5d67a35d1\x65", "f730715d2\x61", "1056987d3\x30", "798d7d9fc\x31", "0aab9947c\x31", "c47b43eaa\x36", "655d742b7\x36", "d9fa72c9e\x30", "abbe80c55\x34", "070a361ab\x64"]};
   function earlierAt(name) {
     var stamp = name.slice('bomreader-'.length), v = /^v(\d+)$/.exec(stamp), i = EARLIER.stamps.indexOf(stamp);
     if (name.indexOf('bomreader-') !== 0) return null;
@@ -4736,7 +4728,7 @@
 // =========================================================================
 // SERVICE WORKER — offline support
 // =========================================================================
-var THIS_RELEASE = '695724ffb8';
+var THIS_RELEASE = 'c3fb14d230';
 // asks the browser to look for a new worker now; given up after 10 s, as the page goes on either way
 function lookForUpdate() {
   if (!navigator.serviceWorker) return Promise.resolve();

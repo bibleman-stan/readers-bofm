@@ -1,7 +1,8 @@
 // A book saved by the release readers have now, shown by the new page (w405: the earlier copy, when the new one cannot be
 // had): each book of <work>/site-old that carries any Isaiah help is taken in by the loader's own steps (a div from its
 // html, isaSync on it, into the page) with the Isaiah notes on and a book of the new release showing its notes. It goes
-// in without an error, keeps every verse, shows no help of the old kind (no dots, no old help line), says nothing of AI
+// in without an error, keeps every verse, shows no help of the old kind (no dots, no old help line), nothing after a
+// chapter's last verse (no list of other differences, no line on the headings: F127), says nothing of AI
 // or a language model, and the new book's notes are untouched (CodBM's hold on 7d994c1: f50b7b7's 2 Nephi threw).
 // node old-book.mjs <work> <base url of the new site>
 import {spawn} from 'node:child_process'; import {tmpdir} from 'node:os'; import {mkdtempSync,rmSync,readFileSync,readdirSync,existsSync} from 'node:fs'; import {join} from 'node:path'
@@ -36,9 +37,10 @@ try{
   const r=await ev(`(()=>{const temp=document.createElement('div');temp.innerHTML=${JSON.stringify(html)};const b=temp.firstElementChild;isaSync(b);document.getElementById('book-content-container').appendChild(b);return b.id})()`)
   ok(r==='book-'+bid,`${bid}: the earlier copy goes in by the loader's steps without an error`,r)
   if(r!=='book-'+bid)continue
-  const s=JSON.parse(await ev(`(()=>{const b=document.getElementById('book-${bid}');return JSON.stringify({verses:b.querySelectorAll('.verse').length,dots:b.querySelectorAll('.isa-mark[role], .isa-mark[tabindex], .isa-tip').length,ai:/\\bAI\\b|language model/i.test(b.innerHTML)})})()`))
+  const s=JSON.parse(await ev(`(()=>{const b=document.getElementById('book-${bid}');return JSON.stringify({verses:b.querySelectorAll('.verse').length,dots:b.querySelectorAll('.isa-mark[role], .isa-mark[tabindex], .isa-tip').length,end:b.querySelectorAll('.isa-end, .isa-sources').length,ai:/\\bAI\\b|language model/i.test(b.innerHTML)})})()`))
   ok(s.verses===oldVerses,`${bid}: all its ${oldVerses} verses are there`,s.verses)
   ok(s.dots===0,`${bid}: no help of the old kind is left: no dot, no old help line`,s.dots)
+  ok(s.end===0,`${bid}: nothing follows a chapter's last verse: no list of other differences, no line on the headings`,s.end)
   ok(!s.ai,`${bid}: nothing in it speaks of AI or a language model, in its text or its markup`)
   const tg=await ev(`(toggleIsaiah(),toggleIsaiah(),'done')`)
   ok(tg==='done','the switch turns off and on again with it in the page',tg)

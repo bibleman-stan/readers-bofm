@@ -7,7 +7,8 @@ The chapters are whichever the tables cover: no book or chapter is named here (2
 Mosiah 14 and 3 Nephi 22 as of wiki a6dc280b). Tab-separated, one row a heading or note:
     kind        intro (sentences at the head of the chapter, shown first), who (a name and who it is: listed under the
                 introduction), heading or head (one line above a section), note (part of the verse's note), small (a
-                King James difference that does not change the meaning: listed at the chapter's end as "Other differences")
+                King James difference that does not change the meaning: kept in the table and checked, not shown; Stan,
+                2026-12-27, F127: after the last verse of a chapter nothing of ours follows)
     verse       "12:6"
     first_word  text 9 word number of the first word the row is about (intro, who, heading: the verse's first word)
     last_word   the last such word (may be empty for intro, who and heading)
@@ -183,34 +184,7 @@ def block(r):
     return f"<div class=\"isa-head\">{rich(r['text'])}</div>"    # a heading rests on the chapter; its source stays in the table
 
 
-# one line at the chapter's end
-SOURCES = "<div class=\"isa-sources\">The headings rest on the chapter itself.</div>"
-
-
 def src(r):
     """a row's citation, smaller and lighter, under it"""
     return f"<span class=\"isa-src\">{rich(r['source'])}</span>"
 
-
-# the source most of the other differences share: said once, at the head of the list
-KJ = re.compile(r"Isaiah \d+:\d+, King James Bible \(1769\)")
-FOUND = "Each compared with the same verse of Isaiah in the King James Bible (1769)."
-
-
-def end_list(rows):
-    """the other differences from the King James at the chapter's end, shown with the help on, as a closed list that a
-    tap opens (w436, round 1); rows citing only the King James verse share one source line at the head, any other row
-    keeps its own"""
-    small = [r for r in rows if r["kind"] == "small"]
-    if not small:
-        return ""
-    items = []
-    for r in small:
-        isa = re.search(r"Isaiah \d+:\d+", r["source"])
-        ref = r["verse"] + (f" \u00b7 {isa.group(0)}" if isa else "")
-        own = "" if KJ.fullmatch(r["source"]) else src(r)
-        items.append(f"<li><span class=\"isa-ref\">{ref}</span> \u201c{html.escape(r['words'], quote=False)}\u201d"
-                     f"<span class=\"isa-kj\">{rich(r['text'])}</span>{own}</li>")
-    head = f"<div class=\"isa-end-src\">{FOUND}</div>" if any(KJ.fullmatch(r["source"]) for r in small) else ""
-    return (f"<details class=\"isa-end\"><summary class=\"isa-end-title\">Other differences from the King James Bible "
-            f"({len(small)})</summary>{head}<ul>{''.join(items)}</ul></details>")
