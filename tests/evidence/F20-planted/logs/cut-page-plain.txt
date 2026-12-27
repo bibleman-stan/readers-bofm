@@ -1,0 +1,13 @@
+ok   warmed: 15 books saved in | bomreader-68c61adf16
+--- the new release (695724ffb8) arrives, its front page cut short 126233 of 256096 bytes, right after the earlier list
+    the old stamp stands literally in what arrives: no
+    stores now: bomreader-68c61adf16 (21), bomreader-695724ffb8 (17)
+    bomreader-68c61adf16 holds /: 253744 bytes, ends with </html>: true, response time 08:20:23
+    bomreader-68c61adf16 holds /index.html: 253744 bytes, ends with </html>: true, response time 08:20:22
+--- offline (HTTP cache emptied)
+    offline the page is: {"release":"68c61adf16","bytes":3145877,"books":"book-alma"}
+ok   offline the front page opens with Alma 32:21 | {"release":"68c61adf16","whole":true,"earlier":false}
+ok   and another book opens, Mosiah 18:8 | And it came to pass that he said unto them, Behold, here is 
+ok   the cut page was not kept: the page offline is not the new one | 68c61adf16
+script errors: none
+all passed

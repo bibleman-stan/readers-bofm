@@ -75,7 +75,7 @@ try{
   await ev('toggleAid()');await zz(300);const h1=await ev(`document.querySelector('#book-${bk}').offsetHeight`)
   good('preview '+bk+' on',r1,true);good('preview '+bk+' off',r0,false);check('preview '+bk+' spacing',g0===g1&&l0===l1&&!g0.includes(',')&&h0===h1,[g0,g1,l0,l1,h0,h1].join(' | '))
  }
- console.log(fail?fail+' FAILED':'all passed')
+ console.log(fail?fail+' FAILED':'all passed');process.exitCode=fail?1:0
  console.log('errors:',errors.filter(e=>!/favicon|manifest|sw\.js/.test(e)).slice(0,6))
  ws.close()
 }finally{ch.kill();await new Promise(r=>ch.exitCode!==null?r():ch.once('exit',r));for(let i=0;i<20;i++){try{rmSync(dir,{recursive:true,force:true});break}catch{await zz(250)}}}

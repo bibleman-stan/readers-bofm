@@ -1,5 +1,6 @@
 // The Compare pages: each column equals that version's own page, whole chapter, both wordings; the choices are kept.
-// node cmp.mjs <work> <base url of site-new>
+// node cmp.mjs <work> <base url of site-new>. Lines are read as each page shows them: a group of lines (.g) is one line
+// only while Modern is on.
 import {spawn} from 'node:child_process'; import {tmpdir} from 'node:os'; import {mkdtempSync,rmSync,readFileSync,existsSync,writeFileSync} from 'node:fs'; import {join} from 'node:path'
 const S=process.argv[2], base=process.argv[3]
 const dir=mkdtempSync(join(tmpdir(),'chr-'))
@@ -24,36 +25,38 @@ try{
  const look=sel=>ev(`(()=>{const q=[...document.querySelectorAll('${sel}')].filter(e=>e.getClientRects().length);const f=e=>{if(!e)return 'none found';const c=getComputedStyle(e);return c.color+' '+c.textDecorationLine+' '+c.textDecorationStyle};return 'ordinary: '+f(q.find(e=>!/quiet|\\bq\\b/.test(e.className)))+' | common: '+f(q.find(e=>/quiet|\\bq\\b/.test(e.className)))})()`)
  const size=(w,h,m)=>cmd('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:m})
  const J=async e=>JSON.parse(await ev(`JSON.stringify(${e})`))
+ let fail=0;const ok=(c,n,x='')=>{if(!c)fail++;console.log((c?'ok   ':'FAIL ')+n+(x!==''?' | '+x:''))}
  await go('1830/','true');await ev('localStorage.clear()')
  await size(1500,1000,false);await go('1830/compare/1-nephi.html#v1-6','document.querySelectorAll("article").length>0')
- console.log('arrive',await J(`[location.hash,document.querySelector('#title').textContent,document.querySelector('#v1-6').getBoundingClientRect().top,document.querySelector('.ver').getBoundingClientRect().bottom,document.querySelectorAll('#v1-6 .cols>div').length]`))
+ {const a=await J(`[location.hash,document.querySelector('#title').textContent,document.querySelector('#v1-6').getBoundingClientRect().top,document.querySelector('.ver').getBoundingClientRect().bottom,document.querySelectorAll('#v1-6 .cols>div').length]`);ok(a[0]==='#v1-6'&&a[1].trim()==='1 Nephi 1'&&a[2]>=a[3]&&a[4]>0,'1 Nephi 1:6 opens below the bar, with its columns',JSON.stringify(a))}
  console.log('count line',await ev(`document.querySelector('#v1-6 .ref').textContent`),'| credit:',await ev(`document.querySelector('#credit').textContent.slice(0,60)`))
  await shot('c-dark.png')
  // the columns against each version's own page, whole chapter, both wordings
  const same=async()=>ev(`(async()=>{const on=document.body.classList.contains('aid');let bad=[],n=0;for(const b of document.querySelectorAll('.tg'))if(b.getAttribute('aria-pressed')!=='true')b.click();
   const ks=[...document.querySelectorAll('.tg')].map(b=>b.dataset.k);for(let i=0;i<ks.length;i++){const d=new DOMParser().parseFromString(await (await fetch('../'+ks[i]+'/1-nephi.html')).text(),'text/html');
-  for(const a of document.querySelectorAll('article')){const col=a.querySelectorAll('.cols>div')[i],mine=[...col.querySelectorAll(':scope>div')].filter(x=>!x.hidden).map(x=>x.textContent.trim().replace(/\\s+/g,' '));
-  const p=d.getElementById(a.id);if(on)p.querySelectorAll('.sw').forEach(u=>u.textContent=u.dataset.m);const his=[...p.querySelectorAll('.l')].map(x=>x.textContent.trim().replace(/\\s+/g,' ')).filter(Boolean);
+  for(const a of document.querySelectorAll('article')){const col=a.querySelectorAll('.cols>div')[i],tx=x=>x.textContent.trim().replace(/\\s+/g,' '),gt=(g,s)=>[...g.querySelectorAll(s)].filter(y=>!y.hidden).map(tx).filter(Boolean).join(' '),mine=[...col.querySelectorAll(':scope>div')].flatMap(x=>x.classList.contains('g')&&!on?[...x.children]:[x]).filter(x=>!x.hidden).map(x=>x.classList.contains('g')?gt(x,':scope>div'):tx(x)).filter(Boolean);
+  const p=d.getElementById(a.id);if(on)p.querySelectorAll('.sw').forEach(u=>u.textContent=u.dataset.m);const his=[...p.querySelectorAll('.l,.g')].filter(x=>on?(x.classList.contains('g')||!x.closest('.g')):x.classList.contains('l')).map(x=>x.classList.contains('g')?gt(x,'.l'):tx(x)).filter(Boolean);
   n++;if(JSON.stringify(mine)!==JSON.stringify(his))bad.push([ks[i],a.id,mine,his])}}return JSON.stringify([on,n,bad.length,bad.slice(0,2)])})()`)
- console.log('columns = version pages',await same());await shot('c-all.png')
- await ev(`document.querySelector('.mod').click()`);console.log('with Modern',await same());await shot('c-modern.png')
+ const sm=async w=>{const r=JSON.parse(await same());ok(r[1]>0&&r[2]===0,'each column equals its version\'s own page, '+w,JSON.stringify(r).slice(0,300))};await sm('1830 wording');await shot('c-all.png')
+ await ev(`document.querySelector('.mod').click()`);await sm('Modern');await shot('c-modern.png')
  console.log('flow text in Modern',await ev(`document.querySelector('#v1-6 .flow').textContent.slice(0,200)`))
  // choices are kept; none chosen; marks only; only where they differ
- await go('1830/compare/1-nephi.html','document.querySelectorAll("article").length>0');console.log('after reload: chosen',await ev(`document.querySelectorAll('.tg[aria-pressed=true]').length`),'modern',await ev(`document.body.classList.contains('aid')`))
- await ev(`document.querySelectorAll('.tg').forEach(b=>b.click())`);console.log('none chosen:',await J(`[document.querySelectorAll('.cols').length,document.querySelector('#v1-1 .flow').textContent.length,document.querySelector('#credit').textContent.length]`));await shot('c-none.png')
+ await go('1830/compare/1-nephi.html','document.querySelectorAll("article").length>0');{const c=await ev(`document.querySelectorAll('.tg[aria-pressed=true]').length`),n=await ev(`document.querySelectorAll('.tg').length`),m=await ev(`document.body.classList.contains('aid')`);ok(c===n&&n>0&&m===false,'after a reload every chosen version is kept, and Modern is off',c+' of '+n+', Modern '+m)}
+ await ev(`document.querySelectorAll('.tg').forEach(b=>b.click())`);{const r=await J(`[document.querySelectorAll('.cols').length,document.querySelector('#v1-1 .flow').textContent.length,document.querySelector('#credit').textContent.length]`);ok(r[0]===0&&r[1]>0&&r[2]===0,'none chosen: the text alone, no columns and no credit',JSON.stringify(r))}await shot('c-none.png')
  await ev(`localStorage.clear()`);await go('1830/compare/jacob.html#v5-40','document.querySelectorAll("article").length>0')
  const top=`document.querySelector('#v5-40').getBoundingClientRect().top`;const t0=await ev(top)
  await ev(`document.querySelector('.tg[data-k=cola]').click()`);const t1=await ev(top);await ev(`(()=>{const s=document.querySelector('#show');s.value='marks';s.dispatchEvent(new Event('change',{bubbles:true}))})()`);const t2=await ev(top)
  await ev(`document.querySelector('.mod').click()`);const t3=await ev(top);await ev(`document.querySelector('#differ').click()`);const t4=await ev(`document.querySelector('#v5-40')?${top}:'verse hidden'`)
- console.log('verse 5:40 stays at',t0,t1,t2,t3,t4,'shown',await ev(`document.querySelectorAll('article').length`))
- await ev(`(()=>{const s=document.querySelector('#chapter');s.selectedIndex=5;s.dispatchEvent(new Event('change',{bubbles:true}))})()`);await zz(300);console.log('chapter menu',await J(`[location.hash,document.querySelector('#title').textContent,scrollY]`))
- await ev(`history.back()`);await zz(400);console.log('back',await J(`[location.hash,document.querySelector('#title').textContent]`))
- await ev(`document.querySelector('header .go').dispatchEvent(new Event('focus'))`);console.log('Reader link',await ev(`document.querySelector('header .go').getAttribute('href')`));await ev(`document.querySelectorAll('.whole a')[2].dispatchEvent(new Event('focus'))`);console.log('whole-book link',await ev(`document.querySelectorAll('.whole a')[2].getAttribute('href')`))
+ ok([t1,t2,t3,t4].every(t=>t==='verse hidden'||Math.abs(t-t0)<3),'Jacob 5:40 stays in place through four changes',[t0,t1,t2,t3,t4].join(' '))
+ await ev(`(()=>{const s=document.querySelector('#chapter');s.selectedIndex=5;s.dispatchEvent(new Event('change',{bubbles:true}))})()`);await zz(300);{const r=await J(`[location.hash,document.querySelector('#title').textContent]`);ok(r[0]==='#c6'&&r[1].trim()==='Jacob 6','the chapter menu opens Jacob 6',JSON.stringify(r))}
+ await ev(`history.back()`);await zz(400);{const r=await J(`[location.hash,document.querySelector('#title').textContent]`);ok(r[0]==='#v5-40'&&r[1].trim()==='Jacob 5','Back returns to Jacob 5:40',JSON.stringify(r))}
+ await ev(`document.querySelector('header .go').dispatchEvent(new Event('focus'))`);{const h=await ev(`document.querySelector('header .go').getAttribute('href')`);ok(h==='../../#jacob-5-40','the Reader link names the verse',h)}await ev(`document.querySelectorAll('.whole a')[2].dispatchEvent(new Event('focus'))`);{const h=await ev(`document.querySelectorAll('.whole a')[2].getAttribute('href')`);ok(h==='../clauses/jacob.html#v5-40','a whole-book link names the verse',h)}
  await ev(`localStorage.clear();localStorage.setItem('bomreader-light','1')`);await go('1830/compare/1-nephi.html#v1-6','document.querySelectorAll("article").length>0');await shot('c-light.png')
- await size(400,860,true);await go('1830/compare/1-nephi.html#v1-6','document.querySelectorAll("article").length>0');await shot('c-phone-light.png');console.log('phone sideways overflow',await ev(`document.documentElement.scrollWidth-innerWidth`))
+ await size(400,860,true);await go('1830/compare/1-nephi.html#v1-6','document.querySelectorAll("article").length>0');await shot('c-phone-light.png');{const o=await ev(`document.documentElement.scrollWidth-innerWidth`);ok(o===0,'phone width: no sideways scrolling',o)}
  await ev('localStorage.clear()');await go('1830/compare/1-nephi.html#v1-6','document.querySelectorAll("article").length>0');await shot('c-phone.png')
- await go('#1nephi-3-7',`document.querySelectorAll('#book-content-container .verse').length>0`);const L=`document.querySelector('.topbar-icons a')`;await ev(`${L}.dispatchEvent(new Event('focus'))`);console.log('Analysis link from the reader',await ev(`${L}.getAttribute('href')`))
+ await go('#1nephi-3-7',`document.querySelectorAll('#book-content-container .verse').length>0`);const L=`document.querySelector('.topbar-icons a')`;await ev(`${L}.dispatchEvent(new Event('focus'))`);{const h=await ev(`${L}.getAttribute('href')`);ok(h==='1830/compare/1-nephi.html#v3-7','the reader\'s Analysis link names the verse',h)}
  await go('1830/cola/1-nephi.html','true');console.log('tabs',await ev(`[...document.querySelectorAll('.ver .list>*')].map(x=>x.textContent).join(' ')`));await go('1830/compare/','true');await shot('c-index.png')
- console.log('errors:',errors.filter(e=>!/favicon|manifest|sw\.js/.test(e)).slice(0,6))
+ {const e=errors.filter(e=>!/favicon|manifest|sw\.js/.test(e));ok(e.length===0,'no errors on the pages',JSON.stringify(e.slice(0,6)))}
+ console.log(fail?fail+' FAILED':'all passed');process.exitCode=fail?1:0
  ws.close()
 }finally{ch.kill();await new Promise(r=>ch.exitCode!==null?r():ch.once('exit',r));for(let i=0;i<20;i++){try{rmSync(dir,{recursive:true,force:true});break}catch{await zz(250)}}}

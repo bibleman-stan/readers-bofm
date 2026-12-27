@@ -23,6 +23,8 @@ bash "$T/site_at.sh" "$old" "$W/site-old" || exit 1
 # saved books then and have not visited since are updated from it
 bash "$T/site_at.sh" b53f7d1 "$W/site-v584" || exit 1
 bash "$T/site_at.sh" "$newref" "$W/site-new" || exit 1
+# the list of Stan's finished chapters in the build under test, for gear (the Cola page shows his lines nowhere)
+git -C "$here" show "$newref:editions/layers.json" > "$W/layers.json" || exit 1
 # a copy with one page changed, for the test that a changed page is fetched again
 rm -rf "$W/site-dbg"; cp -R "$W/site-new" "$W/site-dbg"
 sed -i '0,/<title>[^<]*<\/title>/s//<title>changed<\/title>/' "$W/site-dbg/1830/enos.html"

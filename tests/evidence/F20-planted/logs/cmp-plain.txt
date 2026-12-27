@@ -1,0 +1,17 @@
+ok   1 Nephi 1:6 opens below the bar, with its columns | ["#v1-6","1 Nephi 1",149.859375,129,5]
+count line 1:613 places marked, 2 by every chosen version | credit: EDU breaks: IsaNLP RST Parser v3 (gumrrg), Elena Chistova, C
+ok   each column equals its version's own page, 1830 wording | [false,140,0,[]]
+ok   each column equals its version's own page, Modern | [true,140,0,[]]
+flow text in Modern And CEGMPas he prayed to the Lord, CEGOSMPthere came a pillar of fire CGOSPand dwelt upon a rock before him; CEGOSMPand he saw CGSand heard Cmuch; CGSMPand Ebecause of the things Gwhich he saw CGSand 
+ok   after a reload every chosen version is kept, and Modern is off | 7 of 7, Modern false
+ok   none chosen: the text alone, no columns and no credit | [0,370,0]
+ok   Jacob 5:40 stays in place through four changes | 150.078125 149.828125 149.859375 149.484375 149.484375
+ok   the chapter menu opens Jacob 6 | ["#c6","Jacob 6"]
+ok   Back returns to Jacob 5:40 | ["#v5-40","Jacob 5"]
+ok   the Reader link names the verse | ../../#jacob-5-40
+ok   a whole-book link names the verse | ../clauses/jacob.html#v5-40
+ok   phone width: no sideways scrolling | 0
+ok   the reader's Analysis link names the verse | 1830/compare/1-nephi.html#v3-7
+tabs Compare Verses Paragraphs Clauses EDU rules EDU trained Cola 1830 marks Speech Pauses Tags
+ok   no errors on the pages | []
+all passed

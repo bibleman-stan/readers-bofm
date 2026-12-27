@@ -1,0 +1,20 @@
+ok   the index: no sideways scrolling | 0
+ok   Alma shows its 63 chapters in place | 63 /1830/
+ok   chapter 32 opens at its head | /1830/alma.html#c32 90
+ok   Enos (one chapter) opens | /1830/enos.html
+verse in view [ 'v3-7', 102 ]
+ok   punctuation on: the verse stays in place | ["v3-7",103] 
+ok   numbers off: the verse stays in place | ["v3-7",103] nonum
+ok   light: the verse stays in place | ["v3-7",103] nonum light
+ok   large: the verse stays in place | ["v3-7",103] nonum light
+ok   Escape shuts the settings and the focus goes back to the gear | hidden gear
+ok   numbers off and light are kept on Compare, no sideways scrolling | light nonum 0
+switches [ 'punctfalse', 'lightfalse' ]
+ok   the Books panel opens chapter 9 and shuts | /1830/compare/1-nephi.html#c9 1 Nephi 9 
+ok   the Books panel opens Words of Mormon | /1830/compare/words-of-mormon.html
+ok   at 360 px: no sideways scrolling, the header inside | 0 346
+Cola against the reader: 5108 verses, 806 differ [["1nephi","0","1:5","Wherefore it came to pass that my father Lehi as he went forth","Wherefore it came to pass that my father Lehi"],["1nephi","0","1:6","And it came to pass as he prayed unto the Lord","And it came to pass as he prayed unto the Lord there came a pillar of fire"],["1nephi","0","1:8","surrounded with numberless concourses of angels in the attitude","surrounded with numberless concourses of angels in the attitude of singing and praising their God"],["1nephi","0","1:9","And it came to pass that he saw one","And it came to pass that he saw one descending out of the midst of Heaven"],["1nephi","0","1:13","and he read saying Wo wo unto Jerusalem","and he read saying"],["1nephi","0","1:14","And it came to pass that when my father had read","And it came to pass that when my father had read and saw many great and marvellous things"],["1nephi","0","1:15","for his soul did rejoice and his whole heart was filled because of the things which he had seen","for his soul did rejoice"],["1nephi","0","1:16","And now I Nephi do not make a full account of the things","And now I Nephi do not make a full account of the things which my father hath written"]]
+ok   the list of Stan's finished chapters is in <work>/layers.json | <work>\layers.json
+FAIL the Cola page equals the reader outside Stan's finished chapters, both wordings | 5108 verses, 804 differ in his chapters, 2 elsewhere [["mosiah","0","2:1","as his father had commanded him","And it came to pass that after Mosiah had done"],["mosiah","1","2:1","as his father had commanded him","And after Mosiah had done"]]
+ok   no errors on the pages | []
+1 FAILED

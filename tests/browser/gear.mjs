@@ -1,5 +1,7 @@
 // The settings (gear) on the reader and the Analysis pages: the same choices and defaults, and each view hides what the
 // reader hides. node gear.mjs <work> <base url of site-new>
+// <work>/layers.json is editions/layers.json of the build under test (run.sh writes it): the Cola page equals the
+// reader except in the chapters Stan has finished, where the reader shows his lines (w378, w379)
 import {spawn} from 'node:child_process'; import {tmpdir} from 'node:os'; import {mkdtempSync,rmSync,readFileSync,existsSync,writeFileSync} from 'node:fs'; import {join} from 'node:path'
 const S=process.argv[2], base=process.argv[3]
 const dir=mkdtempSync(join(tmpdir(),'chr-'))
@@ -24,21 +26,22 @@ try{
  const look=sel=>ev(`(()=>{const q=[...document.querySelectorAll('${sel}')].filter(e=>e.getClientRects().length);const f=e=>{if(!e)return 'none found';const c=getComputedStyle(e);return c.color+' '+c.textDecorationLine+' '+c.textDecorationStyle};return 'ordinary: '+f(q.find(e=>!/quiet|\\bq\\b/.test(e.className)))+' | common: '+f(q.find(e=>/quiet|\\bq\\b/.test(e.className)))})()`)
  const J=async e=>JSON.parse(await ev(`JSON.stringify(${e})`)),size=(w,h)=>cmd('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:2,mobile:true})
  const over=()=>ev(`document.documentElement.scrollWidth-innerWidth`)
+ let fail=0;const ok=(c,n,x='')=>{if(!c)fail++;console.log((c?'ok   ':'FAIL ')+n+(x!==''?' | '+x:''))}
  await size(400,860)
- await go('1830/','true');await ev('localStorage.clear()');await go('1830/','true');await shot('g-index.png');console.log('index overflow',await over())
- await click('.books a[title="Alma"]');await zz(200);await shot('g-index-open.png');console.log('alma chapters',await ev(`document.querySelectorAll('.books div a').length`),'address',await where())
- await click('.books div a:nth-child(32)');await zz(150);await click('#pick>a');await zz(900);console.log('tapped 32 ->',await where(),await ev(`Math.round(document.querySelector('#c32').getBoundingClientRect().top)`))
- await go('1830/','true');await click('.books a[title="Enos"]');await zz(150);await click('#pick>a');await zz(900);console.log('Enos (1 chapter) ->',await where())
+ await go('1830/','true');await ev('localStorage.clear()');await go('1830/','true');await shot('g-index.png');{const o=await over();ok(o===0,'the index: no sideways scrolling',o)}
+ await click('.books a[title="Alma"]');await zz(200);await shot('g-index-open.png');{const n=await ev(`document.querySelectorAll('.books div a').length`),u=await where();ok(n===63&&u==='/1830/','Alma shows its 63 chapters in place',n+' '+u)}
+ await click('.books div a:nth-child(32)');await zz(150);await click('#pick>a');await zz(900);{const u=await where(),y=await ev(`Math.round(document.querySelector('#c32').getBoundingClientRect().top)`);ok(u==='/1830/alma.html#c32'&&y>=0&&y<200,'chapter 32 opens at its head',u+' '+y)}
+ await go('1830/','true');await click('.books a[title="Enos"]');await zz(150);await click('#pick>a');await zz(900);{const u=await where();ok(u==='/1830/enos.html','Enos (one chapter) opens',u)}
  await go('1830/cola/1-nephi.html#v3-7','true');await shot('g-cola.png')
  const vis=`(()=>{const all=[...document.querySelectorAll('.v')],u=document.querySelector('.ver').getBoundingClientRect().bottom+8;const v=all.find(x=>x.getBoundingClientRect().bottom>u);return [v.id,Math.round(v.getBoundingClientRect().top)]})()`
- console.log('verse in view',await J(vis));await click('#gear');await zz(500);await shot('g-sheet.png')
- for(const [n,s] of [['punctuation on','[data-k=punct]'],['numbers off','[data-k=verse-num]'],['light','[data-k=light]'],['large','[data-size=large]']]){await ev(`document.querySelector('${s}').click()`);await zz(150);console.log(n,await J(vis),await ev(`document.documentElement.className`))}
- await shot('g-sheet-light.png');await cmd('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape'});await zz(400);await shot('g-cola-light.png');console.log('sheet closed',await ev(`getComputedStyle(document.querySelector('#sheet')).visibility`),'focus back on',await ev('document.activeElement.id'))
- await go('1830/compare/1-nephi.html#v3-7','document.querySelectorAll("article").length>0');console.log('kept on Compare',await ev(`document.documentElement.className`),'switches',await J(`[...document.querySelectorAll('#sheet input')].map(x=>x.dataset.k+x.checked)`),'overflow',await over())
+ const v0=await J(vis);console.log('verse in view',v0);await click('#gear');await zz(500);await shot('g-sheet.png')
+ for(const [n,s] of [['punctuation on','[data-k=punct]'],['numbers off','[data-k=verse-num]'],['light','[data-k=light]'],['large','[data-size=large]']]){await ev(`document.querySelector('${s}').click()`);await zz(150);{const v=await J(vis),c=await ev(`document.documentElement.className`);ok(v[0]===v0[0]&&Math.abs(v[1]-v0[1])<3,n+': the verse stays in place',JSON.stringify(v)+' '+c)}}
+ await shot('g-sheet-light.png');await cmd('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape'});await zz(400);await shot('g-cola-light.png');{const s=await ev(`getComputedStyle(document.querySelector('#sheet')).visibility`),f=await ev('document.activeElement.id');ok(s==='hidden'&&f==='gear','Escape shuts the settings and the focus goes back to the gear',s+' '+f)}
+ await go('1830/compare/1-nephi.html#v3-7','document.querySelectorAll("article").length>0');{const c=await ev(`document.documentElement.className`),o=await over();ok(/\bnonum\b/.test(c)&&/\blight\b/.test(c)&&o===0,'numbers off and light are kept on Compare, no sideways scrolling',c+' '+o);console.log('switches',await J(`[...document.querySelectorAll('#sheet input')].map(x=>x.dataset.k+x.checked)`))}
  await ev('localStorage.clear()');await go('1830/compare/1-nephi.html#v3-7','document.querySelectorAll("article").length>0');await shot('g-compare.png')
  await ev(`document.querySelector('.mod').click()`);await zz(300);await shot('g-compare-modern.png')
- await ev('scrollTo(0,0)');await click('#books');await zz(300);await shot('g-toc.png');await click('#toc .books div a:nth-child(9)');await zz(150);await click('#pick>a');await zz(700);console.log('books panel, chapter 9 ->',await where(),await ev(`document.querySelector('#title').textContent`),await ev(`document.querySelector('#toc').className`))
- await click('#books');await zz(200);await click('#toc .books a[title="Words of Mormon"]');await zz(150);await click('#pick>a');await zz(900);console.log('->',await where());await size(360,740);await zz(200);await shot('g-wom360.png');console.log('360 wide overflow',await over(),await ev(`document.querySelector('header .right').getBoundingClientRect().right`))
+ await ev('scrollTo(0,0)');await click('#books');await zz(300);await shot('g-toc.png');await click('#toc .books div a:nth-child(9)');await zz(150);await click('#pick>a');await zz(700);{const u=await where(),t=(await ev(`document.querySelector('#title').textContent`)).trim(),c=await ev(`document.querySelector('#toc').className`);ok(u==='/1830/compare/1-nephi.html#c9'&&t==='1 Nephi 9'&&!/open/.test(c),'the Books panel opens chapter 9 and shuts',u+' '+t+' '+c)}
+ await click('#books');await zz(200);await click('#toc .books a[title="Words of Mormon"]');await zz(150);await click('#pick>a');await zz(900);{const u=await where();ok(u==='/1830/compare/words-of-mormon.html','the Books panel opens Words of Mormon',u)}await size(360,740);await zz(200);await shot('g-wom360.png');{const o=await over(),r=await ev(`document.querySelector('header .right').getBoundingClientRect().right`);ok(o===0&&r<=360,'at 360 px: no sideways scrolling, the header inside',o+' '+r)}
  await size(400,860);await ev('localStorage.clear()')
  // the Cola page hides what the reader hides
  const slug={'1nephi':'1-nephi','jacob':'jacob','3nephi':'3-nephi','moroni':'moroni','mosiah':'mosiah'}
@@ -53,7 +56,8 @@ try{
   const r=await J(`(()=>{${seen};if(document.body.classList.contains('aid-active')!==${mod==='1'})toggleAid();document.querySelectorAll('#book-${b} .chapter-content').forEach(c=>c.style.display='block');const o={};document.querySelectorAll('#book-${b} .verse').forEach(v=>o[v.querySelector('.verse-num').textContent.trim()]=[...v.querySelectorAll('.line')].map(T).filter(x=>x));return o})()`)
   for(const k in a){cmpd++;if(JSON.stringify(a[k])!==JSON.stringify(r[k]))bad.push([b,mod,k,a[k].find((x,i)=>x!==(r[k]||[])[i]),(r[k]||[]).find((x,i)=>x!==a[k][i])])}
  }
- console.log('Cola against the reader:',cmpd,'verses,',bad.length,'differ',JSON.stringify(bad.slice(0,8)));{const hand=bad.filter(x=>x[0]==='1nephi'&&/^[12]:/.test(x[2])),other=bad.filter(x=>!hand.includes(x));console.log('  of those, in 1 Nephi 1-2 (Stan\'s lines):',hand.length,'('+new Set(hand.map(x=>x[2])).size+' verses); elsewhere:',other.length,JSON.stringify(other.slice(0,8)))}
- console.log('errors:',errors.filter(e=>!/favicon|manifest|sw\.js/.test(e)).slice(0,6))
+ console.log('Cola against the reader:',cmpd,'verses,',bad.length,'differ',JSON.stringify(bad.slice(0,8)));{const f=join(S,'layers.json'),done=existsSync(f)?JSON.parse(readFileSync(f,'utf8')).stan.chapters:null,name={'1nephi':'1 Nephi','jacob':'Jacob','3nephi':'3 Nephi','moroni':'Moroni','mosiah':'Mosiah'};ok(done,'the list of Stan\'s finished chapters is in <work>/layers.json',f);const other=bad.filter(x=>x.length<5||!(done||[]).includes(name[x[0]]+' '+x[2].split(':')[0]));ok(cmpd>5000&&other.length===0,'the Cola page equals the reader outside Stan\'s finished chapters, both wordings',cmpd+' verses, '+(bad.length-other.length)+' differ in his chapters, '+other.length+' elsewhere '+JSON.stringify(other.slice(0,8)))}
+ {const e=errors.filter(e=>!/favicon|manifest|sw\.js/.test(e));ok(e.length===0,'no errors on the pages',JSON.stringify(e.slice(0,6)))}
+ console.log(fail?fail+' FAILED':'all passed');process.exitCode=fail?1:0
  ws.close()
 }finally{ch.kill();await new Promise(r=>ch.exitCode!==null?r():ch.once('exit',r));for(let i=0;i<20;i++){try{rmSync(dir,{recursive:true,force:true});break}catch{await zz(250)}}}

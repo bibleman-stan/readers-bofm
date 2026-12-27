@@ -1,0 +1,15 @@
+--- the site of today
+ok   warmed: 15 books and search saved in | bomreader-v584
+--- the saving step fails once
+ok   the old store is still there | bomreader-v584,bomreader-695724ffb8
+ok   the new page works meanwhile | top 112
+ok   the next opening works | top 112
+     worker states: 0.0s old active activating
+     the browser's step, installed to taking over: 0.0 s (recorded, not judged), no wait seen
+ok   and the next opening finishes the saving: 15 books | bomreader-695724ffb8
+ok   offline after that
+ok   a page that changed without a new release is renewed in the store
+404s: 404 /favicon.ico
+script errors: command Runtime.evaluate of tab a, step "the site of today", at 1.2 s: Inspected target navigated or closed
+     page loads (F96): 1.0 s a about:blank | 1.0 s a / | 1.4 s a / | 2.2 s a about:blank | 2.2 s a / | 7.1 s a about:blank | 7.1 s a / | 9.7 s a about:blank | 9.7 s a / | 10.9 s c / | 11.0 s a about:blank | 11.1 s a / | 12.1 s a about:blank | 12.2 s a /1830/enos.html | 12.9 s a about:blank | 12.9 s a /1830/enos.html | 13.6 s a about:blank | 13.6 s a /1830/enos.html
+1 FAILED

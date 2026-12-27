@@ -1,0 +1,13 @@
+--- the site of today
+ok   warmed: 15 books and search saved in | bomreader-v584
+--- the saving step fails once
+ok   the old store is still there | bomreader-v584,bomreader-695724ffb8
+ok   the new page works meanwhile | top 112
+ok   the next opening works | top 112
+     planted: Jarom taken out of 2 entries
+FAIL while the new worker waits, every saved book opens offline | 14 of 15, the last by 36.5 s
+     planted: the new sw.js served without its skipWaiting, 3 times
+     worker states: 0.0s old active activated / waiting installed
+STOPPED NOT DECIDED: the new worker did not take over within 60 s; rerun, this is not a pass
+   last requests: 8588ms /index.html (fault armed) | 10329ms /sw.js | 10410ms /index.html (fault armed) | 10414ms /index.html (fault armed) | 10985ms /sw.js | 11049ms /index.html | 11749ms /text/1nephi.html?v=695724ffb8 | 11750ms /text/1nephi.html?v=695724ffb8 | 11750ms /text/1nephi.html?v=695724ffb8 | 11751ms /text/1nephi.html?v=695724ffb8 | 11755ms /favicon.ico | 12642ms /sw.js | 12882ms /text/2nephi.html?v=695724ffb8 | 12888ms /favicon.ico | 13805ms /text/jacob.html?v=695724ffb8 | 13812ms /favicon.ico | 14770ms /text/enos.html?v=695724ffb8 | 14773ms /favicon.ico | 15487ms /text/jarom.html?v=695724ffb8 | 15488ms /favicon.ico | 15489ms /text/jarom.html?v=695724ffb8 | 39561ms /text/omni.html?v=695724ffb8 | 39563ms /favicon.ico | 40321ms /text/words-of-mormon.html?v=695724ffb8 | 40322ms /favicon.ico | 41103ms /favicon.ico | 41784ms /text/alma.html?v=695724ffb8 | 41790ms /favicon.ico | 42944ms /text/helaman.html?v=695724ffb8 | 42964ms /favicon.ico | 44088ms /text/3nephi.html?v=695724ffb8 | 44094ms /favicon.ico | 45062ms /text/4nephi.html?v=695724ffb8 | 45072ms /favicon.ico | 45936ms /text/mormon.html?v=695724ffb8 | 45939ms /favicon.ico | 46710ms /text/ether.html?v=695724ffb8 | 46717ms /favicon.ico | 47487ms /text/moroni.html?v=695724ffb8 | 47496ms /favicon.ico
+script errors: none

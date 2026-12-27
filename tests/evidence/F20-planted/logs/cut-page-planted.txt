@@ -1,0 +1,10 @@
+ok   warmed: 15 books saved in | bomreader-68c61adf16
+--- the new release (695724ffb8) arrives, its front page cut short 126233 of 256096 bytes, right after the earlier list
+    the old stamp stands literally in what arrives: no
+    stores now: bomreader-695724ffb8 (21)
+    bomreader-695724ffb8 holds /: 126233 bytes, ends with </html>: false, response time 08:20:49
+    bomreader-695724ffb8 holds /index.html: 126233 bytes, ends with </html>: false, response time 08:20:49
+--- offline (HTTP cache emptied)
+    offline the page is: {"release":"(the live page)","bytes":126254,"books":""}
+STOPPED timeout alma 32:21 
+   last requests: 7546ms /sw.js | 7591ms / (fault armed) | 7595ms /index.html (fault armed) | 7596ms /text/1nephi.html?v=695724ffb8 | 7608ms /text/2nephi.html?v=695724ffb8 | 7612ms /text/jacob.html?v=695724ffb8 | 7615ms /text/enos.html?v=695724ffb8 | 7621ms /text/jarom.html?v=695724ffb8 | 7622ms /text/omni.html?v=695724ffb8 | 7625ms /text/words-of-mormon.html?v=695724ffb8 | 7626ms /text/mosiah.html?v=695724ffb8 | 7630ms /text/alma.html?v=695724ffb8 | 7638ms /text/helaman.html?v=695724ffb8 | 7647ms /text/3nephi.html?v=695724ffb8 | 7653ms /text/4nephi.html?v=695724ffb8 | 7658ms /text/mormon.html?v=695724ffb8 | 7659ms /text/ether.html?v=695724ffb8 | 7662ms /text/moroni.html?v=695724ffb8 | 7670ms /data/search_index.json?v=695724ffb8 | 7675ms /data/stem_index.json?v=695724ffb8 | 7740ms /sw.js | 8879ms /manifest.json | 8892ms /icon-192.png | 10515ms /sw.js | 12910ms / (fault armed) | 12911ms / (fault armed) | 12912ms / (fault armed) | 12912ms / (fault armed) | 12991ms /favicon.ico | 14616ms /sw.js

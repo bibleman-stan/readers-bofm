@@ -1,0 +1,174 @@
+--- 390 wide
+ok   verses: first page, Alma 32:21 | /1830/alma.html#v32-21 verse at 102, bar ends 92
+ok   verses: books panel, Ether 12:27 | /1830/ether.html#v12-27 verse at 102, bar ends 92
+ok   panels shut
+ok   same book, 12:6 | /1830/ether.html#v12-6 verse at 102, bar ends 92
+ok   panels shut
+ok   the same verse again after scrolling away | /1830/ether.html#v12-6 verse at 102, bar ends 92
+     whole chapter -> /1830/ether.html#c3 true
+ok   compare/: first page, Alma 32:21 | /1830/compare/alma.html#v32-21 verse at 150, bar ends 129
+ok   compare/: books panel, Ether 12:27 | /1830/compare/ether.html#v12-27 verse at 150, bar ends 129
+ok   panels shut
+ok   same book, 12:6 | /1830/compare/ether.html#v12-6 verse at 150, bar ends 129
+ok   panels shut
+ok   the same verse again after scrolling away | /1830/compare/ether.html#v12-6 verse at 150, bar ends 129
+     whole chapter -> /1830/compare/ether.html#c3 true
+ok   cola/: first page, Alma 32:21 | /1830/cola/alma.html#v32-21 verse at 102, bar ends 92
+ok   cola/: books panel, Ether 12:27 | /1830/cola/ether.html#v12-27 verse at 102, bar ends 92
+ok   panels shut
+ok   same book, 12:6 | /1830/cola/ether.html#v12-6 verse at 102, bar ends 92
+ok   panels shut
+ok   the same verse again after scrolling away | /1830/cola/ether.html#v12-6 verse at 102, bar ends 92
+     whole chapter -> /1830/cola/ether.html#c3 true
+ok   edu-trained/: first page, Alma 32:21 | /1830/edu-trained/alma.html#v32-21 verse at 102, bar ends 92
+ok   edu-trained/: books panel, Ether 12:27 | /1830/edu-trained/ether.html#v12-27 verse at 102, bar ends 92
+ok   panels shut
+ok   same book, 12:6 | /1830/edu-trained/ether.html#v12-6 verse at 102, bar ends 92
+ok   panels shut
+ok   the same verse again after scrolling away | /1830/edu-trained/ether.html#v12-6 verse at 102, bar ends 92
+     whole chapter -> /1830/edu-trained/ether.html#c3 true
+ok   predicted-pauses/: first page, Alma 32:21 | /1830/predicted-pauses/alma.html#v32-21 verse at 102, bar ends 92
+ok   predicted-pauses/: books panel, Ether 12:27 | /1830/predicted-pauses/ether.html#v12-27 verse at 102, bar ends 92
+ok   panels shut
+ok   same book, 12:6 | /1830/predicted-pauses/ether.html#v12-6 verse at 102, bar ends 92
+ok   panels shut
+ok   the same verse again after scrolling away | /1830/predicted-pauses/ether.html#v12-6 verse at 102, bar ends 92
+     whole chapter -> /1830/predicted-pauses/ether.html#c3 true
+ok   paragraphs/: first page, Alma 32:21 | /1830/paragraphs/alma.html#v32-21 verse at 102, bar ends 92
+ok   paragraphs/: books panel, Ether 12:27 | /1830/paragraphs/ether.html#v12-27 verse at 102, bar ends 92
+ok   panels shut
+ok   same book, 12:6 | /1830/paragraphs/ether.html#v12-6 verse at 102, bar ends 92
+ok   panels shut
+ok   the same verse again after scrolling away | /1830/paragraphs/ether.html#v12-6 verse at 102, bar ends 92
+     whole chapter -> /1830/paragraphs/ether.html#c3 true
+ok   grammar-tags/: first page, Alma 32:21 | /1830/grammar-tags/alma.html#v32-21 verse at 102, bar ends 92
+ok   grammar-tags/: books panel, Ether 12:27 | /1830/grammar-tags/ether.html#v12-27 verse at 102, bar ends 92
+ok   panels shut
+ok   same book, 12:6 | /1830/grammar-tags/ether.html#v12-6 verse at 102, bar ends 92
+ok   panels shut
+ok   the same verse again after scrolling away | /1830/grammar-tags/ether.html#v12-6 verse at 102, bar ends 92
+     whole chapter -> /1830/grammar-tags/ether.html#c3 true
+ok   clauses/: first page, Alma 32:21 | /1830/clauses/alma.html#v32-21 verse at 102, bar ends 92
+ok   clauses/: books panel, Ether 12:27 | /1830/clauses/ether.html#v12-27 verse at 102, bar ends 92
+ok   panels shut
+ok   same book, 12:6 | /1830/clauses/ether.html#v12-6 verse at 102, bar ends 92
+ok   panels shut
+ok   the same verse again after scrolling away | /1830/clauses/ether.html#v12-6 verse at 102, bar ends 92
+     whole chapter -> /1830/clauses/ether.html#c3 true
+ok   printers-marks/: first page, Alma 32:21 | /1830/printers-marks/alma.html#v32-21 verse at 102, bar ends 92
+ok   printers-marks/: books panel, Ether 12:27 | /1830/printers-marks/ether.html#v12-27 verse at 102, bar ends 92
+ok   panels shut
+ok   same book, 12:6 | /1830/printers-marks/ether.html#v12-6 verse at 102, bar ends 92
+ok   panels shut
+ok   the same verse again after scrolling away | /1830/printers-marks/ether.html#v12-6 verse at 102, bar ends 92
+     whole chapter -> /1830/printers-marks/ether.html#c3 true
+ok   discourse-units/: first page, Alma 32:21 | /1830/discourse-units/alma.html#v32-21 verse at 102, bar ends 92
+ok   discourse-units/: books panel, Ether 12:27 | /1830/discourse-units/ether.html#v12-27 verse at 102, bar ends 92
+ok   panels shut
+ok   same book, 12:6 | /1830/discourse-units/ether.html#v12-6 verse at 102, bar ends 92
+ok   panels shut
+ok   the same verse again after scrolling away | /1830/discourse-units/ether.html#v12-6 verse at 102, bar ends 92
+     whole chapter -> /1830/discourse-units/ether.html#c3 true
+ok   speech-units/: first page, Alma 32:21 | /1830/speech-units/alma.html#v32-21 verse at 102, bar ends 92
+ok   speech-units/: books panel, Ether 12:27 | /1830/speech-units/ether.html#v12-27 verse at 102, bar ends 92
+ok   panels shut
+ok   same book, 12:6 | /1830/speech-units/ether.html#v12-6 verse at 102, bar ends 92
+ok   panels shut
+ok   the same verse again after scrolling away | /1830/speech-units/ether.html#v12-6 verse at 102, bar ends 92
+     whole chapter -> /1830/speech-units/ether.html#c3 true
+ok   a one-chapter book goes to its verses
+ok   Enos 1:18 | /1830/speech-units/enos.html#v1-18 verse at 102, bar ends 92
+ok   no sideways scrolling
+--- 1200 wide
+ok   verses: first page, Alma 32:21 | /1830/alma.html#v32-21 verse at 102, bar ends 92
+ok   verses: books panel, Ether 12:27 | /1830/ether.html#v12-27 verse at 102, bar ends 92
+ok   panels shut
+ok   same book, 12:6 | /1830/ether.html#v12-6 verse at 102, bar ends 92
+ok   panels shut
+ok   the same verse again after scrolling away | /1830/ether.html#v12-6 verse at 102, bar ends 92
+     whole chapter -> /1830/ether.html#c3 true
+ok   compare/: first page, Alma 32:21 | /1830/compare/alma.html#v32-21 verse at 150, bar ends 129
+ok   compare/: books panel, Ether 12:27 | /1830/compare/ether.html#v12-27 verse at 150, bar ends 129
+ok   panels shut
+ok   same book, 12:6 | /1830/compare/ether.html#v12-6 verse at 150, bar ends 129
+ok   panels shut
+ok   the same verse again after scrolling away | /1830/compare/ether.html#v12-6 verse at 150, bar ends 129
+     whole chapter -> /1830/compare/ether.html#c3 true
+ok   cola/: first page, Alma 32:21 | /1830/cola/alma.html#v32-21 verse at 102, bar ends 92
+ok   cola/: books panel, Ether 12:27 | /1830/cola/ether.html#v12-27 verse at 102, bar ends 92
+ok   panels shut
+ok   same book, 12:6 | /1830/cola/ether.html#v12-6 verse at 102, bar ends 92
+ok   panels shut
+ok   the same verse again after scrolling away | /1830/cola/ether.html#v12-6 verse at 102, bar ends 92
+     whole chapter -> /1830/cola/ether.html#c3 true
+ok   edu-trained/: first page, Alma 32:21 | /1830/edu-trained/alma.html#v32-21 verse at 102, bar ends 92
+ok   edu-trained/: books panel, Ether 12:27 | /1830/edu-trained/ether.html#v12-27 verse at 102, bar ends 92
+ok   panels shut
+ok   same book, 12:6 | /1830/edu-trained/ether.html#v12-6 verse at 102, bar ends 92
+ok   panels shut
+ok   the same verse again after scrolling away | /1830/edu-trained/ether.html#v12-6 verse at 102, bar ends 92
+     whole chapter -> /1830/edu-trained/ether.html#c3 true
+ok   predicted-pauses/: first page, Alma 32:21 | /1830/predicted-pauses/alma.html#v32-21 verse at 102, bar ends 92
+ok   predicted-pauses/: books panel, Ether 12:27 | /1830/predicted-pauses/ether.html#v12-27 verse at 102, bar ends 92
+ok   panels shut
+ok   same book, 12:6 | /1830/predicted-pauses/ether.html#v12-6 verse at 102, bar ends 92
+ok   panels shut
+ok   the same verse again after scrolling away | /1830/predicted-pauses/ether.html#v12-6 verse at 102, bar ends 92
+     whole chapter -> /1830/predicted-pauses/ether.html#c3 true
+ok   paragraphs/: first page, Alma 32:21 | /1830/paragraphs/alma.html#v32-21 verse at 102, bar ends 92
+ok   paragraphs/: books panel, Ether 12:27 | /1830/paragraphs/ether.html#v12-27 verse at 102, bar ends 92
+ok   panels shut
+ok   same book, 12:6 | /1830/paragraphs/ether.html#v12-6 verse at 102, bar ends 92
+ok   panels shut
+ok   the same verse again after scrolling away | /1830/paragraphs/ether.html#v12-6 verse at 102, bar ends 92
+     whole chapter -> /1830/paragraphs/ether.html#c3 true
+ok   grammar-tags/: first page, Alma 32:21 | /1830/grammar-tags/alma.html#v32-21 verse at 102, bar ends 92
+ok   grammar-tags/: books panel, Ether 12:27 | /1830/grammar-tags/ether.html#v12-27 verse at 102, bar ends 92
+ok   panels shut
+ok   same book, 12:6 | /1830/grammar-tags/ether.html#v12-6 verse at 102, bar ends 92
+ok   panels shut
+ok   the same verse again after scrolling away | /1830/grammar-tags/ether.html#v12-6 verse at 102, bar ends 92
+     whole chapter -> /1830/grammar-tags/ether.html#c3 true
+ok   clauses/: first page, Alma 32:21 | /1830/clauses/alma.html#v32-21 verse at 102, bar ends 92
+ok   clauses/: books panel, Ether 12:27 | /1830/clauses/ether.html#v12-27 verse at 102, bar ends 92
+ok   panels shut
+ok   same book, 12:6 | /1830/clauses/ether.html#v12-6 verse at 102, bar ends 92
+ok   panels shut
+ok   the same verse again after scrolling away | /1830/clauses/ether.html#v12-6 verse at 102, bar ends 92
+     whole chapter -> /1830/clauses/ether.html#c3 true
+ok   printers-marks/: first page, Alma 32:21 | /1830/printers-marks/alma.html#v32-21 verse at 102, bar ends 92
+ok   printers-marks/: books panel, Ether 12:27 | /1830/printers-marks/ether.html#v12-27 verse at 102, bar ends 92
+ok   panels shut
+ok   same book, 12:6 | /1830/printers-marks/ether.html#v12-6 verse at 102, bar ends 92
+ok   panels shut
+ok   the same verse again after scrolling away | /1830/printers-marks/ether.html#v12-6 verse at 102, bar ends 92
+     whole chapter -> /1830/printers-marks/ether.html#c3 true
+ok   discourse-units/: first page, Alma 32:21 | /1830/discourse-units/alma.html#v32-21 verse at 102, bar ends 92
+ok   discourse-units/: books panel, Ether 12:27 | /1830/discourse-units/ether.html#v12-27 verse at 102, bar ends 92
+ok   panels shut
+ok   same book, 12:6 | /1830/discourse-units/ether.html#v12-6 verse at 102, bar ends 92
+ok   panels shut
+ok   the same verse again after scrolling away | /1830/discourse-units/ether.html#v12-6 verse at 102, bar ends 92
+     whole chapter -> /1830/discourse-units/ether.html#c3 true
+ok   speech-units/: first page, Alma 32:21 | /1830/speech-units/alma.html#v32-21 verse at 102, bar ends 92
+ok   speech-units/: books panel, Ether 12:27 | /1830/speech-units/ether.html#v12-27 verse at 102, bar ends 92
+ok   panels shut
+ok   same book, 12:6 | /1830/speech-units/ether.html#v12-6 verse at 102, bar ends 92
+ok   panels shut
+ok   the same verse again after scrolling away | /1830/speech-units/ether.html#v12-6 verse at 102, bar ends 92
+     whole chapter -> /1830/speech-units/ether.html#c3 true
+ok   a one-chapter book goes to its verses
+ok   Enos 1:18 | /1830/speech-units/enos.html#v1-18 verse at 102, bar ends 92
+ok   no sideways scrolling
+--- keyboard, panels
+ok   Enter opens Books and focus goes in | toc
+ok   Enter on chapter 5 opens its verses
+ok   Shift+Tab goes round inside | Alma 5:62
+ok   Tab goes round inside
+ok   Escape goes back to the chapters | toc shade
+ok   Escape again closes Books
+ok   a tap outside closes only the verses | toc shade
+--- every chapter of every book: the box against the page
+6604 verses, 0 chapters wrong
+all passed
+errors []

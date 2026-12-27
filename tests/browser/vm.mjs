@@ -57,5 +57,5 @@ await go('1830/cola/alma.html','true');await tap('#books');await tap('#toc .book
  console.log('--- every chapter of every book: the box against the page');await go('1830/','true');
  console.log(await ev(`(async()=>{let bad=0,n=0;for(const a of document.querySelectorAll('.books a[data-n]')){const d=new DOMParser().parseFromString(await (await fetch(a.href)).text(),'text/html'),want={};for(const v of d.querySelectorAll('.v[id]')){const q=v.id.slice(1).split('-');want[q[0]]=Math.max(want[q[0]]||0,+q[1]);n++}
   a.dataset.n.split(' ').forEach((x,i)=>{if(want[i+1]!==+x)bad++});if(Object.keys(want).length!==a.dataset.n.split(' ').length)bad++}return n+' verses, '+bad+' chapters wrong'})()`))
- console.log(fail?fail+' FAILED':'all passed');console.log('errors',errors.filter(e=>!/favicon/.test(e)));ws.close()
+ console.log(fail?fail+' FAILED':'all passed');process.exitCode=fail?1:0;console.log('errors',errors.filter(e=>!/favicon/.test(e)));ws.close()
 }finally{ch.kill();await new Promise(r=>ch.exitCode!==null?r():ch.once('exit',r));for(let i=0;i<20;i++){try{rmSync(dir,{recursive:true,force:true});break}catch{await zz(250)}}}

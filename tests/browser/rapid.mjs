@@ -81,5 +81,5 @@ try{
  s=await status(s=>/search/.test(s.status));ok(gone&&!s.off&&s.btn==='Download All'&&/search not saved/.test(s.status),'search file missing, after reload: Settings says so and offers Download All','removed '+gone+' | '+JSON.stringify(s))
  await ev(`downloadAllForOffline()`);await until(()=>ev(`/Ready|could not/.test(document.getElementById('offline-progress-text').textContent)`))
  s=await status(s=>s.off);ok(s.off&&/All 15 books saved$/.test(s.status)&&/Ready/.test(s.note),'Download All again saves search and closes',JSON.stringify(s))
- console.log(fail?fail+' FAILED':'all passed');console.log('errors',errors.filter(e=>!/favicon/.test(e)));ws.close()
+ console.log(fail?fail+' FAILED':'all passed');process.exitCode=fail?1:0;console.log('errors',errors.filter(e=>!/favicon/.test(e)));ws.close()
 }finally{ch.kill();await new Promise(r=>ch.exitCode!==null?r():ch.once('exit',r));for(let i=0;i<20;i++){try{rmSync(dir,{recursive:true,force:true});break}catch{await zz(250)}}}
