@@ -56,3 +56,4 @@ for(const book of books){
   }
 }
 console.log('ok   Clauses and Speech captions and Compare tooltips in all 15 books')
+console.log('all passed')

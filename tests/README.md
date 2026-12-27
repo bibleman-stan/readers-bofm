@@ -73,3 +73,7 @@ The gear test changes type size and turns the phone with Settings open in both r
 layouts. It checks the place in Alma 32:21 and keyboard focus (03, 04). It measures
 the hidden dash in Alma 22:6 in Clauses (05). The switch test checks that the server
 finished sending each planned faulty response before the recovery phase (29).
+
+To check a proposed runner before integration, pass its path as the optional argument to
+`runner_lanes.sh`. Every simulated lane prints the success line, even on failure, so
+the test checks that the runner also honors the exit status (F134).
