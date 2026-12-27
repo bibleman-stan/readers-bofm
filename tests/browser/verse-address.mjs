@@ -47,7 +47,7 @@ async function browser(W,body){
   const ev=async e=>(await cmd('Runtime.evaluate',{expression:e,returnByValue:true,awaitPromise:true})).result?.value
   await cmd('Page.enable'); await cmd('Runtime.enable')
   await cmd('Emulation.setDeviceMetricsOverride',{width:W,height:W<600?860:900,deviceScaleFactor:1,mobile:W<600})
-  const st=`JSON.stringify({len:history.length,hash:location.hash,bar:document.getElementById('topbar-chap').textContent,at:document.elementFromPoint(innerWidth/2,110)?.closest('.verse')?.querySelector('.verse-num')?.textContent?.trim()||null,pending:!!window._pendingVerseScroll})`
+  const st=`JSON.stringify({len:history.length,hash:location.hash,bar:document.getElementById('topbar-chap').textContent,at:document.elementFromPoint(innerWidth/2,(window.verseLine?verseLine():72)+38)?.closest('.verse')?.querySelector('.verse-num')?.textContent?.trim()||null,pending:!!window._pendingVerseScroll})`
   const calm=async n=>{let last=null,same=0;return JSON.parse(await until(async()=>{const s=await ev(st);if(s===last)same++;else same=0;last=s;return same>=12&&!JSON.parse(s).pending&&s},n))}
   const box=async sel=>JSON.parse(await ev(`(()=>{const e=${sel};if(!e)return null;e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return JSON.stringify({x:r.x+r.width/2,y:r.y+r.height/2})})()`)||'null')
   const click=async(sel,name)=>{const b=await until(()=>box(sel),name);for(const type of ['mousePressed','mouseReleased'])await cmd('Input.dispatchMouseEvent',{type,x:b.x,y:b.y,button:'left',clickCount:1})}

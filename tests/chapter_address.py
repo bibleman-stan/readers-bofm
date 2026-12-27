@@ -67,7 +67,8 @@ const measurement = `(() => {
       !document.querySelector('.chapter-content') || window._pendingVerseScroll) return null;
   const visible = [...document.querySelectorAll('.chapter-content')].find(el => {
     const r = el.getBoundingClientRect();
-    return r.height && r.top <= 56 && r.bottom > 56;
+    const line = (window.barsEnd ? barsEnd() : 52) + 4;    // just below the fixed bars (F110)
+    return r.height && r.top <= line && r.bottom > line;
   });
   return {hash: location.hash, book: document.getElementById('topbar-book').textContent,
     chapter: document.getElementById('topbar-chap').textContent,
