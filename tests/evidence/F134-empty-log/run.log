@@ -1,0 +1,8 @@
+empty-exit0: exit 3 (0 s)
+no-final-line: exit 3 (0 s)
+exit1: exit 1 (0 s)
+plain-pass: exit 0 (0 s)
+empty-exit0: failed, as it must
+no-final-line: failed, as it must
+exit1: failed, as it must
+plain-pass: passed, as it must

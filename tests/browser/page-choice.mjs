@@ -25,7 +25,7 @@ try{
  ws.onmessage=m=>{const d=JSON.parse(m.data);if(w[d.id]){w[d.id](d.result||{});delete w[d.id]}}
  // a reply that never comes is reported with its step, not waited on for ever (a run on 2026-12-22 hung for 600 s here)
  let step='start'
- const cmd=(method,params={})=>new Promise((r,bad)=>{const k=++id,t=setTimeout(()=>{delete w[k];bad(Error(`no reply in 30 s to ${cmdAsked(method,params)} at ${cmdAt()}, step "${step}", after: ${cmdSaid}`))},30000);w[k]=v=>{clearTimeout(t);r(v)};ws.send(JSON.stringify({id:k,method,params}))});await cmd('Runtime.enable');await cmd('Page.enable')
+ const cmd=(method,params={})=>new Promise(r=>{const k=++id,t=setTimeout(()=>cmdLost(method,params,()=>ch.kill(),step),30000);w[k]=v=>{clearTimeout(t);r(v)};ws.send(JSON.stringify({id:k,method,params}))});await cmd('Runtime.enable');await cmd('Page.enable')
  const ev=async e=>(await cmd('Runtime.evaluate',{expression:e,returnByValue:true,awaitPromise:true})).result?.value
  const go=async()=>{await cmd('Page.navigate',{url:'about:blank'});await until(()=>ev(`location.href==='about:blank'&&document.readyState==='complete'`),'blank page');await cmd('Page.navigate',{url:B});await until(()=>ev(`document.readyState==='complete'`),'load');await zz(300)}
  const page=readFileSync(join(R,'index.html'),'utf8'), mine=/var THIS_RELEASE = '([0-9a-f]{10})'/.exec(page)[1]

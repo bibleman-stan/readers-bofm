@@ -9,7 +9,9 @@ Each site is taken from git as that commit publishes it (`site_at.sh`), so the t
 Exit 0 only if every test passed. A test that could not run, or ran out of time, is a failure, never a pass. A browser
 command that gets no answer in 30 s stops its test at once with a line "STOPPED no reply in 30 s to <command> at <time>,
 after: <the last line the test printed>" (F129: keys and rapid each waited out the 600 s limit once, unnamed; the stop is
-shown in `evidence/F129-lost-reply/`). Logs go to
+shown in `evidence/F129-lost-reply/`). A test passes only with exit 0 and its own line saying so ("all passed", or
+its like): one that ends with exit 0 and no such line fails as "STOPPED exit 0 but no line saying it passed" (F134: two
+moves groups once ended so with empty logs; `evidence/F134-empty-log/`). Logs go to
 `<work>/out/`. Each browser test keeps its Chrome profile in the system temp folder, not in `<work>`: on Windows, a
 profile under a long work path pushes the offline store past the 260-character path limit, and the worker never takes
 control (2026-12-23: the same test passed under `tw-e5` and failed under `tw-tbxxxxxx`).

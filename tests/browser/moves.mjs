@@ -67,7 +67,7 @@ async function browser(W,body){const dir=mkdtempSync(join(tmpdir(),'chr-'))
  try{const port=await until(()=>existsSync(join(dir,'DevToolsActivePort'))&&readFileSync(join(dir,'DevToolsActivePort'),'utf8').split('\n')[0],'port'),api=`http://127.0.0.1:${port}/json`
   const tab=async()=>{const t=await(await fetch(`${api}/new?about:blank`,{method:'PUT'})).json();const ws=new WebSocket(t.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r)
    let id=0;const w={},errs=[];ws.onmessage=m=>{const d=JSON.parse(m.data);if(w[d.id]){w[d.id](d.result||{});delete w[d.id]}else if(d.method==='Runtime.exceptionThrown')errs.push(d.params.exceptionDetails.exception?.description?.split('\n')[0]||d.params.exceptionDetails.text)}
-   const cmd=(method,params={})=>new Promise((r,bad)=>{const k=++id,tm=setTimeout(()=>bad(Error(`no reply in 30 s to ${cmdAsked(method,params)} at ${cmdAt()}`)),30000);w[k]=v=>{clearTimeout(tm);r(v)};ws.send(JSON.stringify({id:k,method,params}))})
+   const cmd=(method,params={})=>new Promise(r=>{const k=++id,tm=setTimeout(()=>cmdLost(method,params,()=>ch.kill()),30000);w[k]=v=>{clearTimeout(tm);r(v)};ws.send(JSON.stringify({id:k,method,params}))})
    const ev=async e=>{const r=await cmd('Runtime.evaluate',{expression:e,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||'eval');return r.result?.value}
    await cmd('Page.enable');await cmd('Runtime.enable');await cmd('Network.enable');await cmd('Network.setBypassServiceWorker',{bypass:true})
    await cmd('Emulation.setDeviceMetricsOverride',{width:W,height:W<600?860:800,deviceScaleFactor:1,mobile:W<600})

@@ -12,4 +12,5 @@ ok   2nephi: no help of the old kind is left: no dot, no old help line | 0
 ok   2nephi: nothing follows a chapter's last verse: no list of other differences, no line on the headings | 0
 ok   2nephi: nothing in it speaks of AI or a language model, in its text or its markup
 ok   the switch turns off and on again with it in the page | done
-STOPPED no reply in 30 s to Runtime.evaluate (new Promise(()=>{}) /* planted F129 */) at 36.1 s, after: ok   the switch turns off and on again with it in the page | done
+ok   1nephi keeps its 70 notes
+STOPPED no reply in 30 s to Runtime.evaluate (new Promise(()=>{}) /* planted F129 */) at 34.9 s, after: ok   1nephi keeps its 70 notes

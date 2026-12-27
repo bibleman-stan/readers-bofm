@@ -49,7 +49,7 @@ async function browser(W,body){
   const t=await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`,{method:'PUT'})).json(); const ws=new WebSocket(t.webSocketDebuggerUrl); await new Promise(r=>ws.onopen=r)
   let id=0; const w={}; ws.onmessage=m=>{const d=JSON.parse(m.data);if(w[d.id]){w[d.id](d.result||{});delete w[d.id]}}
   // a reply that never comes is an error with its command, not a wait for ever
-  const cmd=(method,params={})=>new Promise((r,bad)=>{const k=++id,tm=setTimeout(()=>{delete w[k];bad(Error(`no reply in 30 s to ${cmdAsked(method,params)} at ${cmdAt()}, after: ${cmdSaid}`))},30000);w[k]=v=>{clearTimeout(tm);r(v)};ws.send(JSON.stringify({id:k,method,params}))})
+  const cmd=(method,params={})=>new Promise(r=>{const k=++id,tm=setTimeout(()=>cmdLost(method,params,()=>ch.kill()),30000);w[k]=v=>{clearTimeout(tm);r(v)};ws.send(JSON.stringify({id:k,method,params}))})
   const ev=async e=>(await cmd('Runtime.evaluate',{expression:e,returnByValue:true,awaitPromise:true})).result?.value
   await cmd('Page.enable'); await cmd('Runtime.enable')
   await cmd('Emulation.setDeviceMetricsOverride',{width:W,height:W<600?860:900,deviceScaleFactor:1,mobile:W<600})

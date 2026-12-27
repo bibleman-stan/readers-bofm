@@ -1,2 +1,2 @@
 ok   the index: no sideways scrolling | 0
-STOPPED no reply in 30 s to Runtime.evaluate (new Promise(()=>{}) /* planted F129 */) at 34.2 s, after: ok   the index: no sideways scrolling | 0
+STOPPED no reply in 30 s to Runtime.evaluate (new Promise(()=>{}) /* planted F129 */) at 34.0 s, after: ok   the index: no sideways scrolling | 0

@@ -40,8 +40,12 @@ for i in $(seq 100); do curl -s -o /dev/null "http://127.0.0.1:$port/" && break;
 U="http://127.0.0.1:$port/"
 
 failed=()
+# a test passes only with exit 0 AND its own line saying so: twice on 2026-12-27 a moves group ended with exit 0 and an
+# empty log, which is no pass (ClAM; F129)
+PASSED='^(all passed|all as expected|PASS )|^[0-9]+ px: 0/[0-9]+ wrong, extra failures 0$'
 run() { local name=$1; shift; local t=$SECONDS
   timeout 600 "$@" > "$O/$name.txt" 2>&1; local rc=$?
+  if [ $rc -eq 0 ] && ! grep -qE "$PASSED" "$O/$name.txt"; then rc=3; echo "STOPPED exit 0 but no line saying it passed" >> "$O/$name.txt"; fi
   echo "$name: exit $rc ($((SECONDS-t)) s)"; [ $rc -eq 0 ] || touch "$O/FAILED-$name"; }
 B="$T/browser"
 # three lanes, as many browsers as a laptop takes without the timing tests suffering

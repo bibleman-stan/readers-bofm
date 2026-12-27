@@ -1,2 +1,2 @@
 --- 390 wide
-STOPPED no reply in 30 s to Runtime.evaluate (new Promise(()=>{}) /* planted F129 */) at 33.3 s, after: --- 390 wide
+STOPPED no reply in 30 s to Runtime.evaluate (new Promise(()=>{}) /* planted F129 */) at 43.1 s, after: --- 390 wide
