@@ -60,7 +60,7 @@
  },
  "grammar-tags": {
   "table": "layer-clause_relative.tsv",
-  "says": "Each word's class, in the Clauses lines, from a machine parse corrected by AI models. Tap a word for its link.",
+  "says": "Each word's class, in the Clauses lines, from a machine parse corrected under written rules. Tap a word for its link.",
   "tags": true,
   "id": "parse",
   "short": "Tags",
