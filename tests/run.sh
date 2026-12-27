@@ -51,6 +51,7 @@ wait $l1 $l2 $l3    # the lanes only: the server runs on until the end
 run page-choice node "$B/page-choice.mjs" "$WW"
 run jump-settle node "$B/jump-settle.mjs" "$WW"
 run verse-address node "$B/verse-address.mjs" "$WW"
+run chapter-head node "$B/chapter-head.mjs" "$WW" "$U"
 run cut-page-cut node "$B/cut-page.mjs" "$WW" site-old site-new cut
 run cut-page-whole node "$B/cut-page.mjs" "$WW" site-old site-new whole
 run release-check $py -X utf8 "$(win "$T/release_check_refuses.py")" "$(win "$W/site-new")" "$WW"

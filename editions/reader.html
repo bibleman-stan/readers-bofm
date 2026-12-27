@@ -4199,6 +4199,19 @@
     writeHash(bookId + '-' + chapter + '-' + verse);
   };
 
+  // Where the fixed bars end: the top bar and, below it, the row of Lines, Modern and Isaiah (92 px at every width in
+  // 3097c6f). A chapter lands there and a verse 20 px below it; the current-chapter line (F48) is 3 px below the verse.
+  // These were 52, 72 and 75, from before the second row: a chapter opened with its first 40 px under the bars, the
+  // Isaiah chapters' "Help with Isaiah" button wholly, and a verse address with its own number (F110, ClWiki).
+  window.barsEnd = function() {
+    var end = 0;
+    ['topbar', 'layer-bar'].forEach(function(id) {
+      var e = document.getElementById(id);
+      if (e && e.getClientRects().length) end = Math.max(end, e.getBoundingClientRect().bottom);
+    });
+    return Math.round(end) || 52;
+  };
+  window.verseLine = function() { return barsEnd() + 20; };
   window.showChapter = function(bookId, chNum) {
     // Hide search return button on manual navigation (not search jumps)
     if (!window._pendingVerseScroll) {
@@ -4218,7 +4231,7 @@
     // Scroll to chapter anchor (continuous scroll)
     if (!window._pendingVerseScroll) {
       if (target) {
-        var y = target.getBoundingClientRect().top + window.scrollY - 52;
+        var y = target.getBoundingClientRect().top + window.scrollY - barsEnd();
         window.scrollTo({ top: Math.max(0, y) });
       } else {
         window.scrollTo({ top: 0 });
@@ -4317,8 +4330,8 @@
   }
 
   // scrollToVerse used by both search and hash routing.
-  // Lands the verse just below the 52px topbar with breathing room (target ~72px
-  // from top), rather than centered. block:'center' produced "lands close by,
+  // Lands the verse just below the bars with breathing room (verseLine(), 20 px
+  // below them), rather than centered. block:'center' produced "lands close by,
   // not directly on the verse" because the verse ended up mid-screen.
   function scrollToVerse(bookId, chapter, verse) {
     var verseRef = chapter + ':' + verse;
@@ -4328,7 +4341,7 @@
         var verseDiv = allVerses[i].closest('.verse');
         if (verseDiv) {
           var rect = verseDiv.getBoundingClientRect();
-          var y = Math.max(0, rect.top + window.scrollY - 72);
+          var y = Math.max(0, rect.top + window.scrollY - verseLine());
           // a jump of more than a screen is made at once: a smooth scroll through Alma to chapter 32 took 1.7 s (F42)
           window.scrollTo({ top: y, behavior: Math.abs(y - window.scrollY) > innerHeight ? 'auto' : 'smooth' });
           verseDiv.style.background = 'rgba(124,175,194,0.15)';
@@ -4360,7 +4373,7 @@
       var ref = chapter + ':' + verse, nums = document.querySelectorAll('#book-' + bookId + ' .verse-num');
       for (var i = 0; !touched && i < nums.length; i++) {
         if (nums[i].textContent.trim() !== ref) continue;
-        var v = nums[i].closest('.verse'), off = v ? v.getBoundingClientRect().top - 72 : 0;
+        var v = nums[i].closest('.verse'), off = v ? v.getBoundingClientRect().top - verseLine() : 0;
         if (v && v.offsetHeight && Math.abs(off) >= 2) {
           window.scrollTo({ top: Math.max(0, window.scrollY + off) });
           // the jump stays open until the page is still again, so the address keeps the verse
@@ -4482,12 +4495,13 @@
       _scrollTicking = false;
       var chain = _getVisibleBookChain();
       if (!chain.length) return;
-      // The bar is 52 px; a chapter opened from its link rests at the bar, by whole pixels a fraction below it. A jump to a
-      // verse puts the verse 72 px down (scrollToVerse), so a chapter opened at its first verse begins about 70 px down:
-      // the line is 3 px below 72 so that chapter counts as the one shown, also after a small scroll either way or a change
-      // of view (F48: at 53 px, Alma 32:1 was named chapter 31 at the first scroll; at 73 px, a 1 px scroll up from a first
-      // verse resting at 72.25 px named the chapter before, in 102 of 218 chapters at desktop widths).
-      var topbarH = 72 + 3;
+      // A chapter opened from its link rests where the bars end (barsEnd()), by whole pixels a fraction below it. A jump to
+      // a verse puts the verse at verseLine(), 20 px lower, so a chapter opened at its first verse begins about that far
+      // down: the line is 3 px below verseLine() so that chapter counts as the one shown, also after a small scroll either
+      // way or a change of view (F48, when the bars ended at 52: at 53 px, Alma 32:1 was named chapter 31 at the first
+      // scroll; at 73 px, a 1 px scroll up from a first verse resting at 72.25 px named the chapter before, in 102 of 218
+      // chapters at desktop widths). F110 moved all three together.
+      var topbarH = verseLine() + 3;
       // Find which book contains the topbar reference line. Pick the visible
       // book whose top is at or above the topbar AND whose bottom is below it.
       // Fallback: first visible book intersecting the viewport.
@@ -5727,7 +5741,7 @@ async function flushAndReload() {
         var verseDiv = allVerses[i].closest('.verse');
         if (verseDiv) {
           var rect = verseDiv.getBoundingClientRect();
-          var y = Math.max(0, rect.top + window.scrollY - 72);
+          var y = Math.max(0, rect.top + window.scrollY - verseLine());
           // a jump of more than a screen is made at once: a smooth scroll through Alma to chapter 32 took 1.7 s (F42)
           window.scrollTo({ top: y, behavior: Math.abs(y - window.scrollY) > innerHeight ? 'auto' : 'smooth' });
           verseDiv.style.transition = 'background 0.3s';

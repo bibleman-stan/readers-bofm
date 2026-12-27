@@ -32,8 +32,8 @@ try{
  let worst=0
  for(let i=0;i<3;i++){await jump('#ether-8-13')
   await until(async()=>{const x=await d.ev(at('ether','8:13'));return x&&await d.ev(`!!window._pendingVerseScroll&&scrollY>0`)},'jump under way')
-  await d.ev(`(()=>{const v=[...document.querySelectorAll('#book-ether .verse-num')].find(n=>n.textContent.trim()==='8:13').closest('.verse');scrollTo({top:scrollY+v.getBoundingClientRect().top-72-505})})()`)
-  const x=await settled(d,'ether','8:13'); await zz(1500); const y=await place('8:13'); worst=Math.max(worst,Math.abs(y.top-72))
+  await d.ev(`(()=>{const v=[...document.querySelectorAll('#book-ether .verse-num')].find(n=>n.textContent.trim()==='8:13').closest('.verse');scrollTo({top:scrollY+v.getBoundingClientRect().top-verseLine()-505})})()`)
+  const x=await settled(d,'ether','8:13'); await zz(1500); const y=await place('8:13'); worst=Math.max(worst,Math.abs(y.top-(await d.ev('verseLine()'))))
   console.log(`   try ${i+1}: right after ${x.top}, 1.5 s later ${y.top}, address ${await d.ev('location.hash')}`)}
  ok(worst<2,'a jump stopped 505 px short ends at the verse',`worst ${worst} px off`)
  ok(await d.ev('location.hash')==='#ether-8-13','the address keeps the verse',await d.ev('location.hash'))
@@ -41,9 +41,9 @@ try{
  await jump('#ether-8-13')
  await until(async()=>{const x=await d.ev(at('ether','8:13'));return x&&await d.ev(`!!window._pendingVerseScroll&&scrollY>0`)},'jump under way')
  await d.cmd('Input.dispatchKeyEvent',{type:'keyDown',key:'Shift',code:'ShiftLeft',windowsVirtualKeyCode:16});await d.cmd('Input.dispatchKeyEvent',{type:'keyUp',key:'Shift',code:'ShiftLeft',windowsVirtualKeyCode:16})
- await d.ev(`(()=>{const v=[...document.querySelectorAll('#book-ether .verse-num')].find(n=>n.textContent.trim()==='8:13').closest('.verse');scrollTo({top:scrollY+v.getBoundingClientRect().top-72-505})})()`)
+ await d.ev(`(()=>{const v=[...document.querySelectorAll('#book-ether .verse-num')].find(n=>n.textContent.trim()==='8:13').closest('.verse');scrollTo({top:scrollY+v.getBoundingClientRect().top-verseLine()-505})})()`)
  await zz(2500); const w=await place('8:13')
- ok(Math.abs(w.top-72)>=200,'a reader who presses a key during the jump is not pulled back',`verse at ${w.top}`)
+ ok(Math.abs(w.top-(await d.ev('verseLine()')))>=200,'a reader who presses a key during the jump is not pulled back',`verse at ${w.top}`)
  // 4. the same from a search result (navigateToVerse): stopped short, and with a key pressed meanwhile
  const si=JSON.parse(readFileSync(join(root,'data/search_index.json'))),eb=si.bookIds.indexOf('ether'),count={}
  for(const v of si.verses)for(const w of new Set(v.t.toLowerCase().match(/[a-z]+/g)||[]))count[w]=(count[w]||0)+1
@@ -58,14 +58,14 @@ try{
   if(!going)throw Error('the search result did not start a jump: '+await d.ev(`(()=>{try{return location.href+' '+document.readyState+' '+JSON.stringify({cards:document.querySelectorAll('.search-result').length,ether:[...document.querySelectorAll('.search-result-ref span')].filter(x=>x.textContent==='Ether 8:13').length,open:document.getElementById('search-overlay').classList.contains('open'),value:document.getElementById('search-input').value,hash:location.hash,scrollY:Math.round(scrollY),ether:!!document.getElementById('book-ether'),etherShown:document.getElementById('book-ether')&&getComputedStyle(document.getElementById('book-ether')).display,pending:window._pendingVerseScroll||null})}catch(e){return 'ERR '+e.message+' at '+location.href+' '+document.readyState}})()`)+' | page errors: '+([...new Set(errors)].join(' / ')||'none'))
   await until(async()=>{const x=await d.ev(at('ether','8:13'));return x&&await d.ev(`!!window._pendingVerseScroll&&scrollY>0`)},'search jump under way')
   if(press){await d.cmd('Input.dispatchKeyEvent',{type:'keyDown',key:'Shift',code:'ShiftLeft',windowsVirtualKeyCode:16});await d.cmd('Input.dispatchKeyEvent',{type:'keyUp',key:'Shift',code:'ShiftLeft',windowsVirtualKeyCode:16})}
-  await d.ev(`(()=>{const v=[...document.querySelectorAll('#book-ether .verse-num')].find(n=>n.textContent.trim()==='8:13').closest('.verse');scrollTo({top:scrollY+v.getBoundingClientRect().top-72-505})})()`)
+  await d.ev(`(()=>{const v=[...document.querySelectorAll('#book-ether .verse-num')].find(n=>n.textContent.trim()==='8:13').closest('.verse');scrollTo({top:scrollY+v.getBoundingClientRect().top-verseLine()-505})})()`)
   await until(()=>d.ev(`!window._pendingVerseScroll`),'search jump over'); await zz(500); return (await place('8:13')).top}
- const s1=await fromSearch(false); ok(Math.abs(s1-72)<2,`a search result (the word "${word}") stopped 505 px short ends at the verse`,s1)
+ const s1=await fromSearch(false); ok(Math.abs(s1-(await d.ev('verseLine()')))<2,`a search result (the word "${word}") stopped 505 px short ends at the verse`,s1)
  ok(await d.ev(`document.getElementById('search-return-btn').classList.contains('visible')`),'and the way back to the search is offered')
- const s2=await fromSearch(true); ok(Math.abs(s2-72)>=200,'a reader who presses a key during the search jump is not pulled back',s2)
+ const s2=await fromSearch(true); ok(Math.abs(s2-(await d.ev('verseLine()')))>=200,'a reader who presses a key during the search jump is not pulled back',s2)
  // 3. an ordinary jump still ends at the verse
  await jump('#alma-32-21'); const a=JSON.parse(await d.ev(at('alma','32:21'))||'null')||await settled(d,'alma','32:21'); await zz(1500)
- const a2=JSON.parse(await d.ev(at('alma','32:21'))); ok(Math.abs(a2.top-72)<2,'an ordinary jump ends at the verse',a2.top)
+ const a2=JSON.parse(await d.ev(at('alma','32:21'))); ok(Math.abs(a2.top-(await d.ev('verseLine()')))<2,'an ordinary jump ends at the verse',a2.top)
  console.log('script errors:',[...new Set(errors)].join(' / ')||'none'); if(errors.length)fail++
  console.log(fail?fail+' FAILED':'all passed')
 }catch(e){fail++;console.log('STOPPED',e.message)}
