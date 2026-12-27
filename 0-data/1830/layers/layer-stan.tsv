@@ -43105,9 +43105,9 @@ word	book	verse	form	break	by	opens
 43104	2 Nephi	20:32	remain	0	none	
 43105	2 Nephi	20:32	at	0	none	
 43106	2 Nephi	20:32	Nob	0	none	
-43107	2 Nephi	20:32	that	1	stan	
+43107	2 Nephi	20:32	that	0	none	
 43108	2 Nephi	20:32	day	0	none	
-43109	2 Nephi	20:32	he	0	none	
+43109	2 Nephi	20:32	he	1	stan	
 43110	2 Nephi	20:32	shall	0	none	
 43111	2 Nephi	20:32	shake	0	none	
 43112	2 Nephi	20:32	his	0	none	
@@ -43598,8 +43598,8 @@ word	book	verse	form	break	by	opens
 43597	2 Nephi	21:14	of	0	none	
 43598	2 Nephi	21:14	the	0	none	
 43599	2 Nephi	21:14	east	0	none	
-43600	2 Nephi	21:14	together	1	stan	
-43601	2 Nephi	21:14	they	0	none	
+43600	2 Nephi	21:14	together	0	none	
+43601	2 Nephi	21:14	they	1	stan	
 43602	2 Nephi	21:14	shall	0	none	
 43603	2 Nephi	21:14	lay	0	none	
 43604	2 Nephi	21:14	their	0	none	
