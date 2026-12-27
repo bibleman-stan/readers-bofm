@@ -73,6 +73,8 @@ commit (`origin/main`) and G is the commit whose content is wanted:
 1. `git switch -c take-back origin/main`
 2. `git checkout G -- 0-data editions .github/site-files.txt`, then `git checkout origin/main -- editions/earlier-releases.json`
    (that list is kept, and only grows).
+   Files added since G go too: `git diff --name-only --diff-filter=A G origin/main -- 0-data editions .github/site-files.txt`
+   lists them; `git rm` each. Step 2 alone leaves them, unused but in the repository (found by CodBM, 2026-12-27).
 3. Put P's stamp first in `"stamps"` in `editions/earlier-releases.json`. The live page names it:
    `curl -s https://bomreader.com/ | grep -o "THIS_RELEASE = '[0-9a-f]*'"`. `make_reader.py` stops if it is missing.
 4. `python editions/make_1830.py`, then `python editions/make_reader.py`. Both must report every verse read back
