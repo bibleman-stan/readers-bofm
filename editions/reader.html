@@ -2832,8 +2832,20 @@
   }
   // the written-out buttons say whether the help is on, here and in a book that arrives later (CodBM, CodAM)
   window.isaSync = function(root) {
+    // a book saved by the release before this one (w405: shown, labelled, when the new copy cannot be had) carries the
+    // earlier help: blue dots, and words Stan has since ruled out (no statement about AI, 2026-12-27). Its old help line
+    // (.isa-tip) marks it; that book is shown with none of its help (CodBM)
+    var old = [];
+    root.querySelectorAll('.isa-tip').forEach(function(t) {
+      var book = t.closest('.book-content') || root;
+      if (old.indexOf(book) < 0) old.push(book);
+    });
+    old.forEach(function(book) {
+      book.querySelectorAll('[class^="isa-"], [class*=" isa-"]').forEach(function(e) { e.remove(); });
+    });
     root.querySelectorAll('.isa-invite').forEach(function(b) {
-      b.setAttribute('aria-pressed', isaOn); b.querySelector('.isa-state').textContent = isaOn ? 'on' : 'off';
+      var s = b.querySelector('.isa-state');
+      b.setAttribute('aria-pressed', isaOn); if (s) s.textContent = isaOn ? 'on' : 'off';
     });
     if (isaOn) notesIn(root);    // a book that arrives while the notes are on gets them too
   };
