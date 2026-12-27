@@ -3,6 +3,12 @@
 // The reader folder is a built 0-data/1830/reader, served at the root. Once its worker has saved the page, the front page
 // served is swapped for each case below and the page the browser ends up with is read.
 import {spawn} from 'node:child_process'; import {mkdtempSync,rmSync,readFileSync,existsSync,statSync} from 'node:fs'; import {join,extname} from 'node:path'; import http from 'node:http'; import {tmpdir} from 'node:os'
+// F129: a browser command with no answer in 30 s stops the test at once, naming the command, the step (the last line
+// printed) and the time; one lost answer used to hold a test until run.sh's 600 s limit, unnamed
+const CMD0=Date.now();let cmdSaid='start';{const log=console.log;console.log=(...a)=>{cmdSaid=a.join(' ').slice(0,160);log(...a)}}
+const cmdAsked=(m,p={})=>m+(p.expression?' ('+p.expression.replace(/\s+/g,' ').slice(0,80)+')':p.url?' ('+p.url+')':'')
+const cmdAt=()=>((Date.now()-CMD0)/1000).toFixed(1)+' s'
+const cmdLost=(m,p,kill,step='')=>{const msg=`STOPPED no reply in 30 s to ${cmdAsked(m,p)} at ${cmdAt()}${step?', step "'+step+'"':''}, after: ${cmdSaid}`;console.log(msg);try{kill()}catch{};process.exit(1)}
 const R=join(process.argv[2],'site-new'), P=process.argv[2]; const zz=ms=>new Promise(r=>setTimeout(r,ms))
 const T={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json'}
 let front=null
@@ -19,7 +25,7 @@ try{
  ws.onmessage=m=>{const d=JSON.parse(m.data);if(w[d.id]){w[d.id](d.result||{});delete w[d.id]}}
  // a reply that never comes is reported with its step, not waited on for ever (a run on 2026-12-22 hung for 600 s here)
  let step='start'
- const cmd=(method,params={})=>new Promise((r,bad)=>{const k=++id,t=setTimeout(()=>{delete w[k];bad(Error(`no reply in 30 s to ${method} at: ${step}`))},30000);w[k]=v=>{clearTimeout(t);r(v)};ws.send(JSON.stringify({id:k,method,params}))});await cmd('Runtime.enable');await cmd('Page.enable')
+ const cmd=(method,params={})=>new Promise((r,bad)=>{const k=++id,t=setTimeout(()=>{delete w[k];bad(Error(`no reply in 30 s to ${cmdAsked(method,params)} at ${cmdAt()}, step "${step}", after: ${cmdSaid}`))},30000);w[k]=v=>{clearTimeout(t);r(v)};ws.send(JSON.stringify({id:k,method,params}))});await cmd('Runtime.enable');await cmd('Page.enable')
  const ev=async e=>(await cmd('Runtime.evaluate',{expression:e,returnByValue:true,awaitPromise:true})).result?.value
  const go=async()=>{await cmd('Page.navigate',{url:'about:blank'});await until(()=>ev(`location.href==='about:blank'&&document.readyState==='complete'`),'blank page');await cmd('Page.navigate',{url:B});await until(()=>ev(`document.readyState==='complete'`),'load');await zz(300)}
  const page=readFileSync(join(R,'index.html'),'utf8'), mine=/var THIS_RELEASE = '([0-9a-f]{10})'/.exec(page)[1]

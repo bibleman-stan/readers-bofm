@@ -1,0 +1,15 @@
+4 book(s) of the release before carry Isaiah help: 1nephi, 2nephi, 3nephi, mosiah
+ok   1nephi: the earlier copy goes in by the loader's steps without an error | book-1nephi
+ok   1nephi: all its 618 verses are there | 618
+ok   1nephi: no help of the old kind is left: no dot, no old help line | 0
+ok   1nephi: nothing follows a chapter's last verse: no list of other differences, no line on the headings | 0
+ok   1nephi: nothing in it speaks of AI or a language model, in its text or its markup
+ok   the switch turns off and on again with it in the page | done
+ok   mosiah keeps its 22 notes
+ok   2nephi: the earlier copy goes in by the loader's steps without an error | book-2nephi
+ok   2nephi: all its 779 verses are there | 779
+ok   2nephi: no help of the old kind is left: no dot, no old help line | 0
+ok   2nephi: nothing follows a chapter's last verse: no list of other differences, no line on the headings | 0
+ok   2nephi: nothing in it speaks of AI or a language model, in its text or its markup
+ok   the switch turns off and on again with it in the page | done
+STOPPED no reply in 30 s to Runtime.evaluate (new Promise(()=>{}) /* planted F129 */) at 36.1 s, after: ok   the switch turns off and on again with it in the page | done

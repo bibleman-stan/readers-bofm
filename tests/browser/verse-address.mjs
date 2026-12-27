@@ -25,6 +25,12 @@
 // F84 (ClAM's mixed walks): the book before, asked for by endless scroll at the top of a book, came late after another book
 // was chosen and was shown above it, so the address named the wrong book and the arrow keys did nothing. Case named F84.
 import {spawn} from 'node:child_process'; import {mkdtempSync,rmSync,readFileSync,existsSync,statSync} from 'node:fs'; import {join,extname} from 'node:path'; import http from 'node:http'; import {tmpdir} from 'node:os'
+// F129: a browser command with no answer in 30 s stops the test at once, naming the command, the step (the last line
+// printed) and the time; one lost answer used to hold a test until run.sh's 600 s limit, unnamed
+const CMD0=Date.now();let cmdSaid='start';{const log=console.log;console.log=(...a)=>{cmdSaid=a.join(' ').slice(0,160);log(...a)}}
+const cmdAsked=(m,p={})=>m+(p.expression?' ('+p.expression.replace(/\s+/g,' ').slice(0,80)+')':p.url?' ('+p.url+')':'')
+const cmdAt=()=>((Date.now()-CMD0)/1000).toFixed(1)+' s'
+const cmdLost=(m,p,kill,step='')=>{const msg=`STOPPED no reply in 30 s to ${cmdAsked(m,p)} at ${cmdAt()}${step?', step "'+step+'"':''}, after: ${cmdSaid}`;console.log(msg);try{kill()}catch{};process.exit(1)}
 const R=join(process.argv[2],process.argv[3]||'site-new'); const zz=ms=>new Promise(r=>setTimeout(r,ms))
 const T={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.png':'image/png'}
 let slow=null   // {path, ms}: that file is sent late; ms a list: each request takes the next delay (the last one stays)
@@ -43,7 +49,7 @@ async function browser(W,body){
   const t=await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`,{method:'PUT'})).json(); const ws=new WebSocket(t.webSocketDebuggerUrl); await new Promise(r=>ws.onopen=r)
   let id=0; const w={}; ws.onmessage=m=>{const d=JSON.parse(m.data);if(w[d.id]){w[d.id](d.result||{});delete w[d.id]}}
   // a reply that never comes is an error with its command, not a wait for ever
-  const cmd=(method,params={})=>new Promise((r,bad)=>{const k=++id,tm=setTimeout(()=>{delete w[k];bad(Error('no reply in 30 s to '+method))},30000);w[k]=v=>{clearTimeout(tm);r(v)};ws.send(JSON.stringify({id:k,method,params}))})
+  const cmd=(method,params={})=>new Promise((r,bad)=>{const k=++id,tm=setTimeout(()=>{delete w[k];bad(Error(`no reply in 30 s to ${cmdAsked(method,params)} at ${cmdAt()}, after: ${cmdSaid}`))},30000);w[k]=v=>{clearTimeout(tm);r(v)};ws.send(JSON.stringify({id:k,method,params}))})
   const ev=async e=>(await cmd('Runtime.evaluate',{expression:e,returnByValue:true,awaitPromise:true})).result?.value
   await cmd('Page.enable'); await cmd('Runtime.enable')
   await cmd('Emulation.setDeviceMetricsOverride',{width:W,height:W<600?860:900,deviceScaleFactor:1,mobile:W<600})

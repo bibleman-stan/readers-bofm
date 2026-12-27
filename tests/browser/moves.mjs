@@ -20,6 +20,12 @@
 // KNOWN lists faults the live site has too, by their number in the shared register; they are counted, not failed.
 import {spawn} from 'node:child_process'; import {tmpdir} from 'node:os'; import {mkdtempSync,rmSync,readFileSync,existsSync,statSync} from 'node:fs'; import {join,extname} from 'node:path'; import http from 'node:http'
 import {fileURLToPath} from 'node:url'
+// F129: a browser command with no answer in 30 s stops the test at once, naming the command, the step (the last line
+// printed) and the time; one lost answer used to hold a test until run.sh's 600 s limit, unnamed
+const CMD0=Date.now();let cmdSaid='start';{const log=console.log;console.log=(...a)=>{cmdSaid=a.join(' ').slice(0,160);log(...a)}}
+const cmdAsked=(m,p={})=>m+(p.expression?' ('+p.expression.replace(/\s+/g,' ').slice(0,80)+')':p.url?' ('+p.url+')':'')
+const cmdAt=()=>((Date.now()-CMD0)/1000).toFixed(1)+' s'
+const cmdLost=(m,p,kill,step='')=>{const msg=`STOPPED no reply in 30 s to ${cmdAsked(m,p)} at ${cmdAt()}${step?', step "'+step+'"':''}, after: ${cmdSaid}`;console.log(msg);try{kill()}catch{};process.exit(1)}
 const W0=process.argv[2], SITE=process.argv[3]||'site-new', GROUP=process.argv[4], PARTS=6; const zz=ms=>new Promise(r=>setTimeout(r,ms))
 const GROUPS=['quick-front','quick-verse','quick-intro','late-front','late-verse','walks','mix']
 if(!W0||!GROUPS.includes(GROUP)){console.log('node moves.mjs <work> <site folder> <'+GROUPS.join('|')+'>');process.exit(2)}
@@ -61,7 +67,7 @@ async function browser(W,body){const dir=mkdtempSync(join(tmpdir(),'chr-'))
  try{const port=await until(()=>existsSync(join(dir,'DevToolsActivePort'))&&readFileSync(join(dir,'DevToolsActivePort'),'utf8').split('\n')[0],'port'),api=`http://127.0.0.1:${port}/json`
   const tab=async()=>{const t=await(await fetch(`${api}/new?about:blank`,{method:'PUT'})).json();const ws=new WebSocket(t.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r)
    let id=0;const w={},errs=[];ws.onmessage=m=>{const d=JSON.parse(m.data);if(w[d.id]){w[d.id](d.result||{});delete w[d.id]}else if(d.method==='Runtime.exceptionThrown')errs.push(d.params.exceptionDetails.exception?.description?.split('\n')[0]||d.params.exceptionDetails.text)}
-   const cmd=(method,params={})=>new Promise((r,bad)=>{const k=++id,tm=setTimeout(()=>bad(Error('no reply '+method)),30000);w[k]=v=>{clearTimeout(tm);r(v)};ws.send(JSON.stringify({id:k,method,params}))})
+   const cmd=(method,params={})=>new Promise((r,bad)=>{const k=++id,tm=setTimeout(()=>bad(Error(`no reply in 30 s to ${cmdAsked(method,params)} at ${cmdAt()}`)),30000);w[k]=v=>{clearTimeout(tm);r(v)};ws.send(JSON.stringify({id:k,method,params}))})
    const ev=async e=>{const r=await cmd('Runtime.evaluate',{expression:e,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||'eval');return r.result?.value}
    await cmd('Page.enable');await cmd('Runtime.enable');await cmd('Network.enable');await cmd('Network.setBypassServiceWorker',{bypass:true})
    await cmd('Emulation.setDeviceMetricsOverride',{width:W,height:W<600?860:800,deviceScaleFactor:1,mobile:W<600})

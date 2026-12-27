@@ -1,0 +1,4 @@
+--- 320 wide
+ok   a closed panel is not offered
+ok   the menu button says it is closed
+STOPPED no reply in 30 s to Runtime.evaluate (new Promise(()=>{}) /* planted F129 */) at 37.3 s, after: ok   the menu button says it is closed

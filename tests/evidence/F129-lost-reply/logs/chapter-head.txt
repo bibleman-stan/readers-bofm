@@ -1,0 +1,2 @@
+ok   320 px: the address of 2 Nephi 12 opens with "Help with Isaiah" below the bars | {"top":92,"bottom":124,"bars":92,"chap":"12"}
+STOPPED no reply in 30 s to Runtime.evaluate (new Promise(()=>{}) /* planted F129 */) at 32.4 s, after: ok   320 px: the address of 2 Nephi 12 opens with "Help with Isaiah" below the bars | {"top":92,"bottom":124,"bars":92,"chap":"12"}

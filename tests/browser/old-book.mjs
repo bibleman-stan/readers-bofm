@@ -6,6 +6,12 @@
 // or a language model, and the new book's notes are untouched (CodBM's hold on 7d994c1: f50b7b7's 2 Nephi threw).
 // node old-book.mjs <work> <base url of the new site>
 import {spawn} from 'node:child_process'; import {tmpdir} from 'node:os'; import {mkdtempSync,rmSync,readFileSync,readdirSync,existsSync} from 'node:fs'; import {join} from 'node:path'
+// F129: a browser command with no answer in 30 s stops the test at once, naming the command, the step (the last line
+// printed) and the time; one lost answer used to hold a test until run.sh's 600 s limit, unnamed
+const CMD0=Date.now();let cmdSaid='start';{const log=console.log;console.log=(...a)=>{cmdSaid=a.join(' ').slice(0,160);log(...a)}}
+const cmdAsked=(m,p={})=>m+(p.expression?' ('+p.expression.replace(/\s+/g,' ').slice(0,80)+')':p.url?' ('+p.url+')':'')
+const cmdAt=()=>((Date.now()-CMD0)/1000).toFixed(1)+' s'
+const cmdLost=(m,p,kill,step='')=>{const msg=`STOPPED no reply in 30 s to ${cmdAsked(m,p)} at ${cmdAt()}${step?', step "'+step+'"':''}, after: ${cmdSaid}`;console.log(msg);try{kill()}catch{};process.exit(1)}
 const W=process.argv[2], base=process.argv[3]; const zz=ms=>new Promise(r=>setTimeout(r,ms))
 const oldDir=join(W,'site-old','text')
 const books=readdirSync(oldDir).filter(f=>f.endsWith('.html')).map(f=>[f.slice(0,-5),readFileSync(join(oldDir,f),'utf8')]).filter(([,h])=>/class="isa-/.test(h))
@@ -20,7 +26,7 @@ try{
  const t=await until(async()=>(await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x=>x.type==='page'))
  const ws=new WebSocket(t.webSocketDebuggerUrl); await new Promise(r=>ws.onopen=r); let id=0;const w={}, errors=[]
  ws.onmessage=m=>{const d=JSON.parse(m.data);if(w[d.id]){w[d.id](d.result);delete w[d.id]}else if(d.method==='Runtime.exceptionThrown')errors.push(d.params.exceptionDetails.exception?.description?.split('\n')[0])}
- const cmd=(method,params={})=>new Promise(r=>{w[++id]=r;ws.send(JSON.stringify({id,method,params}))})
+ const cmd=(method,params={})=>new Promise(r=>{const k=++id,tm=setTimeout(()=>cmdLost(method,params,()=>ch.kill()),30000);w[k]=v=>{clearTimeout(tm);r(v)};ws.send(JSON.stringify({id:k,method,params}))})
  const ev=async e=>{const r=await cmd('Runtime.evaluate',{expression:e,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)return 'THREW: '+(r.exceptionDetails.exception?.description||r.exceptionDetails.text).split('\n')[0];return r.result?.value}
  await cmd('Runtime.enable')
  await cmd('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true})
