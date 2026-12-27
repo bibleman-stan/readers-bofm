@@ -1,29 +1,34 @@
-kind	book	verse	first	last	words	text	source	by	checked
-intro	2 Nephi	18:1	41094	41094	Moreover	Isaiah names a son as a message: Assyria will soon carry off the riches of the two kings. Then it will come over Judah too, like a river in flood. Isaiah tells the people to fear the Lord and not their enemies.	2 Nephi 18:1-8, 12-13	AI draft	CodWiki
-head	2 Nephi	18:1	41094	41094	Moreover	A child whose name is a message	18:1-4	AI draft	CodWiki
-head	2 Nephi	18:5	41199	41199	The	Assyria comes like a flood	18:7-8	AI draft	CodWiki
-head	2 Nephi	18:9	41302	41302	Associate	The nations will not win	“Associate yourselves, O ye people”; “God is with us”	AI draft	CodWiki
-head	2 Nephi	18:11	41362	41362	For	Fear the Lord and seek his guidance	18:13, 19	AI draft	CodWiki
-head	2 Nephi	18:21	41605	41605	And	Trouble and darkness	18:21-22	AI draft	CodWiki
-note	2 Nephi	18:1	41112	41115	with a man’s pen	Write in ordinary letters that people can read.	J. Skinner, Cambridge Bible, Isaiah 8:1	AI draft	CodWiki
-note	2 Nephi	18:1	41117	41120	Maher-shalal-hash-baz	The name means something like “quick to the plunder”. Verse 4 explains it.	J. Skinner, Cambridge Bible, Isaiah 8:1 (“Hasting to (the) spoil”). 2 Nephi 18:3-4	AI draft	CodWiki
-note	2 Nephi	18:4	41180	41184	before the riches of Damascus	Before the boy can say “My father” or “My mother”, Assyria will carry off the wealth of Damascus and Samaria.	2 Nephi 17:8-9; 18:4	AI draft	CodWiki
-note	2 Nephi	18:6	41212	41215	the waters of Shiloah	A gently flowing water in Jerusalem, which may picture the Lord’s quiet help. The people turn it down, and in its place comes a river in flood.	J. Skinner, Cambridge Bible, Isaiah 8:6-7. 2 Nephi 18:6-7	AI draft	CodWiki
-note	2 Nephi	18:7	41235	41239	the waters of the river	The river is the Euphrates, in the land of the Assyrians. In flood it stands for the king of Assyria and his army.	2 Nephi 18:7. J. Skinner, Cambridge Bible, Isaiah 8:7	AI draft	CodWiki
-note	2 Nephi	18:8	41282	41285	even to the neck	Judah will almost drown, but not quite.	J. Skinner, Cambridge Bible, Isaiah 8:8	AI draft	CodWiki
-note	2 Nephi	18:12	41391	41394	A confederacy, to all	Here a “confederacy” is probably the two kings who have joined to attack Judah. The Lord tells Isaiah and those with him not to fear what the people fear.	J. Skinner, Cambridge Bible, Isaiah 8:12 (“Strictly: A conspiracy”; he takes it as the alliance of Syria and Ephraim). Webster 1828, “confederacy”, noun 2. 2 Nephi 17:1-6; 18:11-13	AI draft	CodWiki
-note	2 Nephi	18:14	41433	41435	for a sanctuary	A sanctuary is a holy place. For some the Lord is a safe place, and for others a stone that they fall over.	Webster 1828, “sanctuary”. J. Skinner, Cambridge Bible, Isaiah 8:14	AI draft	CodWiki
-note	2 Nephi	18:16	41482	41485	Bind up the testimony	Tie it up and close it, so that it is kept safe.	J. Skinner, Cambridge Bible, Isaiah 8:16, with Isaiah 30:8. 2 Nephi 18:16	AI draft	CodWiki
-note	2 Nephi	18:18	41525	41530	are for signs and for wonders	The names of Isaiah and of his sons were messages from the Lord. See 17:3 and 18:3.	J. Skinner, Cambridge Bible, Isaiah 8:18	AI draft	CodWiki
-note	2 Nephi	18:19	41555	41556	familiar spirits	Some people claimed that they could speak with the dead. The question here is why the living would ask the dead instead of asking God.	1 Samuel 28:7-11, KJV. J. Skinner, Cambridge Bible, Isaiah 8:19. 2 Nephi 18:19	AI draft	CodWiki
-note	2 Nephi	18:19	41560	41563	that peep, and mutter	To “peep” is to make a thin, high sound, like a chick.	Webster 1828, “peep”, verb 3	AI draft	CodWiki
-small	2 Nephi	18:1	41095	41097	the word of	Not in the King James	Isaiah 8:1, King James Bible (1769)	program	CodWiki
-small	2 Nephi	18:4	41166	41166	behold	King James: “before”	Isaiah 8:4, King James Bible (1769)	program	CodWiki
-small	2 Nephi	18:4	41170	41170	not	Not in the King James	Isaiah 8:4, King James Bible (1769)	program	CodWiki
-small	2 Nephi	18:4	41180	41182	before the riches	King James: “the riches”	Isaiah 8:4, King James Bible (1769)	program	CodWiki
-small	2 Nephi	18:12	41395	41396	to whom	King James: “them to whom”	Isaiah 8:12, King James Bible (1769)	program	CodWiki
-small	2 Nephi	18:14	41458	41459	a snare	King James: “for a snare”	Isaiah 8:14, King James Bible (1769)	program	CodWiki
-small	2 Nephi	18:19	41563	41563	mutter	King James: “that mutter”	Isaiah 8:19, King James Bible (1769)	program	CodWiki
-small	2 Nephi	18:19	41576	41577	hear from	Not in the King James	Isaiah 8:19, King James Bible (1769)	program	CodWiki
-small	2 Nephi	18:20	41587	41588	and if	King James: “if”	Isaiah 8:20, King James Bible (1769)	program	CodWiki
-small	2 Nephi	18:22	41657	41658	shall be	King James: “they shall be”	Isaiah 8:22, King James Bible (1769)	program	CodWiki
+kind	book	verse	first	last	words	text	source
+intro	2 Nephi	18:1	41094	41094	Moreover	Isaiah names a son as a message: Assyria will soon carry off the riches of the two kings. Then it will come over Judah too, like a river in flood. Isaiah tells the people to fear the Lord and not their enemies.	2 Nephi 18:1-8, 12-13
+head	2 Nephi	18:1	41094	41094	Moreover	A child whose name is a message	18:1-4
+head	2 Nephi	18:5	41199	41199	The	Assyria comes like a flood	18:7-8
+head	2 Nephi	18:9	41302	41302	Associate	The nations will not win	“Associate yourselves, O ye people”; “God is with us”
+head	2 Nephi	18:11	41362	41362	For	Fear the Lord and seek his guidance	18:13, 19
+head	2 Nephi	18:21	41605	41605	And	Trouble and darkness	18:21-22
+note	2 Nephi	18:1	41109	41120	write in it with a man’s pen concerning Maher-shalal-hash-baz	Isaiah writes in plain letters, so that ordinary people can read the warning. The name means something like “quick to the plunder”: an army is coming fast to rob a beaten enemy.	A. Barnes, “Notes”; Jamieson, Fausset and Brown; J. Skinner, Cambridge Bible, Isaiah 8:1
+note	2 Nephi	18:2	41126	41127	faithful witnesses	The witnesses could confirm that Isaiah wrote the warning before the attack came. Ahaz had particular reason to believe Uriah, a priest he himself trusted.	A. Barnes, “Notes”; Jamieson, Fausset and Brown, Isaiah 8:2. 2 Kings 16:10-11, KJV
+note	2 Nephi	18:3	41143	41144	the prophetess	Isaiah’s wife. Their baby will carry the name Isaiah has just written for everyone to see.	J. Skinner, Cambridge Bible; C. J. Ellicott, “Commentary”, Isaiah 8:3-4
+note	2 Nephi	18:4	41181	41184	the riches of Damascus	Damascus and Samaria are the capitals of the two kingdoms attacking Judah. A baby soon learns to say “father” and “mother,” so that danger will not last long.	A. Barnes, “Notes”, Isaiah 8:4. 2 Nephi 17:8-9
+note	2 Nephi	18:6	41212	41215	the waters of Shiloah	A small, quiet stream that gave Jerusalem its water. It stands for God’s gentle care, which the people thought too weak to save them.	A. Barnes, “Notes”; Jamieson, Fausset and Brown; J. Skinner, Cambridge Bible, Isaiah 8:6
+note	2 Nephi	18:6	41220	41225	rejoice in Rezin and Remaliah’s son	“This people” are probably those in the north, who trusted the two kings and not God. Remaliah’s son, Pekah, was their own king, and Rezin was his ally.	A. Barnes, “Notes”; C. J. Ellicott, “Commentary”, Isaiah 8:6. 2 Nephi 17:1-2
+note	2 Nephi	18:7	41235	41239	the waters of the river	The great river is the Euphrates. In place of Jerusalem’s quiet stream comes a flood, the army of Assyria.	A. Barnes, “Notes”; J. Skinner, Cambridge Bible, Isaiah 8:7
+note	2 Nephi	18:8	41279	41292	he shall reach even to the neck; and the stretching out of his wings	Assyria will cover Judah like a flood up to the neck, close to drowning it but not quite. The “wings” may be those of a great bird over the land, or the two ends of the army spread wide.	A. Barnes, “Notes”; Jamieson, Fausset and Brown; J. Skinner, Cambridge Bible; C. J. Ellicott, “Commentary”, Isaiah 8:8
+note	2 Nephi	18:8	41300	41301	O Immanuel	This is the child of 17:14, spoken to as if the land were his. His name, “God is with us,” becomes the answer to the invading armies in verse 10.	A. Barnes, “Notes”, Isaiah 8:8. 2 Nephi 17:14, 18:10
+note	2 Nephi	18:9	41302	41303	Associate yourselves	This is a dare to the enemy nations: join together, put on your armor, do your worst. They will still lose, because “God is with us” (18:10).	A. Barnes, “Notes”; J. Skinner, Cambridge Bible; C. J. Ellicott, “Commentary”, Isaiah 8:9-10
+note	2 Nephi	18:12	41388	41392	Say ye not, A confederacy	“A confederacy” is the people’s cry of alarm, probably because Syria and Israel have joined against them. God tells Isaiah and his followers not to join in the cry or the fear.	Jamieson, Fausset and Brown; J. Skinner, Cambridge Bible, Isaiah 8:12. A. Barnes, “Notes”, Isaiah 8:12 (reports this as the view of most)
+note	2 Nephi	18:13	41411	41416	Sanctify the Lord of hosts himself	To “sanctify” the Lord is to treat him as holy. If the people must be afraid, let it be of him and not of armies.	A. Barnes, “Notes”; J. Skinner, Cambridge Bible, Isaiah 8:13
+note	2 Nephi	18:14	41444	41447	a rock of offence	A sanctuary was a holy place where people in danger could be safe. The same God who shelters those who trust him becomes a stone that others trip over and a gin, or trap, that catches them.	A. Barnes, “Notes”, Isaiah 8:14. 1 Kings 1:50-53, KJV
+note	2 Nephi	18:16	41482	41485	Bind up the testimony	Isaiah’s followers are to keep his message safe. A seal would show if anyone later changed it.	C. J. Ellicott, “Commentary”, Isaiah 8:16
+note	2 Nephi	18:18	41525	41530	are for signs and for wonders	The family is a living message. Isaiah’s name means “the Lord saves,” and his sons’ names mean “a remnant will return” and “quick to the plunder.”	Jamieson, Fausset and Brown; J. Skinner, Cambridge Bible; C. J. Ellicott, “Commentary”, Isaiah 8:18
+note	2 Nephi	18:19	41555	41556	familiar spirits	These people claimed to speak with the dead, and they chirped and whispered as ghosts were thought to do. Isaiah asks why anyone would go to them for guidance and not to God.	A. Barnes, “Notes”; Jamieson, Fausset and Brown, Isaiah 8:19
+note	2 Nephi	18:21	41608	41612	pass through it, hardly bestead	These are the people who would not listen to God. They wander the land in deep trouble (“hardly bestead”) and look up, then down, but find no help anywhere.	A. Barnes, “Notes”; Jamieson, Fausset and Brown; C. J. Ellicott, “Commentary”, Isaiah 8:21. A. Barnes, “Notes”; J. Skinner, Cambridge Bible, Isaiah 8:22
+small	2 Nephi	18:1	41095	41097	the word of	Not in the King James	Isaiah 8:1, King James Bible (1769)
+small	2 Nephi	18:4	41166	41166	behold	King James: “before”	Isaiah 8:4, King James Bible (1769)
+small	2 Nephi	18:4	41170	41170	not	Not in the King James	Isaiah 8:4, King James Bible (1769)
+small	2 Nephi	18:4	41180	41182	before the riches	King James: “the riches”	Isaiah 8:4, King James Bible (1769)
+small	2 Nephi	18:12	41395	41396	to whom	King James: “them to whom”	Isaiah 8:12, King James Bible (1769)
+small	2 Nephi	18:14	41458	41459	a snare	King James: “for a snare”	Isaiah 8:14, King James Bible (1769)
+small	2 Nephi	18:19	41563	41563	mutter	King James: “that mutter”	Isaiah 8:19, King James Bible (1769)
+small	2 Nephi	18:19	41576	41577	hear from	Not in the King James	Isaiah 8:19, King James Bible (1769)
+small	2 Nephi	18:20	41587	41588	and if	King James: “if”	Isaiah 8:20, King James Bible (1769)
+small	2 Nephi	18:22	41657	41658	shall be	King James: “they shall be”	Isaiah 8:22, King James Bible (1769)

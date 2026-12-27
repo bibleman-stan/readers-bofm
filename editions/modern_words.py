@@ -727,11 +727,9 @@ SIMPLE_SWAPS = [
     ("betwixt", "between"), ("Betwixt", "Between"),
     ("howbeit", "however"), ("Howbeit", "However"),
     ("cockatrice", "viper"), ("Cockatrice", "Viper"),
-    ("satyrs", "wild goats"), ("Satyrs", "Wild goats"),
     ("besom", "broom"), ("Besom", "Broom"),
     ("disannul", "undo"), ("Disannul", "Undo"),
-    ("viols", "lyres"), ("Viols", "Lyres"),
-    ("bittern", "hedgehog"), ("Bittern", "Hedgehog"),
+    ("viols", "stringed instruments"), ("Viols", "Stringed instruments"),  # modern-fixes-5 (w440): a viol is a stringed instrument; a lyre is another one
     ("ensign", "banner"), ("Ensign", "Banner"),
     ("feller", "woodcutter"), ("Feller", "Woodcutter"),
     ("gin", "trap"), ("Gin", "Trap"),
@@ -764,7 +762,7 @@ SIMPLE_SWAPS = [
     ("comely", "lovely"), ("Comely", "Lovely"),
     ("covert", "shelter"), ("Covert", "Shelter"),
     ("therein", "in it"), ("Therein", "In it"),
-    ("viol", "lyre"), ("Viol", "Lyre"),  # singular (viols already handled)
+    ("viol", "stringed instrument"), ("Viol", "Stringed instrument"),  # singular (viols already handled)
     ("peeped", "chirped"), ("Peeped", "Chirped"),
     ("Lo", "See"), ("lo", "see"),
     # ── Full BofM archaic vocabulary ──

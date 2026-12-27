@@ -162,8 +162,8 @@ def verse(book, ref, text, cuts):
     lines = [line_html(p, s) for p, s in zip(pieces, swaps)]
     lines = sentence_caps.wrap_html(lines, sentence_caps.decide(pieces, bid, c, v))
     notes = isaiah.verse_notes(NOTES.get((book, ref), []))
-    if notes:    # in Lines, a mark at the end of each line that ends a note, opening that line's notes; in the paragraph,
-        # one mark for all of them (w436, ClWiki 2026-12-26). Worked out here from the word numbers and this build's lines,
+    if notes:    # in Lines, a hidden mark at the end of each line that ends a note, carrying that line's notes; in the
+        # paragraph, one for all of them; the page writes them out under it while the notes are on (Stan, 2026-12-27). Worked out here from the word numbers and this build's lines,
         # never stored, so a corrected line table moves the marks with it (ClAM)
         for k, group in isaiah.by_line(notes, pieces, text):
             lines[k] += isaiah.mark(group)

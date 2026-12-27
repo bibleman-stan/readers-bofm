@@ -10,12 +10,13 @@ The work is the **1830 edition**: the text of the first edition in today's chapt
 [bomreader.com/1830](https://bomreader.com/1830/), show the same text by verse, by the 1830 paragraphs, or divided into
 lines in several ways (clauses, discourse units, cola, the 1830 punctuation and others), with a switch for modern words.
 
-The site serves two audiences (w384). Lay readers use the reader, made easier to read, with helps that are labelled
-as such, the Modern words among them. Scholars use the Analysis pages, the parse and the line tables, which are made by
+The site serves two audiences (w384). Lay readers use the reader, made easier to read, with helps such as the Modern words and the
+Isaiah notes. Scholars use the Analysis pages, the parse and the line tables, which are made by
 programs anyone can run again, beside Stan's own lines, a separate edition made by hand that nothing is scored against (w391); the Text-Fabric dataset is made from the same
 text in `atu-pipeline`. The reader's helps and the Modern words are never part of the parse or of Text-Fabric (Stan,
-2026-12-26). The Isaiah help is on the reader only, and the Analysis pages do not show it: its notes were written with a language
-model and checked against their sources, a help for lay readers that no program can make again (w381, w436).
+2026-12-26). The Isaiah help is on the reader only, and the Analysis pages do not show it: it is a help for lay readers that no
+program can make again (w381, w436). The site makes no claim that AI did or did not do anything; each note shows its
+citation under it (Stan, 2026-12-27; w439).
 
 An earlier edition, based on the 2020 text, was the front page until this one replaced it (w376). It is in Git before
 that commit, and the programs and records that made it are at the tag `before-clean-slate-2026-12-19`. Never move or delete that tag: a privacy check in `atu-method` reads from it.
@@ -28,7 +29,7 @@ that commit, and the programs and records that made it are at the tag `before-cl
 | `0-data/1830/parse/` | the automatic grammatical parse, pinned; no hand corrections |
 | `0-data/1830/layers/` | one line-break table for each view, with licence notes, and `layer-stan.tsv`: Stan's lines for the chapters he has finished, which the reader's Lines view shows there, and `layer-clause.tsv`: the earlier Clauses lines, kept beside the current ones (w388) |
 | `0-data/1830/notes/` | notes on the places that differ from the 1830 printing |
-| `0-data/1830/isaiah/` | the tables of the reader's Isaiah help (w434, w436), one for each chapter of 2 Nephi that quotes Isaiah, copied whole from the wiki; `manifest.json` names the wiki commit and each table's hash, and `make_reader.py` stops if they disagree |
+| `0-data/1830/isaiah/` | the tables of the reader's Isaiah help (w434, w436), one for each chapter that quotes Isaiah at length (2 Nephi 7, 8 and 12-24, 1 Nephi 20-21, Mosiah 14, 3 Nephi 22), copied whole from the wiki; `manifest.json` names the wiki commit and each table's hash, and `make_reader.py` stops if they disagree |
 | `0-data/1830/pages/` | the generated pages, served at `/1830/`. `compare/` shows several versions side by side and is where the reader's Analysis link goes. Do not edit them by hand |
 | `0-data/1830/reader/` | the front page, served at the root: the page, one file per book in `text/`, the search files and the offline worker. `books/` and `preview/` hold short pages at old addresses: a tab still open on the earlier edition asks for `books/`, and would otherwise mix two editions. Built by `python editions/make_reader.py`; run it again after the text, a line table, a Modern table, `editions/reader.html` or `editions/sw.js` changes. Its colors and controls are matched by the `/1830/` pages (the CSS in `editions/make_1830.py`): change the look in both. Do not edit it by hand |
 | `editions/` | the page generators (`make_1830.py`, with `compare.py` for the Compare pages; `make_reader.py`, with the page itself, `reader.html`, and its offline worker, `sw.js`; `stan_chapters.py` brings a batch of Stan's finished chapters in with one command, the table ClWiki hands over, its pin and its list of chapters together, then runs both generators (w378, w379, F68); `reader_release.py` checks that a release agrees with itself and that its page writes out no earlier stamp (the page spells them with one letter escaped, since a published worker keeps any page holding its own stamp), run by `make_reader.py` and by the publishing workflow on the assembled site before the upload; `earlier-releases.json`, written by hand, names the releases before the current one, so the worker brings a reader's saved books over from their stores and deletes no other store (w405): before building a new release, put the stamp of the last one at the top, or the build stops; to go back to older content, build it again as a new release with the later stamp on the list, never put old files back, or readers' books saved under the later release would seem to be gone), the list of view names, and the Modern words: the word lists (`modern_words.py`) and the choices read verse by verse (`modern-verses.json`, `modern-1830.tsv`, `which-who-1830.tsv`), and `isaiah.py`, which lays the Isaiah help's notes on the reader's pages and stops if a note's words are not the text's |

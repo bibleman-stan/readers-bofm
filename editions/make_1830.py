@@ -417,9 +417,9 @@ def credit(layer):
 ABOUT = ("<p><b>The text.</b> The first edition (1830), in today’s verses. The wording of the 1830 printing is usually "
          "kept. The few exceptions have a note on the Analysis pages. Royal Skousen’s work pointed to many of the places "
          "we checked.</p><p><b>Marks.</b> ° marks a note; a pale one, a slip of a letter.</p>"
-         "<p><b>Modern.</b> Old words in today’s English, chosen by a language model under our rules. Tap a blue word for the original.</p>"
+         "<p><b>Modern.</b> Old words in today’s English. Tap a blue word for the original.</p>"
          "<p><b>The lines.</b> Programs made every version but Verses and Paragraphs; no line was moved by hand. The grammar the programs read "
-         "was corrected first, by AI models, under written rules and in some places by reading the verse. A lone "
+         "was corrected first, under written rules. A lone "    # no claim that AI did or did not do anything (Stan, 2026-12-27)
          "“and” moves to the next line; that step is ours. The 1830 punctuation had some influence.</p>")
 # version and its source
 SOURCES = [("clauses", "Each line is a clause; a clause interrupted by another goes on in a new line. A relative clause stays on one line with the noun or pronoun it describes, up to 30 syllables, as in the cola of ancient rhetoric (Marschall 2024)."),
@@ -774,7 +774,7 @@ def nav(layers, here, book):
     for key, name in [("compare", "Compare"), ("", "Verses")] + [(k, v["short"]) for k, v in layers.items() if k != "compare"]:
         to = up + (key + "/" if key else "") + book
         out.append(f"<b>{esc(name)}</b>" if key == here else f"<a href=\"{to or './'}\">{esc(name)}</a>")
-    button = ("<button class=\"mod\" type=\"button\" aria-pressed=\"false\" title=\"Old words in today’s English, chosen by a language model under our rules. Tap a blue word for the original.\">Modern</button><span class=\"sep\"></span>"
+    button = ("<button class=\"mod\" type=\"button\" aria-pressed=\"false\" title=\"Old words in today’s English. Tap a blue word for the original.\">Modern</button><span class=\"sep\"></span>"
               if book and not layers.get(here, {}).get("tags") else "")
     return "<div class=\"ver\"><div class=\"bar\">" + button + "<div class=\"list\">" + " ".join(out) + "</div></div></div>"
 

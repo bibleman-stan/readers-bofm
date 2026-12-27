@@ -1,25 +1,30 @@
-kind	book	verse	first	last	words	text	source	by	checked
-intro	2 Nephi	16:1	40043	40043	In	Isaiah tells how he saw the Lord and how the Lord sent him to speak to the people. The people will hear his words without understanding them.	2 Nephi 16:1, 8-10	AI draft	CodWiki
-head	2 Nephi	16:1	40043	40043	In	Isaiah sees the Lord	“I saw also the Lord”	AI draft	CodWiki
-head	2 Nephi	16:5	40142	40142	Then	Isaiah is made clean	16:5-7	AI draft	CodWiki
-head	2 Nephi	16:8	40232	40232	Also	The Lord sends Isaiah	“Whom shall I send”	AI draft	CodWiki
-head	2 Nephi	16:11	40318	40318	Then	How long?	“Lord how long”	AI draft	CodWiki
-note	2 Nephi	16:1	40064	40065	his train	The part of his robe that trails behind him.	Webster 1828, “train”, noun 1: “the train of a gown or robe”	AI draft	CodWiki
-note	2 Nephi	16:2	40073	40073	seraphims	Heavenly beings who serve the Lord. Their name probably means “fiery beings”.	J. Skinner, Cambridge Bible, Isaiah 6:2	AI draft	CodWiki
-note	2 Nephi	16:5	40148	40150	I am undone	“Undone” here means ruined, lost.	Webster 1828, “undone”, participle 2	AI draft	CodWiki
-note	2 Nephi	16:6	40190	40192	a live coal	Isaiah had said that his lips were not clean. The burning coal shows that his sin is taken away.	2 Nephi 16:5-7. J. Skinner, Cambridge Bible, Isaiah 6:6-7	AI draft	CodWiki
-note	2 Nephi	16:9	40270	40272	they understand not	The King James Bible says “understand not” and “perceive not”. Here the words are “they understand not” and “they perceived not”.	2 Nephi 16:9, compared with Isaiah 6:9, KJV	AI draft	CodWiki
-note	2 Nephi	16:10	40281	40287	Make the heart of this people fat	A fat heart does not feel or understand.	J. Skinner, Cambridge Bible, Isaiah 6:10 (“callous, unfeeling”; “the heart includes the understanding”)	AI draft	CodWiki
-note	2 Nephi	16:10	40314	40314	convert	To turn back to God.	Webster 1828, “convert”, transitive verb 4	AI draft	CodWiki
-note	2 Nephi	16:13	40373	40374	a tenth	Only a few of the people are left.	2 Nephi 16:11-13. J. Skinner, Cambridge Bible, Isaiah 6:13	AI draft	CodWiki
-note	2 Nephi	16:13	40391	40395	whose substance is in them	Here the trees lose their leaves but stay alive, and in the Hebrew they are cut down but their stumps remain. The people who are left are like those trees.	2 Nephi 16:13, “when they cast their leaves”. J. Skinner, Cambridge Bible, Isaiah 6:13	AI draft	CodWiki
-small	2 Nephi	16:5	40146	40146	me	King James: “is me”	Isaiah 6:5, King James Bible (1769)	program	CodWiki
-small	2 Nephi	16:5	40153	40154	a man	King James: “am a man”	Isaiah 6:5, King James Bible (1769)	program	CodWiki
-small	2 Nephi	16:7	40218	40218	has	King James: “hath”	Isaiah 6:7, King James Bible (1769)	program	CodWiki
-small	2 Nephi	16:8	40252	40253	I said	King James: “said I”	Isaiah 6:8, King James Bible (1769)	program	CodWiki
-small	2 Nephi	16:8	40255	40257	I; send me	King James: “am I; send me”	Isaiah 6:8, King James Bible (1769)	program	CodWiki
-small	2 Nephi	16:11	40326	40327	said, Until	King James: “answered, Until”	Isaiah 6:11, King James Bible (1769)	program	CodWiki
-small	2 Nephi	16:12	40353	40353	for	King James: “and”	Isaiah 6:12, King James Bible (1769)	program	CodWiki
-small	2 Nephi	16:12	40355	40355	shall	Not in the King James	Isaiah 6:12, King James Bible (1769)	program	CodWiki
-small	2 Nephi	16:13	40370	40370	there	Not in the King James	Isaiah 6:13, King James Bible (1769)	program	CodWiki
-small	2 Nephi	16:13	40376	40377	they shall	King James: “it shall”	Isaiah 6:13, King James Bible (1769)	program	CodWiki
+kind	book	verse	first	last	words	text	source
+intro	2 Nephi	16:1	40043	40043	In	Isaiah tells how he saw the Lord and how the Lord sent him to speak to the people. The people will hear his words without understanding them.	2 Nephi 16:1, 8-10
+head	2 Nephi	16:1	40043	40043	In	Isaiah sees the Lord	“I saw also the Lord”
+head	2 Nephi	16:5	40142	40142	Then	Isaiah is made clean	16:5-7
+head	2 Nephi	16:8	40232	40232	Also	The Lord sends Isaiah	“Whom shall I send”
+head	2 Nephi	16:11	40318	40318	Then	How long?	“Lord how long”
+note	2 Nephi	16:1	40047	40049	king Uzziah died	Uzziah had ruled Judah for fifty-two years. In the year that long reign ends, Isaiah sees the Lord ruling from a throne.	2 Chronicles 26:3, KJV. J. Skinner, Cambridge Bible, Isaiah 6:1
+note	2 Nephi	16:1	40064	40065	his train	The train is the trailing hem of a royal robe. Large robes showed a king’s greatness, and the hem of this one alone fills the temple.	A. Barnes, “Notes”; Jamieson, Fausset and Brown; J. Skinner, Cambridge Bible; C. J. Ellicott, “Commentary”, Isaiah 6:1
+note	2 Nephi	16:2	40073	40073	seraphims	These heavenly beings use two wings to cover their faces in awe of the Lord and two to cover their feet in humility.	J. Skinner, Cambridge Bible, and A. Maclaren, Isaiah 6:2. Compare Exodus 3:6, KJV
+note	2 Nephi	16:3	40105	40112	Holy, holy, holy, is the Lord of hosts	Saying “holy” three times means holy beyond anyone else. “Hosts” are armies, here the armies of heaven that serve the Lord.	A. Barnes, “Notes”, Isaiah 6:3. C. J. Ellicott, “Commentary”, Isaiah 6:1
+note	2 Nephi	16:4	40136	40141	the house was filled with smoke	The house is the temple. The smoke is probably a sign that God is there, like the cloud that filled it when Solomon dedicated it.	A. Barnes, “Notes”; Jamieson, Fausset and Brown, Isaiah 6:4. 1 Kings 8:10-11, KJV
+note	2 Nephi	16:5	40148	40150	I am undone	Isaiah fears he will die. He has seen the Lord, and Moses was told that no one could see God’s face and live.	2 Nephi 16:5-7. Exodus 33:20, KJV. A. Barnes, “Notes”, Isaiah 6:5
+note	2 Nephi	16:5	40153	40157	a man of unclean lips	Isaiah has just heard the seraphims praise God. He speaks of his lips because he feels unfit to join them or to speak for God.	A. Barnes, “Notes”; Jamieson, Fausset and Brown; J. Skinner, Cambridge Bible, Isaiah 6:5
+note	2 Nephi	16:6	40190	40195	a live coal in his hand	Fire burns the waste out of metal, so it stood for cleansing. The coal from the altar touches the very lips that Isaiah has called unclean.	Jamieson, Fausset and Brown; J. Skinner, Cambridge Bible, Isaiah 6:6-7
+note	2 Nephi	16:9	40266	40272	Hear ye indeed, but they understand not	These words say what will happen: the people will hear Isaiah again and again and still not understand.	A. Barnes, “Notes”; Jamieson, Fausset and Brown, Isaiah 6:9
+note	2 Nephi	16:10	40281	40287	Make the heart of this people fat	God speaks of the result as if it were the purpose. People who keep refusing the truth grow dull to it (“fat”), and so they do not turn back to God (“convert”).	Webster 1828, “convert”, verb intransitive. A. Barnes, “Notes”; J. Skinner, Cambridge Bible, Isaiah 6:10
+note	2 Nephi	16:12	40354	40359	there shall be a great forsaking	The people will be marched off to distant lands, as Assyrian kings did to nations they conquered. The “forsaking” is the empty towns and houses left behind.	A. Barnes, “Notes”; Jamieson, Fausset and Brown; C. J. Ellicott, “Commentary”, Isaiah 6:12. 2 Kings 17:6, KJV
+note	2 Nephi	16:13	40402	40409	the holy seed shall be the substance thereof	Only a few are left, and even they will suffer again (“eaten” means destroyed). But as a teil tree, or linden, stays alive after its leaves fall, the nation can grow again from this “holy seed.”	Webster 1828, “teil”. A. Barnes, “Notes”; Jamieson, Fausset and Brown; C. J. Ellicott, “Commentary”, Isaiah 6:13
+small	2 Nephi	16:5	40146	40146	me	King James: “is me”	Isaiah 6:5, King James Bible (1769)
+small	2 Nephi	16:5	40153	40154	a man	King James: “am a man”	Isaiah 6:5, King James Bible (1769)
+small	2 Nephi	16:7	40218	40218	has	King James: “hath”	Isaiah 6:7, King James Bible (1769)
+small	2 Nephi	16:8	40252	40253	I said	King James: “said I”	Isaiah 6:8, King James Bible (1769)
+small	2 Nephi	16:8	40255	40257	I; send me	King James: “am I; send me”	Isaiah 6:8, King James Bible (1769)
+small	2 Nephi	16:9	40270	40271	they understand	King James: “understand”	Isaiah 6:9, King James Bible (1769)
+small	2 Nephi	16:9	40278	40279	they perceived	King James: “perceive”	Isaiah 6:9, King James Bible (1769)
+small	2 Nephi	16:11	40326	40327	said, Until	King James: “answered, Until”	Isaiah 6:11, King James Bible (1769)
+small	2 Nephi	16:12	40353	40353	for	King James: “and”	Isaiah 6:12, King James Bible (1769)
+small	2 Nephi	16:12	40355	40355	shall	Not in the King James	Isaiah 6:12, King James Bible (1769)
+small	2 Nephi	16:13	40370	40370	there	Not in the King James	Isaiah 6:13, King James Bible (1769)
+small	2 Nephi	16:13	40376	40377	they shall	King James: “it shall”	Isaiah 6:13, King James Bible (1769)

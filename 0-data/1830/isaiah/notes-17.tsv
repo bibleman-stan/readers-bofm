@@ -1,41 +1,48 @@
-kind	book	verse	first	last	words	text	source	by	checked
-intro	2 Nephi	17:1	40410	40410	And	Two kings join to attack Jerusalem, and Isaiah tells King Ahaz of Judah not to fear them. Then he warns that a stronger enemy will come: Assyria.	2 Nephi 17:1-9, 17-20	AI draft	CodWiki
-who	2 Nephi	17:1	40410	40410	And	Judah: The southern kingdom. Its capital is Jerusalem, and its king is Ahaz, of the house of David.	2 Nephi 17:1-2	AI draft	CodWiki
-who	2 Nephi	17:1	40410	40410	And	Syria: A country to the north. Its capital is Damascus, and its king is Rezin.	2 Nephi 17:1, 8	AI draft	CodWiki
-who	2 Nephi	17:1	40410	40410	And	Israel, also called Ephraim: The northern kingdom. Its capital is Samaria, and its king is Pekah, the son of Remaliah.	2 Nephi 17:1, 9	AI draft	CodWiki
-who	2 Nephi	17:1	40410	40410	And	Assyria: An empire whose king Ahaz asked for help against Syria and Israel.	2 Kings 16:7-9, KJV. 2 Nephi 17:17	AI draft	CodWiki
-head	2 Nephi	17:1	40410	40410	And	Two kings attack Jerusalem	17:1-2	AI draft	CodWiki
-head	2 Nephi	17:3	40495	40495	Then	Isaiah tells King Ahaz not to fear	“fear not”	AI draft	CodWiki
-head	2 Nephi	17:10	40684	40684	Moreover	Ahaz is offered a sign	“Ask thee a sign”	AI draft	CodWiki
-head	2 Nephi	17:17	40822	40822	The	Assyria will come, and farms will go wild	17:17-25	AI draft	CodWiki
-note	2 Nephi	17:2	40484	40491	as the trees of the wood are moved	The king and his people shake with fear, like trees in the wind.	2 Nephi 17:2	AI draft	CodWiki
-note	2 Nephi	17:3	40509	40509	Shearjashub	Isaiah’s son. His name means “a remnant will return”: in 20:21 the part of the people who are left alive return to God.	J. Skinner, Cambridge Bible, Isaiah 7:3. 2 Nephi 20:21-22	AI draft	CodWiki
-note	2 Nephi	17:4	40545	40552	the two tails of these smoking fire-brands	The two kings are like the ends of burnt sticks. They only smoke, and will soon go out.	J. Skinner, Cambridge Bible, Isaiah 7:4 and 7:16. 2 Nephi 17:4	AI draft	CodWiki
-note	2 Nephi	17:6	40601	40608	set a king in the midst of it	The two kings want to put a man of their own in the place of Ahaz.	J. Skinner, Cambridge Bible, Isaiah 7:6. 2 Nephi 17:6	AI draft	CodWiki
-note	2 Nephi	17:9	40673	40677	If ye will not believe	Isaiah warns that they must trust the Lord if they are to stand firm.	J. Skinner, Cambridge Bible, Isaiah 7:9	AI draft	CodWiki
-note	2 Nephi	17:12	40719	40724	neither will I tempt the Lord	To “tempt” here is to put to the test.	Deuteronomy 6:16 and Exodus 17:7, KJV. Webster 1828, “tempt”	AI draft	CodWiki
-note	2 Nephi	17:14	40776	40776	Immanuel	The name means “God is with us”. See 18:10.	Matthew 1:23, KJV. 2 Nephi 18:8, 10	AI draft	CodWiki
-note	2 Nephi	17:16	40817	40821	forsaken of both her kings	The land will lose both kings.	2 Nephi 17:16. J. Skinner, Cambridge Bible, Isaiah 7:16, who reads the Hebrew otherwise	AI draft	CodWiki
-note	2 Nephi	17:18	40869	40870	the fly	The fly is the army of Egypt, and the bee is the army of Assyria.	2 Nephi 17:18. J. Skinner, Cambridge Bible, Isaiah 7:18	AI draft	CodWiki
-note	2 Nephi	17:20	40926	40932	shave with a razor that is hired	The razor is the king of Assyria. He will strip the land bare, as a man is shaved; to shave off a man’s beard was to shame him.	2 Nephi 17:20. J. Skinner, Cambridge Bible, Isaiah 7:20. 2 Samuel 10:4-5, KJV	AI draft	CodWiki
-note	2 Nephi	17:22	40996	41002	butter and honey shall every one eat	With the fields gone wild, the people who remain will live on milk from their animals and wild honey.	J. Skinner, Cambridge Bible, Isaiah 7:15 and 7:21-22	AI draft	CodWiki
-note	2 Nephi	17:23	41025	41031	a thousand vines at a thousand silverlings	The vines were worth a piece of silver each. Even these valuable vineyards will grow thorns.	J. Skinner, Cambridge Bible, Isaiah 7:23. C. J. Ellicott, “Commentary for English Readers”, Isaiah 7:23	AI draft	CodWiki
-note	2 Nephi	17:25	41089	41093	the treading of lesser cattle	“Lesser cattle” are small livestock such as sheep and goats.	C. J. Ellicott, “Commentary for English Readers”, Isaiah 7:25. A. Barnes, “Notes”, Isaiah 7:25. Brown, Driver and Briggs, “Hebrew and English Lexicon”, the word for “sheep” or “goat” in Isaiah 7:25	AI draft	CodWiki
-small	2 Nephi	17:1	40431	40432	and Rezin	King James: “that Rezin the”	Isaiah 7:1, King James Bible (1769)	program	CodWiki
-small	2 Nephi	17:1	40447	40447	towards	King James: “toward”	Isaiah 7:1, King James Bible (1769)	program	CodWiki
-small	2 Nephi	17:6	40609	40609	yea	King James: “even”	Isaiah 7:6, King James Bible (1769)	program	CodWiki
-small	2 Nephi	17:8	40641	40641	Rezin	King James: “is Rezin”	Isaiah 7:8, King James Bible (1769)	program	CodWiki
-small	2 Nephi	17:11	40706	40706	depths	King James: “depth”	Isaiah 7:11, King James Bible (1769)	program	CodWiki
-small	2 Nephi	17:11	40710	40710	heights	King James: “height”	Isaiah 7:11, King James Bible (1769)	program	CodWiki
-small	2 Nephi	17:14	40767	40768	shall bear	King James: “bear”	Isaiah 7:14, King James Bible (1769)	program	CodWiki
-small	2 Nephi	17:15	40792	40793	to choose	King James: “choose”	Isaiah 7:15, King James Bible (1769)	program	CodWiki
-small	2 Nephi	17:17	40850	40851	the king	King James: “even the king”	Isaiah 7:17, King James Bible (1769)	program	CodWiki
-small	2 Nephi	17:18	40878	40878	Egypt	King James: “the rivers of Egypt”	Isaiah 7:18, King James Bible (1769)	program	CodWiki
-small	2 Nephi	17:20	40933	40934	by them	King James: “namely, by them”	Isaiah 7:20, King James Bible (1769)	program	CodWiki
-small	2 Nephi	17:21	40967	40968	a man	King James: “that a man”	Isaiah 7:21, King James Bible (1769)	program	CodWiki
-small	2 Nephi	17:22	40988	40988	they	King James: “that they”	Isaiah 7:22, King James Bible (1769)	program	CodWiki
-small	2 Nephi	17:23	41018	41018	every	King James: “that every”	Isaiah 7:23, King James Bible (1769)	program	CodWiki
-small	2 Nephi	17:23	41032	41032	which	King James: “it”	Isaiah 7:23, King James Bible (1769)	program	CodWiki
-small	2 Nephi	17:23	41034	41035	be for	King James: “even be for”	Isaiah 7:23, King James Bible (1769)	program	CodWiki
-small	2 Nephi	17:25	41058	41058	all	King James: “on all”	Isaiah 7:25, King James Bible (1769)	program	CodWiki
-small	2 Nephi	17:25	41089	41090	the treading	King James: “for the treading”	Isaiah 7:25, King James Bible (1769)	program	CodWiki
+kind	book	verse	first	last	words	text	source
+intro	2 Nephi	17:1	40410	40410	And	Two kings join to attack Jerusalem, and Isaiah tells King Ahaz of Judah not to fear them. Then he warns that a stronger enemy will come: Assyria.	2 Nephi 17:1-9, 17-20
+who	2 Nephi	17:1	40410	40410	And	Judah: The southern kingdom. King Ahaz, of the family of David, rules it from Jerusalem, and he asks Assyria to save him from Syria and Israel.	2 Nephi 17:1-2. 2 Kings 16:2, 5, 7, KJV
+who	2 Nephi	17:1	40410	40410	And	Syria: The country north of Israel. Its king, Rezin, rules from Damascus and has joined with Israel against Judah.	2 Nephi 17:1-2, 8
+who	2 Nephi	17:1	40410	40410	And	Israel, also called Ephraim: The northern kingdom, once one nation with Judah. Its king, Pekah the son of Remaliah, rules from Samaria.	1 Kings 12:16-20, KJV. 2 Nephi 17:1, 9
+who	2 Nephi	17:1	40410	40410	And	Assyria: The great empire of the day, feared by all these small kingdoms. Ahaz wants its help, and Isaiah warns that it will turn on Judah.	2 Kings 16:7, KJV. C. J. Ellicott, “Commentary”, Isaiah 7:1, 7:17. 2 Nephi 17:17
+head	2 Nephi	17:1	40410	40410	And	Two kings attack Jerusalem	17:1-2
+head	2 Nephi	17:3	40495	40495	Then	Isaiah tells King Ahaz not to fear	“fear not”
+head	2 Nephi	17:10	40684	40684	Moreover	Ahaz is offered a sign	“Ask thee a sign”
+head	2 Nephi	17:17	40822	40822	The	Assyria will come, and farms will go wild	17:17-25
+note	2 Nephi	17:1	40445	40452	went up towards Jerusalem to war against it	Syria and Israel probably wanted Judah to join them against Assyria. They planned to put their own choice of king on Judah’s throne (verse 6).	J. Skinner, Cambridge Bible; C. J. Ellicott, “Commentary”, Isaiah 7:1-6
+note	2 Nephi	17:2	40463	40466	the house of David	The news reaches the royal family, who came from King David. Their own future is at stake, because the attackers plan to replace Ahaz.	2 Nephi 17:6. A. Barnes, “Notes”, Isaiah 7:2
+note	2 Nephi	17:3	40509	40509	Shearjashub	His name means “a remnant will return.” It holds a warning and a hope together: only a few will be left, but they will return, to their land or to God.	A. Barnes, “Notes”; J. Skinner, Cambridge Bible; C. J. Ellicott, “Commentary”, Isaiah 7:3. 2 Nephi 18:18
+note	2 Nephi	17:3	40516	40528	the conduit of the upper pool in the highway of the fuller’s field	This was Jerusalem’s water supply, and a fuller, who washed and bleached cloth, worked near water. Ahaz was probably there checking it, because a city under siege cannot last without water.	A. Barnes, “Notes”; Jamieson, Fausset and Brown; J. Skinner, Cambridge Bible, Isaiah 7:3
+note	2 Nephi	17:4	40545	40552	the two tails of these smoking fire-brands	A blazing torch can burn a city, but these are only smoking stubs. The two kings look dangerous, but their fire is nearly out.	A. Barnes, “Notes”; C. J. Ellicott, “Commentary”, Isaiah 7:4
+note	2 Nephi	17:6	40610	40613	the son of Tabeal	Nothing more is known of him. He is the man the two kings want on the throne in place of Ahaz.	A. Barnes, “Notes”; Jamieson, Fausset and Brown, Isaiah 7:6
+note	2 Nephi	17:8	40630	40635	the head of Syria is Damascus	The two kings can rule in their own capitals, but they will not gain Jerusalem.	A. Barnes, “Notes”; J. Skinner, Cambridge Bible, Isaiah 7:8-9
+note	2 Nephi	17:8	40643	40651	within threescore and five years shall Ephraim be broken	This is the long view: the kingdom attacking Ahaz will one day not be a nation at all, so it is not the power to fear. The quick relief he needs now is promised in 17:16.	A. Barnes, “Notes”; Jamieson, Fausset and Brown, Isaiah 7:8. 2 Nephi 17:16
+note	2 Nephi	17:9	40679	40683	ye shall not be established	If Ahaz wants his own throne to stand firm, he must trust the Lord’s word.	A. Barnes, “Notes”; J. Skinner, Cambridge Bible, Isaiah 7:9
+note	2 Nephi	17:12	40719	40724	neither will I tempt the Lord	The law forbade putting God to the test, but here God himself had offered the sign. Ahaz had another plan for help: he would ask Assyria.	A. Barnes, “Notes”; J. Skinner, Cambridge Bible, Isaiah 7:12. Deuteronomy 6:16, KJV. 2 Kings 16:7-8, KJV
+note	2 Nephi	17:14	40762	40765	a virgin shall conceive	The sign to Ahaz is a child whose name, Immanuel, means “God is with us.” Before the child knows right from wrong, the two kings will be gone (17:16).	A. Barnes, “Notes”; J. Skinner, Cambridge Bible, Isaiah 7:14. C. J. Ellicott, “Commentary”, Isaiah 7:1. 2 Nephi 17:16; 18:10. Matthew 1:23, KJV
+note	2 Nephi	17:15	40777	40790	Butter and honey shall he eat, that he may know to refuse the evil	The child’s growing up is a measure of time. Milk and wild honey are probably the food that is left when war stops the farming (verse 22).	J. Skinner, Cambridge Bible, Isaiah 7:15. 2 Nephi 17:16, 22
+note	2 Nephi	17:16	40810	40821	the land that thou abhorrest shall be forsaken of both her kings	Syria and Israel are counted as one land because they have joined forces, and “both her kings” are Rezin and Pekah. Both kings will be gone before a child has grown up.	A. Barnes, “Notes”; Jamieson, Fausset and Brown; J. Skinner, Cambridge Bible, Isaiah 7:16
+note	2 Nephi	17:17	40843	40849	the day that Ephraim departed from Judah	Ephraim and the other northern tribes broke away from Judah long ago. Now the very king Ahaz looks to for help will bring Judah its worst trouble since that split.	1 Kings 12:16-20, KJV. A. Barnes, “Notes”; C. J. Ellicott, “Commentary”, Isaiah 7:17
+note	2 Nephi	17:18	40869	40870	the fly	God whistles for the armies of Egypt and Assyria. Like swarms of flies and bees, they will settle everywhere, even in the cracks of the rocks.	A. Barnes, “Notes”; J. Skinner, Cambridge Bible, Isaiah 7:18-19
+note	2 Nephi	17:20	40926	40937	shave with a razor that is hired, by them beyond the river	The Lord’s razor is Assyria, the people beyond the river Euphrates, and “hired” fits Ahaz, who paid them to help him. They will strip his country from head to foot, and even take the beard, which was a man’s honor.	A. Barnes, “Notes”; Jamieson, Fausset and Brown; J. Skinner, Cambridge Bible; C. J. Ellicott, “Commentary”, Isaiah 7:20. 2 Kings 16:7-8, KJV
+note	2 Nephi	17:22	40983	40987	for the abundance of milk	This is not good times. So few people are left, and so much farmland has gone wild, that one cow and two sheep can feed them.	A. Barnes, “Notes”, Isaiah 7:21-22
+note	2 Nephi	17:23	41025	41031	a thousand vines at a thousand silverlings	A thousand vines were worth a fortune in silver. Even a vineyard that valuable will be left to thorns.	A. Barnes, “Notes”; C. J. Ellicott, “Commentary”, Isaiah 7:23
+note	2 Nephi	17:24	41039	41047	With arrows and with bows shall men come thither	The bows are for wild animals. Good farmland has grown so wild that people go there to hunt, or must arm themselves to be safe.	A. Barnes, “Notes”; J. Skinner, Cambridge Bible; C. J. Ellicott, “Commentary”, Isaiah 7:24
+note	2 Nephi	17:25	41058	41066	all hills that shall be digged with the mattock	A mattock is a heavy hoe. Hills that people once worked by hand will be so overgrown that only cattle and sheep go there.	A. Barnes, “Notes”; J. Skinner, Cambridge Bible, Isaiah 7:25
+small	2 Nephi	17:1	40431	40432	and Rezin	King James: “that Rezin the”	Isaiah 7:1, King James Bible (1769)
+small	2 Nephi	17:1	40447	40447	towards	King James: “toward”	Isaiah 7:1, King James Bible (1769)
+small	2 Nephi	17:6	40609	40609	yea	King James: “even”	Isaiah 7:6, King James Bible (1769)
+small	2 Nephi	17:8	40641	40641	Rezin	King James: “is Rezin”	Isaiah 7:8, King James Bible (1769)
+small	2 Nephi	17:11	40706	40706	depths	King James: “depth”	Isaiah 7:11, King James Bible (1769)
+small	2 Nephi	17:11	40710	40710	heights	King James: “height”	Isaiah 7:11, King James Bible (1769)
+small	2 Nephi	17:14	40767	40768	shall bear	King James: “bear”	Isaiah 7:14, King James Bible (1769)
+small	2 Nephi	17:15	40792	40793	to choose	King James: “choose”	Isaiah 7:15, King James Bible (1769)
+small	2 Nephi	17:17	40850	40851	the king	King James: “even the king”	Isaiah 7:17, King James Bible (1769)
+small	2 Nephi	17:18	40878	40878	Egypt	King James: “the rivers of Egypt”	Isaiah 7:18, King James Bible (1769)
+small	2 Nephi	17:20	40933	40934	by them	King James: “namely, by them”	Isaiah 7:20, King James Bible (1769)
+small	2 Nephi	17:21	40967	40968	a man	King James: “that a man”	Isaiah 7:21, King James Bible (1769)
+small	2 Nephi	17:22	40988	40988	they	King James: “that they”	Isaiah 7:22, King James Bible (1769)
+small	2 Nephi	17:23	41018	41018	every	King James: “that every”	Isaiah 7:23, King James Bible (1769)
+small	2 Nephi	17:23	41032	41032	which	King James: “it”	Isaiah 7:23, King James Bible (1769)
+small	2 Nephi	17:23	41034	41035	be for	King James: “even be for”	Isaiah 7:23, King James Bible (1769)
+small	2 Nephi	17:25	41058	41058	all	King James: “on all”	Isaiah 7:25, King James Bible (1769)
+small	2 Nephi	17:25	41089	41090	the treading	King James: “for the treading”	Isaiah 7:25, King James Bible (1769)

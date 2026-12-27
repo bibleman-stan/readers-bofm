@@ -99,7 +99,7 @@ def bar(m, layers, chapters):
     buttons = "".join(f"<button class=\"tg\" type=\"button\" data-k=\"{k}\" aria-pressed=\"false\" title=\"{html.escape(layers[k]['says'])}\">"
                       f"<i class=\"k k{a}\">{a}</i>{m.esc(layers[k]['short'])}</button>" for k, a in LETTERS.items())
     options = "".join(f"<option>{c}</option>" for c in chapters)
-    return ("<div class=\"ver\"><div class=\"bar\"><button class=\"mod\" type=\"button\" aria-pressed=\"false\" title=\"Old words in today’s English, chosen by a language model under our rules. Tap a blue word for the original.\">Modern</button>"
+    return ("<div class=\"ver\"><div class=\"bar\"><button class=\"mod\" type=\"button\" aria-pressed=\"false\" title=\"Old words in today’s English. Tap a blue word for the original.\">Modern</button>"
             f"<span class=\"sep\"></span><div class=\"list\">{buttons}</div></div><div class=\"bar two\">"
             f"<label>Chapter <select id=\"chapter\" autocomplete=\"off\">{options}</select></label>"
             "<label>Show <select id=\"show\" autocomplete=\"off\"><option value=\"both\">marks and lines</option>"
