@@ -1,0 +1,21 @@
+{
+ "why": "The tables of the Isaiah help on the reader (w434, w436), as ClWiki wrote them: one per chapter of 2 Nephi. make_reader.py reads every notes-*.tsv here and stops if one is not listed below, differs from its hash, or is missing. A new or corrected table comes from the wiki whole, with this list remade from it.",
+ "from": "atu-nlp-wiki a8e90ee5, research/studies/2026-12-26-isaiah/",
+ "sha256": {
+  "notes-7.tsv": "1c3486abace8ecf2a686b40add4a20deab3d86627eb95c948c10b4f43495ff8c",
+  "notes-8.tsv": "5340f4d9ecbbb235f1b847b0d9ab3e7b206f16d04c1e4157398d43a1264f6f5d",
+  "notes-12.tsv": "2cca9d9399b05b14b0843b514e4680350af137873f61fb1bdcfcbf0e6b7a7313",
+  "notes-13.tsv": "ed67b3509fcfe0970fda305746bb5b4989c9445f5214e585bf5b4584e2fffcff",
+  "notes-14.tsv": "711e8e141025de76216b1d47556a1384305fa017c94ee5f4aedea2a5db355f8e",
+  "notes-15.tsv": "9443b25cf463080fb1602d7ddecf3fbfcde965a768dc5bde0f2b799e3f6ecfde",
+  "notes-16.tsv": "598329e733b1fdfd5abcdcebec85e98597cf31b9afa4eed5108cf9a7fb401272",
+  "notes-17.tsv": "cd89284fa479195cc34a488b8d04d290c3d48d7a92d124f6cb5ea4dbd9ade9b6",
+  "notes-18.tsv": "1dd3ff4897cee8c16d1178b18d4e753d05ee9f2b67ff1068926d284229fd7b68",
+  "notes-19.tsv": "d5d50113d6c6c9d05c3f42eb9d521b955c7582a6067c277778a729c9816b9893",
+  "notes-20.tsv": "612f566e2aa4e22fc4eedf38bc8cc9abe8bcee2c9441878a9029c23d08a97ec8",
+  "notes-21.tsv": "602e14b6dc547fe913be0f4509fd33ff8429ed9d3cbf6f0bcfb738f4c9449999",
+  "notes-22.tsv": "81c52a4ffce1b1dd915dec494966056ab5d00a671404c440e7addf2df7f587d3",
+  "notes-23.tsv": "b6e7d4e2620e066138727ccc04cd4b8e3084743886f84c000e9d84218a2827e8",
+  "notes-24.tsv": "ded5d2552f8f91dc9570082f2687eef2028fab0f67e2e1269d9c8a41dfd9ea6d"
+ }
+}

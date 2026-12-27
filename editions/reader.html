@@ -197,7 +197,8 @@
   /* Modern pill active state (Modern words ON — KJV/source toggle). Lines pill (Stan 2026-12-06): active = ATU lines,
      off = traditional verses; styled the same. */
   #lines-pill.active-lines,
-  #aid-pill.active-aid {
+  #aid-pill.active-aid,
+  #isa-pill.active-isa {
     background: rgba(124, 175, 194, 0.22);
     border-color: rgba(124, 175, 194, 0.55);
     color: #cfe7f1;
@@ -1448,6 +1449,50 @@
     color: rgba(42, 100, 150, 0.5);
   }
 
+  /* === ISAIAH HELP (w434, w436) === */
+  .isa-head, .isa-intro, .isa-who, .isa-tip, .isa-mark, .isa-end, .isa-on-only { display: none; }
+  body.isa-on .isa-head, body.isa-on .isa-intro, body.isa-on .isa-who, body.isa-on .isa-tip, body.isa-on .isa-end { display: block; }
+  body.isa-on .isa-on-only { display: inline; }
+  body.isa-on .isa-off-only { display: none; }
+  /* the help written out at the head of the chapter: the only thing shown with the help off */
+  .isa-invite { display: block; margin: 0.4em 0 1em; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+    background: rgba(124,175,194,0.08); border: 1px solid rgba(124,175,194,0.35); color: var(--text);
+    font: 500 0.8em system-ui, -apple-system, sans-serif; user-select: none; -webkit-user-select: none; }
+  body.isa-on .isa-invite { display: none; }
+  .isa-end { font: 0.82em/1.5 system-ui, -apple-system, sans-serif; margin: 1.6em 0 0.6em; padding-top: 0.6em;
+    border-top: 1px solid rgba(154,170,187,0.2); user-select: none; -webkit-user-select: none; }
+  .isa-end-title { color: #9ab; margin-bottom: 0.3em; }
+  .isa-end ul { margin: 0; padding-left: 1.1em; }
+  .isa-end li { margin: 0.3em 0; }
+  .isa-ref { opacity: 0.6; margin-right: 0.3em; }
+.isa-end summary { cursor: pointer; padding: 0.3em 0; }
+.isa-end-src { font-size: 0.85em; opacity: 0.6; margin: 0.2em 0 0.4em; }
+.isa-kj { display: block; }
+  /* while the help is on, its headings stand in for the editorial section titles in a chapter that has help */
+  body.isa-on .chapter-content:has(.isa-invite) .pericope-header { display: none !important; }
+  .isa-sources { display: none; font: 0.78em/1.5 system-ui, -apple-system, sans-serif; opacity: 0.6; margin: 1.2em 0 0.4em; }
+  body.isa-on .isa-sources { display: block; }
+  body.isa-on .isa-mark { display: inline-block; }
+  .isa-who { font: 0.85em/1.5 system-ui, -apple-system, sans-serif; margin: 0.2em 0 1em; user-select: none; -webkit-user-select: none; }
+.isa-who-title { color: #9ab; margin-bottom: 0.2em; }
+.isa-who ul { margin: 0; padding-left: 1.1em; }
+.isa-who li { margin: 0.35em 0; }
+.isa-intro .isa-src { margin-top: 0.4em; }
+.isa-tip { font: 0.85em/1.5 system-ui, -apple-system, sans-serif; color: #9ab; margin: 0.1em 0 0.8em; user-select: none; -webkit-user-select: none; }
+.isa-head, .isa-intro { user-select: none; -webkit-user-select: none; font-family: system-ui, -apple-system, sans-serif; }
+  .isa-head { font-size: 0.8em; line-height: 1.45; color: #9ab; margin: 1.3em 0 0.4em; padding-bottom: 4px; border-bottom: 1px solid rgba(154,170,187,0.2); }
+  .isa-intro { font-size: 0.86em; line-height: 1.5; color: var(--text); opacity: 0.85; margin: 0.6em 0 1.1em; padding: 0.6em 0.8em;
+    border-left: 2px solid rgba(124,175,194,0.45); background: rgba(124,175,194,0.06); border-radius: 0 4px 4px 0; }
+  .isa-src { display: block; font-size: 0.85em; opacity: 0.6; margin-top: 2px; }
+  .isa-ai { font-size: 0.85em; opacity: 0.6; }
+  /* a dot after the line: the element is empty, so it adds no letter to the text; the tap area is larger than the dot */
+  /* the dot takes no room in its line (it never makes a line wrap) and is drawn at the left of its box, so on a full line it
+     stays in the gutter before the page arrow; the rest of its box is for the finger (ClWiki, 2026-12-27) */
+  .isa-mark { width: 1.5em; height: 1.2em; margin-left: 0.05em; margin-right: -1.55em; vertical-align: -0.15em; cursor: pointer;
+    background: radial-gradient(circle at 0.25em 50%, #7cafc2 0 0.2em, transparent 0.23em); }
+  .isa-mark:focus-visible { outline: 2px solid #7cafc2; border-radius: 4px; }
+  body.light-mode .isa-mark { background: radial-gradient(circle at 0.25em 50%, #2f6f86 0 0.2em, transparent 0.23em); }
+
   /* === KJV DIFF LAYER === */
   /* By default, diff annotation is hidden */
   .verse-diff { display: none; }
@@ -2233,6 +2278,7 @@
   <div class="layer-bar-inner">
     <button id="lines-pill" class="pill active-lines" onclick="toggleLines()" aria-label="Lines" title="Toggle lines / traditional verses">Lines</button>
     <button id="aid-pill" class="pill" onclick="toggleAid()" aria-label="Modern words" title="Old words in today’s English, chosen by a language model under our rules. Tap a blue word for the original.">Modern</button>
+    <button id="isa-pill" class="pill" hidden onclick="toggleIsaiah()" aria-pressed="false" aria-label="Isaiah help" title="Help with the Isaiah chapters: who speaks, and a short note at hard places. A small dot at the end of a line opens a note. A dotted underline marks a word that Modern changes.">Isaiah</button>
   </div>
 </div>
 
@@ -2393,6 +2439,11 @@
       <div class="feature-desc">Old words in today’s English, chosen by a language model under our rules. Tap a blue word for the original.</div>
     </div>
 
+    <div class="feature-card">
+      <div class="feature-name">Help with Isaiah</div>
+      <div class="feature-desc">In the chapters of 2 Nephi that quote Isaiah: an introduction, who is who, headings, and a short note at hard places. Tap a blue dot to read a note. The notes and introductions were written with a language model (marked AI draft) and checked against their sources; each one names its source. The Isaiah button turns the help on and off.</div>
+    </div>
+
     <div class="feature-card" style="display:none"><!-- audio hidden 2026-11-30 (a28) -->
       <div class="feature-name">Listen</div>
       <div class="feature-desc">Reads the chapter aloud. Tap a line to jump there.</div>
@@ -2450,7 +2501,7 @@
 <hr style="border: none; border-top: 1px solid #555; margin: 1.2em 0;" />
 
 <p style="text-align: center; color: #606060; font-size: 0.72em; font-style: italic; margin-top: 2em; line-height: 1.6;">
-  The first edition (1830). The wording of the 1830 printing is usually kept. The few exceptions have a note on the Analysis pages. Modern words, lines, headings and introductions are ours.
+  The first edition (1830). The wording of the 1830 printing is usually kept. The few exceptions have a note on the Analysis pages. Modern words, lines, headings, introductions and the Isaiah notes are ours.
 </p>
 
 <!-- Back to top button -->
@@ -2765,6 +2816,50 @@
     keepReadingPlace(applyAidToggle);
     try { localStorage.setItem('bomreader-modern', aidOn ? '1' : '0'); } catch(e) {}
   };
+  // Isaiah help (w434, w436): off at first, remembered as 'bomreader-isaiah' so the choice carries from chapter to
+  // chapter; the pill shows only while a chapter that has help is being read (its page holds the written-out button)
+  var isaOn = false;
+  function applyIsa() {
+    document.body.classList.toggle('isa-on', isaOn);
+    var p = document.getElementById('isa-pill');
+    if (p) { p.classList.toggle('active-isa', isaOn); p.setAttribute('aria-pressed', isaOn); }
+    isaSync(document);
+  }
+  // the written-out buttons say whether the help is on, here and in a book that arrives later (CodBM, CodAM)
+  window.isaSync = function(root) {
+    root.querySelectorAll('.isa-invite').forEach(function(b) { b.setAttribute('aria-pressed', isaOn); });
+  };
+  window.toggleIsaiah = function(from) {
+    // from the chapter's own button: the introduction appears where the button was, so the reader sees it at once
+    if (from && from.classList && from.classList.contains('isa-invite') && !isaOn) {
+      var at = from.getBoundingClientRect().top, chap = from.closest('.chapter-content');
+      isaOn = true; applyIsa();
+      var first = chap && chap.querySelector('.isa-intro');
+      if (first) scrollBy(0, first.getBoundingClientRect().top - at);
+      try { localStorage.setItem('bomreader-isaiah', '1'); } catch(e) {}
+      isaPillShown();
+      if (window.isaHint) isaHint();
+      return;
+    }
+    isaHold(function() { isaOn = !isaOn; applyIsa(); });
+    if (isaOn && window.isaHint) isaHint();
+    try { localStorage.setItem('bomreader-isaiah', isaOn ? '1' : '0'); } catch(e) {}
+  };
+  // the help adds headings between verses, so the verse held is the first whose start is on screen, not one mostly
+  // scrolled away above it (CodBM: 12:6 moved 61 px); with no verse starting on screen, the reader's usual hold
+  function isaHold(change) {
+    var all = document.querySelectorAll('#book-content-container .verse'), v = null, top = 0;
+    for (var i = 0; i < all.length; i++) { var r = all[i].getBoundingClientRect(); if (r.height && r.top >= 100 && r.top < innerHeight) { v = all[i]; top = r.top; break; } }
+    if (!v) { keepReadingPlace(change); return; }
+    change(); scrollBy(0, v.getBoundingClientRect().top - top);
+  }
+  function isaPillShown() {
+    var p = document.getElementById('isa-pill');
+    // the chapter being read: the first whose bottom is below the fixed bars (the top bar's number lags at a chapter's head)
+    var all = document.querySelectorAll('#book-content-container .chapter-content'), ch = null;
+    for (var i = 0; i < all.length; i++) { var r = all[i].getBoundingClientRect(); if (r.height && r.bottom > 108) { ch = all[i]; break; } }
+    if (p) p.hidden = !(ch && ch.querySelector('.isa-invite'));
+  }
   // a swapped phrase's own punctuation is marked like the rest, so Lines hides it too
   function showModern(el) {
     el.innerHTML = el.getAttribute('data-mod').replace(/(\u2014)|([,;:.!?()])|[&<>]/g, function(c, dash, mark) {
@@ -3128,6 +3223,7 @@
         var temp = document.createElement('div');
         temp.innerHTML = html;
         var bookDiv = temp.firstElementChild;
+        if (bookDiv && window.isaSync) isaSync(bookDiv);
         // another download of this book came first (a second chapter chosen while the book was arriving): its copy stays, and
         // this move uses it, unless it is an earlier release's copy and this one is not. Replacing it took away the book shown
         // and left a blank page (F79).
@@ -4302,6 +4398,10 @@
     applyTabSettings('read');
     // Restore Modern words (independent of Lines; default off). Books loaded later pick it up in their load step.
     try { if (localStorage.getItem('bomreader-modern') === '1') applyAidToggle(); } catch(e) {}
+    try { isaOn = localStorage.getItem('bomreader-isaiah') === '1'; applyIsa(); } catch(e) {}
+    (function() { var due = false; isaPillShown();
+      addEventListener('scroll', function() { if (due) return; due = true; requestAnimationFrame(function() { due = false; isaPillShown(); }); }, {passive: true});
+      if (window.MutationObserver) { var b = document.getElementById('topbar-book'); if (b) new MutationObserver(isaPillShown).observe(b, {childList: true, characterData: true, subtree: true}); } })();
     highlightBookBtn('1nephi');
     buildChapterGrid('1nephi');
     // Build new UI elements
@@ -5793,10 +5893,37 @@ window.toggleDarkMode=function(){dark();keep('bomreader-light',document.body.cla
 function held(change){var v=null,top=0,all=document.querySelectorAll('#book-content-container .verse');
 for(var i=0;i<all.length;i++){var r=all[i].getBoundingClientRect();if(r.height&&r.bottom>108){v=all[i];top=r.top;break}}
 change();if(v&&scrollY>0)scrollBy(0,v.getBoundingClientRect().top-top)}
-var tip=document.createElement('div');tip.style.cssText='position:fixed;left:0;right:0;bottom:0;padding:.7em 1em;'+
+// one strip for Modern's 1830 words and the Isaiah notes: a labelled Close button, Escape, and the focus back on the mark
+// or word that opened it (CodBM); the marks name the strip as what they open
+var tip=document.createElement('div');tip.id='aid-tip';tip.setAttribute('role','region');tip.setAttribute('aria-label','Note');tip.setAttribute('aria-live','polite');
+tip.style.cssText='position:fixed;left:0;right:0;bottom:0;flex-direction:column;max-height:45vh;'+
 'background:#22262d;color:#d4d0c8;border-top:1px solid #7cafc2;font:15px/1.4 system-ui,sans-serif;z-index:300;display:none';
-document.body.appendChild(tip);document.addEventListener('click',function(e){var w=e.target.closest&&e.target.closest('.aid-active .swap');
-if(w){tip.textContent='1830: “'+w.getAttribute('data-orig')+'”';tip.style.display='block'}else tip.style.display='none'});
+// Close has a row of its own above the note, and only the note scrolls, so Close never covers a word (CodBM)
+var head=document.createElement('div');head.style.cssText='flex:none;text-align:right;padding:.45em 1em 0';
+var x=document.createElement('button');x.type='button';x.className='tip-close';x.textContent='Close';
+x.style.cssText='background:none;border:1px solid rgba(124,175,194,.6);color:#d4d0c8;border-radius:12px;padding:.15em .8em;font:14px system-ui,sans-serif;cursor:pointer';
+x.onclick=function(e){e.stopPropagation();closeTip(true)};head.appendChild(x);
+var body=document.createElement('div');body.id='aid-tip-body';body.style.cssText='flex:1 1 auto;min-height:0;overflow-y:auto;padding:.3em 1em .7em';
+tip.appendChild(head);tip.appendChild(body);document.body.appendChild(tip);var opener=null;
+function closeTip(back){if(tip.style.display==='none')return;tip.style.display='none';var o=opener;opener=null;
+if(o&&o.hasAttribute('aria-expanded'))o.setAttribute('aria-expanded','false');if(back&&o&&o.focus)o.focus()}
+function showTip(from){if(opener&&opener!==from&&opener.hasAttribute('aria-expanded'))opener.setAttribute('aria-expanded','false');
+opener=from;if(from&&from.hasAttribute('aria-expanded'))from.setAttribute('aria-expanded','true');tip.style.display='flex';body.scrollTop=0}
+// said once in the strip when the help is turned on, for a reader who turns it on in the middle of a chapter (ClWiki, CodBM)
+window.isaHint=function(){setTimeout(function(){body.textContent='Tap a blue dot to read a note.';showTip(null)},0)};
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&tip.style.display!=='none')closeTip(true)});
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#aid-tip'))return;
+var w=e.target.closest&&e.target.closest('.aid-active .swap');
+var n=!w&&e.target.closest&&e.target.closest('.isa-on .isa-mark');
+if(w){body.textContent='1830: “'+w.getAttribute('data-orig')+'”';showTip(w)}
+else if(n){body.textContent='';
+// text with *stars* in italics, built as elements so nothing in a note is read as markup
+var put=function(el,t){t.split(/\*([^*]+)\*/).forEach(function(x,i){if(!x)return;if(i%2){var m=document.createElement('em');m.textContent=x;el.appendChild(m)}else el.appendChild(document.createTextNode(x))})};
+JSON.parse(n.getAttribute('data-notes')).forEach(function(r,i){var b=document.createElement('div');if(i)b.style.cssText='margin-top:.6em';
+var q=document.createElement('div');q.style.cssText='font-style:italic;opacity:.8';q.textContent='“'+r[0]+'”';
+var t=document.createElement('div');put(t,r[1]);var c=document.createElement('div');c.style.cssText='font-size:.8em;opacity:.6;margin-top:.2em';put(c,r[2]);
+b.appendChild(q);b.appendChild(t);b.appendChild(c);body.appendChild(b)});
+showTip(n)}else closeTip(false)});
 // turning a phone reflows the page: the verse being read stays where it was
 var kept=null,wide=innerWidth;function reading(){if(innerWidth!==wide)return;kept=null;var all=document.querySelectorAll('#book-content-container .verse');
 for(var i=0;i<all.length;i++){var r=all[i].getBoundingClientRect();if(r.height&&r.bottom>108){kept={v:all[i],top:r.top,part:r.top<108?(108-r.top)/r.height:0};break}}}

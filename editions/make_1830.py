@@ -109,8 +109,10 @@ html.light u.sw{text-decoration-color:rgba(58,122,146,.4)}.aid u.sw{color:#7cafc
 html.light .aid u.sw{color:#3a7a92}.aid u.sw.on{background:#f4e3b2;color:#1f1d1a}
 .nt{font-style:normal;cursor:pointer;color:#e0915c;padding:0 .12em}.nt::after{content:"\\00b0"}.nt.slip{color:#6f675c}.nt.kept{color:#8aa4b8}
 html.light .nt{color:#b3541e}html.light .nt.slip{color:#bfb5a6}html.light .nt.kept{color:#4f6f8a}.nt.on,.w.on{background:#f4e3b2;color:#1f1d1a}
-#info{position:fixed;left:0;right:0;bottom:0;padding:.7em 1em;background:#22262d;color:#d4d0c8;border-top:1px solid #7cafc2;
-z-index:3;font:15px/1.4 system-ui,sans-serif;display:none}#info a{color:#9fd0ff}"""
+#info{position:fixed;left:0;right:0;bottom:0;flex-direction:column;max-height:45vh;background:#22262d;color:#d4d0c8;border-top:1px solid #7cafc2;
+z-index:3;font:15px/1.4 system-ui,sans-serif;display:none}#info a{color:#9fd0ff}
+#info .ih{flex:none;text-align:right;padding:.45em 1em 0}#info-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding:.3em 1em .7em}
+#info .tip-close{background:none;border:1px solid rgba(124,175,194,.6);color:#d4d0c8;border-radius:12px;padding:.15em .8em;font:14px system-ui,sans-serif;cursor:pointer}"""
 
 # before the page is drawn: the reader's light mode, text size and verse numbers, and punctuation off unless switched on
 THEME_SCRIPT = """<script>(function(){var h=document.documentElement,g=function(k){try{return localStorage.getItem('bomreader-'+k)}catch(e){}};
@@ -750,14 +752,19 @@ if(first&&scrollY>0)scrollBy(0,first.getBoundingClientRect().top-top)}
 btn.addEventListener('click',function(){set(!on)})})()</script>""".replace("__SWAP__", SWAP.replace("ON?", "v?"))
 
 
-INFO_SCRIPT = """<div id="info"></div><script>(function(){var i=document.getElementById('info');
+INFO_SCRIPT = """<div id="info" role="region" aria-label="Note" aria-live="polite"><div class="ih"><button type="button" class="tip-close">Close</button></div><div id="info-body"></div></div><script>(function(){
+// the reader's strip, alike (CodBM): Close in a row of its own above the note, Escape, the focus back on what opened it
+var i=document.getElementById('info'),b=document.getElementById('info-body'),from=null;
+function hide(back){if(i.style.display==='none'||!i.style.display)return;i.style.display='none';var o=document.querySelector('.on');if(o)o.classList.remove('on');
+var f=from;from=null;if(back&&f&&f.focus)f.focus()}
+i.querySelector('.tip-close').onclick=function(e){e.stopPropagation();hide(true)};
 function show(e){var t=e.target.closest('.nt')||e.target.closest('.aid .sw')||e.target.closest('.w'),o=document.querySelector('.on');if(o)o.classList.remove('on');
-if(!t||t===o){if(!e.target.closest('#info'))i.style.display='none';return}e.preventDefault();t.classList.add('on');
-i.style.display='block';if(t.classList.contains('nt')){i.textContent=t.title+' ';var a=document.createElement('a');
-a.href='__ABOUT__';a.textContent='About these choices';i.appendChild(a)}else if(t.classList.contains('sw'))
-i.textContent='1830: \\u201c'+t.getAttribute('data-o')+'\\u201d';else i.textContent=t.firstChild.textContent+' \u2014 '+t.title}
-document.addEventListener('click',show);document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&
-e.target.classList&&e.target.classList.contains('nt'))show(e)})})()</script>"""
+if(!t||t===o){if(!e.target.closest('#info')){i.style.display='none';from=null}return}e.preventDefault();t.classList.add('on');from=t;
+i.style.display='flex';b.scrollTop=0;if(t.classList.contains('nt')){b.textContent=t.title+' ';var a=document.createElement('a');
+a.href='__ABOUT__';a.textContent='About these choices';b.appendChild(a)}else if(t.classList.contains('sw'))
+b.textContent='1830: \\u201c'+t.getAttribute('data-o')+'\\u201d';else b.textContent=t.firstChild.textContent+' \u2014 '+t.title}
+document.addEventListener('click',show);document.addEventListener('keydown',function(e){if(e.key==='Escape'){hide(true);return}
+if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('nt'))show(e)})})()</script>"""
 
 
 def nav(layers, here, book):

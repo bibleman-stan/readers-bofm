@@ -71,8 +71,10 @@ html.light u.sw{text-decoration-color:rgba(58,122,146,.4)}.aid u.sw{color:#7cafc
 html.light .aid u.sw{color:#3a7a92}.aid u.sw.on{background:#f4e3b2;color:#1f1d1a}
 .nt{font-style:normal;cursor:pointer;color:#e0915c;padding:0 .12em}.nt::after{content:"\00b0"}.nt.slip{color:#6f675c}.nt.kept{color:#8aa4b8}
 html.light .nt{color:#b3541e}html.light .nt.slip{color:#bfb5a6}html.light .nt.kept{color:#4f6f8a}.nt.on,.w.on{background:#f4e3b2;color:#1f1d1a}
-#info{position:fixed;left:0;right:0;bottom:0;padding:.7em 1em;background:#22262d;color:#d4d0c8;border-top:1px solid #7cafc2;
-z-index:3;font:15px/1.4 system-ui,sans-serif;display:none}#info a{color:#9fd0ff}</style><script>(function(){var h=document.documentElement,g=function(k){try{return localStorage.getItem('bomreader-'+k)}catch(e){}};
+#info{position:fixed;left:0;right:0;bottom:0;flex-direction:column;max-height:45vh;background:#22262d;color:#d4d0c8;border-top:1px solid #7cafc2;
+z-index:3;font:15px/1.4 system-ui,sans-serif;display:none}#info a{color:#9fd0ff}
+#info .ih{flex:none;text-align:right;padding:.45em 1em 0}#info-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding:.3em 1em .7em}
+#info .tip-close{background:none;border:1px solid rgba(124,175,194,.6);color:#d4d0c8;border-radius:12px;padding:.15em .8em;font:14px system-ui,sans-serif;cursor:pointer}</style><script>(function(){var h=document.documentElement,g=function(k){try{return localStorage.getItem('bomreader-'+k)}catch(e){}};
 h.classList.toggle('light',g('light')==='1');h.classList.toggle('nonum',g('verse-num')==='0');h.classList.toggle('bare',g('punct')!=='1');
 h.style.setProperty('--size',{small:'15px',large:'20px'}[g('size')]||'17px')})()</script></head><body>
 <header><div class="bar"><a class="ic" id="books" href="./" role="button" aria-expanded="false" title="Books and chapters"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>Moroni</a><div class="right"><a class="go" href="../" data-book="moroni">Reader</a><button class="ic" id="gear" type="button" aria-label="Settings" aria-expanded="false" title="Reading settings"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.49.49 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 00-.48-.41h-3.84a.48.48 0 00-.48.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 00-.59.22L2.74 8.87a.48.48 0 00.12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.26.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1115.6 12 3.61 3.61 0 0112 15.6z"/></svg></button><a class="ic" href="about.html" aria-label="About" title="About these pages"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></svg></a></div></div></header>
@@ -263,14 +265,19 @@ h.style.setProperty('--size',{small:'15px',large:'20px'}[g('size')]||'17px')})()
 <p class="v" id="v10-33"><span class="n">10:33</span>And again, if <u class="sw q" data-m="you">ye</u>, by the grace of God are perfect in Christ, and deny not his power, then are <u class="sw q" data-m="you">ye</u> sanctified in Christ by the grace of God, through the shedding of the blood of Christ, which is in the covenant of the Father, <u class="sw q" data-m="to">unto</u> the remission of your sins, that <u class="sw q" data-m="you">ye</u> become holy without spot.</p>
 <p class="v" id="v10-34"><span class="n">10:34</span>And now I bid <u class="sw q" data-m="to">unto</u> all, farewell. I soon go to rest in the paradise of God, until my spirit and body shall again reunite, and I am brought forth triumphant through the air, to meet you before the pleasing<i class="nt kept" role="button" tabindex="0" title="Royal Skousen reads differently here. This text keeps the 1830 wording." aria-label="Royal Skousen reads differently here. This text keeps the 1830 wording."></i> bar of the great Jehovah, the Eternal Judge of both quick and dead. Amen.</p>
 <p class="h">THE END.</p>
-<div id="info"></div><script>(function(){var i=document.getElementById('info');
+<div id="info" role="region" aria-label="Note" aria-live="polite"><div class="ih"><button type="button" class="tip-close">Close</button></div><div id="info-body"></div></div><script>(function(){
+// the reader's strip, alike (CodBM): Close in a row of its own above the note, Escape, the focus back on what opened it
+var i=document.getElementById('info'),b=document.getElementById('info-body'),from=null;
+function hide(back){if(i.style.display==='none'||!i.style.display)return;i.style.display='none';var o=document.querySelector('.on');if(o)o.classList.remove('on');
+var f=from;from=null;if(back&&f&&f.focus)f.focus()}
+i.querySelector('.tip-close').onclick=function(e){e.stopPropagation();hide(true)};
 function show(e){var t=e.target.closest('.nt')||e.target.closest('.aid .sw')||e.target.closest('.w'),o=document.querySelector('.on');if(o)o.classList.remove('on');
-if(!t||t===o){if(!e.target.closest('#info'))i.style.display='none';return}e.preventDefault();t.classList.add('on');
-i.style.display='block';if(t.classList.contains('nt')){i.textContent=t.title+' ';var a=document.createElement('a');
-a.href='about.html';a.textContent='About these choices';i.appendChild(a)}else if(t.classList.contains('sw'))
-i.textContent='1830: \u201c'+t.getAttribute('data-o')+'\u201d';else i.textContent=t.firstChild.textContent+' — '+t.title}
-document.addEventListener('click',show);document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&
-e.target.classList&&e.target.classList.contains('nt'))show(e)})})()</script>
+if(!t||t===o){if(!e.target.closest('#info')){i.style.display='none';from=null}return}e.preventDefault();t.classList.add('on');from=t;
+i.style.display='flex';b.scrollTop=0;if(t.classList.contains('nt')){b.textContent=t.title+' ';var a=document.createElement('a');
+a.href='about.html';a.textContent='About these choices';b.appendChild(a)}else if(t.classList.contains('sw'))
+b.textContent='1830: \u201c'+t.getAttribute('data-o')+'\u201d';else b.textContent=t.firstChild.textContent+' — '+t.title}
+document.addEventListener('click',show);document.addEventListener('keydown',function(e){if(e.key==='Escape'){hide(true);return}
+if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('nt'))show(e)})})()</script>
 <script>(function(){var btn=document.querySelector('.mod'),on=false;if(!btn)return;
 function set(v){var all=document.querySelectorAll('.v'),first=null,top=0;for(var i=0;i<all.length;i++)
 if(all[i].getBoundingClientRect().bottom>108){first=all[i];top=first.getBoundingClientRect().top;break}

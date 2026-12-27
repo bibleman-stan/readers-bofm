@@ -19,8 +19,10 @@ import sentence_caps
 from stem_index import build_stem_map
 from reader_release import check as released, need
 import finished_chapters
+import isaiah
 
 OUT = m.DATA / "reader"
+NOTES = {}    # the Isaiah help (isaiah.py), from its tables in 0-data/1830/isaiah/
 LINES = "cola"    # the version the Lines button shows: its line length is closest to the reader's
 EARLIER = HERE / "earlier-releases.json"    # the releases before this one, for the offline worker and the page (w405); by hand
 
@@ -159,6 +161,13 @@ def verse(book, ref, text, cuts):
     swaps = m.modern_at(pieces, book, ref, text)
     lines = [line_html(p, s) for p, s in zip(pieces, swaps)]
     lines = sentence_caps.wrap_html(lines, sentence_caps.decide(pieces, bid, c, v))
+    notes = isaiah.verse_notes(NOTES.get((book, ref), []))
+    if notes:    # in Lines, a mark at the end of each line that ends a note, opening that line's notes; in the paragraph,
+        # one mark for all of them (w436, ClWiki 2026-12-26). Worked out here from the word numbers and this build's lines,
+        # never stored, so a corrected line table moves the marks with it (ClAM)
+        for k, group in isaiah.by_line(notes, pieces, text):
+            lines[k] += isaiah.mark(group)
+        para += isaiah.mark(notes)
     want = text.replace("--", "\u2014")
     assert plain(para) == want, f"{bid} {ref}: {plain(para)!r}"
     assert "".join("".join(map(plain, lines)).split()) == "".join(want.split()), f"{bid} {ref}: lines"
@@ -181,13 +190,19 @@ def book_html(book, verses, headings, cuts):
         p.append(f"  <a href=\"#\" onclick=\"showChapter('{bid}', {ch + 1}); return false;\" class=\"chapter-nav-link\">"
                  f"Ch {ch + 1} &rarr;</a>" if ch < len(chapters) else "  <span class=\"chapter-nav-disabled\">End</span>")
         p.append("</div>")
+        here = isaiah.of_chapter(NOTES, book, ch)
+        if here:    # the help, written out at the head of a chapter that has it
+            p.append(isaiah.INVITE)
         for ref, text in rows:
             title = SECTIONS.get(bid, {}).get(str(ch), {}).get(ref.split(":")[1])
             if title:
                 p.append(section_heading(title))
             if (book, ref) in headings:
                 p.append(heading(headings[book, ref]))
+            p += isaiah.blocks(NOTES.get((book, ref), []))
             p.append(verse(book, ref, text, cuts))
+        if here:
+            p += [isaiah.end_list(here), isaiah.SOURCES]
         if ch == max(chapters) and (book, "end") in headings:
             p.append(heading(headings[book, "end"]))
         p.append("</div>")
@@ -208,6 +223,7 @@ MOVED_PAGE = ("<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">
 
 def main():
     books, headings, cuts = setup()
+    NOTES.update(isaiah.load(m.WORDS, {(b, r): t for b, vs in books.items() for r, t in vs.items()}, m.DATA / "isaiah"))
     made, sums = [], {}    # every file that a reader keeps: the stamp is taken from them, and the offline store checks them
 
     def write(path, text):
