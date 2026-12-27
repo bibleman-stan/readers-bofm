@@ -31,7 +31,10 @@ const GROUPS=['quick-front','quick-verse','quick-intro','late-front','late-verse
 if(!W0||!GROUPS.includes(GROUP)){console.log('node moves.mjs <work> <site folder> <'+GROUPS.join('|')+'>');process.exit(2)}
 if(process.argv[5]===undefined){    // the whole group: its parts at once, each in its own Chrome
  const kids=[...Array(PARTS).keys()].map(p=>new Promise(r=>{const c=spawn(process.execPath,[fileURLToPath(import.meta.url),W0,SITE,GROUP,String(p),String(PARTS)],{stdio:['ignore','pipe','inherit']});let o='';c.stdout.on('data',d=>o+=d);c.on('exit',code=>r({code,o}))}))
- const res=await Promise.all(kids);for(const r of res)process.stdout.write(r.o);const bad=res.filter(r=>r.code!==0).length
+ const res=await Promise.all(kids);for(const r of res)process.stdout.write(r.o)
+ // a part counts only with exit 0 and its own closing line, for its group and number: six parts ending with exit 0 and
+ // no output must not make "all passed" (CodBM, F134)
+ const bad=res.filter((r,p)=>r.code!==0||!new RegExp(`^${GROUP} part ${p} of ${PARTS}: `,'m').test(r.o)).length
  console.log(bad?`${bad} of ${PARTS} parts failed`:'all passed');process.exit(bad?1:0)}
 const PART=+process.argv[5], OF=+process.argv[6]
 const KNOWN=[]    // [F-number, what, test(where, fault, state)]: none yet
