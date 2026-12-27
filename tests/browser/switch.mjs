@@ -8,9 +8,11 @@ const cmdAsked=(m,p={})=>m+(p.expression?' ('+p.expression.replace(/\s+/g,' ').s
 const cmdAt=()=>((Date.now()-CMD0)/1000).toFixed(1)+' s'
 const cmdLost=(m,p,kill,step='')=>{const msg=`STOPPED no reply in 30 s to ${cmdAsked(m,p)} at ${cmdAt()}${step?', step "'+step+'"':''}, after: ${cmdSaid}`;console.log(msg);try{kill()}catch{};process.exit(1)}
 const S=process.argv[2], OLD=process.argv[3]||'site-v584'; let root=join(S,OLD), down=false; const zz=ms=>new Promise(r=>setTimeout(r,ms))
-const T={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.png':'image/png'}; let log=[], wrong={}
+const T={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.png':'image/png'}; let log=[], wrong={}; const servedFaults=[]
 const T0=Date.now(),reqs=[];const srv=http.createServer((q,r)=>{reqs.push((Date.now()-T0)+'ms '+q.url+(wrong[decodeURIComponent(new URL(q.url,'http://x').pathname)]?' (fault armed)':''));if(down){q.socket.destroy();return}let p=decodeURIComponent(new URL(q.url,'http://x').pathname);let f=join(root,p);
- try{if(statSync(f).isDirectory()){if(!p.endsWith('/')){r.writeHead(301,{Location:p+'/'});r.end();return}f=join(f,'index.html')}let b=readFileSync(f);const w=wrong[p];if(w&&w.n-->0){log.push('wrong '+p);if(w.k==='503'){r.writeHead(503);r.end('busy');return}b=w.k==='cut'?b.subarray(0,5000):readFileSync(join(S,'site-v584/books/alma.html'))}const e='"'+createHash('md5').update(b).digest('hex')+'"';log.push(q.url);
+ try{if(statSync(f).isDirectory()){if(!p.endsWith('/')){r.writeHead(301,{Location:p+'/'});r.end();return}f=join(f,'index.html')}let b=readFileSync(f);const w=wrong[p];if(w&&w.n-->0){log.push('wrong '+p);
+  r.once('finish',()=>servedFaults.push([p,w.k,r.statusCode]));
+  if(w.k==='503'){r.writeHead(503);r.end('busy');return}b=w.k==='cut'?b.subarray(0,5000):readFileSync(join(S,'site-v584/books/alma.html'))}const e='"'+createHash('md5').update(b).digest('hex')+'"';log.push(q.url);
   const h={'Content-Type':T[extname(f)]||'text/plain','Cache-Control':'max-age=600',ETag:e};if(q.headers['if-none-match']===e){r.writeHead(304,h);r.end()}else{r.writeHead(200,h);r.end(b)}}catch{log.push('404 '+q.url);r.writeHead(404);r.end('no')}})
 await new Promise(r=>srv.listen(0,'127.0.0.1',r)); const B=`http://127.0.0.1:${srv.address().port}/`
 const dir=mkdtempSync(join(tmpdir(),'chr-'))
@@ -50,6 +52,14 @@ try{
  ok(o2.top>=52&&o2.top<160&&!(await a.ev(label('alma'))),'a book that came wrong once is asked for again and shown right','top '+o2.top)
  await a.go('#omni-1-5');await settled(a,'omni','1:5');ok(await a.ev(label('omni')),'a book that stays wrong is not shown; the saved earlier copy is, and says so');await a.go('#omni-1-28');await settled(a,'omni','1:28');await zz(300);ok(await a.ev(`getComputedStyle(document.getElementById('earlier-flag')).display==='block'`),'deep in that book, the label is still in view');await a.go('#alma-32-21');await settled(a,'alma','32:21');await zz(300);ok(await a.ev(`getComputedStyle(document.getElementById('earlier-flag')).display==='none'`),'in a book of the new edition, it is not')
  {let n=-1,q=0;await until(()=>{q=log.length===n?q+1:0;n=log.length;return q>=60},'no more requests')} await a.cmd('Network.clearBrowserCache');down=true;await a.go('#2nephi-2-25');const e1=await settled(a,'2nephi','2:25');const n2=JSON.parse(readFileSync(join(S,'site-new/data/search_index.json'))).verses.find(v=>v.b===1&&v.c===2&&v.v===25).t;{const L=s=>s.replace(/[^a-z]/gi,'').toLowerCase(),old2=JSON.parse(readFileSync(join(S,OLD,'data/search_index.json'))).verses.find(v=>v.b===1&&v.c===2&&v.v===25).t,nw=await isNew(a),lab=nw&&await a.ev(label('2nephi')),same=s=>e1.t.length>20&&L(s).startsWith(L(e1.t));ok(e1.top<160&&(nw?lab||same(n2):same(old2)),'offline at this point: 2 Nephi opens, never mixed: the earlier page with its text, or the new page with the new text or the earlier one labelled','top '+e1.top+(nw?(lab?', new page, earlier text labelled':', new page, new text'):', earlier page'))};down=false
+ // F19/29: an armed fault or a request alone does not prove the server sent the failing response.
+ for(const [path,kind,status,count] of [
+   ['/text/alma.html','old',200,1], ['/data/search_index.json','cut',200,1],
+   ['/text/enos.html','503',503,1], ['/text/omni.html','old',200,2]
+ ]){
+   const sent=servedFaults.filter(([p,k,s])=>p===path&&k===kind&&s===status).length
+   ok(sent>=count,'served '+kind+' for '+path+' during the failed update',sent)
+ }
  wrong={};const t0=Date.now();await a.go('#alma-32-21');await settled(a,'alma','32:21');await until(async()=>{const s=Object.keys(JSON.parse(await storesOf(a)));return s.length===1&&s[0]!==old},'old store gone').catch(async e=>{console.log('   state:',await a.ev(`(async()=>{const r=await navigator.serviceWorker.getRegistration();const w=x=>x&&x.scriptURL.slice(-20)+':'+x.state;return JSON.stringify({installing:w(r.installing),waiting:w(r.waiting),active:w(r.active),controller:w(navigator.serviceWorker.controller),stores:await caches.keys(),log:0})})()`),log.slice(-12).join(' '));throw e});console.log('next visit: old store gone after',Date.now()-t0,'ms')
  const st=JSON.parse(await storesOf(a)),k=Object.keys(st)[0];const bk=st[k].filter(u=>/^\/text\//.test(u)).length
  ok(bk===15,'the next visit finishes it: only the new store is left, with all 15 books in the new edition',k+', '+bk);await a.ev(`checkOfflineStatus()`);ok(await until(()=>a.ev(`/All 15/.test(document.getElementById('offline-status').textContent)`)),'the settings say All 15')

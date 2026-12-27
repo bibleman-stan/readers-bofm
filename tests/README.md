@@ -50,3 +50,26 @@ page-choice).
 
 `evidence/` keeps the record each finding in the shared register cites: the runs, scripts and logs that showed the fault
 and its fix (F42 speed with the page-choice stall, F48, F49, the reviews of 942c8d3, 6e94013 and e507f2f, the take-back trial F8, the planted cases of F95, and F20: each test shown to fail). Local paths in the logs are written `<work>`.
+
+## Reader regressions from December 2026 (F19)
+
+The suite includes the following checks. To repeat the two without Chrome, run
+
+    bash tests/runner_lanes.sh
+    node tests/reader_output.mjs <assembled-site>
+
+The lane check runs the parallel section and final verdict of run.sh in a temporary folder.
+It substitutes a shell function for timeout. A clean run must pass. A failure early in
+each lane must survive later successes and name the failed test (30).
+
+The output check reads the built HTML. Both reader layouts must retain the needed
+"that" in 1 Nephi 16:28 and pronouns and spaces in Alma 5:51, 22:6 and Helaman 9:12
+(01, 10). With Modern on, the comma after "bore record" belongs on that line in
+3 Nephi 11:15 in seven Analysis views (06). All 15 books must carry the reviewed
+Clauses and Speech descriptions in the Analysis captions and Compare tooltips (35).
+If the method changes, review those words again before updating the expected text.
+
+The gear test changes type size and turns the phone with Settings open in both reader
+layouts. It checks the place in Alma 32:21 and keyboard focus (03, 04). It measures
+the hidden dash in Alma 22:6 in Clauses (05). The switch test checks that the server
+finished sending each planned faulty response before the recovery phase (29).

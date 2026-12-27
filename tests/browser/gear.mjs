@@ -63,6 +63,43 @@ try{
   for(const k in a){cmpd++;if(JSON.stringify(a[k])!==JSON.stringify(r[k]))bad.push([b,mod,k,a[k].find((x,i)=>x!==(r[k]||[])[i]),(r[k]||[]).find((x,i)=>x!==a[k][i])])}
  }
  console.log('Cola against the reader:',cmpd,'verses,',bad.length,'differ',JSON.stringify(bad.slice(0,8)));{const f=join(S,'layers.json'),done=existsSync(f)?JSON.parse(readFileSync(f,'utf8')).stan.chapters:null,name={'1nephi':'1 Nephi','jacob':'Jacob','3nephi':'3 Nephi','moroni':'Moroni','mosiah':'Mosiah'};ok(done,'the list of Stan\'s finished chapters is in <work>/layers.json',f);const other=bad.filter(x=>x.length<5||!(done||[]).includes(name[x[0]]+' '+x[2].split(':')[0]));ok(cmpd>5000&&other.length===0,'the Cola page equals the reader outside Stan\'s finished chapters, both wordings',cmpd+' verses, '+(bad.length-other.length)+' differ in his chapters, '+other.length+' elsewhere '+JSON.stringify(other.slice(0,8)))}
+ // F19/03,04: keep an actual verse through size changes and a phone turn with Settings open.
+ await ev('localStorage.clear()')
+ await size(390,844)
+ await go('#alma-32-21',"document.querySelector('#book-alma .verse')")
+ await ev('document.fonts.ready.then(()=>true)')
+ const anchor=`(()=>{const v=[...document.querySelectorAll('#book-alma .verse')].find(e=>e.querySelector('.verse-num').textContent.trim()==='32:21')
+   const r=v.getBoundingClientRect();return [r.top,r.height,parseFloat(getComputedStyle(v.querySelector('.line')).fontSize)]})()`
+ const gear='[aria-controls=sheet]'
+ for(const lines of [true,false]){
+   await ev(`setLinesMode(${lines});setSize('medium')`)
+   await still()
+   await ev(`scrollBy(0,(${anchor})[0]-96)`)
+   await still()
+   const before=await J(anchor)
+   ok(Math.abs(before[0]-96)<3&&before[1]>12,'32:21 under the bars, Lines '+lines,before)
+   await ev(`document.querySelector('${gear}').focus();document.querySelector('${gear}').click()`)
+   await until(()=>ev("document.getElementById('sheet').contains(document.activeElement)"))
+   await ev("document.querySelector('#sheet .size-btn[onclick*=large]').click()")
+   await still()
+   const after=await J(anchor)
+   ok(Math.abs(after[0]-before[0])<3&&after[2]>before[2],'larger type keeps 32:21, Lines '+lines,after)
+   for(const [w,h] of [[844,390],[390,844]]){
+     await size(w,h);await still()
+     const cur=await J(anchor)
+     ok(await ev("innerWidth==="+w+"&&document.getElementById('sheet').contains(document.activeElement)"),'Settings retains focus at '+w)
+     ok(cur[1]>0&&Math.abs((108-cur[0])/cur[1]-(108-after[0])/after[1])*cur[1]<4,'same place in 32:21 at '+w,cur)
+   }
+   for(const type of ['keyDown','keyUp'])await cmd('Input.dispatchKeyEvent',{type,key:'Escape',code:'Escape',windowsVirtualKeyCode:27})
+   await zz(400)
+   ok(await ev(`document.activeElement===document.querySelector('${gear}')`),'Escape returns focus to Settings after rotation')
+ }
+ // F19/05: check a real gap, even though the hidden punctuation has zero font size.
+ await ev('localStorage.clear()')
+ await go('1830/clauses/alma.html#v22-6',"document.querySelector('#v22-6')")
+ const gap=await ev(`(()=>{const dash=document.querySelector('#v22-6 .p.d')
+   return dash&&document.documentElement.classList.contains('bare')&&getComputedStyle(dash).fontSize==='0px'&&dash.getBoundingClientRect().width})()`)
+ ok(gap>0,'hidden dash in Alma 22:6 still separates words',gap)
  {const e=errors.filter(e=>!/favicon|manifest|sw\.js/.test(e));ok(e.length===0,'no errors on the pages',JSON.stringify(e.slice(0,6)))}
  console.log(fail?fail+' FAILED':'all passed');process.exitCode=fail?1:0
  ws.close()
