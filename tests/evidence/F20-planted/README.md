@@ -7,7 +7,9 @@ the release live on 2026-12-27, starting from the release before it, f50b7b7:
 
 `plant.py` plants each fault and says what it is. `run_plants.sh <repo> <new> <old> <work>` makes the work folder as
 `tests/run.sh` does and runs both. joins is run as well. The runner exits 0 only if every run came out as it must and
-every fault was planted. It stops if old and new carry one release stamp, since then no new front page arrives and
+every fault was planted. A planted run counts as caught only if it exits nonzero, not by a timeout (124) or a
+command not found (127), and its log says FAIL or STOPPED (CodBM, after ff1e6bc); every planted log of `run.log` does.
+It stops if old and new carry one release stamp, since then no new front page arrives and
 cut-page fails as built. `run.log` is the run.
 
 While reading the tests for this, six were found that could not fail the run at all: keys, rapid, vm and joins counted

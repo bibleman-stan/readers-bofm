@@ -1,7 +1,8 @@
 # F20: each of the ten tests (and joins) run on a build as built, where it must pass, and with its planted fault, where it
 # must fail or stop. bash run_plants.sh <repo> <new commit> <old commit> <work folder> [cases...]
 #   old  the release before new, that the update tests start from: it must be another release (its own stamp)
-# Exit 0 only if every run came out as it must and every fault was planted. Logs: <work>/out-f20/<case>-{plain,planted}.txt
+# Exit 0 only if every run came out as it must and every fault was planted; a planted run must exit nonzero (not 124 or 127)
+# and say FAIL or STOPPED. Logs: <work>/out-f20/<case>-{plain,planted}.txt
 set -uo pipefail
 R=$(cd "$1" && pwd); C=$2; P=$3; W=$4; shift 4
 here=$(cd "$(dirname "$0")" && pwd); T="$R/tests"; B="$T/browser"
@@ -48,7 +49,10 @@ for c in $cases; do
       timeout 900 bash -c "$(declare -f one); B='$B' WW='$WW' U='$U' one $c" > "$O/$c-$how.txt" 2>&1; rc=$?
       [ $how = plain ] && want=0 || want=fail
     fi
-    if { [ $want = 0 ] && [ $rc -eq 0 ]; } || { [ $want = fail ] && [ $rc -ne 0 ]; }; then v="as it must"; else v="UNEXPECTED"; wrong+=("$c-$how"); fi
+    # a planted run counts as caught only with the test's own word for it (a FAIL or STOPPED line), never a bare exit
+    # code: a timeout (124) or a command not found (127) is not the test catching the fault (CodBM)
+    said=no; grep -qE '^(FAIL|STOPPED)' "$O/$c-$how.txt" && said=yes
+    if { [ $want = 0 ] && [ $rc -eq 0 ]; } || { [ $want = fail ] && [ $rc -ne 0 ] && [ $rc -ne 124 ] && [ $rc -ne 127 ] && [ $said = yes ]; }; then v="as it must"; else v="UNEXPECTED"; wrong+=("$c-$how"); fi
     echo "$c $how: exit $rc, $(grep -c '^FAIL' "$O/$c-$how.txt") FAIL lines, $v"
   done
 done
