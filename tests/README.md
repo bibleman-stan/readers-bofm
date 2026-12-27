@@ -41,7 +41,7 @@ planted that breaks only what the test guards (`evidence/F20-planted/plant.py`).
 | `browser/rapid.mjs` | quick moves between verses, chapters and books keep the verse; a book from the earlier saved copy is labelled | d209fef with one fault planted (`evidence/F20-planted/`): the label's search wording kept in another book: 3 checks |
 | `browser/vm.mjs` | the Analysis pages' verse menu and panels: nothing covers the text, no sideways scrolling, the keyboard path | d209fef with one fault planted (`evidence/F20-planted/`): Cola's verses landing under the bar: 8 checks |
 | `release_check_refuses.py` | `editions/reader_release.py` passes the reader as built and refuses each of seven broken copies, for the right reason | the checker of 6ad12a7: three refused for the wrong reason, one passed |
-| `live_matches.py` | after a push: every published file is the built one (by sha256) | shows 173 of 232 differ when the live site is compared with a32b210 |
+| `live_matches.py` | after a push: every published file is the built one (by sha256) | shows 173 of 232 differ when the live site is compared with a32b210; stops when given a URL or an empty folder for the site |
 
 Helpers: `site_at.sh` (the site as a commit publishes it), `switch_fail_planted.sh` (run whenever `browser/switch-fail.mjs` changes: a new worker that never takes over, and a saved book missing or wrong while it waits, and a changed page not renewed in the store, must each stop or fail that test), `next_release.sh` (a true next release of a build, for
 page-choice).

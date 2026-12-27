@@ -3,13 +3,16 @@
 The site folder is what the publishing step assembled (bash tests/site_at.sh <commit> <folder>). Every file in it is
 fetched from the base URL (default https://bomreader.com/), bypassing caches, and compared by sha256. .nojekyll is left
 out: it is the empty marker the publishing step writes so that GitHub Pages serves the folder as it is, and GitHub does
-not serve it. Exit 0 when every other file is identical; 1 when one differs or cannot be fetched. Standard library only.
+not serve it. Exit 0 when every other file is identical; 1 when one differs or cannot be fetched, or when the folder
+holds no file (a URL given as the folder once compared nothing and passed). Standard library only.
 """
 import hashlib, pathlib, sys, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 SITE = pathlib.Path(sys.argv[1]); BASE = (sys.argv[2] if len(sys.argv) > 2 else "https://bomreader.com/").rstrip("/") + "/"
 files = sorted(p.relative_to(SITE).as_posix() for p in SITE.rglob("*") if p.is_file() and p.name != ".nojekyll")
+if not files:
+    sys.exit(f"STOPPED no file in {SITE}: give the built site folder (bash tests/site_at.sh <commit> <folder>)")
 
 
 def live(path):
