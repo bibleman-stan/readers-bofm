@@ -23,11 +23,11 @@ import compare    # the Compare pages
 import sentence_caps    # capitals that only open a sentence
 import modern_words    # the word lists for Modern, and the verse-by-verse choices
 
-PINNED = "5256f46040182b8a871c97c505e84aae583be6128d0d8fc12de9a3f491471e6b"
-PARSE_PINNED = "13463d83cdfef06334eb78bc585e4a7fdf5596cb293314e2b5620887732ebf70"
+PINNED = "2969e143cd2d28abf3204ad84188f584aef72798822eb531ee2f334d8b778d6d"
+PARSE_PINNED = "9e7dc0aeaa36958dd4dc38f0fbbf18374529a11076014ec6029dd4cc69810837"
 DATA = Path(__file__).resolve().parents[1] / "0-data" / "1830"
 OUT = DATA / "pages"
-NOTES_PINNED = "292293d7"
+NOTES_PINNED = "ce1aea63"
 REGISTRY = Path(__file__).resolve().parent / "layers.json"
 BOOKS = ["1 Nephi", "2 Nephi", "Jacob", "Enos", "Jarom", "Omni", "Words of Mormon", "Mosiah", "Alma", "Helaman",
          "3 Nephi", "4 Nephi", "Mormon", "Ether", "Moroni"]
@@ -488,7 +488,7 @@ def load_parse(folder, words):
     m = folder / "manifest.json"
     assert hashlib.sha256(m.read_bytes()).hexdigest() == PARSE_PINNED, "not the pinned parse"
     info = json.loads(m.read_text(encoding="utf-8"))
-    assert info["text_manifest_sha256"] == PINNED    # the corrected parse (UD47): its corrections are counted in the pinned manifest
+    assert info["text_manifest_sha256"] == PINNED    # the corrected parse (UD53): its corrections are counted in the pinned manifest
     for name, h in info["sha256"].items():
         assert hashlib.sha256((folder / name).read_bytes()).hexdigest() == h, f"{name} does not match the manifest"
     verses = {b: json.loads((folder / f"{b.replace(' ', '_')}.json").read_text(encoding="utf-8")) for b in BOOKS}

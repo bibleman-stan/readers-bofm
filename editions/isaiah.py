@@ -3,14 +3,14 @@ Isaiah chapters.
 
 The tables are in 0-data/1830/isaiah/, one per chapter, copied whole from the wiki's research/studies/2026-12-26-isaiah/;
 manifest.json beside them gives the wiki commit and each table's hash, and the build stops if the folder and the list disagree.
-The chapters are whichever the tables cover: no book or chapter is named here (2 Nephi 7, 8 and 12-24, 1 Nephi 20-21,
-Mosiah 14 and 3 Nephi 22 as of wiki a6dc280b). Tab-separated, one row a heading or note:
+The chapters are whichever the tables cover: no book or chapter is named here (2 Nephi 7, 8, 12-24 and 27, 1 Nephi
+20-21, Mosiah 14 and 3 Nephi 22 as of wiki 7f3b1ca7). Tab-separated, one row a heading or note:
     kind        intro (sentences at the head of the chapter, shown first), who (a name and who it is: listed under the
                 introduction), heading or head (one line above a section), note (part of the verse's note), small (a
                 King James difference that does not change the meaning: kept in the table and checked, not shown; Stan,
                 2026-12-27, F127: after the last verse of a chapter nothing of ours follows)
     verse       "12:6"
-    first_word  text 9 word number of the first word the row is about (intro, who, heading: the verse's first word)
+    first_word  text 10 word number of the first word the row is about (intro, who, heading: the verse's first word)
     last_word   the last such word (may be empty for intro, who and heading)
     words       the text's own words from first to last, as printed; the build stops if they differ
     text        what the reader is shown; *words* in stars are set in italics

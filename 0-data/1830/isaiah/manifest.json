@@ -1,6 +1,6 @@
 {
- "why": "The tables of the Isaiah help on the reader (w434, w436, w439), as ClWiki wrote them: one per chapter (2 Nephi 7, 8 and 12-24; 1 Nephi 20-21; Mosiah 14; 3 Nephi 22). make_reader.py reads every notes-*.tsv here and stops if one is not listed below, differs from its hash, or is missing. A new or corrected table comes from the wiki whole, with this list remade from it.",
- "from": "atu-nlp-wiki 1ff7f24a, research/studies/2026-12-26-isaiah/",
+ "why": "The tables of the Isaiah help on the reader (w434, w436, w439), as ClWiki wrote them: one per chapter (2 Nephi 7, 8, 12-24 and 27; 1 Nephi 20-21; Mosiah 14; 3 Nephi 22). make_reader.py reads every notes-*.tsv here and stops if one is not listed below, differs from its hash, or is missing. A new or corrected table comes from the wiki whole, with this list remade from it.",
+ "from": "atu-nlp-wiki 7f3b1ca7, research/studies/2026-12-26-isaiah/; notes-3-nephi-22.tsv with Text 10's word numbers from 38856dd5, research/audits/2026-12-27-text10/notes-3-nephi-22-text10.tsv",
  "sha256": {
   "notes-7.tsv": "d9b530f683eb9854daad6f6f5ccfbb3da9befbbc5d192b4d3413f1da3920abd0",
   "notes-8.tsv": "d2fe86a5de343982774a9f75f544e60395d1b195b45216f5e82c2e6356a06445",
@@ -17,9 +17,10 @@
   "notes-22.tsv": "6dee3c2b328716865080c4141c374a648b7159acb5ae233d5bec87d460b64796",
   "notes-23.tsv": "9a9d487b80e687ebbc7a249ac1855f5a4e4a2796ea917aa9176c103a6669fb3b",
   "notes-24.tsv": "bad2cde3aa73ac6734cd8c06639ca32dda2b7f3a8ff301169744e8df7a92c423",
+  "notes-27.tsv": "05c8b96784d8e2ffb6b36d543d828e679f6467adee6482e56c10a951c26bb122",
   "notes-1-nephi-20.tsv": "76c6ce857261ec1baabf5299ee1bb95947438d0bfd9759756b9dbd7c7043de50",
   "notes-1-nephi-21.tsv": "1c8b9346044e5a3a601b288b2e4be5ff6ea0179da1358d280279b442f032acc0",
-  "notes-3-nephi-22.tsv": "bdb10995ef3fd6bc6174f0baff1a7ba233d017302da71de5fc958ef519c55f4d",
+  "notes-3-nephi-22.tsv": "e65b8f776f304e2125c039e1d090d2f58c344665cf38400276d23f79b5b61900",
   "notes-mosiah-14.tsv": "638c2e4471b6be85fe5b41f4a954c496e4abc93f11fe0fe308fd8e3db86db315"
  }
 }
