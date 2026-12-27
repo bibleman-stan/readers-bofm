@@ -1,0 +1,4 @@
+new d209fef (var THIS_RELEASE = '695724ffb8'), old f50b7b7 (var THIS_RELEASE = '68c61adf16')
+gear plain: exit 1, 1 FAIL lines, UNEXPECTED
+gear planted: exit 1, 1 FAIL lines, as it must
+NOT AS THEY MUST: gear-plain

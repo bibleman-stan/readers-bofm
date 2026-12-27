@@ -8,7 +8,7 @@ ok   a book that stays wrong is not shown; the saved earlier copy is, and says s
 ok   deep in that book, the label is still in view
 ok   in a book of the new edition, it is not
 ok   offline at this point: 2 Nephi opens, never mixed: the earlier page with its text, or the new page with the new text or the earlier one labelled | top 112, new page, new text
-next visit: old store gone after 1326 ms
+next visit: old store gone after 1357 ms
 ok   the next visit finishes it: only the new store is left, with all 15 books in the new edition | bomreader-695724ffb8, 15
 ok   the settings say All 15
 ok   online, a wrong file under the right address: a message, never the other text

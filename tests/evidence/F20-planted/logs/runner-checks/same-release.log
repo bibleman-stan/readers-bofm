@@ -1,0 +1,1 @@
+STOPPED: old and new must be two releases; site-old has [var THIS_RELEASE = '695724ffb8'], the build under test [var THIS_RELEASE = '695724ffb8']

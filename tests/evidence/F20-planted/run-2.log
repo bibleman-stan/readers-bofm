@@ -1,6 +1,0 @@
-cut-page plain: exit 0, 0 FAIL lines
-cut-page planted: exit 1, 0 FAIL lines
-page-choice plain: exit 0, 0 FAIL lines
-page-choice planted: exit 1, 6 FAIL lines
-switch-fail plain: exit 0, 0 FAIL lines
-switch-fail planted: exit 0, 0 FAIL lines

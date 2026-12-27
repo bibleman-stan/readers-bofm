@@ -1,0 +1,24 @@
+new d209fef (var THIS_RELEASE = '695724ffb8'), old f50b7b7 (var THIS_RELEASE = '68c61adf16')
+switch plain: exit 0, 0 FAIL lines, as it must
+switch planted: exit 1, 0 FAIL lines, as it must
+page-choice plain: exit 0, 0 FAIL lines, as it must
+page-choice planted: exit 1, 6 FAIL lines, as it must
+cut-page plain: exit 0, 0 FAIL lines, as it must
+cut-page planted: exit 1, 0 FAIL lines, as it must
+jump-settle plain: exit 0, 0 FAIL lines, as it must
+jump-settle planted: exit 1, 2 FAIL lines, as it must
+keys plain: exit 0, 0 FAIL lines, as it must
+keys planted: exit 1, 22 FAIL lines, as it must
+rapid plain: exit 0, 0 FAIL lines, as it must
+rapid planted: exit 1, 3 FAIL lines, as it must
+vm plain: exit 0, 0 FAIL lines, as it must
+vm planted: exit 1, 8 FAIL lines, as it must
+gear plain: exit 0, 0 FAIL lines, as it must
+gear planted: exit 1, 1 FAIL lines, as it must
+cmp plain: exit 0, 0 FAIL lines, as it must
+cmp planted: exit 1, 2 FAIL lines, as it must
+joins plain: exit 0, 0 FAIL lines, as it must
+joins planted: exit 1, 1 FAIL lines, as it must
+switch-fail plain: exit 0, 0 FAIL lines, as it must
+switch-fail planted: exit 0, 0 FAIL lines, as it must
+every run came out as it must

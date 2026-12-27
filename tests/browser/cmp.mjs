@@ -37,8 +37,8 @@ try{
   for(const a of document.querySelectorAll('article')){const col=a.querySelectorAll('.cols>div')[i],tx=x=>x.textContent.trim().replace(/\\s+/g,' '),gt=(g,s)=>[...g.querySelectorAll(s)].filter(y=>!y.hidden).map(tx).filter(Boolean).join(' '),mine=[...col.querySelectorAll(':scope>div')].flatMap(x=>x.classList.contains('g')&&!on?[...x.children]:[x]).filter(x=>!x.hidden).map(x=>x.classList.contains('g')?gt(x,':scope>div'):tx(x)).filter(Boolean);
   const p=d.getElementById(a.id);if(on)p.querySelectorAll('.sw').forEach(u=>u.textContent=u.dataset.m);const his=[...p.querySelectorAll('.l,.g')].filter(x=>on?(x.classList.contains('g')||!x.closest('.g')):x.classList.contains('l')).map(x=>x.classList.contains('g')?gt(x,'.l'):tx(x)).filter(Boolean);
   n++;if(JSON.stringify(mine)!==JSON.stringify(his))bad.push([ks[i],a.id,mine,his])}}return JSON.stringify([on,n,bad.length,bad.slice(0,2)])})()`)
- const sm=async w=>{const r=JSON.parse(await same());ok(r[1]>0&&r[2]===0,'each column equals its version\'s own page, '+w,JSON.stringify(r).slice(0,300))};await sm('1830 wording');await shot('c-all.png')
- await ev(`document.querySelector('.mod').click()`);await sm('Modern');await shot('c-modern.png')
+ const sm=async(w,mod)=>{const r=JSON.parse(await same());ok(r[0]===mod&&r[1]===140&&r[2]===0,'each column equals its version\'s own page, '+w+' (Modern '+(mod?'on':'off')+', 7 versions by 20 verses)',JSON.stringify(r).slice(0,300))};await sm('1830 wording',false);await shot('c-all.png')
+ await ev(`document.querySelector('.mod').click()`);await sm('Modern',true);await shot('c-modern.png')
  console.log('flow text in Modern',await ev(`document.querySelector('#v1-6 .flow').textContent.slice(0,200)`))
  // choices are kept; none chosen; marks only; only where they differ
  await go('1830/compare/1-nephi.html','document.querySelectorAll("article").length>0');{const c=await ev(`document.querySelectorAll('.tg[aria-pressed=true]').length`),n=await ev(`document.querySelectorAll('.tg').length`),m=await ev(`document.body.classList.contains('aid')`);ok(c===n&&n>0&&m===false,'after a reload every chosen version is kept, and Modern is off',c+' of '+n+', Modern '+m)}
