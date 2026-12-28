@@ -34538,13 +34538,13 @@ word	book	verse	form	break	by	opens
 34537	2 Nephi	9:10	this	0	none	
 34538	2 Nephi	9:10	awful	0	none	
 34539	2 Nephi	9:10	monster	0	none	
-34540	2 Nephi	9:10	yea	1	cola_nasselqvist	
+34540	2 Nephi	9:10	yea	0	none	
 34541	2 Nephi	9:10	that	0	none	
 34542	2 Nephi	9:10	monster	0	none	
 34543	2 Nephi	9:10	death	0	none	
 34544	2 Nephi	9:10	and	0	none	
 34545	2 Nephi	9:10	hell	0	none	
-34546	2 Nephi	9:10	which	0	none	
+34546	2 Nephi	9:10	which	1	cola_nasselqvist	
 34547	2 Nephi	9:10	I	0	none	
 34548	2 Nephi	9:10	call	0	none	
 34549	2 Nephi	9:10	the	0	none	
@@ -81389,7 +81389,7 @@ word	book	verse	form	break	by	opens
 81388	Mosiah	12:21	feet	0	none	
 81389	Mosiah	12:21	of	0	none	
 81390	Mosiah	12:21	Him	0	none	
-81391	Mosiah	12:21	that	1	cola_nasselqvist	
+81391	Mosiah	12:21	that	0	none	
 81392	Mosiah	12:21	bringeth	0	none	
 81393	Mosiah	12:21	good	0	none	
 81394	Mosiah	12:21	tidings	0	none	
@@ -201506,8 +201506,8 @@ word	book	verse	form	break	by	opens
 201505	Helaman	13:22	swelling	0	none	
 201506	Helaman	13:22	envyings	0	none	
 201507	Helaman	13:22	strifes	0	none	
-201508	Helaman	13:22	malice	1	cola_nasselqvist	
-201509	Helaman	13:22	persecutions	0	none	
+201508	Helaman	13:22	malice	0	none	
+201509	Helaman	13:22	persecutions	1	cola_nasselqvist	
 201510	Helaman	13:22	and	0	none	
 201511	Helaman	13:22	murders	0	none	
 201512	Helaman	13:22	and	0	none	
@@ -227636,12 +227636,12 @@ word	book	verse	form	break	by	opens
 227635	3 Nephi	21:9	be	0	none	
 227636	3 Nephi	21:9	among	0	none	
 227637	3 Nephi	21:9	them	0	none	
-227638	3 Nephi	21:9	which	1	cola_nasselqvist	
+227638	3 Nephi	21:9	which	0	none	
 227639	3 Nephi	21:9	will	0	none	
 227640	3 Nephi	21:9	not	0	none	
 227641	3 Nephi	21:9	believe	0	none	
 227642	3 Nephi	21:9	it	0	none	
-227643	3 Nephi	21:9	although	0	none	
+227643	3 Nephi	21:9	although	1	cola_nasselqvist	
 227644	3 Nephi	21:9	a	0	none	
 227645	3 Nephi	21:9	man	0	none	
 227646	3 Nephi	21:9	shall	0	none	
