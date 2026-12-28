@@ -2904,7 +2904,7 @@
     if (!v) return list[0];
     for (var i = 0; i < list.length; i++) {
       var lv = list[i].closest('.verse');
-      if (lv === v) { if (list[i].getBoundingClientRect().bottom > bars) return list[i]; continue; }
+      if (lv === v) { if (list[i].getBoundingClientRect().top >= bars) return list[i]; continue; }
       if (v.compareDocumentPosition(list[i]) & Node.DOCUMENT_POSITION_FOLLOWING) return list[i];
     }
     return list[list.length - 1];
@@ -2933,21 +2933,34 @@
   // a jump puts the reader elsewhere: the stop leaves the words at once, so Tab cannot draw the page back to it, and goes
   // to the verse being read when the jump has settled (CodBM); the reader's arrow choice does not outlast a jump. If the
   // reader is in the walk (the focus on the stop), the place in it stands
+  function swapInSight(w) { var r = w.getBoundingClientRect(); return r.height > 0 && r.bottom > barsEnd() && r.top < innerHeight; }
   function placeSwapStopHere() {
-    if (!aidOn || (swapStop && document.activeElement === swapStop)) return;
-    swapList = null; setSwapStop(swapHere()); swapChosen = false;
+    if (!aidOn) return;
+    var inWalk = !!swapStop && document.activeElement === swapStop;
+    if (inWalk && swapInSight(swapStop)) return;
+    swapList = null; var here = swapHere(); setSwapStop(here); swapChosen = false;
+    if (inWalk && here) here.focus({ preventScroll: true });    // the arrows go on from the verse now read (CodBM)
   }
+  // a Tab key, before the browser moves the focus (and scrolls to where it goes): the stop at the verse being read
+  document.addEventListener('keydown', function(e) {
+    if (e.key !== 'Tab' || !aidOn || e.altKey || e.ctrlKey || e.metaKey) return;
+    var a = document.activeElement, tip = document.getElementById('aid-tip');
+    if ((swapStop && a === swapStop) || (tip && tip.style.display !== 'none')) return;
+    if (swapStop && swapChosen && swapInSight(swapStop)) return;
+    swapList = null; var here = swapHere();
+    if (here && here !== swapStop) { setSwapStop(here); swapChosen = false; }
+  }, true);
   window.swapStopAfterJump = placeSwapStopHere;    // settleVerse's end
   var swapWatch = 0;
   window.addEventListener('hashchange', function() {
     swapChosen = false;
-    if (!aidOn || (swapStop && document.activeElement === swapStop)) return;
-    setSwapStop(null);
+    if (!aidOn) return;
+    if (!(swapStop && document.activeElement === swapStop)) setSwapStop(null);    // a focused change stays till the end
     clearTimeout(swapWatch);
     var y = -1, still = 0, until = Date.now() + 8000;
     (function look() {    // no jump pending and the page still for three looks (scrollY only: nothing is laid out)
       if (window._pendingVerseScroll || scrollY !== y) { still = 0; y = scrollY; } else still++;
-      if (still >= 3 || Date.now() > until) { if (!swapStop) placeSwapStopHere(); return; }
+      if (still >= 3 || Date.now() > until) { placeSwapStopHere(); return; }
       swapWatch = setTimeout(look, 100);
     })();
   });
