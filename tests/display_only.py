@@ -252,7 +252,7 @@ def prop_kind(p, css_all, code):
     if p.startswith("--"):
         if re.search(re.escape(p) + r"(?![\w-])", code):
             raise Full(f"the custom property {p} changed, and the page's code names it")
-        uses = re.findall(r"([\w-]+)\s*:[^;{}]*var\(\s*" + re.escape(p) + r"(?![\w-])", css_all)
+        uses = re.findall(r"([\w-]+)\s*:[^;{}]*(?i:var)\(\s*" + re.escape(p) + r"(?![\w-])", css_all)   # VAR( too
         if not uses:
             raise Full(f"the custom property {p} changed, and no use of it was found to tell what it does")
         kinds = {prop_kind(u if u.startswith("--") else u.lower(), css_all, code) for u in uses}

@@ -44,6 +44,9 @@ expect("a custom property with capitals used for a height", R,
 expect("a custom property used in an inline style", R,
        '<style>.a{--h:10px}</style><div style="height:var(--h)">x</div>',
        '<style>.a{--h:12px}</style><div style="height:var(--h)">x</div>', False)
+expect("a custom property used through VAR( for a height", R,
+       "<style>.a{--Ink:1px;border:var(--Ink) solid;height:VAR(--Ink)}</style><p>x</p>",
+       "<style>.a{--Ink:2px;border:var(--Ink) solid;height:VAR(--Ink)}</style><p>x</p>", False)
 expect("a custom property with no use found", R, "<style>.a{--q:1px}</style><p>x</p>", "<style>.a{--q:2px}</style><p>x</p>", False)
 expect("a word in the code that looks like a label (the strip's Close button)", R, READER,
        sub(READER, "x.textContent='Close'", "x.textContent='Shut'"), False)
