@@ -254,6 +254,24 @@ function late(){const c={}
    ok(a.hash==='#ether-3-4'&&a.at==='3:4',`${W} px, Alma 1, Right held for 40 chapters, Left for 40, 11 s, Ether 3:4: its address`,JSON.stringify(a))},
  }
  for(const [name,go] of Object.entries(review).filter(([n])=>n.includes(only))) await browser(W,go)
+ // F61 (ClWiki's review of 942c8d3; ClBM's probe atu-builds/reader-preview/F61/): 3b. read on from where a page opened,
+ // then a typed address, then Back: the verse being read, not where the page opened; 4. keys typed in the first moments
+ // after search opens all reach the box (1500 ms is the control: the keys do reach it). Both fail on 83cc8dc
+ const f61={
+  'F61 3b: read on, a typed address, Back':async t=>{
+   const readTo=async(b,ch,v)=>{await t.ev(`(()=>{const e=[...document.querySelectorAll('#book-${b} .verse')].find(x=>x.offsetHeight&&x.querySelector('.verse-num')?.textContent.trim()==='${ch}:${v}');scrollBy(0,e.getBoundingClientRect().top-verseLine())})()`);return t.calm('read to '+ch+':'+v)}
+   await t.open('#alma-32-5'); await t.calm('Alma 32:5'); const a=await readTo('alma',32,30)
+   await t.ev(`location.hash='#ether-12-27'`); const b=await t.calm('Ether 12:27'); ok(b.at==='12:27',`${W} px, F61 3b: read on to ${a.at}, then #ether-12-27 typed: Ether 12:27`,JSON.stringify(b))
+   await t.ev('history.back()'); const c=await t.calm('back')
+   ok(c.at===a.at&&/^#alma-32/.test(c.hash),`${W} px, F61 3b: then Back: the verse being read (${a.at}), not where the page opened`,JSON.stringify(c))},
+  ...Object.fromEntries([0,100,200,1500].map(after=>[`F61 4: keys typed ${after} ms after search opens`,async t=>{
+   await t.cmd('Emulation.setFocusEmulationEnabled',{enabled:true})    // headless has no window focus: without this no key reaches the page
+   await t.open('#enos-1-5'); await t.calm('Enos 1:5'); await t.ev('openSearch()'); if(after)await zz(after)
+   for(const ch of 'kinsfolks')for(const type of ['keyDown','keyUp'])await t.cmd('Input.dispatchKeyEvent',type==='keyDown'?{type,key:ch,text:ch,code:'Key'+ch.toUpperCase()}:{type,key:ch,code:'Key'+ch.toUpperCase()})
+   await zz(600); const v=await t.ev(`document.getElementById('search-input').value`)
+   ok(v==='kinsfolks',`${W} px, F61 4: "kinsfolks" typed ${after} ms after search opens: every key kept`,JSON.stringify(v))}])),
+ }
+ for(const [name,go] of Object.entries(f61).filter(([n])=>n.includes(only))) await browser(W,go)
 }
 srv.closeAllConnections();srv.close()
 console.log(fail?fail+' FAILED':'all passed'); process.exit(fail?1:0)
