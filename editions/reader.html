@@ -4230,18 +4230,31 @@
   // F61: a move made by an address (typed, a link) has its entry before any code of ours runs, so markPlace cannot give
   // the entry left the verse being read, and Back went to where the page had opened. So the entry held keeps that verse
   // in its state, once a scroll has settled (not in its address, which names the chapter while the reader scrolls, F48);
-  // handleHash takes it on Back or Forward. Not during a jump, on the front page, or in an entry not held
-  var readTimer = 0;
-  window.addEventListener('scroll', function() {
+  // handleHash takes it on Back or Forward. Only once the reader has scrolled by their own hand in this entry (the wheel,
+  // a touch moving, a scrolling key, the scrollbar): a chapter only landed on keeps no verse, its opening may be a screen
+  // above its verse 1 (CodBM: 2 Nephi 17 with the Isaiah notes). While a jump is under way the save waits for its end
+  // (CodBM: a scroll during a jump's settling was never kept). Not on the front page, or in an entry not held
+  var readTimer = 0, scrolledIn = null;
+  var scrollKeys = /^( |Spacebar|PageUp|PageDown|ArrowUp|ArrowDown|Home|End)$/;
+  ['wheel', 'touchmove', 'keydown', 'mousedown'].forEach(function(k) {
+    addEventListener(k, function(e) {
+      if (k === 'keydown' && !scrollKeys.test(e.key)) return;
+      if (k === 'mousedown' && e.clientX < document.documentElement.clientWidth) return;    // not on the scrollbar
+      scrolledIn = curId;
+    }, { passive: true, capture: true });
+  });
+  function keepRead() {
     clearTimeout(readTimer);
     readTimer = setTimeout(function() {
-      if (!ours() || window._pendingVerseScroll || document.body.classList.contains('welcome-active')) return;
+      if (window._pendingVerseScroll) return keepRead();
+      if (!ours() || scrolledIn !== curId || document.body.classList.contains('welcome-active')) return;
       var here = readingHere();
       if (!here || history.state.read === here) return;
       var s = own(); s.read = here;
       history.replaceState(s, '', location.href);
     }, 300);
-  }, { passive: true });
+  }
+  window.addEventListener('scroll', keepRead, { passive: true });
   function writeHash(hash) {
     if (!ours() && !takeIfIdle()) return;    // the reader has moved to an entry its handler has not reached yet: that move writes it
     var jump = window._pendingVerseScroll;
@@ -4405,12 +4418,10 @@
     var chapter = parts[2] ? parseInt(parts[2]) : 1;
     var verse = parts[3] ? parseInt(parts[3]) : null;
     // Back or Forward to an entry whose reader had read on in the same book: the verse being read, which the entry
-    // keeps (F61); not on a reload (no event), nor in a new entry (a typed address has no state), nor where the address
-    // goes itself (a chapter's entry stays a chapter's: #helaman-9 is not made #helaman-9-1)
+    // keeps (F61); not on a reload (no event), nor in a new entry (a typed address has no state), nor in an entry the
+    // reader did not scroll in (it keeps none: a chapter's entry stays a chapter's)
     var read = e && history.state && history.state.read && String(history.state.read).match(/^([a-z0-9-]+?)-(\d+)-(\d+)$/);
-    if (read && read[1] === bookId && !(parseInt(read[2]) === chapter && parseInt(read[3]) === (verse || 1))) {
-      chapter = parseInt(read[2]); verse = parseInt(read[3]);
-    }
+    if (read && read[1] === bookId) { chapter = parseInt(read[2]); verse = parseInt(read[3]); }
     if (bookMeta[bookId]) {
       if (verse) {
         // Navigate to chapter, then scroll to verse. The address made the history entry: this jump's writes replace it (F49)
