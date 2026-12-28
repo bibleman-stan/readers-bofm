@@ -1,6 +1,9 @@
 // A verse jump, from the address or a search result, ends at the verse even when its smooth scroll is stopped on the way;
 // a reader who presses a key during the jump is not pulled back; a reader who turns the wheel during it sees the address
-// and the top bar of the chapter they are in (F93). node jump-settle.mjs <work> [site folder, default site-new]
+// and the top bar of the chapter they are in (F93). A jump to the last verses of a book ends at the verse, and the wheel
+// then reads on into the next book, also after a key pressed during the jump (F140: on 225b4cd the page ended with the
+// book, so the verse stopped short and the wheel, moving nothing, never brought the next book). From Jacob 7:27 on into Enos,
+// to Enos 1:3, to Jarom and back, the verse shown is the one expected, by its number and its words (text 11, CodWiki). node jump-settle.mjs <work> [site folder, default site-new]
 import {spawn} from 'node:child_process'; import {tmpdir} from 'node:os'; import {mkdtempSync,rmSync,readFileSync,existsSync,writeFileSync,statSync} from 'node:fs'; import {join,extname} from 'node:path'; import http from 'node:http'; import {createHash} from 'node:crypto'
 // F129: a browser command with no answer in 30 s stops the test at once, naming the command, the step (the last line
 // printed) and the time; one lost answer used to hold a test until run.sh's 600 s limit, unnamed
@@ -9,8 +12,8 @@ const cmdAsked=(m,p={})=>m+(p.expression?' ('+p.expression.replace(/\s+/g,' ').s
 const cmdAt=()=>((Date.now()-CMD0)/1000).toFixed(1)+' s'
 const cmdLost=(m,p,kill,step='')=>{const msg=`STOPPED no reply in 30 s to ${cmdAsked(m,p)} at ${cmdAt()}${step?', step "'+step+'"':''}, after: ${cmdSaid}`;console.log(msg);try{kill()}catch{};process.exit(1)}
 const S=process.argv[2]; let root=join(S,'site-old'), down=false; const zz=ms=>new Promise(r=>setTimeout(r,ms))
-const T={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.png':'image/png'}; let log=[], wrong={}
-const T0=Date.now(),reqs=[];const srv=http.createServer((q,r)=>{reqs.push((Date.now()-T0)+'ms '+q.url+(wrong[decodeURIComponent(new URL(q.url,'http://x').pathname)]?' (fault armed)':''));if(down){q.socket.destroy();return}let p=decodeURIComponent(new URL(q.url,'http://x').pathname);let f=join(root,p);
+const T={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.png':'image/png'}; let log=[], wrong={}, slow={}
+const T0=Date.now(),reqs=[];const srv=http.createServer((q,r)=>{reqs.push((Date.now()-T0)+'ms '+q.url+(wrong[decodeURIComponent(new URL(q.url,'http://x').pathname)]?' (fault armed)':''));if(down){q.socket.destroy();return}let p=decodeURIComponent(new URL(q.url,'http://x').pathname);const sl=slow[p];if(sl&&!sl.done){sl.q.push(()=>srv.emit('request',q,r));return}let f=join(root,p);
  try{if(statSync(f).isDirectory()){if(!p.endsWith('/')){r.writeHead(301,{Location:p+'/'});r.end();return}f=join(f,'index.html')}let b=readFileSync(f);const w=wrong[p];if(w&&w.n-->0){log.push('wrong '+p);if(w.k==='503'){r.writeHead(503);r.end('busy');return}b=w.k==='cut'?b.subarray(0,5000):readFileSync(join(S,'site-v584/books/alma.html'))}const e='"'+createHash('md5').update(b).digest('hex')+'"';log.push(q.url);
   const h={'Content-Type':T[extname(f)]||'text/plain','Cache-Control':'max-age=600',ETag:e};if(q.headers['if-none-match']===e){r.writeHead(304,h);r.end()}else{r.writeHead(200,h);r.end(b)}}catch{log.push('404 '+q.url);r.writeHead(404);r.end('no')}})
 await new Promise(r=>srv.listen(0,'127.0.0.1',r)); const B=`http://127.0.0.1:${srv.address().port}/`
@@ -81,6 +84,64 @@ try{
  // 3. an ordinary jump still ends at the verse
  await jump('#alma-32-21'); const a=JSON.parse(await d.ev(at('alma','32:21'))||'null')||await settled(d,'alma','32:21'); await zz(1500)
  const a2=JSON.parse(await d.ev(at('alma','32:21'))); ok(Math.abs(a2.top-(await d.ev('verseLine()')))<2,'an ordinary jump ends at the verse',a2.top)
+ // 5. F140 (ClAM, Jarom 1:14 at 1280 px): the last verses of a book, at 420 and 1280 px. When the jump is over the next book
+ // comes and the verse is at its line; the wheel then reads on into that book. Moroni 10:34 is left out: no book follows
+ const chain=`[...document.querySelectorAll('#book-content-container > .book-content')].filter(e=>e.style.display!=='none').map(e=>e.id.slice(5)).join('+')`
+ const wheelOn=async(Wd,Hd)=>{for(let i=0;i<4;i++){await d.cmd('Input.dispatchMouseEvent',{type:'mouseWheel',x:Wd/2,y:Hd/2,deltaX:0,deltaY:400});await zz(400)}await zz(1500)}
+ // CodBM (review of the F140 diff): a jump to Jacob 7:27 asks for Enos, which is held back; a jump to Jarom 1:14 made before
+ // Enos comes still brings Omni after Jarom (the request still open for the earlier move held this one back)
+ {await d.cmd('Network.enable');await d.cmd('Network.setCacheDisabled',{cacheDisabled:true});await d.cmd('Network.setBypassServiceWorker',{bypass:true})
+  slow['/text/enos.html']={q:[],done:false}
+  await jump('#jacob-7-27'); await settled(d,'jacob','7:27')
+  const asked=await until(()=>reqs.some(x=>x.includes('/text/enos.html')),'Enos asked for').catch(()=>false)
+  await d.ev(`location.hash='#jarom-1-14'`); await settled(d,'jarom','1:14')
+  const got=await until(async()=>(await d.ev(chain)).includes('jarom+omni'),'Omni after Jarom').catch(()=>false), c1=await d.ev(chain)
+  const s=slow['/text/enos.html'];s.done=true;s.q.splice(0).forEach(f=>f())
+  ok(asked&&got,'a jump to Jarom 1:14 while Enos, asked for at Jacob 7:27, is still coming: Omni comes after Jarom (CodBM, F140)',JSON.stringify({enosAsked:!!asked,books:c1}))
+  await d.cmd('Network.setCacheDisabled',{cacheDisabled:false});await d.cmd('Network.setBypassServiceWorker',{bypass:false})}
+ for(const [Wd,Hd] of [[420,860],[1280,800]]){
+  await d.cmd('Emulation.setDeviceMetricsOverride',{width:Wd,height:Hd,deviceScaleFactor:1,mobile:Wd<800})
+  for(const [b,r,next] of [['jarom','1:14','omni'],['omni','1:30','words-of-mormon'],['alma','63:17','helaman']]){
+   await jump('#'+b+'-'+r.replace(':','-')); await settled(d,b,r)
+   await until(async()=>(await d.ev(chain)).includes('+'+next),'the next book after the jump',).catch(()=>{})
+   await zz(1500); const p=JSON.parse(await d.ev(at(b,r))), line=await d.ev('verseLine()'), y0=await d.ev('scrollY'), c0=await d.ev(chain)
+   ok(Math.abs(p.top-line)<2&&c0===b+'+'+next,`${Wd} px: a jump to ${b} ${r} ends at the verse, with ${next} after it (F140)`,JSON.stringify({top:p.top,line,books:c0}))
+   await wheelOn(Wd,Hd); const y1=await d.ev('scrollY'), h1=await d.ev('location.hash')
+   ok(y1>y0+800&&h1.startsWith('#'+next+'-'),`${Wd} px: the wheel then reads on into ${next} (F140)`,JSON.stringify({y0,y1,hash:h1}))}
+  // a key pressed during the jump leaves the page where it is, at the book's end: the next book comes all the same
+  await jump('#jarom-1-14')
+  await until(async()=>{const x=await d.ev(at('jarom','1:14'));return x&&await d.ev(`!!window._pendingVerseScroll&&scrollY>0`)},'jump under way')
+  await d.cmd('Input.dispatchKeyEvent',{type:'keyDown',key:'Shift',code:'ShiftLeft',windowsVirtualKeyCode:16});await d.cmd('Input.dispatchKeyEvent',{type:'keyUp',key:'Shift',code:'ShiftLeft',windowsVirtualKeyCode:16})
+  await until(()=>d.ev(`!window._pendingVerseScroll`),'jump over'); await zz(1500)
+  const y0=await d.ev('scrollY'); await wheelOn(Wd,Hd); const y1=await d.ev('scrollY'), h1=await d.ev('location.hash')
+  ok(y1>y0+800&&h1.startsWith('#omni-'),`${Wd} px: after a key pressed during a jump to Jarom 1:14, the wheel reads on into Omni (F140)`,JSON.stringify({y0,y1,hash:h1,books:await d.ev(chain)}))}
+ // text 11 (CodWiki, atu-method reviews/2026-12-28-release-pace/short-run-faults.md): Jacob 7:27, the wheel on into Enos, Enos 1:3
+ // by the address, Jarom 1:1 by the address, Back, Back, Forward, Forward (the right arrow moves only within a book, so it is not a way from Enos to Jarom). After each move the verse at the reading line (the
+ // first one shown whose bottom is below it) must be the verse expected, with the words the build's own search index gives it:
+ // an address alone can name a verse that is not the one shown (moves.mjs checks the address)
+ const words=t=>(t.toLowerCase().match(/[a-z]+/g)||[]).join(' ')
+ const want=(bk,r)=>{const [c,v]=r.split(':').map(Number),x=si.verses.find(y=>y.b===si.bookIds.indexOf(bk)&&y.c===c&&y.v===v);return x?words(x.t):null}
+ const shownNow=`(()=>{const y=verseLine()+2;for(const v of document.querySelectorAll('#book-content-container > .book-content .verse')){const bk=v.closest('.book-content');if(bk.style.display==='none')continue;const r=v.getBoundingClientRect();if(!r.height||r.bottom<=y)continue;const n=v.querySelector('.verse-num'),p=v.querySelector('.line-para');if(!n||!p)continue;const q=p.cloneNode(true);q.querySelectorAll('.swap').forEach(s=>{s.textContent=s.dataset.orig||s.textContent});return JSON.stringify({b:bk.id.slice(5),r:n.textContent.trim(),t:q.textContent,top:Math.round(r.top),hash:location.hash,pending:!!window._pendingVerseScroll})}return null})()`
+ const shown=async()=>JSON.parse(await d.ev(shownNow)||'null')
+ const calmShown=async(n)=>{let last=null,same=0;return until(async()=>{const y=await shown();if(!y)return 0;const k=y.b+' '+y.r+' '+y.top;if(k===last&&!y.pending)same++;else same=0;last=k;return same>=6&&y},n).catch(()=>null)}
+ // waits until the verse expected is shown (or 20 s), then until all is still, and reads it
+ const reach=async(bk,r,n)=>{await until(async()=>{const y=await shown();return y&&y.b===bk&&y.r===r},n).catch(()=>{});await zz(300);return calmShown(n)}
+ const isShown=(Wd,s,bk,r,name)=>{const w=want(bk,r);ok(!!(s&&w&&s.b===bk&&s.r===r&&words(s.t)===w),`${Wd} px, Jacob to Jarom and back: ${name}: ${bk} ${r} shown, with its words`,JSON.stringify(s&&{b:s.b,r:s.r,hash:s.hash,top:s.top,start:s.t.slice(0,40)}))}
+ for(const [Wd,Hd] of [[420,860],[1280,800]]){
+  await d.cmd('Emulation.setDeviceMetricsOverride',{width:Wd,height:Hd,deviceScaleFactor:1,mobile:Wd<800})
+  await jump('#jacob-7-27'); await settled(d,'jacob','7:27'); isShown(Wd,await calmShown('Jacob 7:27'),'jacob','7:27','the address #jacob-7-27')
+  await until(async()=>(await d.ev(chain)).includes('jacob+enos'),'Enos after Jacob').catch(()=>{})
+  // 40 px a turn of the wheel, so no verse of Enos is passed over unseen
+  let first=null;for(let i=0;i<150&&!first;i++){await d.cmd('Input.dispatchMouseEvent',{type:'mouseWheel',x:Wd/2,y:Hd/2,deltaX:0,deltaY:40});await zz(120);const x=await shown();if(x&&x.b==='enos')first=x}
+  const left=await calmShown('read on into Enos'); isShown(Wd,left,'enos','1:1','the wheel from Jacob 7:27 on into Enos')
+  ok(!!(first&&first.r==='1:1'),`${Wd} px, Jacob to Jarom and back: the first verse of Enos the wheel brings to the line is 1:1`,JSON.stringify(first&&{r:first.r,hash:first.hash}))
+  await d.ev(`location.hash='#enos-1-3'`); await settled(d,'enos','1:3'); isShown(Wd,await calmShown('Enos 1:3'),'enos','1:3','the address #enos-1-3')
+  await d.ev(`location.hash='#jarom-1-1'`); isShown(Wd,await reach('jarom','1:1','Jarom 1:1'),'jarom','1:1','the address #jarom-1-1')
+  await d.ev('history.back()'); isShown(Wd,await reach('enos','1:3','Back'),'enos','1:3','Back')
+  const lb=left?left.b:'enos', lr=left?left.r:'1:1'
+  await d.ev('history.back()'); isShown(Wd,await reach(lb,lr,'Back again'),lb,lr,'Back again, to the verse left')
+  await d.ev('history.forward()'); isShown(Wd,await reach('enos','1:3','Forward'),'enos','1:3','Forward')
+  await d.ev('history.forward()'); isShown(Wd,await reach('jarom','1:1','Forward again'),'jarom','1:1','Forward again')}
  console.log('script errors:',[...new Set(errors)].join(' / ')||'none'); if(errors.length)fail++
  console.log(fail?fail+' FAILED':'all passed')
 }catch(e){fail++;console.log('STOPPED',e.message)}

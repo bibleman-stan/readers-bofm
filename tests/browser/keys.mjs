@@ -69,5 +69,25 @@ try{
   await ev(`openSearch()`);await until(()=>ev(`document.activeElement.id==='search-input'&&document.querySelectorAll('#search-results .search-result').length`));n=0;while(!await ev(`document.activeElement.className==='search-result'`)&&n++<60)await key('Tab',9);await press(enter);ok(await ev(`document.getElementById('search-input').value.length>1`),'Enter on a recent search runs it',await ev(`document.getElementById('search-input').value`));await press(()=>key('Escape',27))
   ok(await ev(`document.documentElement.scrollWidth<=innerWidth`),'no sideways scrolling');
   await ev(`localStorage.clear()`);await go('','document.querySelector(".landing-book")');await ev(`document.querySelector('.landing-book').focus()`);await hop('Enos');await hop('Alma');await press(enter);await hop('Alma 32');await press(enter);await hop('Alma 32:21');await press(enter);const l=await verse('alma','32:21');ok(l>=52&&l<160,'from the first page to Alma 32:21 by keyboard','top '+l)}
+ // F103: an arrow key changes the chapter only alone and not handled already; two resting fingers, the second lifted
+ // first, are no swipe (it was read against the first finger's start). Alt+Left is the browser's Back, so Right is used
+ {await size(420,860);await go('#alma-5','document.querySelector("#ch-alma-5 .verse")')
+  const ch=async()=>{await zz(400);await still();return ev(`document.getElementById('topbar-chap').textContent.trim()`)}
+  for(const [m,n] of [[1,'Alt'],[2,'Ctrl'],[4,'Meta'],[8,'Shift']]){await key('ArrowRight',39,'',m);ok(await ch()==='5',`F103: ${n}+ArrowRight leaves Alma 5 as it is`,await ch())}
+  await ev(`addEventListener('keydown',window._f103=e=>{if(e.key==='ArrowRight')e.preventDefault()},{capture:true})`);await key('ArrowRight',39)
+  ok(await ch()==='5','F103: an ArrowRight handled already leaves the chapter',await ch());await ev(`removeEventListener('keydown',window._f103,{capture:true})`)
+  await key('ArrowRight',39);ok(await ch()==='6','F103: ArrowRight alone still opens the next chapter',await ch())
+  await ev(`(()=>{const el=document.getElementById('book-content-container'),T=(id,x)=>new Touch({identifier:id,target:el,clientX:x,clientY:400}),a=T(1,300),b=T(2,320);
+   el.dispatchEvent(new TouchEvent('touchstart',{touches:[a],changedTouches:[a],bubbles:true}));el.dispatchEvent(new TouchEvent('touchstart',{touches:[a,b],changedTouches:[b],bubbles:true}))
+   el.dispatchEvent(new TouchEvent('touchend',{touches:[a],changedTouches:[T(2,60)],bubbles:true}));el.dispatchEvent(new TouchEvent('touchend',{touches:[],changedTouches:[T(1,300)],bubbles:true}))})()`)
+  ok(await ch()==='6','F103: two resting fingers, the second lifted first and far to the left, leave the chapter',await ch())
+  await ev(`(()=>{const el=document.getElementById('book-content-container'),T=(id,x)=>new Touch({identifier:id,target:el,clientX:x,clientY:400}),a=T(1,300),b=T(2,320);
+   el.dispatchEvent(new TouchEvent('touchstart',{touches:[a],changedTouches:[a],bubbles:true}));el.dispatchEvent(new TouchEvent('touchstart',{touches:[a,b],changedTouches:[b],bubbles:true}))
+   el.dispatchEvent(new TouchEvent('touchend',{touches:[b],changedTouches:[T(1,60)],bubbles:true}));el.dispatchEvent(new TouchEvent('touchend',{touches:[],changedTouches:[T(2,320)],bubbles:true}))})()`)
+  ok(await ch()==='6','F103: two resting fingers, the first lifted first and far to the left, leave the chapter',await ch())
+  await ev(`(()=>{const el=document.getElementById('book-content-container'),T=x=>new Touch({identifier:1,target:el,clientX:x,clientY:400});el.dispatchEvent(new TouchEvent('touchstart',{touches:[T(300)],changedTouches:[T(300)],bubbles:true}));el.dispatchEvent(new TouchEvent('touchcancel',{touches:[],changedTouches:[T(60)],bubbles:true}))})()`)
+  ok(await ch()==='6','F103: a touch the browser cancelled, far to the left, leaves the chapter',await ch())
+  await ev(`(()=>{const el=document.getElementById('book-content-container'),T=x=>new Touch({identifier:1,target:el,clientX:x,clientY:400});el.dispatchEvent(new TouchEvent('touchstart',{touches:[T(300)],changedTouches:[T(300)],bubbles:true}));el.dispatchEvent(new TouchEvent('touchend',{touches:[],changedTouches:[T(60)],bubbles:true}))})()`)
+  ok(await ch()==='7','F103: a one-finger swipe still opens the next chapter',await ch())}
  console.log(fail?fail+' FAILED':'all passed');process.exitCode=fail?1:0;console.log('errors',errors.filter(e=>!/favicon/.test(e)));ws.close()
 }finally{ch.kill();await new Promise(r=>ch.exitCode!==null?r():ch.once('exit',r));for(let i=0;i<20;i++){try{rmSync(dir,{recursive:true,force:true});break}catch{await zz(250)}}}

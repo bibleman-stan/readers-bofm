@@ -3118,7 +3118,7 @@
     function get(how) {
       var sw = navigator.serviceWorker;
       var first = sw && !sw.controller && /^text\/([a-z0-9-]+)\.html$/.exec(path);
-      return fetch(path + '?v=4fb56b24f4', { cache: how }).then(function(r) {
+      return fetch(path + '?v=34191bc25c', { cache: how }).then(function(r) {
         if (!r.ok) throw new Error('not found: ' + path);
         return r.arrayBuffer();
       }).then(function(bytes) {
@@ -3403,13 +3403,15 @@
     return el.id.replace(/^book-/, '');
   }
 
-  function _tryExtendForward() {
+  // done (F140): called with the book once it is in (or null); the return says whether a book was asked for
+  function _tryExtendForward(done) {
     // Don't extend the visible book chain while a programmatic verse navigation
     // is mid-flight. Appending a book triggers no scroll-anchor compensation,
     // but the scroll events it produces compound the cross-book scroll race;
     // safer to defer until the smooth scroll has settled.
     if (window._pendingVerseScroll) return;
-    if (_extendingForward) return;
+    // a book still coming for an earlier move does not hold this one back; only its own answer clears it (CodBM, F140)
+    if (_extendingForward && _extendingForward.seq === window._moveSeq) return;
     var chain = _getVisibleBookChain();
     if (!chain.length) return;
     var lastEl = chain[chain.length - 1];
@@ -3422,10 +3424,12 @@
     if (distFromBottom > ENDLESS_THRESHOLD_PX) return;
     var nextId = bookOrder[idx + 1];
     if (loadedBooks[nextId] === 'failed') return;
-    _extendingForward = true;
-    loadBook(nextId, function() {
-      _extendingForward = false;
+    var mine = _extendingForward = { seq: window._moveSeq };
+    loadBook(nextId, function(el) {
+      if (_extendingForward === mine) _extendingForward = false;
+      if (done) done(el);
     }, 'append-visible', window._moveSeq);
+    return true;
   }
 
   function _tryExtendBackward() {
@@ -4445,12 +4449,13 @@
         var ref = chapter + ':' + verse, nums = document.querySelectorAll('#book-' + bookId + ' .verse-num');
         for (var j = 0; j < nums.length; j++) {
           var v = nums[j].textContent.trim() === ref && nums[j].closest('.verse');
-          if (v && v.offsetHeight) { holdPlace(v, verseLine); break; }    // the copy shown: each layout has its own
+          if (v && v.offsetHeight) { holdPlace(v, verseLine); readOn(v); break; }    // the copy shown: each layout has its own
         }
       } else {
         // the reader moved during the jump, while the chapter tracker was held off: the address and the top bar follow
         // where the reader is now, not the chapter the jump was going to (F93)
         onScrollUpdateChapter();
+        _tryExtendForward();    // held off during the jump too (F140)
       }
       if (then) then();
     };
@@ -4477,6 +4482,25 @@
       }
       finish();
     });
+  }
+
+  // F140: a jump whose page could go no further (the last verses of a book: Jarom 1:14 at 1280 px, every book's last verse)
+  // stopped short of the verse's line, and with the page at its end no scroll came after it to add the next book, which
+  // the endless scroll holds off while a jump is under way: the reader could not read on. So when a jump is over the next
+  // book is asked for as a scroll would ask, and once it is in, the verse goes to its line, unless the reader has moved
+  // or another move has begun. The last verses of Moroni stay short of it: no book comes after
+  function readOn(v) {
+    var seq = window._moveSeq, moved = false, kinds = ['wheel', 'touchstart', 'keydown', 'mousedown'];
+    var mark = function(e) { if (!onlyModifier(e)) moved = true; };
+    var unmark = function() { kinds.forEach(function(k) { removeEventListener(k, mark, { passive: true, capture: true }); }); };
+    kinds.forEach(function(k) { addEventListener(k, mark, { passive: true, capture: true }); });
+    var asked = _tryExtendForward(function(el) {
+      unmark();
+      if (!el || moved || window._moveSeq !== seq || window._pendingVerseScroll || !v.isConnected || !v.offsetHeight) return;
+      var off = v.getBoundingClientRect().top - verseLine();
+      if (Math.abs(off) >= 2) { window.scrollTo({ top: Math.max(0, window.scrollY + off) }); holdPlace(v, verseLine); }
+    });
+    if (!asked) unmark();
   }
 
   window.addEventListener('hashchange', handleHash);
@@ -4551,6 +4575,9 @@
     }
     // Arrow keys for chapter nav
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+    // not with a modifier (Alt+Left is the browser's Back, Ctrl or Shift with an arrow moves a selection) nor a key that
+    // something else has handled already (F103)
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
     window._heldKey = e.repeat;    // a key held down repeats; its moves write less (F79)
     try {
       if (e.key === 'ArrowLeft') { floatNavPrev(); }
@@ -4735,7 +4762,8 @@
   var swipeMaxVertical = 80; // max vertical drift (don't trigger on diagonal scrolls)
 
   document.addEventListener('touchstart', function(e) {
-    if (e.touches.length !== 1) return;
+    // a second finger ends the swipe: with two resting, lifting the second first was read against the first's start (F103)
+    if (e.touches.length !== 1) { touchStartTime = 0; return; }
     touchStartX = e.touches[0].clientX;
     touchStartY = e.touches[0].clientY;
     touchStartTime = Date.now();
@@ -4782,7 +4810,7 @@
 // =========================================================================
 // SERVICE WORKER — offline support
 // =========================================================================
-var THIS_RELEASE = '4fb56b24f4';
+var THIS_RELEASE = '34191bc25c';
 // asks the browser to look for a new worker now; given up after 10 s, as the page goes on either way
 function lookForUpdate() {
   if (!navigator.serviceWorker) return Promise.resolve();
