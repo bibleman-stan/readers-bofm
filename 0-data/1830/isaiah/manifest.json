@@ -1,26 +1,26 @@
 {
  "why": "The tables of the Isaiah help on the reader (w434, w436, w439), as ClWiki wrote them: one per chapter (2 Nephi 7, 8, 12-24 and 27; 1 Nephi 20-21; Mosiah 14; 3 Nephi 22). make_reader.py reads every notes-*.tsv here and stops if one is not listed below, differs from its hash, or is missing. A new or corrected table comes from the wiki whole, with this list remade from it.",
- "from": "atu-nlp-wiki 86658759, research/studies/2026-12-26-isaiah/: all 20 tables, on Text 10's word numbers (F150); for text 11, notes-3-nephi-22.tsv and notes-mosiah-14.tsv moved to text 11's word numbers by ClWiki (atu-nlp-wiki e708205f, research/audits/2026-12-28-text11/)",
+ "from": "atu-nlp-wiki 86658759, research/studies/2026-12-26-isaiah/: all 20 tables, on Text 10's word numbers (F150); for text 11, notes-3-nephi-22.tsv and notes-mosiah-14.tsv moved to text 11's word numbers by ClWiki (atu-nlp-wiki e708205f, research/audits/2026-12-28-text11/); notes-8, 12, 16, 19 and 27 each lose one note that cited only its own chapter (F159, atu-nlp-wiki 9d83baae)",
  "sha256": {
   "notes-1-nephi-20.tsv": "2446cad334d6dc5994fcedaa690094d427b0849c5ab14fb1eb0305b7af59f127",
   "notes-1-nephi-21.tsv": "8bb4136a4a4fc702e1d71629e6ef5357b827fed9a4645518c1facd4b1f622718",
-  "notes-12.tsv": "d41798c5f746c9d3936a27842e00cdfa3852a9e4625d94a2b05b1116c3fcfda1",
+  "notes-12.tsv": "022c9b816069c5f2fe799684c2f9577d4a37c2ea941731e08d01622fcfcffc5b",
   "notes-13.tsv": "dc67b3b948ad91a57ded2a9f243a79b6c8b8715fd8619f9672205023c7eefea4",
   "notes-14.tsv": "50de565b85c296d5b37c69a0b7392d876f4237742e491880cce05104ae6a7512",
   "notes-15.tsv": "f1b91236ddf1e42ab86b4b55adce7e5ecf9e7a556d477cf802a29dbca4a71f86",
-  "notes-16.tsv": "37811c209cae63314b05ff77895268743beaaec2cfca0c89f5f2b9659697cc1e",
+  "notes-16.tsv": "6a92bdd378e6ea9fb4c70ba3672259598f685016a767ce91e034b8e43f40b66f",
   "notes-17.tsv": "d8ee2bbcf4bb572228f0b0476798560aa1129d659caa30a490ac3a4d483fac30",
   "notes-18.tsv": "a069c0c0ba8f422bcf28ad6fd3e54ce3533b8037c957b27ac00e3c6c0cdaa0ec",
-  "notes-19.tsv": "2e4912453e3c25d50f47b38cfd0958c5d8c7e9d3eb8df0c2aff77c7ba2ca63f3",
+  "notes-19.tsv": "829611452b0a9ef3737990c28ad8285af1f6a9d38fe2a0e3348f4671861be66d",
   "notes-20.tsv": "aca49b5117300a3a84d893756353cae57c4d26d9ce49f039545c99ec54c2c20a",
   "notes-21.tsv": "da84d64d632796f3e8e050098bb755d8fafff534a95c4ebf126c560fd4a7d287",
   "notes-22.tsv": "6dee3c2b328716865080c4141c374a648b7159acb5ae233d5bec87d460b64796",
   "notes-23.tsv": "cb31c09c97ab7f541c8ef22e8b95fe9715aa468f666671d547ee21ca06dd51e6",
   "notes-24.tsv": "e7d5baa591a9eb1e28f0ebbde3b4f17e4721f225ca41b99b84b08190e4bbf25f",
-  "notes-27.tsv": "bc8f6a9ec280f98ff528499f064117fbf607e654a06d54acfdc5b0d32f423cc2",
+  "notes-27.tsv": "d43305ecb7ec4e43cc17f425bc1174af18d3e1af07c9ccc51ac576a3e610545f",
   "notes-3-nephi-22.tsv": "163e108d98acca6439e97d3f82c0388cea90428acfbefd0b88f49c5f2b5b4178",
   "notes-7.tsv": "30146dc8dfa7a9431dcf394f7779a813beb2fac9e67927388bc0caaf774fd806",
-  "notes-8.tsv": "7fb4f6f0b56d1f9c142a05736b07e85efea10fb6feef576cb941494c0afb03d7",
+  "notes-8.tsv": "6c5b0f3e8940848d125bf6a00c724408d7dd4046399a908e834ae4bff6a8bd3f",
   "notes-mosiah-14.tsv": "c1d552a86826033e87630d37d0cfeed400deb5d36dffac760a9be2be571af4e1"
  }
 }
