@@ -22,7 +22,9 @@ planted that breaks only what the test guards (`evidence/F20-planted/plant.py`).
 
 | Test | What it guards | Fails on |
 |---|---|---|
-| `browser/switch.mjs` | the update from the last edition before 1830 (store bomreader-v584, books under `books/`): every saved book kept and readable offline, every verse address still opens (w405) | d209fef with one fault planted (`evidence/F20-planted/`): the earlier stores' books left out and the stores deleted: it stops |
+| `runner_lanes.sh` | F19/30 and F134. Every parallel test leaves a log. A failure early in each lane survives later successes. A pass requires both exit 0 and a pass line. | `3899375` accepts silent success from keys. Copies of the `a7b8a42` runner with the exit status ignored or the cmp log skipped fail on switch or cmp respectively. |
+| `reader_output.mjs` | F19/01, 10, 06, 35. Both reader layouts keep required words and spacing. The Modern comma in 3 Nephi 11:15 stays with "bore record" in seven views. All 15 books retain the reviewed Clauses and Speech captions and Compare tooltips. | Six separate edits in memory to `a7b8a42` HTML. Drop "that" in 1 Nephi 16:28, drop "you" or add a trailing space inside the Alma 5:51 swap, remove the Clauses comma in 3 Nephi 11:15, or change Alma's Clauses caption or Speech tooltip. |
+| `browser/switch.mjs` | the update from the last edition before 1830 (store bomreader-v584, books under `books/`): every saved book kept and readable offline, every verse address still opens (w405). F19/29 checks the server finished sending each planned faulty response before recovery. | d209fef with one fault planted (`evidence/F20-planted/`): the earlier stores' books left out and the stores deleted: it stops. F19 assertions rejected simulated response logs missing Alma, the cut search index, Enos or the second Omni response. |
 | `browser/switch-fail.mjs` | the same update with faults forced (a book cut short, a wrong book, a busy server, the connection lost): no saved book lost or mixed, and while the new worker waits every saved book opens offline, from the stores and not the browser's own cache; run a second time from the last release (`site-old`). Its watch for the takeover sends the old worker nothing while a new one waits, since each message put the takeover off again (F90, F95); a command cut off is named with its step and the page loads beside it (F96) | `switch_fail_planted.sh`: it stops or fails on four planted cases (run again in `evidence/F20-planted/`) |
 | `browser/page-choice.mjs` | which front page the offline worker shows once one is saved: a true next release is shown; a broken, mixed or earlier page is refused (w405 point 23) | d209fef with one fault planted (`evidence/F20-planted/`): any page naming a stamp shown: 6 checks |
 | `browser/cut-page.mjs` | a new front page that arrives cut short, or whole: offline, the page and its books still open, never mixed | d209fef with one fault planted (`evidence/F20-planted/`): the front page kept without the check that it is whole: it stops |
@@ -38,7 +40,7 @@ planted that breaks only what the test guards (`evidence/F20-planted/plant.py`).
 | `fast_search.py` (CodBM) | search results typed in quickly are not replaced by recent searches (F18) | 5252837 |
 | `browser/joins.mjs` | every drawn line of every view, Modern on and off: no line split, glued or left alone where its rule does not allow it; it prints the counts to compare with the old site | d209fef with one fault planted (`evidence/F20-planted/`): Modern's joined lines on the Clauses pages split again: 1 check |
 | `browser/cmp.mjs` | each Compare column equals that version's own page, both wordings, read as each page shows its lines; the choices kept, the verse kept in place, its links | d209fef with one fault planted (`evidence/F20-planted/`): a line break taken out of the Clauses page: 2 checks |
-| `browser/gear.mjs` | the settings on the reader and the Analysis pages: the same choices and defaults, the verse kept in place; the Cola page equals the reader outside Stan's finished chapters (their list from the build's `editions/layers.json`, which `run.sh` writes to `<work>`) | d209fef with one fault planted (`evidence/F20-planted/`): a line break taken out of the Cola page: 1 check |
+| `browser/gear.mjs` | the settings on the reader and the Analysis pages: the same choices and defaults, the verse kept in place; the Cola page equals the reader outside Stan's finished chapters (their list from the build's `editions/layers.json`, which `run.sh` writes to `<work>`). F19/03, 04, 05 check Alma 32:21 through resizing and rotation, Settings focus in both layouts and the hidden dash gap in Alma 22:6. | d209fef with one fault planted (`evidence/F20-planted/`): a line break taken out of the Cola page: 1 check. F19 assertions rejected simulated 80 px shifts, lost focus during rotation or after Escape, and zero dash width. |
 | `browser/keys.mjs` | the reader by keyboard alone: Tab reaches every control, a panel keeps the focus, Escape goes back | d209fef with one fault planted (`evidence/F20-planted/`): Escape on a chapter's verses not going back: 22 checks |
 | `browser/rapid.mjs` | quick moves between verses, chapters and books keep the verse; a book from the earlier saved copy is labelled | d209fef with one fault planted (`evidence/F20-planted/`): the label's search wording kept in another book: 3 checks |
 | `browser/vm.mjs` | the Analysis pages' verse menu and panels: nothing covers the text, no sideways scrolling, the keyboard path | d209fef with one fault planted (`evidence/F20-planted/`): Cola's verses landing under the bar: 8 checks |
@@ -51,29 +53,16 @@ page-choice).
 `evidence/` keeps the record each finding in the shared register cites: the runs, scripts and logs that showed the fault
 and its fix (F42 speed with the page-choice stall, F48, F49, the reviews of 942c8d3, 6e94013 and e507f2f, the take-back trial F8, the planted cases of F95, and F20: each test shown to fail). Local paths in the logs are written `<work>`.
 
-## Reader regressions from December 2026 (F19)
-
-The suite includes the following checks. To repeat the two without Chrome, run
+## Repeating F19 checks without Chrome
 
     bash tests/runner_lanes.sh
     node tests/reader_output.mjs <assembled-site>
 
-The lane check runs the parallel section and final verdict of run.sh in a temporary folder.
-It substitutes a shell function for timeout. A clean run must pass. A failure early in
-each lane must survive later successes and name the failed test (30).
+Pass a candidate run.sh as the optional argument to `runner_lanes.sh`. It extracts
+the parallel commands and final verdict, then substitutes a shell function for
+`timeout`. The first test in each lane takes a turn printing a pass line and
+returning 17. In the last case one test returns 0 silently. Its log must carry
+the STOPPED diagnostic and the final verdict must name it.
 
-The output check reads the built HTML. Both reader layouts must retain the needed
-"that" in 1 Nephi 16:28 and pronouns and spaces in Alma 5:51, 22:6 and Helaman 9:12
-(01, 10). With Modern on, the comma after "bore record" belongs on that line in
-3 Nephi 11:15 in seven Analysis views (06). All 15 books must carry the reviewed
-Clauses and Speech descriptions in the Analysis captions and Compare tooltips (35).
-If the method changes, review those words again before updating the expected text.
-
-The gear test changes type size and turns the phone with Settings open in both reader
-layouts. It checks the place in Alma 32:21 and keyboard focus (03, 04). It measures
-the hidden dash in Alma 22:6 in Clauses (05). The switch test checks that the server
-finished sending each planned faulty response before the recovery phase (29).
-
-To check a proposed runner before integration, pass its path as the optional argument to
-`runner_lanes.sh`. Every simulated lane prints the success line, even on failure, so
-the test checks that the runner also honors the exit status (F134).
+Review any intentional change to the Clauses or Speech descriptions before
+updating the expected text in `reader_output.mjs`.
