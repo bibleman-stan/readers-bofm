@@ -7792,7 +7792,7 @@ word	book	verse	form	break	by	opens
 7791	1 Nephi	10:6	in	0	none	
 7792	1 Nephi	10:6	a	0	none	
 7793	1 Nephi	10:6	fallen	0	none	
-7794	1 Nephi	10:6	state	1	cola_nasselqvist	
+7794	1 Nephi	10:6	state	0	none	
 7795	1 Nephi	10:6	and	0	none	
 7796	1 Nephi	10:6	ever	0	none	
 7797	1 Nephi	10:6	would	0	none	
@@ -26168,7 +26168,7 @@ word	book	verse	form	break	by	opens
 26167	2 Nephi	1:19	be	0	none	
 26168	2 Nephi	1:19	a	0	none	
 26169	2 Nephi	1:19	choice	0	none	
-26170	2 Nephi	1:19	and	1	cola_nasselqvist	
+26170	2 Nephi	1:19	and	0	none	
 26171	2 Nephi	1:19	a	0	none	
 26172	2 Nephi	1:19	favored	0	none	
 26173	2 Nephi	1:19	people	0	none	
@@ -62362,8 +62362,8 @@ word	book	verse	form	break	by	opens
 62361	Jacob	6:4	and	0	none	
 62362	Jacob	6:4	a	0	none	
 62363	Jacob	6:4	gainsaying	0	none	
-62364	Jacob	6:4	people	1	cola_nasselqvist	
-62365	Jacob	6:4	but	0	none	
+62364	Jacob	6:4	people	0	none	
+62365	Jacob	6:4	but	1	cola_nasselqvist	
 62366	Jacob	6:4	as	0	none	
 62367	Jacob	6:4	many	0	none	
 62368	Jacob	6:4	as	0	none	
@@ -79143,7 +79143,7 @@ word	book	verse	form	break	by	opens
 79142	Mosiah	10:18	cunning	0	none	
 79143	Mosiah	10:18	and	0	none	
 79144	Mosiah	10:18	lying	0	none	
-79145	Mosiah	10:18	craftiness	1	cola_nasselqvist	
+79145	Mosiah	10:18	craftiness	0	none	
 79146	Mosiah	10:18	and	0	none	
 79147	Mosiah	10:18	his	0	none	
 79148	Mosiah	10:18	fair	0	none	
@@ -108154,8 +108154,8 @@ word	book	verse	form	break	by	opens
 108153	Alma	7:10	precious	0	none	
 108154	Alma	7:10	and	0	none	
 108155	Alma	7:10	chosen	0	none	
-108156	Alma	7:10	vessel	1	cola_nasselqvist	
-108157	Alma	7:10	who	0	none	
+108156	Alma	7:10	vessel	0	none	
+108157	Alma	7:10	who	1	cola_nasselqvist	
 108158	Alma	7:10	shall	0	none	
 108159	Alma	7:10	be	0	none	
 108160	Alma	7:10	overshadowed	0	none	
@@ -111678,9 +111678,9 @@ word	book	verse	form	break	by	opens
 111677	Alma	9:30	word	0	none	
 111678	Alma	9:30	of	0	none	
 111679	Alma	9:30	God	0	none	
-111680	Alma	9:30	and	0	none	
+111680	Alma	9:30	and	1	cola_nasselqvist	
 111681	Alma	9:30	seeing	0	none	
-111682	Alma	9:30	that	1	cola_nasselqvist	
+111682	Alma	9:30	that	0	none	
 111683	Alma	9:30	ye	0	none	
 111684	Alma	9:30	are	0	none	
 111685	Alma	9:30	a	0	none	
@@ -114052,9 +114052,9 @@ word	book	verse	form	break	by	opens
 114051	Alma	11:26	saith	0	none	
 114052	Alma	11:26	unto	0	none	
 114053	Alma	11:26	him	0	none	
-114054	Alma	11:26	Thou	1	cola_nasselqvist	
+114054	Alma	11:26	Thou	0	none	
 114055	Alma	11:26	sayest	0	none	
-114056	Alma	11:26	there	0	none	
+114056	Alma	11:26	there	1	cola_nasselqvist	
 114057	Alma	11:26	is	0	none	
 114058	Alma	11:26	a	0	none	
 114059	Alma	11:26	true	0	none	
@@ -138842,7 +138842,7 @@ word	book	verse	form	break	by	opens
 138841	Alma	30:25	is	0	none	
 138842	Alma	30:25	a	0	none	
 138843	Alma	30:25	guilty	0	none	
-138844	Alma	30:25	and	1	cola_nasselqvist	
+138844	Alma	30:25	and	0	none	
 138845	Alma	30:25	a	0	none	
 138846	Alma	30:25	fallen	0	none	
 138847	Alma	30:25	people	0	none	
@@ -233194,8 +233194,8 @@ word	book	verse	form	break	by	opens
 233193	3 Nephi	28:31	great	0	none	
 233194	3 Nephi	28:31	and	0	none	
 233195	3 Nephi	28:31	coming	0	none	
-233196	3 Nephi	28:31	day	1	cola_nasselqvist	
-233197	3 Nephi	28:31	when	0	none	
+233196	3 Nephi	28:31	day	0	none	
+233197	3 Nephi	28:31	when	1	cola_nasselqvist	
 233198	3 Nephi	28:31	all	0	none	
 233199	3 Nephi	28:31	people	0	none	
 233200	3 Nephi	28:31	must	0	none	
@@ -242815,7 +242815,7 @@ word	book	verse	form	break	by	opens
 242814	Mormon	8:15	of	0	none	
 242815	Mormon	8:15	the	0	none	
 242816	Mormon	8:15	ancient	0	none	
-242817	Mormon	8:15	and	1	cola_nasselqvist	
+242817	Mormon	8:15	and	0	none	
 242818	Mormon	8:15	long	0	none	
 242819	Mormon	8:15	dispersed	0	none	
 242820	Mormon	8:15	covenant	0	none	

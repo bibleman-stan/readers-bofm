@@ -10,7 +10,7 @@ The chapters are whichever the tables cover: no book or chapter is named here (2
                 King James difference that does not change the meaning: kept in the table and checked, not shown; Stan,
                 2026-12-27, F127: after the last verse of a chapter nothing of ours follows)
     verse       "12:6"
-    first_word  text 10 word number of the first word the row is about (intro, who, heading: the verse's first word)
+    first_word  word number in the pinned text of the first word the row is about (intro, who, heading: the verse's first word)
     last_word   the last such word (may be empty for intro, who and heading)
     words       the text's own words from first to last, as printed; the build stops if they differ
     text        what the reader is shown; *words* in stars are set in italics

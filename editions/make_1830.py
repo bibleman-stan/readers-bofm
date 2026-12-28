@@ -488,7 +488,7 @@ def load_parse(folder, words):
     m = folder / "manifest.json"
     assert hashlib.sha256(m.read_bytes()).hexdigest() == PARSE_PINNED, "not the pinned parse"
     info = json.loads(m.read_text(encoding="utf-8"))
-    assert info["text_manifest_sha256"] == PINNED    # the corrected parse (UD58): its corrections are counted in the pinned manifest
+    assert info["text_manifest_sha256"] == PINNED    # the corrected parse: its corrections are counted in the pinned manifest
     for name, h in info["sha256"].items():
         assert hashlib.sha256((folder / name).read_bytes()).hexdigest() == h, f"{name} does not match the manifest"
     verses = {b: json.loads((folder / f"{b.replace(' ', '_')}.json").read_text(encoding="utf-8")) for b in BOOKS}
