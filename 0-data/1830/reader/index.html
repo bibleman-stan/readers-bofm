@@ -1413,6 +1413,10 @@
   body.show-lines.aid-active .isa-note-g { display: block; }
   .isa-note-row + .isa-note-row { margin-top: 0.5em; }
   .isa-note-w { font-style: italic; opacity: 0.8; }
+  /* F151 (Stan: "the text of the note should be copy-pasteable"): selectable when the selection starts in one; one started
+     in the text leaves them out, so verses copied across a note come without it */
+  body.isa-copy .isa-note, body.isa-copy .isa-who, body.isa-copy .isa-head, body.isa-copy .isa-intro {
+    user-select: text; -webkit-user-select: text; }
 
   /* === KJV DIFF LAYER === */
   /* By default, diff annotation is hidden */
@@ -2791,6 +2795,40 @@
       else el.appendChild(document.createTextNode(x));
     });
   }
+  // a citation with its links (F151; Stan: "I want the citations hyperlinked"): [start, end, address] from isaiah.py, each
+  // built as an element from its address and words, so nothing in it is read as markup. An outside page opens in a new
+  // tab; a verse of this site is its address here, so the jump and Back go as for any address. A book saved before has no
+  // links in its marks: its citations stay plain
+  function putLinked(el, t, links) {
+    var at = 0;
+    (links || []).forEach(function(k) {
+      if (k[0] > at) putRich(el, t.slice(at, k[0]));
+      var a = document.createElement('a');
+      a.href = k[2]; a.textContent = t.slice(k[0], k[1]);
+      if (k[2].charAt(0) !== '#') { a.target = '_blank'; a.rel = 'noopener'; }
+      el.appendChild(a); at = k[1];
+    });
+    if (at < t.length) putRich(el, t.slice(at));
+  }
+  // F151: where a press starts says whether the notes can be selected (the CSS above); only a change is written, so a
+  // touch does not restyle the page each time. Not the right button: it copies a selection made already
+  ['mousedown', 'touchstart'].forEach(function(k) {
+    addEventListener(k, function(e) {
+      if (k === 'mousedown' && e.button !== 0) return;
+      var t = e.target && e.target.nodeType === 1 ? e.target : e.target && e.target.parentElement;
+      var inNote = !!(t && t.closest('.isa-note, .isa-who, .isa-head, .isa-intro'));
+      if (document.body.classList.contains('isa-copy') !== inNote) document.body.classList.toggle('isa-copy', inNote);
+    }, { passive: true, capture: true });
+  });
+  // a citation's link to the address the page is at (the note at 2 Nephi 7:4 cites 2 Nephi 7:4-10): the browser does
+  // nothing for it, so the jump is made here, as a reload of that address makes it (F151)
+  document.addEventListener('click', function(e) {
+    var a = e.target && e.target.closest && e.target.closest('.isa-src a[href^="#"]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    if (location.hash !== a.getAttribute('href')) return;
+    e.preventDefault();
+    handleHash();
+  });
   function notesIn(root) {
     root.querySelectorAll('.isa-mark').forEach(function(m) {
       if (m.isaNote) return;
@@ -2803,7 +2841,7 @@
           var row = document.createElement('div'), w = document.createElement('span');
           row.className = 'isa-note-row'; w.className = 'isa-note-w';
           w.textContent = '\u201c' + r[0] + '\u201d '; row.appendChild(w); putRich(row, r[1]);
-          var s = document.createElement('span'); s.className = 'isa-src'; putRich(s, r[2]); row.appendChild(s);    // its citation (Stan)
+          var s = document.createElement('span'); s.className = 'isa-src'; putLinked(s, r[2], r[3]); row.appendChild(s);    // its citation (Stan), linked (F151)
           d.appendChild(row);
         });
         return d;
@@ -3061,10 +3099,10 @@
   // endless-scroll backward extend; caller is responsible for scroll-anchor adjustment).
   // A file of this release. Its bytes are checked, since an old or wrong answer from the network must never be shown as this
   // text; one that fails is asked for once more, past the caches.
-  var SHA256 = {"1nephi.html": "246b091d8fc44830f966ff4e35154ab90700e5b2b7c0fb4f090e64f4ad293d80", "2nephi.html": "94cb6b637e85e541d40497cb70cc0e978cf4907de1e966d6189d62c266ecb54f", "jacob.html": "80ba8bde62e820e3d646b9b298dc80a14b72237f5be799c40cc2f450557dbe52", "enos.html": "3ad9a6d379554e14fe666406e2e3af0b1152ff753a579dc3dad754e3a594a7c4", "jarom.html": "5fd876bc5037a728eac1c5da26e034be96bc3d6e75dc96f06bd1537875150c3e", "omni.html": "028afbd4393cd85780c064858ccc804cd71c17d52835208e88c434d044be5bc5", "words-of-mormon.html": "e18a75dda2066d7db3c40bddedbbf68f1c3f220e796dcd1f46ac8f08b469d04f", "mosiah.html": "ed3c43818944ad30fde7837c80ba4704c4404e991cccceec5e3365acc5951ba8", "alma.html": "ce5e6c9b21f33cc1617d7cd3980046d4e2862ecd29b8416be3c02b3426a9fa2e", "helaman.html": "4d815f262033719422196c710d5f350ee80d27d5f68b9b4431ef782bb79c4876", "3nephi.html": "b4873f25320f5e724c13755712742c22f043aec771d8cff64be29030994a17bd", "4nephi.html": "63348b2fa4b3c2f7b65f0ff83de55ab9e87cb568ea47394776683b7c2b35295f", "mormon.html": "f7a47035d20337170749036a5c638b6c7c30b1d50024e748bd1c3ff61b5c63c0", "ether.html": "50d6663d4e92602ed84d19c8f0fe317ac747997f50967edac4263855744824c9", "moroni.html": "9bb02a81dbbd20234ea29fa9fa674fc8055ad1e92120ece907cc76578d1ac53e", "search_index.json": "b1e893627b9b4baf1d22e08377aa2a0129af0819b1c308e0f7ffba7a33b6ae5f", "stem_index.json": "450cecf6a98e3c95005f7d5079c58d7307d56320cade6537dd27888ece4b8f7b"};
+  var SHA256 = {"1nephi.html": "9f2f5373282f63f54720fdac248bbcbc4b3d819ed24ac9db2355d6a46144e7a6", "2nephi.html": "58aa5e82b2f4807868ec1425bbcc82d05650f1b52d769b17dc5b96abc6705e5b", "jacob.html": "f27722285c4468420615b551f3372f32af3864d7114f6076014bafd83f32c99c", "enos.html": "3ad9a6d379554e14fe666406e2e3af0b1152ff753a579dc3dad754e3a594a7c4", "jarom.html": "5fd876bc5037a728eac1c5da26e034be96bc3d6e75dc96f06bd1537875150c3e", "omni.html": "028afbd4393cd85780c064858ccc804cd71c17d52835208e88c434d044be5bc5", "words-of-mormon.html": "e18a75dda2066d7db3c40bddedbbf68f1c3f220e796dcd1f46ac8f08b469d04f", "mosiah.html": "b2dd15e928883466ba38030b3c829c767003dcab83fd66ec4117fc38532e48d8", "alma.html": "ce5e6c9b21f33cc1617d7cd3980046d4e2862ecd29b8416be3c02b3426a9fa2e", "helaman.html": "4d815f262033719422196c710d5f350ee80d27d5f68b9b4431ef782bb79c4876", "3nephi.html": "51f7be873d67c9687b1b778e0f96477ba023043348cc8f02a7797b79b8596710", "4nephi.html": "63348b2fa4b3c2f7b65f0ff83de55ab9e87cb568ea47394776683b7c2b35295f", "mormon.html": "f7a47035d20337170749036a5c638b6c7c30b1d50024e748bd1c3ff61b5c63c0", "ether.html": "50d6663d4e92602ed84d19c8f0fe317ac747997f50967edac4263855744824c9", "moroni.html": "9bb02a81dbbd20234ea29fa9fa674fc8055ad1e92120ece907cc76578d1ac53e", "search_index.json": "b1e893627b9b4baf1d22e08377aa2a0129af0819b1c308e0f7ffba7a33b6ae5f", "stem_index.json": "450cecf6a98e3c95005f7d5079c58d7307d56320cade6537dd27888ece4b8f7b"};
   window.release = function(path) {
     function get(how) {
-      return fetch(path + '?v=0cbdfb3b51', { cache: how }).then(function(r) {
+      return fetch(path + '?v=1fbd7bfc01', { cache: how }).then(function(r) {
         if (!r.ok) throw new Error('not found: ' + path);
         return r.arrayBuffer();
       }).then(function(bytes) {
@@ -3083,7 +3121,7 @@
   // Until the new edition is saved, a reader's offline copy of an earlier one can still be read, and says what it is. It is
   // taken only from the stores of the releases written down as earlier (editions/earlier-releases.json), newest first, and
   // looked up with caches.match: opening a store would make it again after the worker deleted it (w405).
-  var EARLIER = {"lastOld": 584, "stamps": ["eee1d8222\x65", "d4d80b598\x64", "1b7ebb85b\x39", "3e36a7e0e\x64", "e973d3413\x66", "79753fff4\x36", "c3fb14d23\x30", "695724ffb\x38", "68c61adf1\x36", "e2dbb2ce4\x30", "8b2d40713\x30", "2232385f2\x65", "1e07e13c0\x66", "b47a965ee\x38", "8fe1bb05d\x63", "eaa0cc991\x62", "f9d944858\x35", "b9d0f9b09\x61", "9607f4df3\x32", "b26cf08dd\x36", "51b4dbee8\x30", "ab2b0aa6f\x36", "b5cc9f628\x34", "dc0cbd769\x33", "3525fdc93\x61", "dab297302\x35", "0d81ceba3\x65", "89c326a1d\x37", "8514a019c\x36", "18ad8bdcc\x36", "5d67a35d1\x65", "f730715d2\x61", "1056987d3\x30", "798d7d9fc\x31", "0aab9947c\x31", "c47b43eaa\x36", "655d742b7\x36", "d9fa72c9e\x30", "abbe80c55\x34", "070a361ab\x64"]};
+  var EARLIER = {"lastOld": 584, "stamps": ["0cbdfb3b5\x31", "eee1d8222\x65", "d4d80b598\x64", "1b7ebb85b\x39", "3e36a7e0e\x64", "e973d3413\x66", "79753fff4\x36", "c3fb14d23\x30", "695724ffb\x38", "68c61adf1\x36", "e2dbb2ce4\x30", "8b2d40713\x30", "2232385f2\x65", "1e07e13c0\x66", "b47a965ee\x38", "8fe1bb05d\x63", "eaa0cc991\x62", "f9d944858\x35", "b9d0f9b09\x61", "9607f4df3\x32", "b26cf08dd\x36", "51b4dbee8\x30", "ab2b0aa6f\x36", "b5cc9f628\x34", "dc0cbd769\x33", "3525fdc93\x61", "dab297302\x35", "0d81ceba3\x65", "89c326a1d\x37", "8514a019c\x36", "18ad8bdcc\x36", "5d67a35d1\x65", "f730715d2\x61", "1056987d3\x30", "798d7d9fc\x31", "0aab9947c\x31", "c47b43eaa\x36", "655d742b7\x36", "d9fa72c9e\x30", "abbe80c55\x34", "070a361ab\x64"]};
   function earlierAt(name) {
     var stamp = name.slice('bomreader-'.length), v = /^v(\d+)$/.exec(stamp), i = EARLIER.stamps.indexOf(stamp);
     if (name.indexOf('bomreader-') !== 0) return null;
@@ -4727,7 +4765,7 @@
 // =========================================================================
 // SERVICE WORKER — offline support
 // =========================================================================
-var THIS_RELEASE = '0cbdfb3b51';
+var THIS_RELEASE = '1fbd7bfc01';
 // asks the browser to look for a new worker now; given up after 10 s, as the page goes on either way
 function lookForUpdate() {
   if (!navigator.serviceWorker) return Promise.resolve();

@@ -1413,6 +1413,10 @@
   body.show-lines.aid-active .isa-note-g { display: block; }
   .isa-note-row + .isa-note-row { margin-top: 0.5em; }
   .isa-note-w { font-style: italic; opacity: 0.8; }
+  /* F151 (Stan: "the text of the note should be copy-pasteable"): selectable when the selection starts in one; one started
+     in the text leaves them out, so verses copied across a note come without it */
+  body.isa-copy .isa-note, body.isa-copy .isa-who, body.isa-copy .isa-head, body.isa-copy .isa-intro {
+    user-select: text; -webkit-user-select: text; }
 
   /* === KJV DIFF LAYER === */
   /* By default, diff annotation is hidden */
@@ -2791,6 +2795,40 @@
       else el.appendChild(document.createTextNode(x));
     });
   }
+  // a citation with its links (F151; Stan: "I want the citations hyperlinked"): [start, end, address] from isaiah.py, each
+  // built as an element from its address and words, so nothing in it is read as markup. An outside page opens in a new
+  // tab; a verse of this site is its address here, so the jump and Back go as for any address. A book saved before has no
+  // links in its marks: its citations stay plain
+  function putLinked(el, t, links) {
+    var at = 0;
+    (links || []).forEach(function(k) {
+      if (k[0] > at) putRich(el, t.slice(at, k[0]));
+      var a = document.createElement('a');
+      a.href = k[2]; a.textContent = t.slice(k[0], k[1]);
+      if (k[2].charAt(0) !== '#') { a.target = '_blank'; a.rel = 'noopener'; }
+      el.appendChild(a); at = k[1];
+    });
+    if (at < t.length) putRich(el, t.slice(at));
+  }
+  // F151: where a press starts says whether the notes can be selected (the CSS above); only a change is written, so a
+  // touch does not restyle the page each time. Not the right button: it copies a selection made already
+  ['mousedown', 'touchstart'].forEach(function(k) {
+    addEventListener(k, function(e) {
+      if (k === 'mousedown' && e.button !== 0) return;
+      var t = e.target && e.target.nodeType === 1 ? e.target : e.target && e.target.parentElement;
+      var inNote = !!(t && t.closest('.isa-note, .isa-who, .isa-head, .isa-intro'));
+      if (document.body.classList.contains('isa-copy') !== inNote) document.body.classList.toggle('isa-copy', inNote);
+    }, { passive: true, capture: true });
+  });
+  // a citation's link to the address the page is at (the note at 2 Nephi 7:4 cites 2 Nephi 7:4-10): the browser does
+  // nothing for it, so the jump is made here, as a reload of that address makes it (F151)
+  document.addEventListener('click', function(e) {
+    var a = e.target && e.target.closest && e.target.closest('.isa-src a[href^="#"]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    if (location.hash !== a.getAttribute('href')) return;
+    e.preventDefault();
+    handleHash();
+  });
   function notesIn(root) {
     root.querySelectorAll('.isa-mark').forEach(function(m) {
       if (m.isaNote) return;
@@ -2803,7 +2841,7 @@
           var row = document.createElement('div'), w = document.createElement('span');
           row.className = 'isa-note-row'; w.className = 'isa-note-w';
           w.textContent = '\u201c' + r[0] + '\u201d '; row.appendChild(w); putRich(row, r[1]);
-          var s = document.createElement('span'); s.className = 'isa-src'; putRich(s, r[2]); row.appendChild(s);    // its citation (Stan)
+          var s = document.createElement('span'); s.className = 'isa-src'; putLinked(s, r[2], r[3]); row.appendChild(s);    // its citation (Stan), linked (F151)
           d.appendChild(row);
         });
         return d;

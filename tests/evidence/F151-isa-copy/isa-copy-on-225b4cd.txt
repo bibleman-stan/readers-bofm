@@ -1,0 +1,14 @@
+ok   1280 px, mouse: the notes are on
+FAIL 1280 px, mouse: the marks hold a link of each kind | []
+FAIL 1280 px, mouse: a note selected from inside it is copied, its citation too | {"got":"-","want":"“the bill of your mother’s divorcement” The mother is the nation, “you” are its people, an"}
+ok   1280 px, mouse: the note stays open after it is selected
+ok   1280 px, mouse: two verses copied across an open note come without it | {"first":"waketh","last":"neither","copied":"The Lord God hath given me the tongue of the learned, that I ... ot rebellious, neither turned away back."}
+FAIL 1280 px, mouse: an introduction's citation is linked | null
+ok   390 px, touch: the notes are on
+FAIL 390 px, touch: the marks hold a link of each kind | []
+FAIL 390 px, touch: a note selected from inside it is copied, its citation too | {"got":"The Lord God hath given me the tongue of the learned, that I should know how to speak a wo","want":"“the bill of your mother’s divorcement” The mother is the nation, “you” are its people, an"}
+ok   390 px, touch: the note stays open after it is selected
+ok   390 px, touch: two verses copied across an open note come without it | {"first":"together","last":"behold","copied":"and the Lord is near, and he justifieth me. Who will contend ... uctions and the Isaiah notes are ours. ↑"}
+FAIL 390 px, touch: an introduction's citation is linked | null
+ok   no script errors
+6 FAILED

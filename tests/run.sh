@@ -44,7 +44,7 @@ failed=()
 # empty log, which is no pass (ClAM; F129)
 PASSED='^(all passed|all as expected|PASS )|^[0-9]+ px: 0/[0-9]+ wrong, extra failures 0$'
 run() { local name=$1; shift; local t=$SECONDS
-  timeout 600 "$@" > "$O/$name.txt" 2>&1; local rc=$?
+  timeout "${LIMIT:-600}" "$@" > "$O/$name.txt" 2>&1; local rc=$?
   if [ $rc -eq 0 ] && ! grep -qE "$PASSED" "$O/$name.txt"; then rc=3; echo "STOPPED exit 0 but no line saying it passed" >> "$O/$name.txt"; fi
   echo "$name: exit $rc ($((SECONDS-t)) s)"; [ $rc -eq 0 ] || touch "$O/FAILED-$name"; }
 B="$T/browser"
@@ -56,8 +56,11 @@ wait $l1 $l2 $l3    # the lanes only: the server runs on until the end
 # then one at a time: the tests that measure scrolling or the worker's timing
 run page-choice node "$B/page-choice.mjs" "$WW"
 run jump-settle node "$B/jump-settle.mjs" "$WW"
-run verse-address node "$B/verse-address.mjs" "$WW"
+# 900 s: it took 590-596 s whole in the last full runs, and was cut off at 600 once (2026-12-28); a lost command still
+# stops it within 30 s (F129)
+LIMIT=900 run verse-address node "$B/verse-address.mjs" "$WW"
 run chapter-head node "$B/chapter-head.mjs" "$WW" "$U"
+run isa-copy node "$B/isa-copy.mjs" "$WW" "$U"
 run font-late node "$B/font-late.mjs" "$WW" "$U"
 run near node "$B/near.mjs" "$WW" "$U"
 run old-book node "$B/old-book.mjs" "$WW" "$U"

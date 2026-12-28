@@ -23,9 +23,12 @@ the introduction, the names, the headings and the notes, off the plain text (Sta
 mark ends each line that holds the last word of a note and carries that line's notes; the paragraph view has one to a
 verse, carrying all of them; the page writes them out under their line while the notes are on, each with its citation
 set smaller and lighter under it (Stan: "make sure there's a citation"); the introduction and each name carry theirs too.
+Each citation links its commentators, verses and dictionary words (isaiah_links.py; Stan, 2026-12-28, F151); a note's
+links go with it in its mark, as (start, end, address), and the page builds them as elements.
 """
 import csv, hashlib, html, json, re
 from pathlib import Path
+import isaiah_links
 
 KINDS = {"intro", "who", "heading", "note", "small"}
 NEED = ["kind", "verse", "first_word", "last_word", "words", "text", "source"]
@@ -136,7 +139,7 @@ def mark(notes):
     """one hidden, empty element carrying the words, text and source of a line's notes (Lines) or a verse's (paragraph);
     the page writes them out under it while the notes are on. It adds no letter to the verse, so the text check is
     unchanged"""
-    data = json.dumps([[r["words"], r["text"], r["source"]] for r in notes], ensure_ascii=False)
+    data = json.dumps([[r["words"], r["text"], r["source"], links(r)] for r in notes], ensure_ascii=False)
     return f"<span class=\"isa-mark\" hidden data-notes=\"{html.escape(data, quote=True)}\"></span>"
 
 
@@ -178,13 +181,23 @@ INVITE = ("<button type=\"button\" class=\"isa-invite\" onclick=\"toggleIsaiah(t
 
 
 def block(r):
-    """an introduction or a heading: outside the verse, never searched or copied as text"""
+    """an introduction or a heading: outside the verse, never searched; copied only by a selection started in it (F151)"""
     if r["kind"] == "intro":
         return f"<div class=\"isa-intro\">{rich(r['text'])}{src(r)}</div>"
     return f"<div class=\"isa-head\">{rich(r['text'])}</div>"    # a heading rests on the chapter; its source stays in the table
 
 
+def links(r):
+    """the links of a row's citation: [[start, end, address]], counted as the page counts (UTF-16), so no letter past U+FFFF"""
+    if any(ord(c) > 0xFFFF for c in r["source"]):
+        raise SystemExit(f"{r.get('book')} {r['verse']}: a letter past U+FFFF in the citation; the page would count it twice")
+    return [list(x) for x in isaiah_links.spans(r["source"], r.get("book") or "2 Nephi")]
+
+
 def src(r):
-    """a row's citation, smaller and lighter, under it"""
-    return f"<span class=\"isa-src\">{rich(r['source'])}</span>"
+    """a row's citation, smaller and lighter, under it, with its links (F151); its words as in the table"""
+    h = isaiah_links.linked(r["source"], r.get("book") or "2 Nephi")
+    if html.unescape(re.sub(r"<[^>]*>", "", h)) != r["source"]:
+        raise SystemExit(f"{r.get('book')} {r['verse']}: the linked citation changed its words")
+    return f"<span class=\"isa-src\">{h}</span>"
 
