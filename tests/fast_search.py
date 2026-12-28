@@ -36,15 +36,13 @@ frame.onload = async () => {
     const schedule = w.setTimeout.bind(w);
     let losses = 0;
     for (const fast of [false, true]) {
-      // Hold the callback that runs when the opening animation ends.
-      let focus;
-      w.setTimeout = (fn, ms, ...args) => {
-        if (ms !== 260) return schedule(fn, ms, ...args);
-        focus = () => fn(...args);
-      };
+      // Hold every timer the opening schedules (once a 260 ms focus when the animation ended; none since F61 4, 49c73a5)
+      // and run them after the fast input, so no late step of the opening can put the history over its results.
+      const held = [];
+      w.setTimeout = (fn, ms, ...args) => { held.push(() => fn(...args)); return 0; };
       w.openSearch();
       w.setTimeout = schedule;
-      if (!focus) throw Error('Opening callback changed');
+      const focus = () => held.splice(0).forEach(f => f());
       if (!fast) {
         focus();
         if (!results.textContent.includes('Recent Searches')) throw Error('History missing');

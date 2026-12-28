@@ -51,3 +51,13 @@ of the reader": the key comes 60 ms after search opens, within that 300 ms (at 4
 repair: input inside a panel (each is role="dialog") or a text field does not count.
 
 - `f61-panel-key-on-4eb4f77.txt`: 2 checks fail (verse 1 at 0 px from the line after Back, 466 and 638 before).
+
+## fast_search.py after F61 4
+
+The full run on c184a84 stopped fast_search.py (CodBM's F18 test) with "Opening callback changed". It held search's
+opening callback by its 260 ms delay, and F61 4 took that callback out. Only tests/browser/ had been run on the F61
+commits. The test now holds every timer openSearch schedules, whatever its delay, and runs them after the fast input.
+
+- `fast-search-83cc8dc.txt` and `fast-search-c184a84.txt`: PASS.
+- `fast-search-planted-late-history.txt`: c184a84 with `setTimeout(renderRecentSearches, 300)` added to openSearch:
+  FAIL, search overwritten.
