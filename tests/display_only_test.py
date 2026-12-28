@@ -127,8 +127,8 @@ expect("a custom property with capitals used only for a colour", R,
 expect("a test record", "tests/evidence/x/README.md", "a", "b", True, set())
 
 # ---- whole commits from the history: code and data changes, all FULL -----------------------------------------------
-for old, new, what in (("5fb9979", "61f663e", "F140 + F103, code"), ("af2c88b", "fbf6133", "F21, a button and its code"),
-                       ("817e442", "5fb9979", "Modern table 11, data")):
+for old, new, what in (("9655a3e", "30507e5", "F140 + F103, code"), ("df5219b", "f2117e5", "F21, a button and its code"),
+                       ("9e5a947", "9655a3e", "Modern table 11, data")):
     try:
         lines, ok, _ = d.classify(old, new)
     except subprocess.CalledProcessError:
