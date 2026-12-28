@@ -3,6 +3,10 @@
 #   never-missing-book  as never, and a saved book taken out of every store before the books are opened while it waits
 #   never-wrong-book    as never, and that book replaced by an empty page
 #   stale-page          the takeover as usual; the changed Enos page replaced in the store by the one before it
+# and three for F96, the one command cut off by the old page loading itself that is forgiven:
+#   cut-today           the page reloads itself once while a command of "the site of today" waits: forgiven, it PASSES
+#   cut-today-twice     twice there: the second is counted, it fails
+#   cut-elsewhere       once, in "after the takeover": counted, it fails
 # bash tests/switch_fail_planted.sh <work folder of tests/run.sh, with site-v584, site-new and site-dbg>
 # Run it whenever browser/switch-fail.mjs changes. Exit 0 only if every case came out as it must. About 6 minutes.
 set -uo pipefail
@@ -20,5 +24,11 @@ for c in never never-missing-book never-wrong-book stale-page; do
     stale-page) must $c 'planted: the Enos page before the change put back in [1-9]'; must $c '^ok   offline after that'; must $c '^FAIL a page that changed without a new release is renewed in the store' ;;
   esac
 done
-[ $bad -eq 0 ] && echo "all four planted cases stopped or failed as they must (logs in $O)" || echo "FAILED (logs in $O)"
+for c in cut-today cut-today-twice cut-elsewhere; do
+  PLANT=$c node "$here/browser/switch-fail.mjs" "$(win "$W")" > "$O/$c.txt" 2>&1; rc=$?; echo "$c: exit $rc"
+  must $c 'planted: a command cut off by the page loading itself'
+  if [ $c = cut-today ]; then [ $rc -eq 0 ] || { echo "$c: did not pass"; bad=1; }; must $c 'forgiven (F96): command Runtime.evaluate'; must $c '^all passed'
+  else [ $rc -ne 0 ] || { echo "$c: passed, which it must not"; bad=1; }; must $c 'script errors: command Runtime.evaluate .*navigated or closed'; fi
+done
+[ $bad -eq 0 ] && echo "all seven planted cases came out as they must (logs in $O)" || echo "FAILED (logs in $O)"
 exit $bad

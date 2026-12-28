@@ -1,0 +1,8 @@
+never: exit 2
+never-missing-book: exit 2
+never-wrong-book: exit 2
+stale-page: exit 1
+cut-today: exit 0
+cut-today-twice: exit 1
+cut-elsewhere: exit 1
+all seven planted cases came out as they must (logs in /c/tmp/f96w/out-planted)
