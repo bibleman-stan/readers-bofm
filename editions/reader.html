@@ -2857,6 +2857,121 @@
         '&#' + c.charCodeAt(0) + ';';
     });
   }
+  // F109 (CodBM's acceptance cases, tests/evidence/F109-keyboard): with Modern on, the changes are one stop in the Tab
+  // order (a roving tabindex: one changed word has tabIndex 0, no other has any), placed at the verse being read; the
+  // arrows (Right or Down: the next change, Left or Up: the one before) go from change to change in reading order,
+  // across verses, and never turn the chapter; Enter or Space opens the 1830 words in the strip (the page's own
+  // Enter/Space for [tabindex="0"]: a click, the page not scrolled), and the strip's Escape or Close gives the focus back.
+  // Only the layout shown is walked (Lines: the line copy; else the paragraph copy), and a change Modern leaves out
+  // (data-mod empty) has nothing to press, with the mouse too. Positions are measured only when the stop is placed or
+  // entered and when a change is moved to, never on a scroll (F42). Modern off: no stop
+  var swapList = null, swapStop = null, swapChosen = false;    // swapChosen: the reader put the stop there with the arrows
+  function swapsShown() {
+    if (swapList) return swapList;
+    var lines = document.body.classList.contains('show-lines'), parry = document.body.classList.contains('show-parry');
+    swapList = parry ? [] : Array.prototype.filter.call(document.querySelectorAll('#book-content-container .swap'), function(w) {
+      if (!w.getAttribute('data-mod') || !!w.closest('.line-para') === lines || w.closest('.verse-diff')) return false;
+      var book = w.closest('.book-content');
+      return !book || book.style.display !== 'none';
+    });
+    return swapList;
+  }
+  function swapName(w) { return w.getAttribute('data-mod') + ', Modern wording; Enter shows the 1830 words'; }
+  function setSwapStop(w) {
+    if (swapStop && swapStop !== w) {
+      ['tabindex', 'role', 'aria-label', 'aria-expanded'].forEach(function(a) { swapStop.removeAttribute(a); });
+    }
+    swapStop = w || null;
+    if (!w) return;
+    w.tabIndex = 0; w.setAttribute('role', 'button'); w.setAttribute('aria-label', swapName(w));
+    if (!w.hasAttribute('aria-expanded')) w.setAttribute('aria-expanded', 'false');
+  }
+  // the verse being read, as readingHere takes it (the first whose bottom is below 108 px), found by its chapter first
+  function verseRead() {
+    var chs = document.querySelectorAll('#book-content-container .chapter-content'), y = 108;
+    for (var c = 0; c < chs.length; c++) {
+      var cr = chs[c].getBoundingClientRect();
+      if (!cr.height || cr.bottom <= y) continue;
+      var vs = chs[c].querySelectorAll('.verse');
+      for (var i = 0; i < vs.length; i++) { var r = vs[i].getBoundingClientRect(); if (r.height && r.bottom > y) return vs[i]; }
+    }
+    return null;
+  }
+  // the first change at or after the verse being read; in that verse, the first not under the bars
+  function swapHere() {
+    var list = swapsShown(), v = verseRead(), bars = barsEnd();
+    if (!list.length) return null;
+    if (!v) return list[0];
+    for (var i = 0; i < list.length; i++) {
+      var lv = list[i].closest('.verse');
+      if (lv === v) { if (list[i].getBoundingClientRect().bottom > bars) return list[i]; continue; }
+      if (v.compareDocumentPosition(list[i]) & Node.DOCUMENT_POSITION_FOLLOWING) return list[i];
+    }
+    return list[list.length - 1];
+  }
+  // the stop is put where the reader is: when Modern goes on, when the layout changes (the same change in the other copy),
+  // and when a book comes in with none yet
+  function placeSwapStop() {
+    swapList = null;
+    if (!aidOn) { setSwapStop(null); return; }
+    var list = swapsShown();
+    if (swapStop && list.indexOf(swapStop) >= 0) return;
+    var to = null;
+    if (swapStop && document.contains(swapStop)) {    // the other layout: the same verse, the same change in it
+      var v = swapStop.closest('.verse'), was = Array.prototype.filter.call(v.querySelectorAll('.swap'), function(w) {
+        return w.getAttribute('data-mod') && !!w.closest('.line-para') === !!swapStop.closest('.line-para');
+      }).indexOf(swapStop);
+      var now = list.filter(function(w) { return w.closest('.verse') === v; });
+      to = now[Math.max(0, Math.min(was, now.length - 1))] || null;
+    }
+    if (to) setSwapStop(to); else { setSwapStop(swapHere()); swapChosen = false; }   // the other copy: still the reader's
+  }
+  // after a change of view the page is put back on its verse over two frames (keepReadingPlace): the stop waits for that
+  function placeSwapStopSoon() {
+    requestAnimationFrame(function() { requestAnimationFrame(function() { if (aidOn) placeSwapStop(); }); });
+  }
+  // a jump (a new address) puts the reader elsewhere: the stop is the page's to place again on entry
+  window.addEventListener('hashchange', function() { swapChosen = false; });
+  // the moved-to change stands below the bars and above the strip: an instant scroll, no new history entry
+  function showSwap(w) {
+    w.focus({ preventScroll: true });
+    var r = w.getBoundingClientRect(), top = barsEnd() + 8, tip = document.getElementById('aid-tip');
+    var bottom = innerHeight - (tip && tip.style.display !== 'none' ? tip.getBoundingClientRect().height : 0) - 8;
+    if (r.top < top || r.bottom > bottom) scrollBy(0, r.top - verseLine());
+  }
+  document.addEventListener('focusin', function(e) {
+    var w = e.target;
+    if (!aidOn || w !== swapStop) return;
+    var from = e.relatedTarget;
+    if (from && from.classList && from.classList.contains('swap')) return;
+    // entered by Tab or Shift+Tab: the change at the verse being read, measured now that the page has settled, unless the
+    // reader chose this one with the arrows and it is still on the screen
+    var r = w.getBoundingClientRect(), off = r.bottom <= barsEnd() || r.top >= innerHeight;
+    if (swapChosen && !off) return;
+    swapList = null;
+    var here = swapHere();
+    if (here && here !== w) { setSwapStop(here); showSwap(here); }
+  });
+  document.addEventListener('keydown', function(e) {
+    var w = e.target;
+    if (!aidOn || w !== swapStop || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    var step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();    // the chapter arrows leave a handled key alone (F103); the page does not scroll by itself
+    swapList = null;    // read afresh: books come, go and are hidden
+    var list = swapsShown(), i = list.indexOf(w) + step;
+    if (i < 0 || i >= list.length) return;
+    setSwapStop(list[i]); swapChosen = true; showSwap(list[i]);
+  }, true);
+  // a change of layout (Lines, Parry) changes which copy is walked; other classes of the body are let be
+  var layoutNow = '';
+  function layoutKey() { var c = document.body.classList; return (c.contains('show-lines') ? 'l' : '') + (c.contains('show-parry') ? 'p' : ''); }
+  new MutationObserver(function() {
+    var k = layoutKey();
+    if (k === layoutNow) return;
+    layoutNow = k;
+    if (aidOn) { swapList = null; placeSwapStop(); placeSwapStopSoon(); }   // now (the copy shown), then where it settled
+  }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   function applyAidToggle() {
     aidOn = !aidOn;
     document.querySelectorAll('.swap').forEach(function(el) {
@@ -2877,6 +2992,7 @@
       }
     });
     document.body.classList.toggle('aid-active', aidOn);
+    if (aidOn) placeSwapStopSoon(); else placeSwapStop();    // F109: on, once the place is restored; off, at once
     // Update pill button state
     var aidPill = document.getElementById('aid-pill');
     if (aidPill) {
@@ -3276,6 +3392,7 @@
             el.setAttribute('data-orig-html', el.innerHTML);
             showModern(el);
           });
+          placeSwapStop();    // F109: the walk now runs through this book too
         }
         if (callback) callback(late ? null : bookDiv);
       })
@@ -6045,7 +6162,9 @@ tip.appendChild(head);tip.appendChild(body);document.body.appendChild(tip);var o
 function closeTip(back){if(tip.style.display==='none')return;tip.style.display='none';var o=opener;opener=null;
 if(o&&o.hasAttribute('aria-expanded'))o.setAttribute('aria-expanded','false');if(back&&o&&o.focus)o.focus()}
 function showTip(from){if(opener&&opener!==from&&opener.hasAttribute('aria-expanded'))opener.setAttribute('aria-expanded','false');
-opener=from;if(from&&from.hasAttribute('aria-expanded'))from.setAttribute('aria-expanded','true');tip.style.display='flex';body.scrollTop=0}
+opener=from;if(from&&from.hasAttribute('aria-expanded'))from.setAttribute('aria-expanded','true');tip.style.display='flex';body.scrollTop=0;
+// a change of Modern's stays in sight above the strip (F109, CodBM: at 420 px the strip could cover it)
+if(from&&from.classList&&from.classList.contains('swap')){var fr=from.getBoundingClientRect(),st=tip.getBoundingClientRect().top-8;if(fr.bottom>st)scrollBy(0,fr.bottom-st)}}
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&tip.style.display!=='none')closeTip(true)});
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#aid-tip'))return;
 var w=e.target.closest&&e.target.closest('.aid-active .swap');
