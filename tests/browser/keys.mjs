@@ -49,7 +49,7 @@ try{
  for(const [w,h] of [[320,640],[1200,800]]){await size(w,h);console.log('---',w,'wide');await go('#alma-36-3',`document.querySelector('#book-alma .verse')`);await verse('alma','36:3')
   await ev(`setSize('large')`)
   let t=await tree();const has=(r,n)=>t.find(x=>x.role===r&&x.name===n)
-  ok(!has('switch','Verse numbers')&&!has('dialog','Books'),'a closed panel is not offered');ok(has('button','Menu')?.expanded===false,'the menu button says it is closed')
+  ok(!has('switch','Verse numbers')&&!has('dialog','Books'),'a closed panel is not offered');ok(has('button','Menu')?.expanded===false,'the menu button says it is closed');ok(has('button','Help')===undefined&&(await ev(`typeof openHelp`))==='undefined','no Help button, no openHelp: it only said coming soon (F21)')
   await ev(`document.getElementById('topbar-hamburger').focus()`);await press(enter);ok(await at()==='nav-panel','Enter on Menu: the focus goes into Books',await at());ok(await behind('nav-panel')===0,'nothing behind it can be reached')
   t=await tree();const A=t.filter(x=>x.role==='button').length;ok(has('dialog','Books')&&['1 Nephi','Words of Mormon','Moroni'].every(b=>has('button',b)),'Books is a dialog and its books are buttons',A)
   ok(await round('nav-panel',24)===0,'Tab stays in Books');await hop('Ether');await press(enter);ok(await ev(`document.activeElement.getAttribute('aria-expanded')`)==='true','Enter on Ether opens its chapters');await hop('Ether 12');await press(()=>key(' ',32,' '));
