@@ -5099,14 +5099,10 @@ async function flushAndReload() {
     scrim.classList.add('open');
     overlay.offsetHeight;
     overlay.classList.add('open');
-    // Render history before typing can produce results. The box takes the keys at once: focus that waited 260 ms for the
-    // animation lost what the reader typed in that time (F61); preventScroll keeps the page still while the panel slides in
+    // Render history before typing can produce results. The box takes the keys at once: the panel script gives the focus
+    // to it as the panel opens (data-focus-first); a focus that waited 260 ms for the animation lost what the reader typed
+    // in that time, which went to the panel (F61)
     renderRecentSearches();
-    document.getElementById('search-input').focus({ preventScroll: true });
-    setTimeout(function() {    // and again once it is in place, if a tap elsewhere did not take the focus meanwhile
-      var input = document.getElementById('search-input');
-      if (overlay.classList.contains('open') && document.activeElement !== input && (!document.activeElement || document.activeElement === document.body)) input.focus();
-    }, 260);
     if (!searchIndex) {
       release('data/search_index.json')
         .then(function(text) {
@@ -5950,7 +5946,7 @@ async function flushAndReload() {
 <div id="search-overlay" role="dialog" aria-modal="true" tabindex="-1" aria-label="Search">
   <div id="search-header">
     <button id="search-back" aria-label="Back" onclick="closeSearch()">&#8592;</button>
-    <input id="search-input" type="text" aria-label="Search the text" placeholder="Search..." autocomplete="off" autocorrect="off" spellcheck="false">
+    <input id="search-input" data-focus-first type="text" aria-label="Search the text" placeholder="Search..." autocomplete="off" autocorrect="off" spellcheck="false">
     <button id="search-close" aria-label="Close" onclick="closeSearch()">&#10005;</button>
   </div>
   <div class="search-ops">
@@ -5983,7 +5979,8 @@ async function flushAndReload() {
 </div>
 <script>
 // While a panel is open, everything behind it is out of reach of the keyboard and of screen readers; a closed panel always is.
-// The focus goes into a panel that opens, and back to where it was when the panel closes.
+// The focus goes into a panel that opens (to its [data-focus-first] element if it has one: the search box, so the keys
+// typed as search opens reach it, F61), and back to where it was when the panel closes.
 (function() {
   var panels = ['nav-panel', 'verse-popover', 'sheet', 'search-overlay'].map(function(id) { return document.getElementById(id); });
   var open = [];    // the last one is on top
@@ -6004,7 +6001,7 @@ async function flushAndReload() {
     document.querySelectorAll('[aria-controls]').forEach(function(b) {
       b.setAttribute('aria-expanded', document.getElementById(b.getAttribute('aria-controls')).classList.contains('open'));
     });
-    if (added) top.focus({ preventScroll: true });
+    if (added) (top.querySelector('[data-focus-first]') || top).focus({ preventScroll: true });
     else if (back) back.focus({ preventScroll: true });
   }
   var watch = new MutationObserver(sync);
