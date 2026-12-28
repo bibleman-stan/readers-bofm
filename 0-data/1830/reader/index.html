@@ -3149,7 +3149,7 @@
   var SHA256 = {"1nephi.html": "693e62b4ff3e3f86e0494902108daf2536ead3a7f96a713d4d7d828d6ff34635", "2nephi.html": "c5fc6b5d9ab641b1a9640c398e56590936b03063072593375012cae61b42851b", "jacob.html": "632cff44f9c259e28277de666f1972215fd1492d5436231333596084d156dfd2", "enos.html": "8ab3825d5cf3894b857ea6ee88d7ad179f05c9021f50732a26bc7c2992de2507", "jarom.html": "147bcd761d1517a5fab9c9831a7f945c104b7c44688a9b108f8ddcb0e6f5fd43", "omni.html": "53c237529e41f4e19d18a3fd5e6d5d0ae337e8fd19d4cd04c7e0769491ee4aec", "words-of-mormon.html": "a0b38a4af561c81ac33ae44434a203e94df7248e72f98695f136b690e2f332fc", "mosiah.html": "10966dd3a4cd092c485d1703ebe2ba291314616591db3acb34db71972ec36196", "alma.html": "a6181e9b448a901ef39d4bbe3734238ed178001ee811687568f936070f04d4f5", "helaman.html": "15122fd927aea60282c2cdb0d44eda7ae8f1b0def21012baf58a921523b2097e", "3nephi.html": "37aaf067a7607bf0607afcc07996979f93c56af4714cc5a33e0c144d027512fe", "4nephi.html": "883ab4bf81789ac0b06a9b522ba1d437500be920fbfc05524d4e8f5765d38465", "mormon.html": "5d2fecf2a7bfee13f2ecfc628fa7c6551ddabc883c3da6bac8f7ac05d3368749", "ether.html": "891674536b392afa562666e9bd862bfec3dae3be46d89ca64ed60a891ef9d1f9", "moroni.html": "742bfd13e062fd60a2033b08c8ee6b538b3a49e5c4f4581d077b4eeae27cc786", "search_index.json": "b1e893627b9b4baf1d22e08377aa2a0129af0819b1c308e0f7ffba7a33b6ae5f", "stem_index.json": "450cecf6a98e3c95005f7d5079c58d7307d56320cade6537dd27888ece4b8f7b"};
   window.release = function(path) {
     function get(how) {
-      return fetch(path + '?v=cc7b047a14', { cache: how }).then(function(r) {
+      return fetch(path + '?v=4cd01391c7', { cache: how }).then(function(r) {
         if (!r.ok) throw new Error('not found: ' + path);
         return r.arrayBuffer();
       }).then(function(bytes) {
@@ -4252,6 +4252,34 @@
     return Math.round(end) || 52;
   };
   window.verseLine = function() { return barsEnd() + 20; };
+  // F132: the web font (Literata) may come after a landing, and on a phone the text above then grows by a row or more: a
+  // first visit to 2 Nephi 14 by its address came to rest 24-28 px low, the bar naming 13 (shown with the font held back).
+  // So the place a landing chose is held: on each loadingdone of document.fonts (the italic and bold come separately,
+  // and ready may resolve before the font has begun to load) the chapter or the verse is put back at its line, until the
+  // reader scrolls, taps, clicks or presses a key, or another move begins. el: the chapter or verse; line: where its top
+  // belongs (barsEnd or verseLine)
+  var heldPlace = null;
+  window.holdPlace = function(el, line) {
+    if (heldPlace) heldPlace.stop();
+    if (!el || !document.fonts || !document.fonts.addEventListener) return;
+    var seq = window._moveSeq, kinds = ['wheel', 'touchstart', 'keydown', 'mousedown'];
+    var h = heldPlace = {
+      stop: function() {
+        kinds.forEach(function(k) { removeEventListener(k, h.stop, { passive: true, capture: true }); });
+        document.fonts.removeEventListener('loadingdone', h.again);
+        if (heldPlace === h) heldPlace = null;
+      },
+      again: function() {
+        if (heldPlace !== h) return;
+        if (window._moveSeq !== seq || window._pendingVerseScroll || !el.isConnected || !el.offsetHeight) return h.stop();
+        var off = el.getBoundingClientRect().top - line();
+        if (Math.abs(off) >= 1) window.scrollTo({ top: Math.max(0, window.scrollY + off) });
+      }
+    };
+    kinds.forEach(function(k) { addEventListener(k, h.stop, { passive: true, capture: true }); });
+    document.fonts.addEventListener('loadingdone', h.again);
+    document.fonts.ready.then(function() { h.again(); });
+  };
   window.showChapter = function(bookId, chNum) {
     // Hide search return button on manual navigation (not search jumps)
     if (!window._pendingVerseScroll) {
@@ -4273,6 +4301,7 @@
       if (target) {
         var y = target.getBoundingClientRect().top + window.scrollY - barsEnd();
         window.scrollTo({ top: Math.max(0, y) });
+        holdPlace(target, barsEnd);    // F132
       } else {
         window.scrollTo({ top: 0 });
       }
@@ -4402,6 +4431,14 @@
     var finish = function() {
       if (window._pendingVerseScroll !== mine) return;
       window._pendingVerseScroll = null;
+      // the verse is held while the web font comes, as a chapter is (F132); not where the reader has moved
+      if (!touched) {
+        var ref = chapter + ':' + verse, nums = document.querySelectorAll('#book-' + bookId + ' .verse-num');
+        for (var j = 0; j < nums.length; j++) {
+          var v = nums[j].textContent.trim() === ref && nums[j].closest('.verse');
+          if (v && v.offsetHeight) { holdPlace(v, verseLine); break; }    // the copy shown: each layout has its own
+        }
+      }
       if (then) then();
     };
     var touched = false, kinds = ['wheel', 'touchstart', 'keydown', 'mousedown'];
@@ -4728,7 +4765,7 @@
 // =========================================================================
 // SERVICE WORKER — offline support
 // =========================================================================
-var THIS_RELEASE = 'cc7b047a14';
+var THIS_RELEASE = '4cd01391c7';
 // asks the browser to look for a new worker now; given up after 10 s, as the page goes on either way
 function lookForUpdate() {
   if (!navigator.serviceWorker) return Promise.resolve();

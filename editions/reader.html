@@ -4252,6 +4252,34 @@
     return Math.round(end) || 52;
   };
   window.verseLine = function() { return barsEnd() + 20; };
+  // F132: the web font (Literata) may come after a landing, and on a phone the text above then grows by a row or more: a
+  // first visit to 2 Nephi 14 by its address came to rest 24-28 px low, the bar naming 13 (shown with the font held back).
+  // So the place a landing chose is held: on each loadingdone of document.fonts (the italic and bold come separately,
+  // and ready may resolve before the font has begun to load) the chapter or the verse is put back at its line, until the
+  // reader scrolls, taps, clicks or presses a key, or another move begins. el: the chapter or verse; line: where its top
+  // belongs (barsEnd or verseLine)
+  var heldPlace = null;
+  window.holdPlace = function(el, line) {
+    if (heldPlace) heldPlace.stop();
+    if (!el || !document.fonts || !document.fonts.addEventListener) return;
+    var seq = window._moveSeq, kinds = ['wheel', 'touchstart', 'keydown', 'mousedown'];
+    var h = heldPlace = {
+      stop: function() {
+        kinds.forEach(function(k) { removeEventListener(k, h.stop, { passive: true, capture: true }); });
+        document.fonts.removeEventListener('loadingdone', h.again);
+        if (heldPlace === h) heldPlace = null;
+      },
+      again: function() {
+        if (heldPlace !== h) return;
+        if (window._moveSeq !== seq || window._pendingVerseScroll || !el.isConnected || !el.offsetHeight) return h.stop();
+        var off = el.getBoundingClientRect().top - line();
+        if (Math.abs(off) >= 1) window.scrollTo({ top: Math.max(0, window.scrollY + off) });
+      }
+    };
+    kinds.forEach(function(k) { addEventListener(k, h.stop, { passive: true, capture: true }); });
+    document.fonts.addEventListener('loadingdone', h.again);
+    document.fonts.ready.then(function() { h.again(); });
+  };
   window.showChapter = function(bookId, chNum) {
     // Hide search return button on manual navigation (not search jumps)
     if (!window._pendingVerseScroll) {
@@ -4273,6 +4301,7 @@
       if (target) {
         var y = target.getBoundingClientRect().top + window.scrollY - barsEnd();
         window.scrollTo({ top: Math.max(0, y) });
+        holdPlace(target, barsEnd);    // F132
       } else {
         window.scrollTo({ top: 0 });
       }
@@ -4402,6 +4431,14 @@
     var finish = function() {
       if (window._pendingVerseScroll !== mine) return;
       window._pendingVerseScroll = null;
+      // the verse is held while the web font comes, as a chapter is (F132); not where the reader has moved
+      if (!touched) {
+        var ref = chapter + ':' + verse, nums = document.querySelectorAll('#book-' + bookId + ' .verse-num');
+        for (var j = 0; j < nums.length; j++) {
+          var v = nums[j].textContent.trim() === ref && nums[j].closest('.verse');
+          if (v && v.offsetHeight) { holdPlace(v, verseLine); break; }    // the copy shown: each layout has its own
+        }
+      }
       if (then) then();
     };
     var touched = false, kinds = ['wheel', 'touchstart', 'keydown', 'mousedown'];

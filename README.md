@@ -93,7 +93,7 @@ most of it the suite); saved books survived both times: see `tests/evidence/F8-t
 What the site needs from outside, and what happens without it. **GitHub Pages** hosts it; the files listed in
 `.github/site-files.txt`, as `pages.yml` assembles them, run the same from any static host, and the address moves
 with the domain's settings. **Google Fonts** serves Literata; without it the browser's own serif is used. **Google
-Analytics** counts visits; nothing depends on it. The tests run with every outside host blocked.
+Analytics** counts visits; nothing depends on it. The tests of moves and of the worker (cut-page, jump-settle, moves, switch, switch-fail, verse-address) run with every outside host blocked; the others load Literata from Google Fonts, and font-late holds it back on purpose until the page has landed (F132).
 
 ## Check chapter addresses
 
