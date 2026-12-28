@@ -4450,8 +4450,9 @@
       if (then) then();
     };
     var touched = false, kinds = ['wheel', 'touchstart', 'keydown', 'mousedown'];
-    // the reader's input is watched until the jump is over, through a corrective scroll's own wait too (CodBM)
-    var mark = function(e) { if (!onlyModifier(e)) touched = true; };
+    // the reader's input is watched until the jump is over, through a corrective scroll's own wait too (CodBM); any key
+    // counts here, a Shift too (jump-settle): only the font's hold lets a modifier alone pass
+    var mark = function() { touched = true; };
     var unmark = function() { kinds.forEach(function(k) { removeEventListener(k, mark, { passive: true, capture: true }); }); };
     kinds.forEach(function(k) { addEventListener(k, mark, { passive: true, capture: true }); });
     whenStill(function() {
