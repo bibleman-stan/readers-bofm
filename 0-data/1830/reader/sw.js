@@ -3,7 +3,7 @@
 // Rules (w405, 2026-12-22): a saved book is never lost in an update; only the stores of releases written down as earlier
 // are ever deleted, and only once everything in them has been brought over; a store is opened only to write to this
 // release's own (looking into one with caches.open would make it again after it was deleted); every download has a limit.
-const VERSION = '5f22d78b73', STORE = 'bomreader-' + VERSION;
+const VERSION = '34d2943c6a', STORE = 'bomreader-' + VERSION;
 const SHELL = ['./', './index.html'];
 const BOOKS = ['1nephi', '2nephi', 'jacob', 'enos', 'jarom', 'omni', 'words-of-mormon', 'mosiah', 'alma', 'helaman',
   '3nephi', '4nephi', 'mormon', 'ether', 'moroni'];
@@ -12,7 +12,7 @@ const searchUrls = ['search', 'stem'].map(n => `./data/${n}_index.json?v=${VERSI
 // the sha256 of each of those files: nothing is kept under this release's address unless it is this release's file
 const SHA256 = {"1nephi.html": "56856f7d822a4616e3ac2beda1a2e977428d41f73117deabc73c9a56dbffb654", "2nephi.html": "a221078ed425ed58ea4079f2e629d2935c67f904e21bf9ed3389263da0f6791c", "jacob.html": "1d823144060f50fa9ffbacae22d5e0575edfc863bb5ea777a8a41334064700ac", "enos.html": "3ad9a6d379554e14fe666406e2e3af0b1152ff753a579dc3dad754e3a594a7c4", "jarom.html": "5fd876bc5037a728eac1c5da26e034be96bc3d6e75dc96f06bd1537875150c3e", "omni.html": "028afbd4393cd85780c064858ccc804cd71c17d52835208e88c434d044be5bc5", "words-of-mormon.html": "e18a75dda2066d7db3c40bddedbbf68f1c3f220e796dcd1f46ac8f08b469d04f", "mosiah.html": "136530845049522b24e899701f1c0136db470192f6f2104bd562dcb39211ea79", "alma.html": "9275e81f15c54a874a31ea7c1446d92361372729a94757ee983dd047d5750f95", "helaman.html": "d69467f12ad62d984851650cec564807845e3ad7732261396ccdab2e40ec9b39", "3nephi.html": "c17896c786e5eabdf0f49f9ae304dc60bdade34fed2946730b75d5e45700f7d0", "4nephi.html": "9a3d2360dfb62955dafd32d1c5c4d1b894b0055d0efa36423c9fb07b43ded89c", "mormon.html": "b06e303f1af0bc7d17f3ce93c48ef6dac2ea9b0d238d0b489be0442666b84094", "ether.html": "44d801fe8373bfa7cc553d7fe64356e58a284dc8b886e99fffd5df3c046aff8b", "moroni.html": "82621525c14cac2b3622ab7c277a5cb0f7d5b12da2d48e75107b2ede72ff804b", "search_index.json": "b1e893627b9b4baf1d22e08377aa2a0129af0819b1c308e0f7ffba7a33b6ae5f", "stem_index.json": "450cecf6a98e3c95005f7d5079c58d7307d56320cade6537dd27888ece4b8f7b"};
 // the sha256 of this release's page with its two stamps written as RELEASE: a page cut short is never kept
-const PAGE_SHA256 = '075f741b168afb6130c9a9fe81e039e3791f0c768a7e78bb381ff56712ac8d37';
+const PAGE_SHA256 = 'e0bc4ee816a474dbf8e739c0fa1a34795241bc474bc3389801dbce76627f255c';
 // The releases before this one, from editions/earlier-releases.json: the 1830 reader's stamps, newest first, and the
 // edition before it, whose stores were named bomreader-v1 to bomreader-v<last> and kept its books under books/.
 const EARLIER = {"lastOld": 584, "stamps": ["1fbd7bfc01", "0cbdfb3b51", "eee1d8222e", "d4d80b598d", "1b7ebb85b9", "3e36a7e0ed", "e973d3413f", "79753fff46", "c3fb14d230", "695724ffb8", "68c61adf16", "e2dbb2ce40", "8b2d407130", "2232385f2e", "1e07e13c0f", "b47a965ee8", "8fe1bb05dc", "eaa0cc991b", "f9d9448585", "b9d0f9b09a", "9607f4df32", "b26cf08dd6", "51b4dbee80", "ab2b0aa6f6", "b5cc9f6284", "dc0cbd7693", "3525fdc93a", "dab2973025", "0d81ceba3e", "89c326a1d7", "8514a019c6", "18ad8bdcc6", "5d67a35d1e", "f730715d2a", "1056987d30", "798d7d9fc1", "0aab9947c1", "c47b43eaa6", "655d742b76", "d9fa72c9e0", "abbe80c554", "070a361abd"]};
@@ -214,6 +214,15 @@ self.addEventListener('fetch', event => {
 self.addEventListener('message', event => {
   const port = event.ports[0], type = event.data && event.data.type;
   const say = data => { if (port) port.postMessage(data); };
+  // A direct visit can fetch its first book before clients.claim(). Only this worker
+  // writes its own store. Recheck the transferred bytes just like a network response.
+  if (type === 'CACHE_FIRST_BOOK') {
+    const { version, book, bytes } = event.data;
+    if (version !== VERSION || !BOOKS.includes(book) || !(bytes instanceof ArrayBuffer)) return;
+    const request = new Request(new URL(bookUrl(book), self.registration.scope));
+    event.waitUntil(store(request, new Response(bytes, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })));
+    return;
+  }
   if (type === 'CACHE_ALL_BOOKS') event.waitUntil((async () => {
     let done = 0, cached = 0;
     for (const url of BOOKS.map(bookUrl)) {

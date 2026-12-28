@@ -64,6 +64,14 @@ A push to `main` publishes, through `.github/workflows/pages.yml`, only the path
 The workflow serves `0-data/1830/reader/` at the root and `0-data/1830/pages/` at `/1830/`. The generator stamps each release, so
 no version is raised by hand: readers' offline copies are renewed when the stamp changes. This repository is public: only material cleared for publication belongs in it.
 
+### First visit by bookmark
+
+A book request can start before the browser gives the service worker control of the page.
+For those requests the reader sends the verified bytes to the worker once it controls the tab.
+The worker accepts only a book of its own release and checks its hash before storing it. The
+reader can display the book while installation is pending. Saving requires a working service
+worker and available storage. `tests/browser/first-book.mjs` checks both arrival orders.
+
 ### Taking back a release
 
 When a published release is wrong, the earlier content goes out again as a new release. Old files are never put back

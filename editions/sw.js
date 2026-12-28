@@ -214,6 +214,15 @@ self.addEventListener('fetch', event => {
 self.addEventListener('message', event => {
   const port = event.ports[0], type = event.data && event.data.type;
   const say = data => { if (port) port.postMessage(data); };
+  // A direct visit can fetch its first book before clients.claim(). Only this worker
+  // writes its own store. Recheck the transferred bytes just like a network response.
+  if (type === 'CACHE_FIRST_BOOK') {
+    const { version, book, bytes } = event.data;
+    if (version !== VERSION || !BOOKS.includes(book) || !(bytes instanceof ArrayBuffer)) return;
+    const request = new Request(new URL(bookUrl(book), self.registration.scope));
+    event.waitUntil(store(request, new Response(bytes, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })));
+    return;
+  }
   if (type === 'CACHE_ALL_BOOKS') event.waitUntil((async () => {
     let done = 0, cached = 0;
     for (const url of BOOKS.map(bookUrl)) {
