@@ -2930,8 +2930,27 @@
   function placeSwapStopSoon() {
     requestAnimationFrame(function() { requestAnimationFrame(function() { if (aidOn) placeSwapStop(); }); });
   }
-  // a jump (a new address) puts the reader elsewhere: the stop is the page's to place again on entry
-  window.addEventListener('hashchange', function() { swapChosen = false; });
+  // a jump puts the reader elsewhere: the stop leaves the words at once, so Tab cannot draw the page back to it, and goes
+  // to the verse being read when the jump has settled (CodBM); the reader's arrow choice does not outlast a jump. If the
+  // reader is in the walk (the focus on the stop), the place in it stands
+  function placeSwapStopHere() {
+    if (!aidOn || (swapStop && document.activeElement === swapStop)) return;
+    swapList = null; setSwapStop(swapHere()); swapChosen = false;
+  }
+  window.swapStopAfterJump = placeSwapStopHere;    // settleVerse's end
+  var swapWatch = 0;
+  window.addEventListener('hashchange', function() {
+    swapChosen = false;
+    if (!aidOn || (swapStop && document.activeElement === swapStop)) return;
+    setSwapStop(null);
+    clearTimeout(swapWatch);
+    var y = -1, still = 0, until = Date.now() + 8000;
+    (function look() {    // no jump pending and the page still for three looks (scrollY only: nothing is laid out)
+      if (window._pendingVerseScroll || scrollY !== y) { still = 0; y = scrollY; } else still++;
+      if (still >= 3 || Date.now() > until) { if (!swapStop) placeSwapStopHere(); return; }
+      swapWatch = setTimeout(look, 100);
+    })();
+  });
   // the moved-to change stands below the bars and above the strip: an instant scroll, no new history entry
   function showSwap(w) {
     w.focus({ preventScroll: true });
@@ -4574,6 +4593,7 @@
         onScrollUpdateChapter();
         _tryExtendForward();    // held off during the jump too (F140)
       }
+      if (window.swapStopAfterJump) window.swapStopAfterJump();    // F109: Modern's Tab stop at the verse now read
       if (then) then();
     };
     var touched = false, kinds = ['wheel', 'touchstart', 'keydown', 'mousedown'];
