@@ -36,7 +36,8 @@ for s, text, url in want:
     if got != url: bad += 1; print(f"FAIL 1: {text!r} opens {got!r}, not {url!r}")
 for s in ["Doctrine and Govenants 113:1-4", "Isaiah 1:1; Pearl Magazine 3:4", "Joseph Smith-History 1:63",
           "Joseph Smith-History  1:63", "Joseph Smith-History\t1:63", "NotIsaiah 2:3", "Isaiah  2:3", "Pearl Magazine  3:4",
-          "Doctrine and Covenants 113:1, 5-6", "Doctrine and Covenants 113:1-4, 7-8", "11 Nephi 1:3"]:
+          "Doctrine and Covenants 113:1, 5-6", "Doctrine and Covenants 113:1-4, 7-8", "11 Nephi 1:3",
+          "Doctrine and Covenants 113:1,5-6", "Doctrine and Covenants 113:1,  5-6", "Joseph Smith\u2013History 1:63,65"]:
     try: L.spans(s, "2 Nephi"); bad += 1; print(f"FAIL 2: {s!r} did not stop")
     except SystemExit: pass
 n = 0
@@ -45,5 +46,5 @@ for f in sorted((HERE / "0-data/1830/isaiah").glob("notes-*.tsv")):
         n += 1
         try: L.spans(r["source"], r.get("book") or "2 Nephi")
         except SystemExit as e: bad += 1; print(f"FAIL 3: {f.name} {r['verse']}: {e}")
-print(("PASS isaiah-links: " if not bad else f"{bad} FAIL: ") + f"{len(want)} forms, 11 that must stop, {n} citations in the tables")
+print(("PASS isaiah-links: " if not bad else f"{bad} FAIL: ") + f"{len(want)} forms, 14 that must stop, {n} citations in the tables")
 sys.exit(1 if bad else 0)
