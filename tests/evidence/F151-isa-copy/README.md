@@ -17,5 +17,6 @@ jump itself for a link to the address already shown.
 | `isa-copy-new.txt` | `browser/isa-copy.mjs` on the build: all passed |
 | `isa-copy-on-225b4cd.txt` | on 225b4cd: 6 checks fail (no links; a note cannot be copied) |
 | `isa-copy-plant-*.txt` (`plant.py`, `plants.sh`, `run_isa.sh`) | each piece taken out alone fails its own checks: the CSS rule or the press listener (the note is not copied, 2), notes always selectable (the two verses take the note along, 2), no links built (12), no jump for a link to the address shown (2) |
+| `isa-copy-plant-old-range.txt` | CodBM's review of 821e05b: at 390 px the two verses' selection, made from points, ran on to the page's footer and the check passed. The range is now made from the two verses' shown text, both ends checked, and the copy must hold no word found only in the verse before or after them, nor the footer; with the range from points put back (the test changed, not the page) that check fails (1) |
 
 Run: `bash tests/evidence/F151-isa-copy/plants.sh . <work folder> <log folder>`.

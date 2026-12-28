@@ -9,7 +9,7 @@ ok   1280 px, mouse: Back returns to 2 Nephi 7:5 | {"hash":"#2nephi-7-5","top":1
 ok   1280 px, mouse: the link to 2 Nephi 7:4-10, the verse the page is at (2 Nephi 7:4), puts it back at its line | {"top":112,"line":112,"hash":"#2nephi-7-4"}
 ok   1280 px, mouse: a note selected from inside it is copied, its citation too | {"got":"“the bill of your mother’s divorcement” The mother is the nation, “you” are its people, an","want":"“the bill of your mother’s divorcement” The mother is the nation, “you” are its people, an"}
 ok   1280 px, mouse: the note stays open after it is selected
-ok   1280 px, mouse: two verses copied across an open note come without it | {"first":"waketh","last":"neither","copied":"The Lord God hath given me the tongue of the learned, that I ... ot rebellious, neither turned away back."}
+ok   1280 px, mouse: two verses copied across an open note come without it | {"first":"waketh","last":"neither","before":null,"after":"plucked","copied":"The Lord God hath given me the tongue of the learned, that I ... ine ear, and I was not rebellious, neither turned away back."}
 ok   1280 px, mouse: an introduction's citation is linked | {"href":"#2nephi-6-4","target":"","rel":""}
 ok   390 px, touch: the notes are on
 ok   390 px, touch: the marks hold a link of each kind | ["commentator","verse","kjv","self","site","webster"]
@@ -22,7 +22,8 @@ ok   390 px, touch: Back returns to 2 Nephi 7:5 | {"hash":"#2nephi-7-5","top":11
 ok   390 px, touch: the link to 2 Nephi 7:4-10, the verse the page is at (2 Nephi 7:4), puts it back at its line | {"top":112,"line":112,"hash":"#2nephi-7-4"}
 ok   390 px, touch: a note selected from inside it is copied, its citation too | {"got":"“the bill of your mother’s divorcement” The mother is the nation, “you” are its people, an","want":"“the bill of your mother’s divorcement” The mother is the nation, “you” are its people, an"}
 ok   390 px, touch: the note stays open after it is selected
-ok   390 px, touch: two verses copied across an open note come without it | {"first":"together","last":"behold","copied":"and the Lord is near, and he justifieth me. Who will contend ... uctions and the Isaiah notes are ours. ↑"}
+ok   390 px, touch: the selection starts in 7:8 and ends in the verse after it | {"start":true,"end":true}
+ok   390 px, touch: two verses copied across an open note come without it | {"first":"together","last":"behold","before":"confounded","after":null,"copied":"and the Lord is near, and he justifieth me. Who will contend ...  shall wax old as a garment, and the moth shall eat them up."}
 ok   390 px, touch: an introduction's citation is linked | {"href":"#2nephi-6-4","target":"","rel":""}
 ok   no script errors
 all passed
