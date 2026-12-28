@@ -63,6 +63,8 @@ def spans(source, book=None):
             if b in BOM:
                 links.append((at, t.end(), f"#{BOM[b]}-{c}-{v}"))
             elif b in OTHER:
+                if "," in s:     # the Church's address takes one run of verses; a list would link only its first
+                    raise SystemExit(f"isaiah_links: {b} {s} in {source!r}: one run of verses per reference (F159)")
                 links.append((at, t.end(), f"{CHURCH}{OTHER[b]}/{c}?lang=eng&id=p{v}" + (f"-p{e}" if e else "") + f"#p{v}"))
             elif b:
                 if pending:      # the names before it were read at this verse

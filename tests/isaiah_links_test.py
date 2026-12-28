@@ -6,7 +6,8 @@
      on the Church's site (a range and one verse), Gill and the Pulpit Commentary at their chapter on Bible Hub;
   2. a reference after a name the file does not know stops, so it can never open a verse of another book (before F159,
      "Doctrine and Covenants 113:1-4" opened 2 Nephi 113:1), whatever white space comes between, and a book name inside
-     a longer word is not that book ("NotIsaiah 2:3"; CodBM);
+     a longer word is not that book ("NotIsaiah 2:3"; CodBM), and a list of verses in the Doctrine and Covenants or
+     Joseph Smith–History stops too, since its address takes one run (CodAM);
   3. every citation in the committed tables links without stopping.
 Exit 0 only if all three hold. Standard library only.
 """
@@ -34,7 +35,8 @@ for s, text, url in want:
     got = links(s).get(text)
     if got != url: bad += 1; print(f"FAIL 1: {text!r} opens {got!r}, not {url!r}")
 for s in ["Doctrine and Govenants 113:1-4", "Isaiah 1:1; Pearl Magazine 3:4", "Joseph Smith-History 1:63",
-          "Joseph Smith-History  1:63", "Joseph Smith-History\t1:63", "NotIsaiah 2:3", "Isaiah  2:3"]:
+          "Joseph Smith-History  1:63", "Joseph Smith-History\t1:63", "NotIsaiah 2:3", "Isaiah  2:3", "Pearl Magazine  3:4",
+          "Doctrine and Covenants 113:1, 5-6"]:
     try: L.spans(s, "2 Nephi"); bad += 1; print(f"FAIL 2: {s!r} did not stop")
     except SystemExit: pass
 n = 0
@@ -43,5 +45,5 @@ for f in sorted((HERE / "0-data/1830/isaiah").glob("notes-*.tsv")):
         n += 1
         try: L.spans(r["source"], r.get("book") or "2 Nephi")
         except SystemExit as e: bad += 1; print(f"FAIL 3: {f.name} {r['verse']}: {e}")
-print(("PASS isaiah-links: " if not bad else f"{bad} FAIL: ") + f"{len(want)} forms, 7 unknown names, {n} citations in the tables")
+print(("PASS isaiah-links: " if not bad else f"{bad} FAIL: ") + f"{len(want)} forms, 9 that must stop, {n} citations in the tables")
 sys.exit(1 if bad else 0)
