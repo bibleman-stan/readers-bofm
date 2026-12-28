@@ -26,7 +26,7 @@ BIBLE = [b for part in BIBLE.split("|") for b in ([part] if part[0].isdigit() el
 REF = r"\d+:\d+(?:[-–]\d+)?(?:, \d+(?:[-–]\d+)?(?![\d:]))*"
 TOKEN = re.compile("|".join([
     "(?P<who>" + "|".join(re.escape(w) for w in sorted(WHO, key=len, reverse=True)) + ")",
-    "(?P<book>" + "|".join(re.escape(b) for b in sorted(BIBLE + list(BOM) + list(OTHER), key=len, reverse=True)) + r")(?= \d)",
+    r"(?<![\w–-])(?P<book>" + "|".join(re.escape(b) for b in sorted(BIBLE + list(BOM) + list(OTHER), key=len, reverse=True)) + r")(?= \d)",
     "(?P<ref>" + REF + ")", r"(?P<web>Webster 1828)", r"(?P<word>“[a-z-]+”)", r"(?P<stop>\. )"]))
 
 
@@ -55,7 +55,7 @@ def spans(source, book=None):
             where = (s, t.start())
         elif k == "ref":
             named = i and toks[i - 1].lastgroup == "book" and toks[i - 1].end() == t.start() - 1
-            if not named and re.search(r"[A-Z]\S*\s$", source[:t.start()]):
+            if not named and re.search(r"[A-Z]\S*\s+$", source[:t.start()]):
                 raise SystemExit(f"isaiah_links: a reference after a name it does not know, in {source!r}: "
                                  f"{source[max(0, t.start() - 40):t.end()]!r}; give the name its address here (F159)")
             b, at = where or (book, t.start())
