@@ -15,3 +15,28 @@ F61 3b's first repair (d160b0d) passed its own case but broke four others in ver
 link's entry wrote its verse 1 (#helaman-9-1, #enos-1-1). Only the F61 cases had been run on it. The whole file's run
 on the F138 build found it (`verse-address-on-aa307e7-plus-f138.txt`, 4 fail). 4659c84 repairs it: the verse kept in an
 entry is used only where it is not where the address goes itself. `verse-address-4659c84.txt`: 180 checks, all pass.
+
+## CodBM's NO on d2fb3ef: two F61 faults left
+
+CodBM found both in Chrome at 390 and 764 px, and both have cases here:
+
+1. A scroll made while a jump settles was never kept: the save, 300 ms after a scroll, returned while the jump was
+   pending and was not tried again. Case "F61 3b: read on while a jump settles, an address, Back": #alma-32-5 typed,
+   the wheel toward 32:12 while the jump is pending, #ether-12-27, Back. On 4659c84 Back gives 32:5.
+2. 4659c84's exemption, that an entry kept at verse 1 stays a chapter's, is wrong where the chapter's opening is above
+   its verse 1. Case "F61 3b: a chapter whose opening is above its verse 1 (Isaiah notes)": notes on, #2nephi-17, the
+   wheel 466 px (638 at 420 px) down to 17:1, #ether-12-27, Back. On 4659c84 Back gives the opening, with no verse at the line.
+
+The repair: an entry keeps the verse being read only once the reader has scrolled by their own hand in it (the wheel,
+a touch moving, a scrolling key, the scrollbar). A chapter only landed on keeps none and stays a chapter's, and the
+exemption is gone. The save waits while a jump is pending. F61 3b's first case now reads on with the wheel, not scrollBy.
+
+CodBM also asked for F138's other path, where the book above was loaded before and is hidden and is put in front at once
+(loadBook's useLoaded). Case "F138: the book above loaded before and hidden": Alma 5, #ether-1, #helaman-1-1, a 1 px
+scroll. Chrome's own scroll anchoring held the text in place even with the page's correction taken out, so the case
+turns it off, as Safari has none. With the edge() call in useLoaded removed (a plant) the verse in view drops by
+Alma's height. On live it passes: there the book is put in at once, so the old measure was right.
+
+- `f61-later-cases-on-4659c84.txt`: 4 checks fail (each case at both widths).
+- `f138-hidden-book-planted.txt`: 2 checks fail (291 px to 437,328 px).
+- `verse-address-repair.txt`: the whole file on the repair, all pass.

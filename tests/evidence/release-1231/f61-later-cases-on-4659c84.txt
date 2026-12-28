@@ -1,0 +1,6 @@
+FAIL 764 px, F61 3b: #alma-32-5, the wheel toward 32:12 while the jump settles, #ether-12-27, Back: the verse read | {"pendingAtWheel":true,"read":{"len":3,"hash":"#alma-32-5","bar":"32","at":"32:12","pending":false},"back":{"len":4,"hash":"#alma-32-5","bar":"32","at":"32:5","pending":false}}
+FAIL 420 px, F61 3b: #alma-32-5, the wheel toward 32:12 while the jump settles, #ether-12-27, Back: the verse read | {"pendingAtWheel":true,"read":{"len":3,"hash":"#alma-32-5","bar":"32","at":"32:12","pending":false},"back":{"len":4,"hash":"#alma-32-5","bar":"32","at":"32:5","pending":false}}
+2 FAILED
+FAIL 764 px, F61 3b: Isaiah notes on, #2nephi-17, the wheel down to 17:1, #ether-12-27, Back: 17:1, not the chapter's opening | {"wheel":466,"read":{"len":4,"hash":"#2nephi-17","bar":"17","at":"17:1","pending":false},"back":{"len":5,"hash":"#2nephi-17","bar":"17","at":null,"pending":false}}
+FAIL 420 px, F61 3b: Isaiah notes on, #2nephi-17, the wheel down to 17:1, #ether-12-27, Back: 17:1, not the chapter's opening | {"wheel":638,"read":{"len":4,"hash":"#2nephi-17","bar":"17","at":"17:1","pending":false},"back":{"len":5,"hash":"#2nephi-17","bar":"17","at":null,"pending":false}}
+2 FAILED

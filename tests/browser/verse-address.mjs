@@ -27,7 +27,9 @@
 // Release 12-31 (each fails on 83cc8dc, tests/evidence/release-1231/): F82, a copy of a verse with no height earlier in
 // the page was the verse a jump went to; F61 3b, Back after a typed address went to where the page opened, not the verse
 // being read; F61 4, keys typed just after search opens were lost; F138, a wheel scroll while the book above came late
-// was undone when that book was put in front.
+// was undone when that book was put in front. CodBM's NO on d2fb3ef added three, each failing on 4659c84 or a plant:
+// F61 3b with the wheel while a jump settles, and in a chapter whose opening is above its verse 1 (Isaiah notes); F138
+// with the book above loaded before and hidden, Chrome's scroll anchoring off as Safari has none.
 import {spawn} from 'node:child_process'; import {mkdtempSync,rmSync,readFileSync,existsSync,statSync} from 'node:fs'; import {join,extname} from 'node:path'; import http from 'node:http'; import {tmpdir} from 'node:os'
 // F129: a browser command with no answer in 30 s stops the test at once, naming the command, the step (the last line
 // printed) and the time; one lost answer used to hold a test until run.sh's 600 s limit, unnamed
@@ -261,13 +263,27 @@ function late(){const c={}
  // F61 (ClWiki's review of 942c8d3; ClBM's probe atu-builds/reader-preview/F61/): 3b. read on from where a page opened,
  // then a typed address, then Back: the verse being read, not where the page opened; 4. keys typed in the first moments
  // after search opens all reach the box (1500 ms is the control: the keys do reach it). Both fail on 83cc8dc
+ // the reader's own scroll (the wheel) to a verse: F61 keeps the verse being read only after one (CodBM's NO on d2fb3ef)
+ const gap=(b,ch,v)=>`(()=>{const e=[...document.querySelectorAll('#book-${b} .verse')].find(x=>x.offsetHeight&&x.querySelector('.verse-num')?.textContent.trim()==='${ch}:${v}');return e?(Math.round(e.getBoundingClientRect().top-verseLine())||0):null})()`
+ const wheelTo=async(t,b,ch,v)=>{const off=await t.ev(gap(b,ch,v));await t.cmd('Input.dispatchMouseEvent',{type:'mouseWheel',x:Math.round(W/2),y:400,deltaX:0,deltaY:off});return off}
  const f61={
   'F61 3b: read on, a typed address, Back':async t=>{
-   const readTo=async(b,ch,v)=>{await t.ev(`(()=>{const e=[...document.querySelectorAll('#book-${b} .verse')].find(x=>x.offsetHeight&&x.querySelector('.verse-num')?.textContent.trim()==='${ch}:${v}');scrollBy(0,e.getBoundingClientRect().top-verseLine())})()`);return t.calm('read to '+ch+':'+v)}
+   const readTo=async(b,ch,v)=>{await wheelTo(t,b,ch,v);return t.calm('read to '+ch+':'+v)}
    await t.open('#alma-32-5'); await t.calm('Alma 32:5'); const a=await readTo('alma',32,30)
    await t.ev(`location.hash='#ether-12-27'`); const b=await t.calm('Ether 12:27'); ok(b.at==='12:27',`${W} px, F61 3b: read on to ${a.at}, then #ether-12-27 typed: Ether 12:27`,JSON.stringify(b))
    await t.ev('history.back()'); const c=await t.calm('back')
    ok(c.at===a.at&&/^#alma-32/.test(c.hash),`${W} px, F61 3b: then Back: the verse being read (${a.at}), not where the page opened`,JSON.stringify(c))},
+  'F61 3b: read on while a jump settles, an address, Back':async t=>{
+   await t.open('#alma-30-1'); await t.calm('Alma 30:1'); await t.ev(`location.hash='#alma-32-5'`)
+   const landed=await t.until(async()=>{const g=await t.ev(gap('alma',32,5));return await t.ev('!!window._pendingVerseScroll')&&g!==null&&Math.abs(g)<40},'32:5 reached, the jump still pending')
+   const pend=await t.ev('!!window._pendingVerseScroll'); await wheelTo(t,'alma',32,12); const a=await t.calm('read on'); await zz(800)
+   await t.ev(`location.hash='#ether-12-27'`); await t.calm('Ether 12:27'); await t.ev('history.back()'); const c=await t.calm('back')
+   ok(landed&&pend&&a.at&&a.at!=='32:5'&&c.at===a.at&&/^#alma-32/.test(c.hash),`${W} px, F61 3b: #alma-32-5, the wheel toward 32:12 while the jump settles, #ether-12-27, Back: the verse read`,JSON.stringify({pendingAtWheel:pend,read:a,back:c}))},
+  'F61 3b: a chapter whose opening is above its verse 1 (Isaiah notes), read to it, an address, Back':async t=>{
+   await t.open(); await t.ev(`localStorage.setItem('bomreader-isaiah','1')`); await t.open('#2nephi-17'); await t.calm('2 Nephi 17')
+   const g=await wheelTo(t,'2nephi',17,1); const a=await t.calm('read to 17:1'); await zz(800)
+   await t.ev(`location.hash='#ether-12-27'`); await t.calm('Ether 12:27'); await t.ev('history.back()'); const c=await t.calm('back')
+   ok(g>200&&a.at==='17:1'&&c.at==='17:1'&&/^#2nephi-17/.test(c.hash),`${W} px, F61 3b: Isaiah notes on, #2nephi-17, the wheel down to 17:1, #ether-12-27, Back: 17:1, not the chapter's opening`,JSON.stringify({wheel:g,read:a,back:c}))},
   ...Object.fromEntries([0,100,200,1500].map(after=>[`F61 4: keys typed ${after} ms after search opens`,async t=>{
    await t.cmd('Emulation.setFocusEmulationEnabled',{enabled:true})    // headless has no window focus: without this no key reaches the page
    await t.open('#enos-1-5'); await t.calm('Enos 1:5'); await t.ev('openSearch()'); if(after)await zz(after)
@@ -288,6 +304,15 @@ function late(){const c={}
     const t2=await t.ev(top), shown=await t.ev(text('alma'))
     ok(!shownEarly&&shown&&t0-t1>=40&&Math.abs(t2-t1)<=2,`${W} px, Helaman 1, Alma asked for by a scroll (its text 3 s late), the wheel 80 px down meanwhile: when Alma is put in front the verse in view stays where the wheel left it`,JSON.stringify({before:t0,afterWheel:t1,afterAlma:t2,shownEarly,shown}))
    }finally{slow=null}},
+  // CodBM's review of 4659c84: the same with the book above loaded before and hidden, put in front at once (useLoaded);
+  // Chrome's own scroll anchoring is turned off, as Safari has none: the page's correction is what is tested
+  'F138: the book above loaded before and hidden':async t=>{
+   const top=`(()=>{let v=document.querySelector('[data-f138]');if(!v){v=[...document.querySelectorAll('#book-helaman .verse')].find(x=>x.offsetHeight&&x.getBoundingClientRect().top>verseLine()+120);v.setAttribute('data-f138','')}return Math.round(v.getBoundingClientRect().top)})()`
+   const alma=`(()=>{const b=document.getElementById('book-alma');return JSON.stringify({same:!!b&&b.hasAttribute('data-f138-node'),shown:!!b&&getComputedStyle(b).display==='block',first:b===document.getElementById('book-content-container').firstElementChild})})()`
+   await t.open('#alma-5'); await t.calm('Alma 5'); await t.ev(`document.getElementById('book-alma').setAttribute('data-f138-node','');document.documentElement.style.overflowAnchor='none'`)
+   await t.ev(`location.hash='#ether-1'`); await t.calm('Ether 1'); await t.ev(`location.hash='#helaman-1-1'`); await t.calm('Helaman 1:1'); const a0=JSON.parse(await t.ev(alma)); const t1=await t.ev(top)
+   await t.ev('scrollBy(0,-1);scrollBy(0,1)'); await zz(800); await t.calm('Alma in front'); const t2=await t.ev(top), a1=JSON.parse(await t.ev(alma))
+   ok(!a0.shown&&a1.same&&a1.shown&&a1.first&&Math.abs(t2-t1)<=2,`${W} px, Alma 5, #ether-1, #helaman-1-1 (Alma hidden), a 1 px scroll: the same Alma put in front and the verse in view stays put`,JSON.stringify({before:a0,after:a1,t1,t2}))},
  }
  for(const [name,go] of Object.entries(f138).filter(([n])=>n.includes(only))) await browser(W,go)
 }

@@ -1,0 +1,3 @@
+FAIL 764 px, Alma 5, #ether-1, #helaman-1-1 (Alma hidden), a 1 px scroll: the same Alma put in front and the verse in view stays put | {"before":{"same":true,"shown":false,"first":false},"after":{"same":true,"shown":true,"first":true},"t1":291,"t2":437328}
+FAIL 420 px, Alma 5, #ether-1, #helaman-1-1 (Alma hidden), a 1 px scroll: the same Alma put in front and the verse in view stays put | {"before":{"same":true,"shown":false,"first":false},"after":{"same":true,"shown":true,"first":true},"t1":339,"t2":563272}
+2 FAILED
