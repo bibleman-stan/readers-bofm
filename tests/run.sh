@@ -72,6 +72,7 @@ run runner-lanes bash "$T/runner_lanes.sh"
 run release-check $py -X utf8 "$(win "$T/release_check_refuses.py")" "$(win "$W/site-new")" "$WW"
 if [ -f "$T/fast_search.py" ]; then run fast-search $py -X utf8 "$(win "$T/fast_search.py")" "$(win "$W/site-new")"; fi
 run stan-chapters $py -X utf8 "$(win "$T/stan_chapters_test.py")"
+run isaiah-links $py -X utf8 "$(win "$T/isaiah_links_test.py")"
 if [ -f "$T/chapter_address.py" ]; then run chapter-address $py -X utf8 "$(win "$T/chapter_address.py")" "$(win "$W/site-new")"; fi
 # every short sequence of moves (F74, F75, F76) and ClAM's mixed walks (F83, F84): seven groups, each its own six browsers, so each stays within its time
 for g in quick-front quick-verse quick-intro late-front late-verse walks mix; do run moves-$g node "$B/moves.mjs" "$WW" site-new $g; done

@@ -6,22 +6,27 @@ The program part (a check over a folder of tables) is left out: isaiah.py checks
 
 A commentator's name opens that commentary's chapter page on Bible Hub and the Isaiah reference Bible Hub's page of all
 the commentaries on the verse; a King James reference opens the chapter there at the verse; a Book of Mormon reference
-opens the verse on this site; a Webster word opens the 1828 dictionary's entry.
+opens the verse on this site; a Doctrine and Covenants or Joseph Smith–History reference opens the verses on the Church's
+site; a Webster word opens the 1828 dictionary's entry. A reference after a name this file does not know stops the build
+(F159), so that no link can open a verse of another book.
 """
 import html, re
 
 HUB = "https://biblehub.com/"
 WHO = {"A. Barnes, “Notes”": "barnes", "Barnes": "barnes", "J. Skinner, Cambridge Bible": "cambridge", "Skinner": "cambridge",
        "Cambridge Bible": "cambridge", "C. J. Ellicott, “Commentary for English Readers”": "ellicott",
-       "C. J. Ellicott, “Commentary”": "ellicott", "Jamieson, Fausset and Brown": "jfb", "A. Maclaren": "maclaren"}
+       "C. J. Ellicott, “Commentary”": "ellicott", "Jamieson, Fausset and Brown": "jfb", "A. Maclaren": "maclaren",
+       "J. Gill, “Exposition”": "gill", 'J. Gill, "Exposition"': "gill", "Pulpit Commentary": "pulpit"}
 BOM = {"1 Nephi": "1nephi", "2 Nephi": "2nephi", "3 Nephi": "3nephi", "Mosiah": "mosiah"}
+CHURCH = "https://www.churchofjesuschrist.org/study/scriptures/"
+OTHER = {"Doctrine and Covenants": "dc-testament/dc", "Joseph Smith–History": "pgp/js-h"}
 BIBLE = ("Genesis Exodus Leviticus Deuteronomy Joshua Judges Ruth|1 Samuel|2 Samuel|1 Kings|2 Kings|1 Chronicles|2 Chronicles|Ezra Job "
          "Psalm Isaiah Jeremiah Ezekiel Daniel Amos Malachi Matthew Luke|1 Corinthians|2 Corinthians")
 BIBLE = [b for part in BIBLE.split("|") for b in ([part] if part[0].isdigit() else part.split())]
 REF = r"\d+:\d+(?:[-–]\d+)?(?:, \d+(?:[-–]\d+)?(?![\d:]))*"
 TOKEN = re.compile("|".join([
     "(?P<who>" + "|".join(re.escape(w) for w in sorted(WHO, key=len, reverse=True)) + ")",
-    "(?P<book>" + "|".join(sorted(BIBLE + list(BOM), key=len, reverse=True)) + r")(?= \d)",
+    "(?P<book>" + "|".join(re.escape(b) for b in sorted(BIBLE + list(BOM) + list(OTHER), key=len, reverse=True)) + r")(?= \d)",
     "(?P<ref>" + REF + ")", r"(?P<web>Webster 1828)", r"(?P<word>“[a-z-]+”)", r"(?P<stop>\. )"]))
 
 
@@ -46,14 +51,19 @@ def spans(source, book=None):
             web = False
             if where is not None or not pending: pending, where = [], None
         elif k == "book":
-            if where is None or s in BOM: 
-                if s in BOM: pending = []
+            if s in BOM or s in OTHER: pending = []
             where = (s, t.start())
         elif k == "ref":
+            named = i and toks[i - 1].lastgroup == "book" and toks[i - 1].end() == t.start() - 1
+            if not named and re.search(r"[A-Z]\S*\s$", source[:t.start()]):
+                raise SystemExit(f"isaiah_links: a reference after a name it does not know, in {source!r}: "
+                                 f"{source[max(0, t.start() - 40):t.end()]!r}; give the name its address here (F159)")
             b, at = where or (book, t.start())
-            c, v = re.match(r"(\d+):(\d+)", s).groups()
+            c, v, e = re.match(r"(\d+):(\d+)(?:[-–](\d+))?", s).groups()
             if b in BOM:
                 links.append((at, t.end(), f"#{BOM[b]}-{c}-{v}"))
+            elif b in OTHER:
+                links.append((at, t.end(), f"{CHURCH}{OTHER[b]}/{c}?lang=eng&id=p{v}" + (f"-p{e}" if e else "") + f"#p{v}"))
             elif b:
                 if pending:      # the names before it were read at this verse
                     for p in pending:
