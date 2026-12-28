@@ -1,0 +1,3 @@
+FAIL 764 px, F61 3b: Isaiah notes on, #2nephi-17, ArrowDown in the search box, #ether-12-27, Back: the chapter's opening as it was | {"inBox":true,"verse1Before":466,"verse1After":0,"back":{"len":6,"hash":"#2nephi-17-1","bar":"17","at":"17:1","pending":false}}
+FAIL 420 px, F61 3b: Isaiah notes on, #2nephi-17, ArrowDown in the search box, #ether-12-27, Back: the chapter's opening as it was | {"inBox":true,"verse1Before":638,"verse1After":0,"back":{"len":6,"hash":"#2nephi-17-1","bar":"17","at":"17:1","pending":false}}
+2 FAILED

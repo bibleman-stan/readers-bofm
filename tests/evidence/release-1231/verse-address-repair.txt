@@ -85,6 +85,7 @@ ok   764 px, F61 3b: read on to 32:30, then #ether-12-27 typed: Ether 12:27 | {"
 ok   764 px, F61 3b: then Back: the verse being read (32:30), not where the page opened | {"len":3,"hash":"#alma-32-30","bar":"32","at":"32:30","pending":false}
 ok   764 px, F61 3b: #alma-32-5, the wheel toward 32:12 while the jump settles, #ether-12-27, Back: the verse read | {"pendingAtWheel":true,"read":{"len":3,"hash":"#alma-32-5","bar":"32","at":"32:12","pending":false},"back":{"len":4,"hash":"#alma-32-12","bar":"32","at":"32:12","pending":false}}
 ok   764 px, F61 3b: Isaiah notes on, #2nephi-17, the wheel down to 17:1, #ether-12-27, Back: 17:1, not the chapter's opening | {"wheel":466,"read":{"len":4,"hash":"#2nephi-17","bar":"17","at":"17:1","pending":false},"back":{"len":5,"hash":"#2nephi-17-1","bar":"17","at":"17:1","pending":false}}
+ok   764 px, F61 3b: Isaiah notes on, #2nephi-17, ArrowDown in the search box, #ether-12-27, Back: the chapter's opening as it was | {"inBox":true,"verse1Before":466,"verse1After":466,"back":{"len":6,"hash":"#2nephi-17","bar":"17","at":null,"pending":false}}
 ok   764 px, F61 4: "kinsfolks" typed 0 ms after search opens: every key kept | "kinsfolks"
 ok   764 px, F61 4: "kinsfolks" typed 100 ms after search opens: every key kept | "kinsfolks"
 ok   764 px, F61 4: "kinsfolks" typed 200 ms after search opens: every key kept | "kinsfolks"
@@ -178,6 +179,7 @@ ok   420 px, F61 3b: read on to 32:30, then #ether-12-27 typed: Ether 12:27 | {"
 ok   420 px, F61 3b: then Back: the verse being read (32:30), not where the page opened | {"len":3,"hash":"#alma-32-30","bar":"32","at":"32:30","pending":false}
 ok   420 px, F61 3b: #alma-32-5, the wheel toward 32:12 while the jump settles, #ether-12-27, Back: the verse read | {"pendingAtWheel":true,"read":{"len":3,"hash":"#alma-32-5","bar":"32","at":"32:12","pending":false},"back":{"len":4,"hash":"#alma-32-12","bar":"32","at":"32:12","pending":false}}
 ok   420 px, F61 3b: Isaiah notes on, #2nephi-17, the wheel down to 17:1, #ether-12-27, Back: 17:1, not the chapter's opening | {"wheel":638,"read":{"len":4,"hash":"#2nephi-17","bar":"17","at":"17:1","pending":false},"back":{"len":5,"hash":"#2nephi-17-1","bar":"17","at":"17:1","pending":false}}
+ok   420 px, F61 3b: Isaiah notes on, #2nephi-17, ArrowDown in the search box, #ether-12-27, Back: the chapter's opening as it was | {"inBox":true,"verse1Before":638,"verse1After":638,"back":{"len":6,"hash":"#2nephi-17","bar":"17","at":null,"pending":false}}
 ok   420 px, F61 4: "kinsfolks" typed 0 ms after search opens: every key kept | "kinsfolks"
 ok   420 px, F61 4: "kinsfolks" typed 100 ms after search opens: every key kept | "kinsfolks"
 ok   420 px, F61 4: "kinsfolks" typed 200 ms after search opens: every key kept | "kinsfolks"

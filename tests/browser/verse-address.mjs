@@ -29,7 +29,8 @@
 // being read; F61 4, keys typed just after search opens were lost; F138, a wheel scroll while the book above came late
 // was undone when that book was put in front. CodBM's NO on d2fb3ef added three, each failing on 4659c84 or a plant:
 // F61 3b with the wheel while a jump settles, and in a chapter whose opening is above its verse 1 (Isaiah notes); F138
-// with the book above loaded before and hidden, Chrome's scroll anchoring off as Safari has none.
+// with the book above loaded before and hidden, Chrome's scroll anchoring off as Safari has none. CodBM's NO on 4eb4f77:
+// a key in the search box is not the reader's scroll (fails on 4eb4f77).
 import {spawn} from 'node:child_process'; import {mkdtempSync,rmSync,readFileSync,existsSync,statSync} from 'node:fs'; import {join,extname} from 'node:path'; import http from 'node:http'; import {tmpdir} from 'node:os'
 // F129: a browser command with no answer in 30 s stops the test at once, naming the command, the step (the last line
 // printed) and the time; one lost answer used to hold a test until run.sh's 600 s limit, unnamed
@@ -284,6 +285,16 @@ function late(){const c={}
    const g=await wheelTo(t,'2nephi',17,1); const a=await t.calm('read to 17:1'); await zz(800)
    await t.ev(`location.hash='#ether-12-27'`); await t.calm('Ether 12:27'); await t.ev('history.back()'); const c=await t.calm('back')
    ok(g>200&&a.at==='17:1'&&c.at==='17:1'&&/^#2nephi-17/.test(c.hash),`${W} px, F61 3b: Isaiah notes on, #2nephi-17, the wheel down to 17:1, #ether-12-27, Back: 17:1, not the chapter's opening`,JSON.stringify({wheel:g,read:a,back:c}))},
+  // CodBM's NO on 4eb4f77: a key pressed in a panel (here ArrowDown in the search box) is not the reader's own scroll
+  'F61 3b: a key in the search box is not a scroll of the reader':async t=>{
+   await t.cmd('Emulation.setFocusEmulationEnabled',{enabled:true})
+   await t.open(); await t.ev(`localStorage.setItem('bomreader-isaiah','1')`); await t.open('#2nephi-16'); await t.calm('2 Nephi 16')
+   await t.ev(`location.hash='#2nephi-17'`); await t.ev('openSearch()'); await zz(60)
+   const inBox=await t.ev(`document.activeElement&&document.activeElement.id==='search-input'`)
+   for(const type of ['keyDown','keyUp'])await t.cmd('Input.dispatchKeyEvent',{type,key:'ArrowDown',code:'ArrowDown',windowsVirtualKeyCode:40})
+   await zz(300); await t.ev('closeSearch()'); await t.calm('2 Nephi 17'); const g0=await t.ev(gap('2nephi',17,1)); await zz(800)
+   await t.ev(`location.hash='#ether-12-27'`); await t.calm('Ether 12:27'); await t.ev('history.back()'); const c=await t.calm('back'); const g1=await t.ev(gap('2nephi',17,1))
+   ok(inBox&&g0>200&&Math.abs(g1-g0)<=4,`${W} px, F61 3b: Isaiah notes on, #2nephi-17, ArrowDown in the search box, #ether-12-27, Back: the chapter's opening as it was`,JSON.stringify({inBox,verse1Before:g0,verse1After:g1,back:c}))},
   ...Object.fromEntries([0,100,200,1500].map(after=>[`F61 4: keys typed ${after} ms after search opens`,async t=>{
    await t.cmd('Emulation.setFocusEmulationEnabled',{enabled:true})    // headless has no window focus: without this no key reaches the page
    await t.open('#enos-1-5'); await t.calm('Enos 1:5'); await t.ev('openSearch()'); if(after)await zz(after)

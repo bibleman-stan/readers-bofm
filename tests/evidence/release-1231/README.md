@@ -40,3 +40,14 @@ Alma's height. On live it passes: there the book is put in at once, so the old m
 - `f61-later-cases-on-4659c84.txt`: 4 checks fail (each case at both widths).
 - `f138-hidden-book-planted.txt`: 2 checks fail (291 px to 437,328 px).
 - `verse-address-repair.txt`: the whole file on the repair, all pass.
+
+## CodBM's NO on 4eb4f77: a key in a panel
+
+With the Isaiah notes on, CodBM opened 2 Nephi 16, went to #2nephi-17, opened search at once and pressed ArrowDown in
+its box. Then it closed search, went to Ether 12:27 and pressed Back. Verse 1 came back at the line (112 px), where
+before it had stood a screen down (578 px at 764, 792 at 390). The key had counted as the reader's own scroll, and
+the landing's save, 300 ms after its scroll, then kept verse 1. Case "F61 3b: a key in the search box is not a scroll
+of the reader": the key comes 60 ms after search opens, within that 300 ms (at 400 ms the case passed on 4eb4f77). The
+repair: input inside a panel (each is role="dialog") or a text field does not count.
+
+- `f61-panel-key-on-4eb4f77.txt`: 2 checks fail (verse 1 at 0 px from the line after Back, 466 and 638 before).
