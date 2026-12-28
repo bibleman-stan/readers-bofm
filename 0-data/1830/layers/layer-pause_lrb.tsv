@@ -18932,7 +18932,7 @@ word	book	verse	form	break	by	opens
 18931	1 Nephi	17:45	iniquity	0	none	
 18932	1 Nephi	17:45	but	1	pause_lrb	
 18933	1 Nephi	17:45	slow	0	none	
-18934	1 Nephi	17:45	to	1	pause_lrb	
+18934	1 Nephi	17:45	to	0	none	
 18935	1 Nephi	17:45	remember	0	none	
 18936	1 Nephi	17:45	the	0	none	
 18937	1 Nephi	17:45	Lord	0	none	
@@ -24945,7 +24945,7 @@ word	book	verse	form	break	by	opens
 24944	1 Nephi	22:23	fine	0	none	
 24945	1 Nephi	22:23	all	0	none	
 24946	1 Nephi	22:23	they	0	none	
-24947	1 Nephi	22:23	which	0	none	
+24947	1 Nephi	22:23	which	1	pause_lrb	
 24948	1 Nephi	22:23	belong	0	none	
 24949	1 Nephi	22:23	to	0	none	
 24950	1 Nephi	22:23	the	0	none	
@@ -27597,7 +27597,7 @@ word	book	verse	form	break	by	opens
 27596	2 Nephi	2:15	and	1	pause_lrb	
 27597	2 Nephi	2:15	in	0	none	
 27598	2 Nephi	2:15	fine	0	none	
-27599	2 Nephi	2:15	all	0	none	
+27599	2 Nephi	2:15	all	1	pause_lrb	
 27600	2 Nephi	2:15	things	0	none	
 27601	2 Nephi	2:15	which	0	none	
 27602	2 Nephi	2:15	are	0	none	
@@ -73516,7 +73516,7 @@ word	book	verse	form	break	by	opens
 73515	Mosiah	4:22	doth	0	none	
 73516	Mosiah	4:22	not	0	none	
 73517	Mosiah	4:22	belong	0	none	
-73518	Mosiah	4:22	to	0	none	
+73518	Mosiah	4:22	to	1	pause_lrb	
 73519	Mosiah	4:22	you	0	none	
 73520	Mosiah	4:22	but	0	none	
 73521	Mosiah	4:22	to	0	none	
@@ -115471,7 +115471,7 @@ word	book	verse	form	break	by	opens
 115470	Alma	12:15	this	0	none	
 115471	Alma	12:15	cannot	0	none	
 115472	Alma	12:15	be	0	none	
-115473	Alma	12:15	we	0	none	
+115473	Alma	12:15	we	1	pause_lrb	
 115474	Alma	12:15	must	0	none	
 115475	Alma	12:15	come	0	none	
 115476	Alma	12:15	forth	0	none	
@@ -131370,7 +131370,7 @@ word	book	verse	form	break	by	opens
 131369	Alma	24:1	and	1	pause_lrb	
 131370	Alma	24:1	in	0	none	
 131371	Alma	24:1	fine	0	none	
-131372	Alma	24:1	in	0	none	
+131372	Alma	24:1	in	1	pause_lrb	
 131373	Alma	24:1	all	0	none	
 131374	Alma	24:1	the	0	none	
 131375	Alma	24:1	land	0	none	
@@ -159447,7 +159447,7 @@ word	book	verse	form	break	by	opens
 159446	Alma	46:8	yea	1	pause_lrb	
 159447	Alma	46:8	how	0	none	
 159448	Alma	46:8	quick	0	none	
-159449	Alma	46:8	to	1	pause_lrb	
+159449	Alma	46:8	to	0	none	
 159450	Alma	46:8	do	0	none	
 159451	Alma	46:8	iniquity	0	none	
 159452	Alma	46:8	and	1	pause_lrb	
@@ -199687,7 +199687,7 @@ word	book	verse	form	break	by	opens
 199686	Helaman	12:2	and	1	pause_lrb	
 199687	Helaman	12:2	in	0	none	
 199688	Helaman	12:2	fine	0	none	
-199689	Helaman	12:2	doing	0	none	
+199689	Helaman	12:2	doing	1	pause_lrb	
 199690	Helaman	12:2	all	0	none	
 199691	Helaman	12:2	things	0	none	
 199692	Helaman	12:2	for	1	pause_lrb	
@@ -199857,7 +199857,7 @@ word	book	verse	form	break	by	opens
 199856	Helaman	12:5	slow	0	none	
 199857	Helaman	12:5	are	0	none	
 199858	Helaman	12:5	they	0	none	
-199859	Helaman	12:5	to	1	pause_lrb	
+199859	Helaman	12:5	to	0	none	
 199860	Helaman	12:5	remember	0	none	
 199861	Helaman	12:5	the	0	none	
 199862	Helaman	12:5	Lord	0	none	
@@ -201349,7 +201349,7 @@ word	book	verse	form	break	by	opens
 201348	Helaman	13:20	upon	0	none	
 201349	Helaman	13:20	their	0	none	
 201350	Helaman	13:20	riches	0	none	
-201351	Helaman	13:20	I	1	pause_lrb	
+201351	Helaman	13:20	and	1	pause_lrb	
 201352	Helaman	13:20	will	0	none	
 201353	Helaman	13:20	hide	0	none	
 201354	Helaman	13:20	up	0	none	
@@ -218043,10 +218043,10 @@ word	book	verse	form	break	by	opens
 218042	3 Nephi	12:6	Ghost	0	none	
 218043	3 Nephi	12:7	And	1	verse	
 218044	3 Nephi	12:7	blessed	0	none	
-218045	3 Nephi	12:7	are	1	pause_lrb	
+218045	3 Nephi	12:7	are	0	none	
 218046	3 Nephi	12:7	the	0	none	
 218047	3 Nephi	12:7	merciful	0	none	
-218048	3 Nephi	12:7	for	0	none	
+218048	3 Nephi	12:7	for	1	pause_lrb	
 218049	3 Nephi	12:7	they	0	none	
 218050	3 Nephi	12:7	shall	0	none	
 218051	3 Nephi	12:7	obtain	0	none	
@@ -219434,7 +219434,7 @@ word	book	verse	form	break	by	opens
 219433	3 Nephi	13:17	when	0	none	
 219434	3 Nephi	13:17	thou	0	none	
 219435	3 Nephi	13:17	fastest	0	none	
-219436	3 Nephi	13:17	anoint	0	none	
+219436	3 Nephi	13:17	anoint	1	pause_lrb	
 219437	3 Nephi	13:17	thy	0	none	
 219438	3 Nephi	13:17	head	0	none	
 219439	3 Nephi	13:17	and	1	pause_lrb	
@@ -219444,7 +219444,7 @@ word	book	verse	form	break	by	opens
 219443	3 Nephi	13:18	that	1	verse	
 219444	3 Nephi	13:18	thou	0	none	
 219445	3 Nephi	13:18	appear	0	none	
-219446	3 Nephi	13:18	not	0	none	
+219446	3 Nephi	13:18	not	1	pause_lrb	
 219447	3 Nephi	13:18	unto	0	none	
 219448	3 Nephi	13:18	men	0	none	
 219449	3 Nephi	13:18	to	0	none	
@@ -221542,7 +221542,7 @@ word	book	verse	form	break	by	opens
 221541	3 Nephi	16:6	of	0	none	
 221542	3 Nephi	16:6	their	0	none	
 221543	3 Nephi	16:6	belief	0	none	
-221544	3 Nephi	16:6	in	0	none	
+221544	3 Nephi	16:6	in	1	pause_lrb	
 221545	3 Nephi	16:6	me	0	none	
 221546	3 Nephi	16:6	in	0	none	
 221547	3 Nephi	16:6	and	0	none	
@@ -245994,7 +245994,7 @@ word	book	verse	form	break	by	opens
 245993	Ether	1:34	being	0	none	
 245994	Ether	1:34	a	0	none	
 245995	Ether	1:34	man	0	none	
-245996	Ether	1:34	highly	1	pause_lrb	
+245996	Ether	1:34	highly	0	none	
 245997	Ether	1:34	favored	0	none	
 245998	Ether	1:34	of	0	none	
 245999	Ether	1:34	the	0	none	
@@ -253123,7 +253123,7 @@ word	book	verse	form	break	by	opens
 253122	Ether	8:23	these	0	none	
 253123	Ether	8:23	murderous	0	none	
 253124	Ether	8:23	combinations	0	none	
-253125	Ether	8:23	shall	1	pause_lrb	
+253125	Ether	8:23	shall	0	none	
 253126	Ether	8:23	get	0	none	
 253127	Ether	8:23	above	0	none	
 253128	Ether	8:23	you	0	none	
@@ -253139,7 +253139,7 @@ word	book	verse	form	break	by	opens
 253138	Ether	8:23	and	1	pause_lrb	
 253139	Ether	8:23	the	0	none	
 253140	Ether	8:23	work	0	none	
-253141	Ether	8:23	yea	1	pause_lrb	
+253141	Ether	8:23	yea	0	none	
 253142	Ether	8:23	even	0	none	
 253143	Ether	8:23	the	0	none	
 253144	Ether	8:23	work	0	none	
@@ -255348,10 +255348,10 @@ word	book	verse	form	break	by	opens
 255347	Ether	10:11	did	0	none	
 255348	Ether	10:11	do	0	none	
 255349	Ether	10:11	justice	0	none	
-255350	Ether	10:11	unto	0	none	
+255350	Ether	10:11	unto	1	pause_lrb	
 255351	Ether	10:11	the	0	none	
 255352	Ether	10:11	people	0	none	
-255353	Ether	10:11	but	1	pause_lrb	
+255353	Ether	10:11	but	0	none	
 255354	Ether	10:11	not	0	none	
 255355	Ether	10:11	unto	0	none	
 255356	Ether	10:11	himself	0	none	

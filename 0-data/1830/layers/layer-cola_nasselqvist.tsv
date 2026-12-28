@@ -18932,7 +18932,7 @@ word	book	verse	form	break	by	opens
 18931	1 Nephi	17:45	iniquity	0	none	
 18932	1 Nephi	17:45	but	0	none	
 18933	1 Nephi	17:45	slow	0	none	
-18934	1 Nephi	17:45	to	1	cola_nasselqvist	
+18934	1 Nephi	17:45	to	0	none	
 18935	1 Nephi	17:45	remember	0	none	
 18936	1 Nephi	17:45	the	0	none	
 18937	1 Nephi	17:45	Lord	0	none	
@@ -45103,7 +45103,7 @@ word	book	verse	form	break	by	opens
 45102	2 Nephi	24:25	in	0	none	
 45103	2 Nephi	24:25	my	0	none	
 45104	2 Nephi	24:25	land	0	none	
-45105	2 Nephi	24:25	and	0	none	
+45105	2 Nephi	24:25	and	1	cola_nasselqvist	
 45106	2 Nephi	24:25	upon	0	none	
 45107	2 Nephi	24:25	my	0	none	
 45108	2 Nephi	24:25	mountains	0	none	
@@ -66790,7 +66790,7 @@ word	book	verse	form	break	by	opens
 66789	Omni	1:21	of	0	none	
 66790	Omni	1:21	one	0	none	
 66791	Omni	1:21	Coriantumr	0	none	
-66792	Omni	1:21	and	1	cola_nasselqvist	
+66792	Omni	1:21	and	0	none	
 66793	Omni	1:21	the	0	none	
 66794	Omni	1:21	slain	0	none	
 66795	Omni	1:21	of	0	none	
@@ -144395,7 +144395,7 @@ word	book	verse	form	break	by	opens
 144394	Alma	33:18	is	0	none	
 144395	Alma	33:18	not	0	none	
 144396	Alma	33:18	all	0	none	
-144397	Alma	33:18	these	0	none	
+144397	Alma	33:18	these	1	cola_nasselqvist	
 144398	Alma	33:18	are	0	none	
 144399	Alma	33:18	not	0	none	
 144400	Alma	33:18	the	0	none	
@@ -199803,14 +199803,14 @@ word	book	verse	form	break	by	opens
 199802	Helaman	12:4	are	0	none	
 199803	Helaman	12:4	the	0	none	
 199804	Helaman	12:4	children	0	none	
-199805	Helaman	12:4	of	1	cola_nasselqvist	
+199805	Helaman	12:4	of	0	none	
 199806	Helaman	12:4	men	0	none	
-199807	Helaman	12:4	yea	0	none	
+199807	Helaman	12:4	yea	1	cola_nasselqvist	
 199808	Helaman	12:4	how	0	none	
 199809	Helaman	12:4	quick	0	none	
 199810	Helaman	12:4	to	0	none	
 199811	Helaman	12:4	hearken	0	none	
-199812	Helaman	12:4	unto	1	cola_nasselqvist	
+199812	Helaman	12:4	unto	0	none	
 199813	Helaman	12:4	the	0	none	
 199814	Helaman	12:4	words	0	none	
 199815	Helaman	12:4	of	0	none	
@@ -201349,7 +201349,7 @@ word	book	verse	form	break	by	opens
 201348	Helaman	13:20	upon	0	none	
 201349	Helaman	13:20	their	0	none	
 201350	Helaman	13:20	riches	0	none	
-201351	Helaman	13:20	I	1	cola_nasselqvist	
+201351	Helaman	13:20	and	1	cola_nasselqvist	
 201352	Helaman	13:20	will	0	none	
 201353	Helaman	13:20	hide	0	none	
 201354	Helaman	13:20	up	0	none	
@@ -245999,18 +245999,18 @@ word	book	verse	form	break	by	opens
 245998	Ether	1:34	of	0	none	
 245999	Ether	1:34	the	0	none	
 246000	Ether	1:34	Lord	0	none	
-246001	Ether	1:34	for	0	none	
+246001	Ether	1:34	for	1	cola_nasselqvist	
 246002	Ether	1:34	Jared	0	none	
 246003	Ether	1:34	his	0	none	
 246004	Ether	1:34	brother	0	none	
-246005	Ether	1:34	said	1	cola_nasselqvist	
+246005	Ether	1:34	said	0	none	
 246006	Ether	1:34	unto	0	none	
 246007	Ether	1:34	him	0	none	
-246008	Ether	1:34	Cry	0	none	
+246008	Ether	1:34	Cry	1	cola_nasselqvist	
 246009	Ether	1:34	unto	0	none	
 246010	Ether	1:34	the	0	none	
 246011	Ether	1:34	Lord	0	none	
-246012	Ether	1:34	that	1	cola_nasselqvist	
+246012	Ether	1:34	that	0	none	
 246013	Ether	1:34	he	0	none	
 246014	Ether	1:34	will	0	none	
 246015	Ether	1:34	not	0	none	
@@ -267310,17 +267310,17 @@ word	book	verse	form	break	by	opens
 267309	Moroni	10:3	should	0	none	
 267310	Moroni	10:3	read	0	none	
 267311	Moroni	10:3	them	0	none	
-267312	Moroni	10:3	that	1	cola_nasselqvist	
+267312	Moroni	10:3	that	0	none	
 267313	Moroni	10:3	ye	0	none	
 267314	Moroni	10:3	would	0	none	
 267315	Moroni	10:3	remember	0	none	
-267316	Moroni	10:3	how	0	none	
+267316	Moroni	10:3	how	1	cola_nasselqvist	
 267317	Moroni	10:3	merciful	0	none	
 267318	Moroni	10:3	the	0	none	
 267319	Moroni	10:3	Lord	0	none	
 267320	Moroni	10:3	hath	0	none	
 267321	Moroni	10:3	been	0	none	
-267322	Moroni	10:3	unto	1	cola_nasselqvist	
+267322	Moroni	10:3	unto	0	none	
 267323	Moroni	10:3	the	0	none	
 267324	Moroni	10:3	children	0	none	
 267325	Moroni	10:3	of	0	none	

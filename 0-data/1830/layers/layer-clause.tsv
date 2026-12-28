@@ -18932,7 +18932,7 @@ word	book	verse	form	break	by	opens
 18931	1 Nephi	17:45	iniquity	0	none	
 18932	1 Nephi	17:45	but	0	none	
 18933	1 Nephi	17:45	slow	0	none	
-18934	1 Nephi	17:45	to	1	clause	
+18934	1 Nephi	17:45	to	0	none	
 18935	1 Nephi	17:45	remember	0	none	
 18936	1 Nephi	17:45	the	0	none	
 18937	1 Nephi	17:45	Lord	0	none	
@@ -35848,10 +35848,10 @@ word	book	verse	form	break	by	opens
 35847	2 Nephi	9:42	and	1	clause	
 35848	2 Nephi	9:42	the	0	none	
 35849	2 Nephi	9:42	wise	0	none	
-35850	2 Nephi	9:42	and	1	clause	
+35850	2 Nephi	9:42	and	0	none	
 35851	2 Nephi	9:42	the	0	none	
 35852	2 Nephi	9:42	learned	0	none	
-35853	2 Nephi	9:42	and	1	clause	
+35853	2 Nephi	9:42	and	0	none	
 35854	2 Nephi	9:42	they	0	none	
 35855	2 Nephi	9:42	that	1	clause	
 35856	2 Nephi	9:42	are	0	none	
@@ -45103,11 +45103,11 @@ word	book	verse	form	break	by	opens
 45102	2 Nephi	24:25	in	0	none	
 45103	2 Nephi	24:25	my	0	none	
 45104	2 Nephi	24:25	land	0	none	
-45105	2 Nephi	24:25	and	0	none	
+45105	2 Nephi	24:25	and	1	clause	
 45106	2 Nephi	24:25	upon	0	none	
 45107	2 Nephi	24:25	my	0	none	
 45108	2 Nephi	24:25	mountains	0	none	
-45109	2 Nephi	24:25	tread	1	clause	
+45109	2 Nephi	24:25	tread	0	none	
 45110	2 Nephi	24:25	him	0	none	
 45111	2 Nephi	24:25	under	0	none	
 45112	2 Nephi	24:25	foot	0	none	
@@ -49616,9 +49616,9 @@ word	book	verse	form	break	by	opens
 49615	2 Nephi	27:26	of	0	none	
 49616	2 Nephi	27:26	their	0	none	
 49617	2 Nephi	27:26	wise	0	none	
-49618	2 Nephi	27:26	and	1	clause	
+49618	2 Nephi	27:26	and	0	none	
 49619	2 Nephi	27:26	learned	0	none	
-49620	2 Nephi	27:26	shall	1	clause	
+49620	2 Nephi	27:26	shall	0	none	
 49621	2 Nephi	27:26	perish	0	none	
 49622	2 Nephi	27:26	and	1	clause	
 49623	2 Nephi	27:26	the	0	none	
@@ -50516,10 +50516,10 @@ word	book	verse	form	break	by	opens
 50515	2 Nephi	28:15	O	1	verse	
 50516	2 Nephi	28:15	the	0	none	
 50517	2 Nephi	28:15	wise	0	none	
-50518	2 Nephi	28:15	and	1	clause	
+50518	2 Nephi	28:15	and	0	none	
 50519	2 Nephi	28:15	the	0	none	
 50520	2 Nephi	28:15	learned	0	none	
-50521	2 Nephi	28:15	and	1	clause	
+50521	2 Nephi	28:15	and	0	none	
 50522	2 Nephi	28:15	the	0	none	
 50523	2 Nephi	28:15	rich	0	none	
 50524	2 Nephi	28:15	that	1	clause	
@@ -56261,7 +56261,7 @@ word	book	verse	form	break	by	opens
 56260	Jacob	2:19	to	0	none	
 56261	Jacob	2:19	the	0	none	
 56262	Jacob	2:19	sick	0	none	
-56263	Jacob	2:19	and	1	clause	
+56263	Jacob	2:19	and	0	none	
 56264	Jacob	2:19	the	0	none	
 56265	Jacob	2:19	afflicted	0	none	
 56266	Jacob	2:20	And	1	verse	
@@ -66790,7 +66790,7 @@ word	book	verse	form	break	by	opens
 66789	Omni	1:21	of	0	none	
 66790	Omni	1:21	one	0	none	
 66791	Omni	1:21	Coriantumr	0	none	
-66792	Omni	1:21	and	1	clause	
+66792	Omni	1:21	and	0	none	
 66793	Omni	1:21	the	0	none	
 66794	Omni	1:21	slain	0	none	
 66795	Omni	1:21	of	0	none	
@@ -100590,7 +100590,7 @@ word	book	verse	form	break	by	opens
 100589	Alma	1:27	and	0	none	
 100590	Alma	1:27	the	0	none	
 100591	Alma	1:27	sick	0	none	
-100592	Alma	1:27	and	1	clause	
+100592	Alma	1:27	and	0	none	
 100593	Alma	1:27	the	0	none	
 100594	Alma	1:27	afflicted	0	none	
 100595	Alma	1:27	and	1	clause	
@@ -115471,7 +115471,7 @@ word	book	verse	form	break	by	opens
 115470	Alma	12:15	this	0	none	
 115471	Alma	12:15	cannot	0	none	
 115472	Alma	12:15	be	0	none	
-115473	Alma	12:15	we	0	none	
+115473	Alma	12:15	we	1	clause	
 115474	Alma	12:15	must	0	none	
 115475	Alma	12:15	come	0	none	
 115476	Alma	12:15	forth	0	none	
@@ -142869,7 +142869,7 @@ word	book	verse	form	break	by	opens
 142868	Alma	32:23	is	0	none	
 142869	Alma	32:23	not	0	none	
 142870	Alma	32:23	all	0	none	
-142871	Alma	32:23	little	0	none	
+142871	Alma	32:23	little	1	clause	
 142872	Alma	32:23	children	0	none	
 142873	Alma	32:23	doth	0	none	
 142874	Alma	32:23	have	0	none	
@@ -142884,7 +142884,7 @@ word	book	verse	form	break	by	opens
 142883	Alma	32:23	confound	0	none	
 142884	Alma	32:23	the	0	none	
 142885	Alma	32:23	wise	0	none	
-142886	Alma	32:23	and	1	clause	
+142886	Alma	32:23	and	0	none	
 142887	Alma	32:23	the	0	none	
 142888	Alma	32:23	learned	0	none	
 142889	Alma	32:24	And	1	verse	
@@ -144395,7 +144395,7 @@ word	book	verse	form	break	by	opens
 144394	Alma	33:18	is	0	none	
 144395	Alma	33:18	not	0	none	
 144396	Alma	33:18	all	0	none	
-144397	Alma	33:18	these	0	none	
+144397	Alma	33:18	these	1	clause	
 144398	Alma	33:18	are	0	none	
 144399	Alma	33:18	not	0	none	
 144400	Alma	33:18	the	0	none	
@@ -159447,7 +159447,7 @@ word	book	verse	form	break	by	opens
 159446	Alma	46:8	yea	1	clause	
 159447	Alma	46:8	how	0	none	
 159448	Alma	46:8	quick	0	none	
-159449	Alma	46:8	to	1	clause	
+159449	Alma	46:8	to	0	none	
 159450	Alma	46:8	do	0	none	
 159451	Alma	46:8	iniquity	0	none	
 159452	Alma	46:8	and	1	clause	
@@ -189626,7 +189626,7 @@ word	book	verse	form	break	by	opens
 189625	Helaman	5:3	was	0	none	
 189626	Helaman	5:3	not	0	none	
 189627	Helaman	5:3	all	0	none	
-189628	Helaman	5:3	they	0	none	
+189628	Helaman	5:3	they	1	clause	
 189629	Helaman	5:3	were	0	none	
 189630	Helaman	5:3	a	0	none	
 189631	Helaman	5:3	stiffnecked	0	none	
@@ -199805,7 +199805,7 @@ word	book	verse	form	break	by	opens
 199804	Helaman	12:4	children	0	none	
 199805	Helaman	12:4	of	0	none	
 199806	Helaman	12:4	men	0	none	
-199807	Helaman	12:4	yea	0	none	
+199807	Helaman	12:4	yea	1	clause	
 199808	Helaman	12:4	how	0	none	
 199809	Helaman	12:4	quick	0	none	
 199810	Helaman	12:4	to	0	none	
@@ -199857,7 +199857,7 @@ word	book	verse	form	break	by	opens
 199856	Helaman	12:5	slow	0	none	
 199857	Helaman	12:5	are	0	none	
 199858	Helaman	12:5	they	0	none	
-199859	Helaman	12:5	to	1	clause	
+199859	Helaman	12:5	to	0	none	
 199860	Helaman	12:5	remember	0	none	
 199861	Helaman	12:5	the	0	none	
 199862	Helaman	12:5	Lord	0	none	
@@ -201349,7 +201349,7 @@ word	book	verse	form	break	by	opens
 201348	Helaman	13:20	upon	0	none	
 201349	Helaman	13:20	their	0	none	
 201350	Helaman	13:20	riches	0	none	
-201351	Helaman	13:20	I	1	clause	
+201351	Helaman	13:20	and	1	clause	
 201352	Helaman	13:20	will	0	none	
 201353	Helaman	13:20	hide	0	none	
 201354	Helaman	13:20	up	0	none	
@@ -219431,10 +219431,10 @@ word	book	verse	form	break	by	opens
 219430	3 Nephi	13:16	reward	0	none	
 219431	3 Nephi	13:17	But	1	verse	
 219432	3 Nephi	13:17	thou	0	none	
-219433	3 Nephi	13:17	when	0	none	
+219433	3 Nephi	13:17	when	1	clause	
 219434	3 Nephi	13:17	thou	0	none	
 219435	3 Nephi	13:17	fastest	0	none	
-219436	3 Nephi	13:17	anoint	0	none	
+219436	3 Nephi	13:17	anoint	1	clause	
 219437	3 Nephi	13:17	thy	0	none	
 219438	3 Nephi	13:17	head	0	none	
 219439	3 Nephi	13:17	and	1	clause	
@@ -243778,7 +243778,7 @@ word	book	verse	form	break	by	opens
 243777	Mormon	8:37	needy	0	none	
 243778	Mormon	8:37	the	0	none	
 243779	Mormon	8:37	sick	0	none	
-243780	Mormon	8:37	and	1	clause	
+243780	Mormon	8:37	and	0	none	
 243781	Mormon	8:37	the	0	none	
 243782	Mormon	8:37	afflicted	0	none	
 243783	Mormon	8:38	O	1	verse	
@@ -243869,10 +243869,10 @@ word	book	verse	form	break	by	opens
 243868	Mormon	8:39	and	0	none	
 243869	Mormon	8:39	the	0	none	
 243870	Mormon	8:39	sick	0	none	
-243871	Mormon	8:39	and	1	clause	
+243871	Mormon	8:39	and	0	none	
 243872	Mormon	8:39	the	0	none	
 243873	Mormon	8:39	afflicted	0	none	
-243874	Mormon	8:39	to	1	clause	
+243874	Mormon	8:39	to	0	none	
 243875	Mormon	8:39	pass	0	none	
 243876	Mormon	8:39	by	0	none	
 243877	Mormon	8:39	you	0	none	
@@ -245999,11 +245999,11 @@ word	book	verse	form	break	by	opens
 245998	Ether	1:34	of	0	none	
 245999	Ether	1:34	the	0	none	
 246000	Ether	1:34	Lord	0	none	
-246001	Ether	1:34	for	0	none	
+246001	Ether	1:34	for	1	clause	
 246002	Ether	1:34	Jared	0	none	
 246003	Ether	1:34	his	0	none	
 246004	Ether	1:34	brother	0	none	
-246005	Ether	1:34	said	1	clause	
+246005	Ether	1:34	said	0	none	
 246006	Ether	1:34	unto	0	none	
 246007	Ether	1:34	him	0	none	
 246008	Ether	1:34	Cry	1	clause	
@@ -253145,7 +253145,7 @@ word	book	verse	form	break	by	opens
 253144	Ether	8:23	work	0	none	
 253145	Ether	8:23	of	0	none	
 253146	Ether	8:23	destruction	0	none	
-253147	Ether	8:23	come	1	clause	
+253147	Ether	8:23	come	0	none	
 253148	Ether	8:23	upon	0	none	
 253149	Ether	8:23	you	0	none	
 253150	Ether	8:23	yea	1	clause	
@@ -267314,7 +267314,7 @@ word	book	verse	form	break	by	opens
 267313	Moroni	10:3	ye	0	none	
 267314	Moroni	10:3	would	0	none	
 267315	Moroni	10:3	remember	0	none	
-267316	Moroni	10:3	how	0	none	
+267316	Moroni	10:3	how	1	clause	
 267317	Moroni	10:3	merciful	0	none	
 267318	Moroni	10:3	the	0	none	
 267319	Moroni	10:3	Lord	0	none	
