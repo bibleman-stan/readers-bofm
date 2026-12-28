@@ -36,6 +36,15 @@ def expect(name, path, old, new, allowed, kinds=None, status="M"):
 
 R = "editions/reader.html"
 # ---- planted: each must be FULL -------------------------------------------------------------------------------------
+expect("a label the code compares in lower case (Medium -> Compact; markSize)", R, READER,
+       sub(READER, '<span class="label">Medium</span>', '<span class="label">Compact</span>'), False)
+expect("a custom property with capitals used for a height", R,
+       "<style>.a{--Row-H:10px}.b{height:var(--Row-H)}</style><p>x</p>",
+       "<style>.a{--Row-H:12px}.b{height:var(--Row-H)}</style><p>x</p>", False)
+expect("a custom property used in an inline style", R,
+       '<style>.a{--h:10px}</style><div style="height:var(--h)">x</div>',
+       '<style>.a{--h:12px}</style><div style="height:var(--h)">x</div>', False)
+expect("a custom property with no use found", R, "<style>.a{--q:1px}</style><p>x</p>", "<style>.a{--q:2px}</style><p>x</p>", False)
 expect("a word in the code that looks like a label (the strip's Close button)", R, READER,
        sub(READER, "x.textContent='Close'", "x.textContent='Shut'"), False)
 expect("a comment inside a script", R, READER,
@@ -109,6 +118,9 @@ expect("TAG_STYLE's colour", "editions/make_1830.py", MAKE,
 expect("the last release put at the top of the list", "editions/earlier-releases.json", RELEASES,
        RELEASES.replace('"stamps": [', '"stamps": [\n  "abcdef0123",', 1), True, set())
 expect("the README", "README.md", "a", "b", True, set())
+expect("a custom property with capitals used only for a colour", R,
+       "<style>.a{--Ink:#111}.b{color:var(--Ink)}</style><p>x</p>",
+       "<style>.a{--Ink:#222}.b{color:var(--Ink)}</style><p>x</p>", True, {"paint"})
 expect("a test record", "tests/evidence/x/README.md", "a", "b", True, set())
 
 # ---- whole commits from the history: code and data changes, all FULL -----------------------------------------------

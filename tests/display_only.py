@@ -9,8 +9,8 @@ Why it stays: w412 lets a display-only site fix go with the other builder's yes,
 and book-choosing code is untouched" (CodAM's safeguards of 2026-12-28 10:06Z, CodBM's yes of 10:15Z). It is an
 allow-list: anything it cannot place is FULL, and so is any doubt.
 - editions/reader.html: the markup must keep every tag and attribute name in place. A text between tags, a comment, or
-  the value of aria-label, title, alt or placeholder may change, unless the old words appear in the page's code (the code
-  may look for them). Any change inside a <script>, or to any other attribute (on..., class, id, href, style, role,
+  the value of aria-label, title, alt or placeholder may change, unless the old words appear in the page's code, in any
+  case (the code may look for them: markSize compares 'medium'). Any change inside a <script>, or to any other attribute (on..., class, id, href, style, role,
   tabindex, data-...), is FULL.
 - CSS (the reader's <style> blocks; the Analysis generators' CSS and TAG_STYLE constants in make_1830.py and compare.py):
   the same rules with the same selectors and at-rules, in the same order; only declarations may change, and only of
@@ -18,7 +18,7 @@ allow-list: anything it cannot place is FULL, and so is any doubt.
   properties. Spacing adds font-late.mjs. display, visibility, opacity, position, size, overflow, scrolling,
   content-visibility, pointer-events, transforms, animation, content and every property not named here are FULL: they
   can hide a control or move the reading place (CodBM). A custom property may change only if every use of it is a paint or
-  spacing property and no script names it.
+  spacing property and no script or inline style names it; its name keeps its case, and one with no use found is FULL.
 - make_1830.py and compare.py: the code with those CSS constants blanked, and docstrings left out, must be the same.
 - editions/earlier-releases.json: only one stamp put at the top of its list (every release does this).
 - *.md outside 0-data and .github, and tests/evidence/: records, not run, not served.
@@ -118,6 +118,8 @@ def classify_markup(old, new):
     if len(a) != len(b) or [e[0] for e in a] != [e[0] for e in b]:
         raise Full("the markup's structure changed (a tag, a script or a style block added, removed or moved)")
     code = "\n".join(e[1] for e in a if e[0] == "script")
+    # inline style attributes count as code: a custom property used there is FULL (CodBM)
+    code += "\n" + "\n".join(v for e in a + b if e[0] == "start" for n, v in e[2] if n == "style" and v)
     css_old = "\n".join(e[1] for e in a if e[0] == "style")
     css_new = "\n".join(e[1] for e in b if e[0] == "style")
     kinds = set()
@@ -151,7 +153,7 @@ def classify_markup(old, new):
 
 def used(old_words, code):
     w = old_words.strip()
-    if len(w) >= 3 and w in code:
+    if len(w) >= 3 and w.lower() in code.lower():    # the code may compare it in another case (markSize: 'medium')
         raise Full(f"the words {w[:40]!r} changed, and the page's code names them")
 
 
@@ -235,7 +237,8 @@ def parse_css(text):
                 if ":" not in d:
                     raise Full(f"a CSS declaration that does not parse: {d.strip()[:40]!r}")
                 p, v = d.split(":", 1)
-                decls.append((p.strip().lower(), " ".join(v.split())))
+                p = p.strip()
+                decls.append((p if p.startswith("--") else p.lower(), " ".join(v.split())))   # --Names keep their case
             items.append(("rule", head, decls))
         i = k
     return items
@@ -249,8 +252,10 @@ def prop_kind(p, css_all, code):
     if p.startswith("--"):
         if re.search(re.escape(p) + r"(?![\w-])", code):
             raise Full(f"the custom property {p} changed, and the page's code names it")
-        uses = re.findall(r"([a-z-]+)\s*:[^;{}]*var\(\s*" + re.escape(p) + r"(?![\w-])", css_all)
-        kinds = {prop_kind(u, css_all, code) for u in uses}
+        uses = re.findall(r"([\w-]+)\s*:[^;{}]*var\(\s*" + re.escape(p) + r"(?![\w-])", css_all)
+        if not uses:
+            raise Full(f"the custom property {p} changed, and no use of it was found to tell what it does")
+        kinds = {prop_kind(u if u.startswith("--") else u.lower(), css_all, code) for u in uses}
         return "spacing" if "spacing" in kinds else "paint"
     raise Full(f"the CSS property {p} changed: it can hide, move or size something")
 
