@@ -15576,7 +15576,7 @@ word	book	verse	form	break	by	opens
 15575	1 Nephi	16:4	with	0	none	
 15576	1 Nephi	16:4	all	0	none	
 15577	1 Nephi	16:4	diligence	0	none	
-15578	1 Nephi	16:4	to	1	cola_nasselqvist	
+15578	1 Nephi	16:4	to	0	none	
 15579	1 Nephi	16:4	keep	0	none	
 15580	1 Nephi	16:4	the	0	none	
 15581	1 Nephi	16:4	commandments	0	none	
@@ -22593,17 +22593,17 @@ word	book	verse	form	break	by	opens
 22592	1 Nephi	20:16	from	0	none	
 22593	1 Nephi	20:16	the	0	none	
 22594	1 Nephi	20:16	beginning	0	none	
-22595	1 Nephi	20:16	from	0	none	
+22595	1 Nephi	20:16	from	1	cola_nasselqvist	
 22596	1 Nephi	20:16	the	0	none	
 22597	1 Nephi	20:16	time	0	none	
 22598	1 Nephi	20:16	that	0	none	
 22599	1 Nephi	20:16	it	0	none	
 22600	1 Nephi	20:16	was	0	none	
 22601	1 Nephi	20:16	declared	0	none	
-22602	1 Nephi	20:16	have	1	cola_nasselqvist	
+22602	1 Nephi	20:16	have	0	none	
 22603	1 Nephi	20:16	I	0	none	
 22604	1 Nephi	20:16	spoken	0	none	
-22605	1 Nephi	20:16	and	0	none	
+22605	1 Nephi	20:16	and	1	cola_nasselqvist	
 22606	1 Nephi	20:16	the	0	none	
 22607	1 Nephi	20:16	Lord	0	none	
 22608	1 Nephi	20:16	God	0	none	
@@ -40427,9 +40427,9 @@ word	book	verse	form	break	by	opens
 40426	2 Nephi	17:1	of	0	none	
 40427	2 Nephi	17:1	Uzziah	0	none	
 40428	2 Nephi	17:1	king	0	none	
-40429	2 Nephi	17:1	of	1	cola_nasselqvist	
+40429	2 Nephi	17:1	of	0	none	
 40430	2 Nephi	17:1	Judah	0	none	
-40431	2 Nephi	17:1	and	0	none	
+40431	2 Nephi	17:1	and	1	cola_nasselqvist	
 40432	2 Nephi	17:1	Rezin	0	none	
 40433	2 Nephi	17:1	king	0	none	
 40434	2 Nephi	17:1	of	0	none	
@@ -40443,9 +40443,9 @@ word	book	verse	form	break	by	opens
 40442	2 Nephi	17:1	king	0	none	
 40443	2 Nephi	17:1	of	0	none	
 40444	2 Nephi	17:1	Israel	0	none	
-40445	2 Nephi	17:1	went	1	cola_nasselqvist	
+40445	2 Nephi	17:1	went	0	none	
 40446	2 Nephi	17:1	up	0	none	
-40447	2 Nephi	17:1	towards	0	none	
+40447	2 Nephi	17:1	towards	1	cola_nasselqvist	
 40448	2 Nephi	17:1	Jerusalem	0	none	
 40449	2 Nephi	17:1	to	0	none	
 40450	2 Nephi	17:1	war	0	none	
@@ -47681,12 +47681,12 @@ word	book	verse	form	break	by	opens
 47680	2 Nephi	26:15	into	0	none	
 47681	2 Nephi	26:15	the	0	none	
 47682	2 Nephi	26:15	dust	0	none	
-47683	2 Nephi	26:15	even	1	cola_nasselqvist	
+47683	2 Nephi	26:15	even	0	none	
 47684	2 Nephi	26:15	that	0	none	
 47685	2 Nephi	26:15	they	0	none	
 47686	2 Nephi	26:15	are	0	none	
 47687	2 Nephi	26:15	not	0	none	
-47688	2 Nephi	26:15	yet	0	none	
+47688	2 Nephi	26:15	yet	1	cola_nasselqvist	
 47689	2 Nephi	26:15	the	0	none	
 47690	2 Nephi	26:15	words	0	none	
 47691	2 Nephi	26:15	of	0	none	
@@ -84864,11 +84864,11 @@ word	book	verse	form	break	by	opens
 84863	Mosiah	16:12	extended	0	none	
 84864	Mosiah	16:12	towards	0	none	
 84865	Mosiah	16:12	them	0	none	
-84866	Mosiah	16:12	and	0	none	
+84866	Mosiah	16:12	and	1	cola_nasselqvist	
 84867	Mosiah	16:12	they	0	none	
 84868	Mosiah	16:12	would	0	none	
 84869	Mosiah	16:12	not	0	none	
-84870	Mosiah	16:12	they	1	cola_nasselqvist	
+84870	Mosiah	16:12	they	0	none	
 84871	Mosiah	16:12	being	0	none	
 84872	Mosiah	16:12	warned	0	none	
 84873	Mosiah	16:12	of	0	none	
@@ -96558,10 +96558,10 @@ word	book	verse	form	break	by	opens
 96557	Mosiah	27:33	to	0	none	
 96558	Mosiah	27:33	the	0	none	
 96559	Mosiah	27:33	church	0	none	
-96560	Mosiah	27:33	confirming	1	cola_nasselqvist	
+96560	Mosiah	27:33	confirming	0	none	
 96561	Mosiah	27:33	their	0	none	
 96562	Mosiah	27:33	faith	0	none	
-96563	Mosiah	27:33	and	0	none	
+96563	Mosiah	27:33	and	1	cola_nasselqvist	
 96564	Mosiah	27:33	exhorting	0	none	
 96565	Mosiah	27:33	them	0	none	
 96566	Mosiah	27:33	with	0	none	
@@ -96570,7 +96570,7 @@ word	book	verse	form	break	by	opens
 96569	Mosiah	27:33	and	0	none	
 96570	Mosiah	27:33	much	0	none	
 96571	Mosiah	27:33	travail	0	none	
-96572	Mosiah	27:33	to	1	cola_nasselqvist	
+96572	Mosiah	27:33	to	0	none	
 96573	Mosiah	27:33	keep	0	none	
 96574	Mosiah	27:33	the	0	none	
 96575	Mosiah	27:33	commandments	0	none	
@@ -110157,18 +110157,18 @@ word	book	verse	form	break	by	opens
 110156	Alma	8:29	unto	0	none	
 110157	Alma	8:29	this	0	none	
 110158	Alma	8:29	people	0	none	
-110159	Alma	8:29	saying	0	none	
+110159	Alma	8:29	saying	1	cola_nasselqvist	
 110160	Alma	8:29	Repent	0	none	
 110161	Alma	8:29	ye	0	none	
-110162	Alma	8:29	for	1	cola_nasselqvist	
+110162	Alma	8:29	for	0	none	
 110163	Alma	8:29	thus	0	none	
 110164	Alma	8:29	saith	0	none	
 110165	Alma	8:29	the	0	none	
 110166	Alma	8:29	Lord	0	none	
-110167	Alma	8:29	Except	0	none	
+110167	Alma	8:29	Except	1	cola_nasselqvist	
 110168	Alma	8:29	ye	0	none	
 110169	Alma	8:29	repent	0	none	
-110170	Alma	8:29	I	1	cola_nasselqvist	
+110170	Alma	8:29	I	0	none	
 110171	Alma	8:29	will	0	none	
 110172	Alma	8:29	visit	0	none	
 110173	Alma	8:29	this	0	none	
@@ -111981,10 +111981,10 @@ word	book	verse	form	break	by	opens
 111980	Alma	10:5	have	0	none	
 111981	Alma	10:5	known	0	none	
 111982	Alma	10:5	much	0	none	
-111983	Alma	10:5	of	0	none	
+111983	Alma	10:5	of	1	cola_nasselqvist	
 111984	Alma	10:5	the	0	none	
 111985	Alma	10:5	ways	0	none	
-111986	Alma	10:5	of	1	cola_nasselqvist	
+111986	Alma	10:5	of	0	none	
 111987	Alma	10:5	the	0	none	
 111988	Alma	10:5	Lord	0	none	
 111989	Alma	10:5	and	0	none	
@@ -120905,9 +120905,9 @@ word	book	verse	form	break	by	opens
 120904	Alma	16:14	hear	0	none	
 120905	Alma	16:14	their	0	none	
 120906	Alma	16:14	words	0	none	
-120907	Alma	16:14	unto	0	none	
+120907	Alma	16:14	unto	1	cola_nasselqvist	
 120908	Alma	16:14	them	0	none	
-120909	Alma	16:14	they	1	cola_nasselqvist	
+120909	Alma	16:14	they	0	none	
 120910	Alma	16:14	did	0	none	
 120911	Alma	16:14	impart	0	none	
 120912	Alma	16:14	the	0	none	
@@ -131969,9 +131969,9 @@ word	book	verse	form	break	by	opens
 131968	Alma	24:14	loveth	0	none	
 131969	Alma	24:14	our	0	none	
 131970	Alma	24:14	souls	0	none	
-131971	Alma	24:14	as	1	cola_nasselqvist	
+131971	Alma	24:14	as	0	none	
 131972	Alma	24:14	well	0	none	
-131973	Alma	24:14	as	0	none	
+131973	Alma	24:14	as	1	cola_nasselqvist	
 131974	Alma	24:14	he	0	none	
 131975	Alma	24:14	loveth	0	none	
 131976	Alma	24:14	our	0	none	
@@ -169007,11 +169007,11 @@ word	book	verse	form	break	by	opens
 169006	Alma	52:13	had	0	none	
 169007	Alma	52:13	commanded	0	none	
 169008	Alma	52:13	those	0	none	
-169009	Alma	52:13	which	0	none	
+169009	Alma	52:13	which	1	cola_nasselqvist	
 169010	Alma	52:13	he	0	none	
 169011	Alma	52:13	had	0	none	
 169012	Alma	52:13	left	0	none	
-169013	Alma	52:13	to	1	cola_nasselqvist	
+169013	Alma	52:13	to	0	none	
 169014	Alma	52:13	possess	0	none	
 169015	Alma	52:13	the	0	none	
 169016	Alma	52:13	cities	0	none	
@@ -174458,10 +174458,10 @@ word	book	verse	form	break	by	opens
 174457	Alma	56:27	of	0	none	
 174458	Alma	56:27	this	0	none	
 174459	Alma	56:27	year	0	none	
-174460	Alma	56:27	there	0	none	
+174460	Alma	56:27	there	1	cola_nasselqvist	
 174461	Alma	56:27	was	0	none	
 174462	Alma	56:27	brought	0	none	
-174463	Alma	56:27	unto	1	cola_nasselqvist	
+174463	Alma	56:27	unto	0	none	
 174464	Alma	56:27	us	0	none	
 174465	Alma	56:27	many	0	none	
 174466	Alma	56:27	provisions	0	none	
@@ -175655,9 +175655,9 @@ word	book	verse	form	break	by	opens
 175654	Alma	56:57	slain	0	none	
 175655	Alma	56:57	of	0	none	
 175656	Alma	56:57	Antipus	0	none	
-175657	Alma	56:57	with	1	cola_nasselqvist	
+175657	Alma	56:57	with	0	none	
 175658	Alma	56:57	them	0	none	
-175659	Alma	56:57	and	0	none	
+175659	Alma	56:57	and	1	cola_nasselqvist	
 175660	Alma	56:57	the	0	none	
 175661	Alma	56:57	remainder	0	none	
 175662	Alma	56:57	I	0	none	
@@ -179404,7 +179404,7 @@ word	book	verse	form	break	by	opens
 179403	Alma	59:12	doubted	0	none	
 179404	Alma	59:12	and	0	none	
 179405	Alma	59:12	marvelled	0	none	
-179406	Alma	59:12	also	1	cola_nasselqvist	
+179406	Alma	59:12	also	0	none	
 179407	Alma	59:12	because	0	none	
 179408	Alma	59:12	of	0	none	
 179409	Alma	59:12	the	0	none	
@@ -179412,7 +179412,7 @@ word	book	verse	form	break	by	opens
 179411	Alma	59:12	of	0	none	
 179412	Alma	59:12	the	0	none	
 179413	Alma	59:12	people	0	none	
-179414	Alma	59:12	and	0	none	
+179414	Alma	59:12	and	1	cola_nasselqvist	
 179415	Alma	59:12	this	0	none	
 179416	Alma	59:12	because	0	none	
 179417	Alma	59:12	of	0	none	
@@ -180193,11 +180193,11 @@ word	book	verse	form	break	by	opens
 180192	Alma	60:16	of	0	none	
 180193	Alma	60:16	our	0	none	
 180194	Alma	60:16	freedom	0	none	
-180195	Alma	60:16	and	1	cola_nasselqvist	
+180195	Alma	60:16	and	0	none	
 180196	Alma	60:16	united	0	none	
 180197	Alma	60:16	with	0	none	
 180198	Alma	60:16	us	0	none	
-180199	Alma	60:16	and	0	none	
+180199	Alma	60:16	and	1	cola_nasselqvist	
 180200	Alma	60:16	gone	0	none	
 180201	Alma	60:16	forth	0	none	
 180202	Alma	60:16	against	0	none	
@@ -187047,7 +187047,7 @@ word	book	verse	form	break	by	opens
 187046	Helaman	3:3	forty	0	none	
 187047	Helaman	3:3	and	0	none	
 187048	Helaman	3:3	sixth	0	none	
-187049	Helaman	3:3	yea	0	none	
+187049	Helaman	3:3	yea	1	cola_nasselqvist	
 187050	Helaman	3:3	there	0	none	
 187051	Helaman	3:3	were	0	none	
 187052	Helaman	3:3	much	0	none	
@@ -188589,10 +188589,10 @@ word	book	verse	form	break	by	opens
 188588	Helaman	4:4	of	0	none	
 188589	Helaman	4:4	the	0	none	
 188590	Helaman	4:4	Judges	0	none	
-188591	Helaman	4:4	there	0	none	
+188591	Helaman	4:4	there	1	cola_nasselqvist	
 188592	Helaman	4:4	were	0	none	
 188593	Helaman	4:4	dissenters	0	none	
-188594	Helaman	4:4	which	1	cola_nasselqvist	
+188594	Helaman	4:4	which	0	none	
 188595	Helaman	4:4	went	0	none	
 188596	Helaman	4:4	up	0	none	
 188597	Helaman	4:4	from	0	none	
@@ -188811,7 +188811,7 @@ word	book	verse	form	break	by	opens
 188810	Helaman	4:9	of	0	none	
 188811	Helaman	4:9	the	0	none	
 188812	Helaman	4:9	Judges	0	none	
-188813	Helaman	4:9	Moronihah	0	none	
+188813	Helaman	4:9	Moronihah	1	cola_nasselqvist	
 188814	Helaman	4:9	did	0	none	
 188815	Helaman	4:9	succeed	0	none	
 188816	Helaman	4:9	with	0	none	
@@ -189267,7 +189267,7 @@ word	book	verse	form	break	by	opens
 189266	Helaman	4:20	of	0	none	
 189267	Helaman	4:20	the	0	none	
 189268	Helaman	4:20	Lamanites	0	none	
-189269	Helaman	4:20	the	1	cola_nasselqvist	
+189269	Helaman	4:20	the	0	none	
 189270	Helaman	4:20	Nephites	0	none	
 189271	Helaman	4:20	were	0	none	
 189272	Helaman	4:20	in	0	none	
@@ -196037,10 +196037,10 @@ word	book	verse	form	break	by	opens
 196036	Helaman	9:6	garb	0	none	
 196037	Helaman	9:6	of	0	none	
 196038	Helaman	9:6	secrecy	0	none	
-196039	Helaman	9:6	and	0	none	
+196039	Helaman	9:6	and	1	cola_nasselqvist	
 196040	Helaman	9:6	he	0	none	
 196041	Helaman	9:6	fled	0	none	
-196042	Helaman	9:6	and	1	cola_nasselqvist	
+196042	Helaman	9:6	and	0	none	
 196043	Helaman	9:6	the	0	none	
 196044	Helaman	9:6	servants	0	none	
 196045	Helaman	9:6	ran	0	none	
@@ -202497,8 +202497,8 @@ word	book	verse	form	break	by	opens
 202496	Helaman	14:5	a	0	none	
 202497	Helaman	14:5	new	0	none	
 202498	Helaman	14:5	star	0	none	
-202499	Helaman	14:5	arise	1	cola_nasselqvist	
-202500	Helaman	14:5	such	0	none	
+202499	Helaman	14:5	arise	0	none	
+202500	Helaman	14:5	such	1	cola_nasselqvist	
 202501	Helaman	14:5	an	0	none	
 202502	Helaman	14:5	one	0	none	
 202503	Helaman	14:5	as	0	none	
@@ -203933,11 +203933,11 @@ word	book	verse	form	break	by	opens
 203932	Helaman	15:8	come	0	none	
 203933	Helaman	15:8	to	0	none	
 203934	Helaman	15:8	this	0	none	
-203935	Helaman	15:8	ye	0	none	
+203935	Helaman	15:8	ye	1	cola_nasselqvist	
 203936	Helaman	15:8	know	0	none	
 203937	Helaman	15:8	of	0	none	
 203938	Helaman	15:8	yourselves	0	none	
-203939	Helaman	15:8	are	1	cola_nasselqvist	
+203939	Helaman	15:8	are	0	none	
 203940	Helaman	15:8	firm	0	none	
 203941	Helaman	15:8	and	0	none	
 203942	Helaman	15:8	steadfast	0	none	
@@ -221384,12 +221384,12 @@ word	book	verse	form	break	by	opens
 221383	3 Nephi	16:4	I	0	none	
 221384	3 Nephi	16:4	am	0	none	
 221385	3 Nephi	16:4	gone	0	none	
-221386	3 Nephi	16:4	that	0	none	
+221386	3 Nephi	16:4	that	1	cola_nasselqvist	
 221387	3 Nephi	16:4	if	0	none	
 221388	3 Nephi	16:4	it	0	none	
 221389	3 Nephi	16:4	so	0	none	
 221390	3 Nephi	16:4	be	0	none	
-221391	3 Nephi	16:4	that	1	cola_nasselqvist	
+221391	3 Nephi	16:4	that	0	none	
 221392	3 Nephi	16:4	my	0	none	
 221393	3 Nephi	16:4	people	0	none	
 221394	3 Nephi	16:4	at	0	none	
@@ -242987,7 +242987,7 @@ word	book	verse	form	break	by	opens
 242986	Mormon	8:20	the	0	none	
 242987	Mormon	8:20	Scripture	0	none	
 242988	Mormon	8:20	saith	0	none	
-242989	Mormon	8:20	Man	0	none	
+242989	Mormon	8:20	Man	1	cola_nasselqvist	
 242990	Mormon	8:20	shall	0	none	
 242991	Mormon	8:20	not	0	none	
 242992	Mormon	8:20	smite	0	none	
@@ -242995,7 +242995,7 @@ word	book	verse	form	break	by	opens
 242994	Mormon	8:20	shall	0	none	
 242995	Mormon	8:20	he	0	none	
 242996	Mormon	8:20	judge	0	none	
-242997	Mormon	8:20	for	0	none	
+242997	Mormon	8:20	for	1	cola_nasselqvist	
 242998	Mormon	8:20	judgement	0	none	
 242999	Mormon	8:20	is	0	none	
 243000	Mormon	8:20	mine	0	none	

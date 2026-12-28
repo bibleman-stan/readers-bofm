@@ -15,23 +15,25 @@ finished; the commit check and `make_reader.py` refuse the table if it holds a c
 that is (F68). The list grows only from a table ClWiki hands over with the chapter names and its SHA-256; list, table and
 pin change in one commit that names ClWiki's message, made by `python editions/stan_chapters.py <table> <sha256>`.
 
-## layer-clause_relative.tsv (cf38f840)
+## layer-clause_relative.tsv (34ccb26a)
 
 The Clauses and Tags views (w388, w389): the clause lines (version 3 of the rules, atu-nlp-wiki
 `admin/layer-rules/clauses.md`) with one rule of the colometric tradition (Marschall 2024, §6.1.2; Louw 1973, p. 105). A noun phrase and the relative clause inside it share a line, up to 30 syllables,
 and a relative clause keeps its relative word (or the preposition just before it). Built by CodPipe (settings
-1.7.2-r2) from the text 10 parse as corrected under the written UD rules (UD53; parse manifest 9e7dc0ae). Line
-breaks only: 37,162 lines. Version 3 (F70) adds two rules on a *wh-* word that opens the clause after it: the line no
+1.8.0) from the text 10 parse as corrected under the written UD rules (UD57; parse manifest 4473d1a7). Line
+breaks only: 37,158 lines. Settings 1.8.0 (F122): *as* that the parse tags as a relative pronoun joins the words
+before it, as a relative word does, and *such* counts as their head only right before it (*such as*; two joins,
+3 Nephi 7:25 and Helaman 14:5). Version 3 (F70) adds two rules on a *wh-* word that opens the clause after it: the line no
 longer ends on it (*that they might witness / what the Lord had done for his son*, Mosiah 27:21), and a word that
 belongs to a deeper clause is not cut from its own (*which the Father hath commanded me / that I should give unto
 you*, 3 Nephi 18:14).
 
-## layer-iu.tsv (c084c67e): Speech, version 9
+## layer-iu.tsv (80dc7b84): Speech, version 10
 
 The Speech view: breaks where speech would pause, under the written rules (atu-nlp-wiki
-`admin/layer-rules/speech.md`), built by CodPipe from the same corrected parse. 31,977 lines. That page gives each
-version's changes, their sources, what each costs and what would reopen it; versions 8 and 9 are its sections 11
-and 12 (F78, F117, F119). Version 8:
+`admin/layer-rules/speech.md`), built by CodPipe from the same corrected parse. 31,989 lines. That page gives each
+version's changes, their sources, what each costs and what would reopen it; versions 8, 9 and 10 are its sections
+11 to 13 (F78, F117, F119, F121). Version 8:
 
 1. A long phrase in front that a later word takes up again is broken from its clause (*whosoever will not come / the
    same is not compelled to come*, Alma 42:27), from a list read at every place.
@@ -45,9 +47,17 @@ Version 9:
 1. A single word said twice stays on one line (*O remember remember, my son*, Alma 37:13; *Lord, Lord*).
 2. *As many … as* makes a phrase long (*and as many as did believe / were baptized*, Alma 19:35).
 
+Version 10, on an inserted report such as *saith the Lord*:
+
+1. After it the speech opens a new line (*There is no peace / saith the Lord / unto the wicked*, 1 Nephi 20:22).
+2. A quotation opens a line after a long address with a relative clause in it (*to servant of rulers / Kings shall
+   see*, 1 Nephi 21:7).
+3. A report that cuts a clause in two gets a line of its own (*For if I will / saith the Lord of Hosts / raise up seed
+   unto me*, Jacob 2:30).
+
 The longest line has 64 words (Helaman 3:14); the method has no length limit.
 
-## layer-clause.tsv (8b1b1dcf)
+## layer-clause.tsv (da40eec6)
 
 The Clauses lines without that rule, under version 3 like the table above: 37,764 lines. No view reads it; it is kept
 beside the new table (w388). `checks/private_wall.py` clears it by name.
