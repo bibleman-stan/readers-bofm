@@ -4238,6 +4238,8 @@
   var scrollKeys = /^( |Spacebar|PageUp|PageDown|ArrowUp|ArrowDown|Home|End)$/;
   ['wheel', 'touchmove', 'keydown', 'mousedown'].forEach(function(k) {
     addEventListener(k, function(e) {
+      // in a panel (each is role=dialog) or a text field: not the page's text (CodBM: ArrowDown in the search box)
+      if (e.target && e.target.closest && e.target.closest('[role="dialog"], input, textarea, select, [contenteditable]')) return;
       if (k === 'keydown' && !scrollKeys.test(e.key)) return;
       if (k === 'mousedown' && e.clientX < document.documentElement.clientWidth) return;    // not on the scrollbar
       scrolledIn = curId;
