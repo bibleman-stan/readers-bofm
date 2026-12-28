@@ -2459,7 +2459,7 @@
 
     <div class="feature-card">
       <div class="feature-name">Search</div>
-      <div class="feature-desc">Searches the whole book. Quotes for a phrase; AND, OR, NOT, NEAR to combine.</div>
+      <div class="feature-desc">Searches the whole book. Quotes for a phrase; AND, OR, NOT, NEAR to combine (NEAR: within five words; NEAR9: within nine).</div>
     </div>
 
     <div class="feature-card">
@@ -5249,8 +5249,9 @@ async function flushAndReload() {
 
   /* ── Boolean query detection and parsing ── */
   function hasBooleanOps(query) {
-    // Check for AND, OR, NOT, NEARn as separate uppercase words, or parentheses
-    return /\b(AND|OR|NOT|NEAR\d+)\b/.test(query) || /[()]/.test(query);
+    // Check for AND, OR, NOT, NEAR or NEARn as separate uppercase words, or parentheses. NEAR alone is NEAR5, what the
+    // NEAR button inserts: typed, it used to need its number and was searched for as a word (F22)
+    return /\b(AND|OR|NOT|NEAR\d*)\b/.test(query) || /[()]/.test(query);
   }
 
   // Find all word-index positions where a term matches in the verse
@@ -5335,7 +5336,7 @@ async function flushAndReload() {
   function parseBooleanQuery(query) {
     // Tokenize: extract "quoted phrases", AND, OR, NOT, and bare words
     var tokens = [];
-    var re = /"[^"]*"|\bAND\b|\bOR\b|\bNOT\b|\bNEAR\d+\b|[()]|[^\s()]+/g;
+    var re = /"[^"]*"|\bAND\b|\bOR\b|\bNOT\b|\bNEAR\d*\b|[()]|[^\s()]+/g;
     var m;
     while ((m = re.exec(query)) !== null) {
       tokens.push(m[0]);
@@ -5345,7 +5346,7 @@ async function flushAndReload() {
     var highlightTerms = [];
     for (var i = 0; i < tokens.length; i++) {
       var tok = tokens[i];
-      if (tok !== 'AND' && tok !== 'OR' && tok !== 'NOT' && tok !== '(' && tok !== ')' && !/^NEAR\d+$/.test(tok)) {
+      if (tok !== 'AND' && tok !== 'OR' && tok !== 'NOT' && tok !== '(' && tok !== ')' && !/^NEAR\d*$/.test(tok)) {
         if (tok.charAt(0) === '"' && tok.charAt(tok.length - 1) === '"') {
           highlightTerms.push(tok.slice(1, -1).toLowerCase());
         } else {
@@ -5379,11 +5380,11 @@ async function flushAndReload() {
 
     function parseAnd() {
       var left = parseNot();
-      while (pos < tokens.length && (tokens[pos] === 'AND' || /^NEAR\d+$/.test(tokens[pos]))) {
+      while (pos < tokens.length && (tokens[pos] === 'AND' || /^NEAR\d*$/.test(tokens[pos]))) {
         var op = tokens[pos];
         pos++;
-        if (/^NEAR\d+$/.test(op)) {
-          var dist = parseInt(op.replace('NEAR', ''), 10);
+        if (/^NEAR\d*$/.test(op)) {
+          var dist = op === 'NEAR' ? 5 : parseInt(op.replace('NEAR', ''), 10);
           var leftTerms = left.terms;  // ALL terms from the left subtree
           var rightNode = parseNot();
           var rightTerms = rightNode.terms;  // ALL terms from the right subtree
@@ -5402,7 +5403,7 @@ async function flushAndReload() {
         }
       }
       // Implicit AND: two terms next to each other with no operator
-      while (pos < tokens.length && tokens[pos] !== 'OR' && tokens[pos] !== 'AND' && tokens[pos] !== ')' && !/^NEAR\d+$/.test(tokens[pos])) {
+      while (pos < tokens.length && tokens[pos] !== 'OR' && tokens[pos] !== 'AND' && tokens[pos] !== ')' && !/^NEAR\d*$/.test(tokens[pos])) {
         var rightI = parseNot();
         left = {
           match: (function(l, r) { return function(v) { return l(v) && r(v); }; })(left.match, rightI.match),

@@ -59,6 +59,7 @@ run jump-settle node "$B/jump-settle.mjs" "$WW"
 run verse-address node "$B/verse-address.mjs" "$WW"
 run chapter-head node "$B/chapter-head.mjs" "$WW" "$U"
 run font-late node "$B/font-late.mjs" "$WW" "$U"
+run near node "$B/near.mjs" "$WW" "$U"
 run old-book node "$B/old-book.mjs" "$WW" "$U"
 run cut-page-cut node "$B/cut-page.mjs" "$WW" site-old site-new cut
 run cut-page-whole node "$B/cut-page.mjs" "$WW" site-old site-new whole
