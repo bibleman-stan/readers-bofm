@@ -4415,14 +4415,14 @@
     for (var i = 0; i < allVerses.length; i++) {
       if (allVerses[i].textContent.trim() === verseRef) {
         var verseDiv = allVerses[i].closest('.verse');
-        if (verseDiv) {
-          var rect = verseDiv.getBoundingClientRect();
-          var y = Math.max(0, rect.top + window.scrollY - verseLine());
-          // a jump of more than a screen is made at once: a smooth scroll through Alma to chapter 32 took 1.7 s (F42)
-          window.scrollTo({ top: y, behavior: Math.abs(y - window.scrollY) > innerHeight ? 'auto' : 'smooth' });
-          verseDiv.style.background = 'rgba(124,175,194,0.15)';
-          setTimeout(function() { verseDiv.style.background = ''; }, 2000);
-        }
+        // a copy with no height is hidden (a book's first download kept out of sight, F82): not the verse
+        if (!verseDiv || !verseDiv.offsetHeight) continue;
+        var rect = verseDiv.getBoundingClientRect();
+        var y = Math.max(0, rect.top + window.scrollY - verseLine());
+        // a jump of more than a screen is made at once: a smooth scroll through Alma to chapter 32 took 1.7 s (F42)
+        window.scrollTo({ top: y, behavior: Math.abs(y - window.scrollY) > innerHeight ? 'auto' : 'smooth' });
+        verseDiv.style.background = 'rgba(124,175,194,0.15)';
+        setTimeout(function() { verseDiv.style.background = ''; }, 2000);
         return true;
       }
     }
@@ -4460,8 +4460,10 @@
       var ref = chapter + ':' + verse, nums = document.querySelectorAll('#book-' + bookId + ' .verse-num');
       for (var i = 0; !touched && i < nums.length; i++) {
         if (nums[i].textContent.trim() !== ref) continue;
-        var v = nums[i].closest('.verse'), off = v ? v.getBoundingClientRect().top - verseLine() : 0;
-        if (v && v.offsetHeight && Math.abs(off) >= 2) {
+        var v = nums[i].closest('.verse');
+        if (!v || !v.offsetHeight) continue;    // a hidden copy (F82): the shown one is further on
+        var off = v.getBoundingClientRect().top - verseLine();
+        if (Math.abs(off) >= 2) {
           window.scrollTo({ top: Math.max(0, window.scrollY + off) });
           // the jump stays open until the page is still again, so the address keeps the verse
           return whenStill(finish);
@@ -5827,15 +5829,15 @@ async function flushAndReload() {
     for (var i = 0; i < allVerses.length; i++) {
       if (allVerses[i].textContent.trim() === verseRef) {
         var verseDiv = allVerses[i].closest('.verse');
-        if (verseDiv) {
-          var rect = verseDiv.getBoundingClientRect();
-          var y = Math.max(0, rect.top + window.scrollY - verseLine());
-          // a jump of more than a screen is made at once: a smooth scroll through Alma to chapter 32 took 1.7 s (F42)
-          window.scrollTo({ top: y, behavior: Math.abs(y - window.scrollY) > innerHeight ? 'auto' : 'smooth' });
-          verseDiv.style.transition = 'background 0.3s';
-          verseDiv.style.background = 'rgba(124,175,194,0.15)';
-          setTimeout(function() { verseDiv.style.background = ''; }, 2000);
-        }
+        // a copy with no height is hidden (a book's first download kept out of sight, F82): not the verse
+        if (!verseDiv || !verseDiv.offsetHeight) continue;
+        var rect = verseDiv.getBoundingClientRect();
+        var y = Math.max(0, rect.top + window.scrollY - verseLine());
+        // a jump of more than a screen is made at once: a smooth scroll through Alma to chapter 32 took 1.7 s (F42)
+        window.scrollTo({ top: y, behavior: Math.abs(y - window.scrollY) > innerHeight ? 'auto' : 'smooth' });
+        verseDiv.style.transition = 'background 0.3s';
+        verseDiv.style.background = 'rgba(124,175,194,0.15)';
+        setTimeout(function() { verseDiv.style.background = ''; }, 2000);
         return true;
       }
     }

@@ -34,9 +34,10 @@ const cmdLost=(m,p,kill,step='')=>{const msg=`STOPPED no reply in 30 s to ${cmdA
 const R=join(process.argv[2],process.argv[3]||'site-new'); const zz=ms=>new Promise(r=>setTimeout(r,ms))
 const T={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.png':'image/png'}
 let slow=null   // {path, ms}: that file is sent late; ms a list: each request takes the next delay (the last one stays)
+// slow.nostore: that file is sent with Cache-Control: no-store, which the browser may not keep or share (F82)
 // slow.body: the headers go at once and only the text is late (Chrome holds a second request for a file until the first one's
 // headers come, so only then can a later download finish first: the review of 39d7968, F79)
-const srv=http.createServer(async(q,r)=>{const path=decodeURIComponent(new URL(q.url,'http://x').pathname);const late=slow&&path===slow.path?(Array.isArray(slow.ms)?(slow.ms.length>1?slow.ms.shift():slow.ms[0]):slow.ms):0,body=slow&&slow.body;if(late&&!body)await zz(late);let f=join(R,path);try{if(statSync(f).isDirectory())f=join(f,'index.html');const b=readFileSync(f);r.writeHead(200,{'Content-Type':T[extname(f)]||'text/plain'});if(late&&body){r.flushHeaders();await zz(late)}r.end(b)}catch{r.writeHead(404);r.end()}})
+const srv=http.createServer(async(q,r)=>{const path=decodeURIComponent(new URL(q.url,'http://x').pathname);const late=slow&&path===slow.path?(Array.isArray(slow.ms)?(slow.ms.length>1?slow.ms.shift():slow.ms[0]):slow.ms):0,body=slow&&slow.body;if(late&&!body)await zz(late);let f=join(R,path);try{if(statSync(f).isDirectory())f=join(f,'index.html');const b=readFileSync(f);r.writeHead(200,{'Content-Type':T[extname(f)]||'text/plain',...(late&&slow.nostore?{'Cache-Control':'no-store'}:{})});if(late&&body){r.flushHeaders();await zz(late)}r.end(b)}catch{r.writeHead(404);r.end()}})
 await new Promise(r=>srv.listen(0,'127.0.0.1',r)); const B=`http://127.0.0.1:${srv.address().port}/`
 let fail=0; const ok=(c,t,x='')=>{if(!c)fail++;console.log((c?'ok   ':'FAIL ')+t+(x!==''?' | '+x:''))}
 const chrome=process.env.CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe'
@@ -158,6 +159,21 @@ function late(){const c={}
     ok(a.hash==='#enos-1'&&a.bar==='1'&&shown,`${W} px, a verse-menu jump to a book that is slow, Back before it comes: Enos, and Ether neither shown nor written over the entry`,JSON.stringify(a))
    }finally{slow=null}},
   ...late(),
+  // F82 (the review of 43d9dc3): a verse chosen while its book is still coming, then another verse of that book 0.6 s
+  // later; the book, sent no-store, is downloaded twice. The jump took a verse of the first copy, kept hidden, and ended
+  // at the top of the chapter (1 of 5 right). Since F79 the first copy is kept and shown, and live 83cc8dc is right in
+  // 20 of 20 tries; one try stays, and the next case holds the cause: a verse with no height is not the verse
+  'F82: a hidden copy of a verse earlier in the page':async t=>{
+   await t.open('#alma-32-21'); await t.calm('Alma 32:21')
+   await t.ev(`(()=>{const v=[...document.querySelectorAll('#book-alma .verse-num')].find(e=>e.textContent.trim()==='30:5').closest('.verse'),c=v.cloneNode(true);c.style.display='none';document.querySelector('#book-alma .chapter-content').before(c)})()`)
+   await t.ev(`openNavPanel();showVersePopover('alma',30);document.querySelectorAll('#verse-popover-grid .verse-popover-num')[4].click()`)
+   const a=await t.calm('Alma 30:5'); ok(a.at==='30:5'&&a.hash==='#alma-30-5',`${W} px, a hidden copy of Alma 30:5 at the head of Alma, then Alma 30:5 from the verse menu: Alma 30:5 on screen`,JSON.stringify(a))},
+  ...Object.fromEntries([1].map(n=>[`F82: a second verse 0.6 s after the first while the book comes twice, try ${n}`,async t=>{
+   await t.open('#enos-1-5'); await t.calm('Enos 1:5'); slow={path:'/text/alma.html',ms:1500,body:true,nostore:true}
+   try{const menu=(c,v)=>t.ev(`openNavPanel();showVersePopover('alma',${c});document.querySelectorAll('#verse-popover-grid .verse-popover-num')[${v-1}].click()`)
+    await menu(32,21); await zz(600); await menu(30,5); await zz(3500)
+    const a=await t.calm('Alma came'); ok(a.at==='30:5'&&a.hash==='#alma-30-5',`${W} px, Alma 32:21 chosen while Alma comes (1.5 s, no-store), Alma 30:5 0.6 s later: Alma 30:5, try ${n}`,JSON.stringify(a))
+   }finally{slow=null}}])),
   'a second move just after a typed address':async t=>{
    await t.open('#ether-8-13'); await t.calm('Ether 8:13'); const n0=await t.ev('history.length')
    await t.ev(`location.hash='#alma-40-5'`); await zz(100); await t.ev(`switchBook('moroni',10)`); const a=await t.calm('Moroni 10')
