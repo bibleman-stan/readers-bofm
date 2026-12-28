@@ -738,14 +738,15 @@ def marked(piece, start, notes, swaps=(), low=None):
     return "".join(out)
 
 
-# Modern words: swap each marked word's text, keeping any difference mark inside it and the reader's place
+# Modern words: swap each marked word's text, keeping any difference mark inside it and the reader's place (the first
+# verse below the bar as it is measured now, as held() takes it; it was a fixed 108 px, F164)
 SWAP = r"""var keep=[].slice.call(u.querySelectorAll('.nt'));
 if(u.was===undefined){keep.forEach(function(n){n.remove()});u.was=u.innerHTML;u.setAttribute('data-o',u.textContent)}
 u.innerHTML=ON?u.getAttribute('data-m').replace(/(--|\u2014)|([,;:.!?()])|[&<>]/g,function(c,d,p){return d?'<i class="p d">'+d+'</i>':p?'<i class="p">'+p+'</i>':
 '&#'+c.charCodeAt(0)+';'}):u.was;keep.forEach(function(n){u.appendChild(n)})"""
 MODERN_SCRIPT = """<script>(function(){var btn=document.querySelector('.mod'),on=false;if(!btn)return;
-function set(v){var all=document.querySelectorAll('.v'),first=null,top=0;for(var i=0;i<all.length;i++)
-if(all[i].getBoundingClientRect().bottom>108){first=all[i];top=first.getBoundingClientRect().top;break}
+function set(v){var all=document.querySelectorAll('.v'),first=null,top=0,u=document.querySelector('.ver').getBoundingClientRect().bottom+8;
+for(var i=0;i<all.length;i++)if(all[i].getBoundingClientRect().bottom>u){first=all[i];top=first.getBoundingClientRect().top;break}
 on=v;document.querySelectorAll('.sw').forEach(function(u){__SWAP__});
 document.querySelectorAll('.l').forEach(function(l){l.hidden=!/[A-Za-z]/.test(l.textContent)});document.body.classList.toggle('aid',v);btn.setAttribute('aria-pressed',v);
 if(first&&scrollY>0)scrollBy(0,first.getBoundingClientRect().top-top)}

@@ -3690,15 +3690,13 @@
     return null;
   }
   function keepReadingPlace(change) {
-    var HEADER = 52, Y = HEADER + 8;
-    var verses = document.querySelectorAll('.verse');
-    var anchor = null, before = 0, ar = null;
-    for (var i = 0; i < verses.length; i++) {
-      var r = verses[i].getBoundingClientRect();
-      if (r.height > 0 && r.bottom > HEADER) { anchor = verses[i]; before = r.top; ar = r; break; }
-    }
+    // F164: the verse held is the one at the reading line, with the bars measured now (readingVerse). It was the first
+    // verse below a fixed 52 px, from before the bars' second row (they end at 92): switching to Lines at Alma 32:1 held
+    // the last line of 31:38, which shows just under the bars, and the reader was carried back to 31:38 (ClWiki). A verse
+    // whose start shows keeps its start where it is; one begun under the bars keeps the letter at the line
+    var Y = verseLine(), anchor = readingVerse(), ar = anchor && anchor.getBoundingClientRect(), before = ar ? ar.top : 0;
     var k = -1, kTop = null, total = -1, frac = -1;
-    if (anchor && ar.top < Y) {
+    if (anchor && ar.top < barsEnd() - 1) {
       frac = (Y - ar.top) / ar.height;
       try {
         var nodes = _readingText(anchor), pos = _caretAt(ar.left + Math.min(40, ar.width / 4), Y);
@@ -4401,6 +4399,18 @@
     return Math.round(end) || 52;
   };
   window.verseLine = function() { return barsEnd() + 20; };
+  // the verse at the reading line: the first shown verse whose bottom is below verseLine(), found by its chapter first;
+  // null where none is shown. keepReadingPlace holds it when a view or a setting changes (F164)
+  window.readingVerse = function() {
+    var y = verseLine(), chs = document.querySelectorAll('#book-content-container .chapter-content');
+    for (var c = 0; c < chs.length; c++) {
+      var cr = chs[c].getBoundingClientRect();
+      if (!cr.height || cr.bottom <= y) continue;
+      var vs = chs[c].querySelectorAll('.verse');
+      for (var i = 0; i < vs.length; i++) { var r = vs[i].getBoundingClientRect(); if (r.height && r.bottom > y) return vs[i]; }
+    }
+    return null;
+  };
   // F132: the web font (Literata) may come after a landing, and on a phone the text above then grows by a row or more: a
   // first visit to 2 Nephi 14 by its address came to rest 24-28 px low, the bar naming 13 (shown with the font held back).
   // So the place a landing chose is held: on each loadingdone of document.fonts (the italic and bold come separately,

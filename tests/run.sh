@@ -60,6 +60,7 @@ run jump-settle node "$B/jump-settle.mjs" "$WW"
 # stops it within 30 s (F129)
 LIMIT=900 run verse-address node "$B/verse-address.mjs" "$WW"
 run chapter-head node "$B/chapter-head.mjs" "$WW" "$U"
+run view-place node "$B/view-place.mjs" "$WW" "$U"
 run isa-copy node "$B/isa-copy.mjs" "$WW" "$U"
 run font-late node "$B/font-late.mjs" "$WW" "$U"
 run near node "$B/near.mjs" "$WW" "$U"
