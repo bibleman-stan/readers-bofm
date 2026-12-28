@@ -4469,6 +4469,10 @@
           var v = nums[j].textContent.trim() === ref && nums[j].closest('.verse');
           if (v && v.offsetHeight) { holdPlace(v, verseLine); break; }    // the copy shown: each layout has its own
         }
+      } else {
+        // the reader moved during the jump, while the chapter tracker was held off: the address and the top bar follow
+        // where the reader is now, not the chapter the jump was going to (F93)
+        onScrollUpdateChapter();
       }
       if (then) then();
     };

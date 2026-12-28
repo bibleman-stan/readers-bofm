@@ -1,5 +1,6 @@
 // A verse jump, from the address or a search result, ends at the verse even when its smooth scroll is stopped on the way;
-// a reader who presses a key during the jump is not pulled back. node jump-settle.mjs <work> [site folder, default site-new]
+// a reader who presses a key during the jump is not pulled back; a reader who turns the wheel during it sees the address
+// and the top bar of the chapter they are in (F93). node jump-settle.mjs <work> [site folder, default site-new]
 import {spawn} from 'node:child_process'; import {tmpdir} from 'node:os'; import {mkdtempSync,rmSync,readFileSync,existsSync,writeFileSync,statSync} from 'node:fs'; import {join,extname} from 'node:path'; import http from 'node:http'; import {createHash} from 'node:crypto'
 // F129: a browser command with no answer in 30 s stops the test at once, naming the command, the step (the last line
 // printed) and the time; one lost answer used to hold a test until run.sh's 600 s limit, unnamed
@@ -50,6 +51,14 @@ try{
  await d.ev(`(()=>{const v=[...document.querySelectorAll('#book-ether .verse-num')].find(n=>n.textContent.trim()==='8:13').closest('.verse');scrollTo({top:scrollY+v.getBoundingClientRect().top-verseLine()-505})})()`)
  await zz(2500); const w=await place('8:13')
  ok(Math.abs(w.top-(await d.ev('verseLine()')))>=200,'a reader who presses a key during the jump is not pulled back',`verse at ${w.top}`)
+ // F93 (the review of 43d9dc3): the wheel turned while the jump is under way; when all is still, the top bar and the
+ // address name the chapter the reader is in, not the one the jump was going to (on 83cc8dc they stay at 8 until a later scroll)
+ {await jump('#ether-8-13')
+  await until(async()=>{const x=await d.ev(at('ether','8:13'));return x&&await d.ev(`!!window._pendingVerseScroll&&scrollY>0`)},'jump under way')
+  await d.cmd('Input.dispatchMouseEvent',{type:'mouseWheel',x:210,y:430,deltaX:0,deltaY:-6000})
+  await until(()=>d.ev(`!window._pendingVerseScroll`),'jump over'); await zz(1500)
+  const s=JSON.parse(await d.ev(`(()=>{const e=document.elementFromPoint(innerWidth/2,verseLine()+3),c=e&&e.closest('.chapter-content');return JSON.stringify({shown:c?c.id.split('-').pop():null,bar:document.getElementById('topbar-chap').textContent.trim(),hash:location.hash})})()`))
+  ok(s.shown&&s.shown!=='8'&&s.bar===s.shown&&s.hash.startsWith('#ether-'+s.shown),'the wheel turned back during a jump to Ether 8:13: the top bar and the address name the chapter the reader is in (F93)',JSON.stringify(s))}
  // 4. the same from a search result (navigateToVerse): stopped short, and with a key pressed meanwhile
  const si=JSON.parse(readFileSync(join(root,'data/search_index.json'))),eb=si.bookIds.indexOf('ether'),count={}
  for(const v of si.verses)for(const w of new Set(v.t.toLowerCase().match(/[a-z]+/g)||[]))count[w]=(count[w]||0)+1
