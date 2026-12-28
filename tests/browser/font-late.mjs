@@ -3,7 +3,7 @@
 // let through. The place must stay within 2 px of where it landed, and the top bar must name its chapter:
 //   the address of 2 Nephi 14, its head (the introduction with the Isaiah notes on, "Isaiah notes" off), at 320, 390 and
 //   1280 px; a verse address deep in a long chapter (Alma 32:43) at 320 and 390 px; and a reader who scrolls while the
-//   font is held: what the reader sees must not move when it comes. Without the fix the head moved 24-28 px at 320 and 390 px and
+//   font is held, by the wheel and by a scroll that sends no event (a scrollbar drag): what the reader sees must not move. Without the fix the head moved 24-28 px at 320 and 390 px and
 //   3-4 px at 1280 (bom-reader-private reviews/f132-font). node font-late.mjs <work> <base url>
 import {spawn} from 'node:child_process'; import {tmpdir} from 'node:os'; import {mkdtempSync,rmSync,readFileSync,existsSync} from 'node:fs'; import {join} from 'node:path'
 // F129: a browser command with no answer in 30 s stops the test at once, naming the command, the step (the last line
@@ -44,7 +44,9 @@ async function one(W,H,notes,address,find,scroll){
   const book=address.replace(/-\d+(-\d+)?$/,'')
   await until(()=>ev(`document.querySelectorAll('#book-${book} .verse').length>0`),'the book on the page')
   await still()
-  if(scroll){await cmd('Input.dispatchMouseEvent',{type:'mouseWheel',x:Math.round(W/2),y:Math.round(H/2),deltaX:0,deltaY:scroll});await zz(300);await still()}
+  if(scroll>0){await cmd('Input.dispatchMouseEvent',{type:'mouseWheel',x:Math.round(W/2),y:Math.round(H/2),deltaX:0,deltaY:scroll});await zz(300);await still()}
+  // a scroll that sends the page no input event, as a drag of the scrollbar does (ClTanakh)
+  if(scroll<0){await ev(`scrollBy(0,${-scroll})`);await zz(300);await still()}
   const a=await look()
   free=true;for(const rid of held)await cmd('Fetch.continueRequest',{requestId:rid})
   await until(()=>ev(`document.fonts.check('16px Literata')`),'Literata from fonts.gstatic.com (this test needs the network)');await ev(`document.fonts.ready.then(()=>1)`);await zz(600);await still()
@@ -70,6 +72,10 @@ try{
  // the text the reader sees stays: the browser itself moves scrollY by what the font adds above, so the head's place is
  // measured, not scrollY; a landing still held would put the head back under the bars, 400 px down
  ok(b.top!=null&&Math.abs(b.top-a.top)<=2,'390 px: when the font comes after the reader has scrolled, the text does not move',`head ${a.top} -> ${b.top}; scrollY ${a.y} -> ${b.y}`)
+ {const {a,b}=await one(390,844,true,'2nephi-14',shown('#ch-2nephi-14 .isa-intro'),-600)
+  ok(a.top!=null&&a.top<a.bars-400,'390 px: the page was scrolled 600 px with no input event (as by the scrollbar) while the font was held',JSON.stringify(a))
+  // the browser's own anchoring leaves a few px here (3 seen); a hold that had not let go puts the head back under the bars
+  ok(b.top!=null&&Math.abs(b.top-a.top)<=6,'390 px: when the font comes after that, the text stays (within 6 px)',`head ${a.top} -> ${b.top}`)}
  ok(!errors.length,'no script errors',errors.join(' / '))
 }catch(e){console.log('FAIL stopped: '+e.message);fails++}
 console.log(fails?fails+' FAILED':'all passed');process.exit(fails?1:0)

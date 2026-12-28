@@ -4256,7 +4256,8 @@
   // first visit to 2 Nephi 14 by its address came to rest 24-28 px low, the bar naming 13 (shown with the font held back).
   // So the place a landing chose is held: on each loadingdone of document.fonts (the italic and bold come separately,
   // and ready may resolve before the font has begun to load) the chapter or the verse is put back at its line, until the
-  // reader scrolls, taps, clicks or presses a key, or another move begins. el: the chapter or verse; line: where its top
+  // reader scrolls, taps, clicks or presses a key, or another move begins, or it is found more than half a screen from its
+  // line (a scrollbar drag sends no event). el: the chapter or verse; line: where its top
   // belongs (barsEnd or verseLine)
   var heldPlace = null;
   window.holdPlace = function(el, line) {
@@ -4273,6 +4274,9 @@
         if (heldPlace !== h) return;
         if (window._moveSeq !== seq || window._pendingVerseScroll || !el.isConnected || !el.offsetHeight) return h.stop();
         var off = el.getBoundingClientRect().top - line();
+        // more than half a screen away: the reader has gone elsewhere by a way that sends the page no event (a drag of
+        // the scrollbar, ClTanakh); a font moves it a row or two (24-28 px at 320 px)
+        if (Math.abs(off) > innerHeight / 2) return h.stop();
         if (Math.abs(off) >= 1) window.scrollTo({ top: Math.max(0, window.scrollY + off) });
       }
     };
