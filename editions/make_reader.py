@@ -85,67 +85,6 @@ def plain(markup):
     return html.unescape(re.sub(r"<[^>]*>", "", markup))
 
 
-SECTIONS = json.loads((HERE / "section-headings.json").read_text(encoding="utf-8"))    # book, chapter, verse: title
-
-
-def section_heading(title):
-    """Format a pericope title into a two-tier HTML header.
-
-    Splits on colon to create a main title and subtitle line.
-    Extracts parenthetical scripture references (Isaiah X:Y, Malachi X:Y)
-    into a separate styled span.
-
-    Examples:
-      "The Song of the Vineyard: God's People Fail to Bear Fruit (Isaiah 5:1–7)"
-      → main: "The Song of the Vineyard"
-      → sub:  "God's People Fail to Bear Fruit"  ref: "Isaiah 5:1–7"
-
-      "Nephi Explains Isaiah's Difficult Prophecies"
-      → main: "Nephi Explains Isaiah's Difficult Prophecies"  (no subtitle)
-    """
-    # Extract parenthetical scripture reference if present (Isaiah, Malachi, etc.)
-    # Also extract verse-range references like (vv. 1–8) or (v. 3)
-    ref_match = re.search(r'\s*\(([^)]*(?:Isaiah|Malachi|Genesis|Exodus|Psalm|Isa|Mal|Gen|Exo|Psa|Mic|Deut|Lev)[^)]*)\)\s*$', title)
-    ref_html = ''
-    if ref_match:
-        ref_text = ref_match.group(1)
-        ref_html = f'<span class="pericope-ref">{ref_text}</span>'
-        title = title[:ref_match.start()]
-
-    # Extract verse-range references like (vv. 1–8) or (v. 3)
-    vv_match = re.search(r'\s*\((vv?\.\s*\d+(?:\s*\u2013\s*\d+)?)\)\s*$', title)
-    vv_html = ''
-    if vv_match:
-        vv_text = vv_match.group(1)
-        vv_html = f'<span class="pericope-vv">{vv_text}</span>'
-        title = title[:vv_match.start()]
-
-    # Split on colon for two-tier display (but not if colon is inside quotes)
-    if ': ' in title and "'" not in title.split(': ')[0][-5:]:
-        parts = title.split(': ', 1)
-        main_title = parts[0].strip()
-        subtitle = parts[1].strip()
-        inner = f'<span class="pericope-main">{main_title}</span>'
-        inner += f'<span class="pericope-sub">{subtitle}</span>'
-        if ref_html:
-            inner += ref_html
-        if vv_html:
-            inner += vv_html
-        return f'<div class="pericope-header pericope-two-tier">{inner}</div>'
-    else:
-        # Single-tier: no colon split
-        inner = f'<span class="pericope-main">{title}</span>'
-        if ref_html:
-            inner += ref_html
-            if vv_html:
-                inner += vv_html
-            # Use pericope-with-ref class so ref gets its own line via flex
-            return f'<div class="pericope-header pericope-with-ref">{inner}</div>'
-        if vv_html:
-            inner += vv_html
-        return f'<div class="pericope-header">{inner}</div>'
-
-
 def heading(text):
     """an 1830 chapter heading; the bare "CHAPTER IV." ones are left to the Analysis pages"""
     if re.fullmatch(r"CHAPTER [IVXL]+\.", text.strip()):
@@ -194,9 +133,6 @@ def book_html(book, verses, headings, cuts):
         if here:    # the help, written out at the head of a chapter that has it
             p.append(isaiah.INVITE)
         for ref, text in rows:
-            title = SECTIONS.get(bid, {}).get(str(ch), {}).get(ref.split(":")[1])
-            if title:
-                p.append(section_heading(title))
             if (book, ref) in headings:
                 p.append(heading(headings[book, ref]))
             p += isaiah.blocks(NOTES.get((book, ref), []))

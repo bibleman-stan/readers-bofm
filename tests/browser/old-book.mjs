@@ -4,6 +4,8 @@
 // in without an error, keeps every verse, shows no help of the old kind (no dots, no old help line), nothing after a
 // chapter's last verse (no list of other differences, no line on the headings: F127), says nothing of AI
 // or a language model, and the new book's notes are untouched (CodBM's hold on 7d994c1: f50b7b7's 2 Nephi threw).
+// F144: so is each book that holds the editorial section titles, which were taken off the reader: none of them shows,
+// also with the class of the old switch (show-sections) on the page.
 // node old-book.mjs <work> <base url of the new site>
 import {spawn} from 'node:child_process'; import {tmpdir} from 'node:os'; import {mkdtempSync,rmSync,readFileSync,readdirSync,existsSync} from 'node:fs'; import {join} from 'node:path'
 // F129: a browser command with no answer in 30 s stops the test at once, naming the command, the step (the last line
@@ -14,14 +16,14 @@ const cmdAt=()=>((Date.now()-CMD0)/1000).toFixed(1)+' s'
 const cmdLost=(m,p,kill,step='')=>{const msg=`STOPPED no reply in 30 s to ${cmdAsked(m,p)} at ${cmdAt()}${step?', step "'+step+'"':''}, after: ${cmdSaid}`;console.log(msg);try{kill()}catch{};process.exit(1)}
 const W=process.argv[2], base=process.argv[3]; const zz=ms=>new Promise(r=>setTimeout(r,ms))
 const oldDir=join(W,'site-old','text')
-const books=readdirSync(oldDir).filter(f=>f.endsWith('.html')).map(f=>[f.slice(0,-5),readFileSync(join(oldDir,f),'utf8')]).filter(([,h])=>/class="isa-/.test(h))
+const books=readdirSync(oldDir).filter(f=>f.endsWith('.html')).map(f=>[f.slice(0,-5),readFileSync(join(oldDir,f),'utf8')]).filter(([,h])=>/class="isa-|class="pericope-header/.test(h))
 const dir=mkdtempSync(join(tmpdir(),'chr-'))
 const ch=spawn((process.env.CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe'),['--headless=new','--disable-gpu','--no-first-run','--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:'ignore'})
 const pf=join(dir,'DevToolsActivePort')
 const until=async(f,n='')=>{for(let i=0;i<300;i++){try{const v=await f();if(v)return v}catch{}await zz(50)}throw Error('timeout '+(n||f))}
 let fails=0;const ok=(c,what,info='')=>{console.log((c?'ok   ':'FAIL ')+what+(info!==''?' | '+info:''));if(!c)fails++}
 try{
- console.log(`${books.length} book(s) of the release before carry Isaiah help: ${books.map(b=>b[0]).join(', ')||'none'}`)
+ console.log(`${books.length} book(s) of the release before carry Isaiah help or section titles: ${books.map(b=>b[0]).join(', ')||'none'}`)
  const port=await until(()=>existsSync(pf)&&readFileSync(pf,'utf8').split('\n')[0])
  const t=await until(async()=>(await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x=>x.type==='page'))
  const ws=new WebSocket(t.webSocketDebuggerUrl); await new Promise(r=>ws.onopen=r); let id=0;const w={}, errors=[]
@@ -48,11 +50,14 @@ try{
   ok(s.dots===0,`${bid}: no help of the old kind is left: no dot, no old help line`,s.dots)
   ok(s.end===0,`${bid}: nothing follows a chapter's last verse: no list of other differences, no line on the headings`,s.end)
   ok(!s.ai,`${bid}: nothing in it speaks of AI or a language model, in its text or its markup`)
+  const held=(html.match(/class="pericope-header/g)||[]).length
+  if(held){const shown=await ev(`(()=>{const vis=()=>[...document.querySelectorAll('#book-${bid} .pericope-header')].filter(e=>e.getClientRects().length).length;const a=vis();document.body.classList.add('show-sections');const b=vis();document.body.classList.remove('show-sections');return a+b})()`)
+   ok(shown===0,`${bid}: none of its ${held} section titles shows, also with the old switch's class on (F144)`,shown)}
   const tg=await ev(`(toggleIsaiah(),toggleIsaiah(),'done')`)
   ok(tg==='done','the switch turns off and on again with it in the page',tg)
   ok(newNotes>0&&await ev(`document.querySelectorAll('#book-${other} .isa-note').length`)===newNotes,`${other} keeps its ${newNotes} notes`)
  }
- if(!books.length)ok(true,'nothing to take in: no book of the release before carries Isaiah help')
+ if(!books.length)ok(true,'nothing to take in: no book of the release before carries Isaiah help or section titles')
  ok(!errors.length,'no script errors',errors.join(' | '))
 }catch(e){console.log('FAIL stopped: '+e.message);fails++}
 finally{ch.kill();await zz(300);try{rmSync(dir,{recursive:true,force:true})}catch{}}

@@ -1321,77 +1321,9 @@
   /* Light mode */
   body.light-mode .parry-label { color: #4a9999; }
 
-  /* Pericope / Sections layer */
-  .pericope-header {
-    display: none;
-    font-size: 0.88em;
-    font-weight: 600;
-    color: #9ab;
-    letter-spacing: 0.03em;
-    margin: 1.8em 0 0.5em 0;
-    padding: 0 0 6px 0;
-    border-bottom: 1px solid rgba(154, 170, 187, 0.2);
-    font-style: normal;
-    line-height: 1.5;
-  }
-  body.show-sections .pericope-header {
-    display: block;
-  }
-  /* Multi-line headers: main title + subtitle + reference on separate lines */
-  .pericope-header.pericope-two-tier,
-  .pericope-header.pericope-with-ref {
-    display: none;
-  }
-  body.show-sections .pericope-header.pericope-two-tier,
-  body.show-sections .pericope-header.pericope-with-ref {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-  }
-  .pericope-main {
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    color: #9ab;
-  }
-  .pericope-sub {
-    font-weight: 400;
-    font-style: italic;
-    font-size: 0.9em;
-    color: rgba(154, 170, 187, 0.7);
-  }
-  .pericope-ref {
-    font-weight: 400;
-    font-style: normal;
-    font-size: 0.82em;
-    color: rgba(154, 170, 187, 0.5);
-    letter-spacing: 0.01em;
-    margin-top: 2px;
-  }
-  .pericope-vv {
-    font-weight: 400;
-    font-style: normal;
-    font-size: 0.78em;
-    color: rgba(154, 170, 187, 0.4);
-    letter-spacing: 0.01em;
-    margin-top: 2px;
-  }
-  /* Light mode */
-  body.light-mode .pericope-header {
-    color: #5a6a7a;
-    border-bottom-color: rgba(90, 106, 122, 0.2);
-  }
-  body.light-mode .pericope-main {
-    color: #5a6a7a;
-  }
-  body.light-mode .pericope-sub {
-    color: rgba(90, 106, 122, 0.7);
-  }
-  body.light-mode .pericope-ref {
-    color: rgba(90, 106, 122, 0.5);
-  }
-  body.light-mode .pericope-vv {
-    color: rgba(90, 106, 122, 0.35);
-  }
+  /* The editorial section titles were taken off (F144, 2026-12-28): many said what the verses do not. A book saved under
+     an earlier release still holds them; this keeps them hidden there. */
+  .pericope-header { display: none !important; }
 
   .comment {
     text-decoration: underline;
@@ -1460,8 +1392,6 @@
     font: 500 0.8em system-ui, -apple-system, sans-serif; user-select: none; -webkit-user-select: none; }
   body.isa-on .isa-invite { background: rgba(124,175,194,0.22); border-color: rgba(124,175,194,0.55); }
   .isa-invite { margin-bottom: 0.4em; }
-  /* while the help is on, its headings stand in for the editorial section titles in a chapter that has help */
-  body.isa-on .chapter-content:has(.isa-invite) .pericope-header { display: none !important; }
   .isa-who { font: 0.85em/1.5 system-ui, -apple-system, sans-serif; margin: 0.2em 0 1em; user-select: none; -webkit-user-select: none; }
 .isa-who-title { color: #9ab; margin-bottom: 0.2em; }
 .isa-who ul { margin: 0; padding-left: 1.1em; }
@@ -2311,16 +2241,6 @@
     <div class="sheet-label">Reading</div>
     <div class="toggle-row">
       <div class="toggle-info">
-        <div class="toggle-name">Section headings</div>
-        <div class="toggle-desc">Show editorial section breaks</div>
-      </div>
-      <label class="toggle-switch">
-        <input type="checkbox" id="sections-toggle" role="switch" aria-label="Section headings" onchange="toggleSections(this.checked)">
-        <span class="toggle-track"></span>
-      </label>
-    </div>
-    <div class="toggle-row">
-      <div class="toggle-info">
         <div class="toggle-name">Verse numbers</div>
         <div class="toggle-desc">Show small superscript verse numbers</div>
       </div>
@@ -2438,11 +2358,6 @@
     <div class="feature-card" style="display:none"><!-- audio hidden 2026-11-30 (a28) -->
       <div class="feature-name">Listen</div>
       <div class="feature-desc">Reads the chapter aloud. Tap a line to jump there.</div>
-    </div>
-
-    <div class="feature-card">
-      <div class="feature-name">Section headings</div>
-      <div class="feature-desc">Short titles in the text.</div>
     </div>
 
     <div class="feature-card">
@@ -3516,18 +3431,6 @@
   };
 
   window.toggleEditorial = function(on) { document.body.classList.toggle('editorial-active', on); };
-  window.toggleSections = function(on) {
-    var sectionsOn;
-    if (typeof on === 'undefined') {
-      sectionsOn = !document.body.classList.contains('show-sections');
-    } else {
-      sectionsOn = on;
-    }
-    document.body.classList.toggle('show-sections', sectionsOn);
-    // Update the sheet toggle checkbox
-    var toggle = document.getElementById('sections-toggle');
-    if (toggle) toggle.checked = sectionsOn;
-  };
   // Keep the reader's place across a layout change (Stan 2026-12-06: toggling verse numbers moved his place). Hiding the
   // numbers changes every verse's height above the viewport, so the page jumps; anchor on the first verse whose bottom is
   // below the fixed header, and after the change scroll by however far it moved.

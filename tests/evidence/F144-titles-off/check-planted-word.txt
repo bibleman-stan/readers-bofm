@@ -1,0 +1,36 @@
+ok   1nephi.html: the page of 932c3a2 less its 99 title lines
+ok   1nephi.html: no title left
+ok   2nephi.html: the page of 932c3a2 less its 120 title lines
+ok   2nephi.html: no title left
+ok   3nephi.html: the page of 932c3a2 less its 109 title lines
+ok   3nephi.html: no title left
+ok   4nephi.html: the page of 932c3a2 less its 8 title lines
+ok   4nephi.html: no title left
+FAIL alma.html: the page of 932c3a2 less its 240 title lines
+ok   alma.html: no title left
+ok   enos.html: the page of 932c3a2 less its 6 title lines
+ok   enos.html: no title left
+ok   ether.html: the page of 932c3a2 less its 68 title lines
+ok   ether.html: no title left
+ok   helaman.html: the page of 932c3a2 less its 61 title lines
+ok   helaman.html: no title left
+ok   jacob.html: the page of 932c3a2 less its 32 title lines
+ok   jacob.html: no title left
+ok   jarom.html: the page of 932c3a2 less its 3 title lines
+ok   jarom.html: no title left
+ok   mormon.html: the page of 932c3a2 less its 32 title lines
+ok   mormon.html: no title left
+ok   moroni.html: the page of 932c3a2 less its 22 title lines
+ok   moroni.html: no title left
+ok   mosiah.html: the page of 932c3a2 less its 101 title lines
+ok   mosiah.html: no title left
+ok   omni.html: the page of 932c3a2 less its 4 title lines
+ok   omni.html: no title left
+ok   words-of-mormon.html: the page of 932c3a2 less its 4 title lines
+ok   words-of-mormon.html: no title left
+ok   title lines taken out in all: 909 (909 in section-headings.json)
+ok   index.html: bookIntrosFull, the book introductions, the same (12016 characters)
+ok   index.html: bookIntros, the book introductions, the same (11587 characters)
+ok   index.html: the switch and toggleSections gone
+ok   index.html: one rule still hides the titles of a book saved earlier, and nothing else names them
+1 FAILED

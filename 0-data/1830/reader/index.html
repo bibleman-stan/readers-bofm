@@ -1321,77 +1321,9 @@
   /* Light mode */
   body.light-mode .parry-label { color: #4a9999; }
 
-  /* Pericope / Sections layer */
-  .pericope-header {
-    display: none;
-    font-size: 0.88em;
-    font-weight: 600;
-    color: #9ab;
-    letter-spacing: 0.03em;
-    margin: 1.8em 0 0.5em 0;
-    padding: 0 0 6px 0;
-    border-bottom: 1px solid rgba(154, 170, 187, 0.2);
-    font-style: normal;
-    line-height: 1.5;
-  }
-  body.show-sections .pericope-header {
-    display: block;
-  }
-  /* Multi-line headers: main title + subtitle + reference on separate lines */
-  .pericope-header.pericope-two-tier,
-  .pericope-header.pericope-with-ref {
-    display: none;
-  }
-  body.show-sections .pericope-header.pericope-two-tier,
-  body.show-sections .pericope-header.pericope-with-ref {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-  }
-  .pericope-main {
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    color: #9ab;
-  }
-  .pericope-sub {
-    font-weight: 400;
-    font-style: italic;
-    font-size: 0.9em;
-    color: rgba(154, 170, 187, 0.7);
-  }
-  .pericope-ref {
-    font-weight: 400;
-    font-style: normal;
-    font-size: 0.82em;
-    color: rgba(154, 170, 187, 0.5);
-    letter-spacing: 0.01em;
-    margin-top: 2px;
-  }
-  .pericope-vv {
-    font-weight: 400;
-    font-style: normal;
-    font-size: 0.78em;
-    color: rgba(154, 170, 187, 0.4);
-    letter-spacing: 0.01em;
-    margin-top: 2px;
-  }
-  /* Light mode */
-  body.light-mode .pericope-header {
-    color: #5a6a7a;
-    border-bottom-color: rgba(90, 106, 122, 0.2);
-  }
-  body.light-mode .pericope-main {
-    color: #5a6a7a;
-  }
-  body.light-mode .pericope-sub {
-    color: rgba(90, 106, 122, 0.7);
-  }
-  body.light-mode .pericope-ref {
-    color: rgba(90, 106, 122, 0.5);
-  }
-  body.light-mode .pericope-vv {
-    color: rgba(90, 106, 122, 0.35);
-  }
+  /* The editorial section titles were taken off (F144, 2026-12-28): many said what the verses do not. A book saved under
+     an earlier release still holds them; this keeps them hidden there. */
+  .pericope-header { display: none !important; }
 
   .comment {
     text-decoration: underline;
@@ -1460,8 +1392,6 @@
     font: 500 0.8em system-ui, -apple-system, sans-serif; user-select: none; -webkit-user-select: none; }
   body.isa-on .isa-invite { background: rgba(124,175,194,0.22); border-color: rgba(124,175,194,0.55); }
   .isa-invite { margin-bottom: 0.4em; }
-  /* while the help is on, its headings stand in for the editorial section titles in a chapter that has help */
-  body.isa-on .chapter-content:has(.isa-invite) .pericope-header { display: none !important; }
   .isa-who { font: 0.85em/1.5 system-ui, -apple-system, sans-serif; margin: 0.2em 0 1em; user-select: none; -webkit-user-select: none; }
 .isa-who-title { color: #9ab; margin-bottom: 0.2em; }
 .isa-who ul { margin: 0; padding-left: 1.1em; }
@@ -2311,16 +2241,6 @@
     <div class="sheet-label">Reading</div>
     <div class="toggle-row">
       <div class="toggle-info">
-        <div class="toggle-name">Section headings</div>
-        <div class="toggle-desc">Show editorial section breaks</div>
-      </div>
-      <label class="toggle-switch">
-        <input type="checkbox" id="sections-toggle" role="switch" aria-label="Section headings" onchange="toggleSections(this.checked)">
-        <span class="toggle-track"></span>
-      </label>
-    </div>
-    <div class="toggle-row">
-      <div class="toggle-info">
         <div class="toggle-name">Verse numbers</div>
         <div class="toggle-desc">Show small superscript verse numbers</div>
       </div>
@@ -2438,11 +2358,6 @@
     <div class="feature-card" style="display:none"><!-- audio hidden 2026-11-30 (a28) -->
       <div class="feature-name">Listen</div>
       <div class="feature-desc">Reads the chapter aloud. Tap a line to jump there.</div>
-    </div>
-
-    <div class="feature-card">
-      <div class="feature-name">Section headings</div>
-      <div class="feature-desc">Short titles in the text.</div>
     </div>
 
     <div class="feature-card">
@@ -3146,10 +3061,10 @@
   // endless-scroll backward extend; caller is responsible for scroll-anchor adjustment).
   // A file of this release. Its bytes are checked, since an old or wrong answer from the network must never be shown as this
   // text; one that fails is asked for once more, past the caches.
-  var SHA256 = {"1nephi.html": "693e62b4ff3e3f86e0494902108daf2536ead3a7f96a713d4d7d828d6ff34635", "2nephi.html": "572a2f0e3f0dbec313f5e889d88265584616c149bff70eac95bbb741387ff8dc", "jacob.html": "632cff44f9c259e28277de666f1972215fd1492d5436231333596084d156dfd2", "enos.html": "8ab3825d5cf3894b857ea6ee88d7ad179f05c9021f50732a26bc7c2992de2507", "jarom.html": "147bcd761d1517a5fab9c9831a7f945c104b7c44688a9b108f8ddcb0e6f5fd43", "omni.html": "53c237529e41f4e19d18a3fd5e6d5d0ae337e8fd19d4cd04c7e0769491ee4aec", "words-of-mormon.html": "a0b38a4af561c81ac33ae44434a203e94df7248e72f98695f136b690e2f332fc", "mosiah.html": "b91c57d2d1d284c7ea684c522d957dd14ab00373cead1ec85be0e04a6587167a", "alma.html": "383fea4f0a3bd67c61c182a3f07755b32078950f6ea0577ec6d99fa09822193e", "helaman.html": "22bcbb5d02cebc94107f76a9145b5125a24cfad58da8b33c78c888807ad4c2d0", "3nephi.html": "de2bb43fecf252c901a8cd108b26eece80c41c487f2340228a361ad4cf2b66fb", "4nephi.html": "883ab4bf81789ac0b06a9b522ba1d437500be920fbfc05524d4e8f5765d38465", "mormon.html": "197e289b8934363924b6c33a4aec7564cbec463995f692bfab9eaae5dcc5dc22", "ether.html": "891674536b392afa562666e9bd862bfec3dae3be46d89ca64ed60a891ef9d1f9", "moroni.html": "742bfd13e062fd60a2033b08c8ee6b538b3a49e5c4f4581d077b4eeae27cc786", "search_index.json": "b1e893627b9b4baf1d22e08377aa2a0129af0819b1c308e0f7ffba7a33b6ae5f", "stem_index.json": "450cecf6a98e3c95005f7d5079c58d7307d56320cade6537dd27888ece4b8f7b"};
+  var SHA256 = {"1nephi.html": "246b091d8fc44830f966ff4e35154ab90700e5b2b7c0fb4f090e64f4ad293d80", "2nephi.html": "94cb6b637e85e541d40497cb70cc0e978cf4907de1e966d6189d62c266ecb54f", "jacob.html": "80ba8bde62e820e3d646b9b298dc80a14b72237f5be799c40cc2f450557dbe52", "enos.html": "3ad9a6d379554e14fe666406e2e3af0b1152ff753a579dc3dad754e3a594a7c4", "jarom.html": "5fd876bc5037a728eac1c5da26e034be96bc3d6e75dc96f06bd1537875150c3e", "omni.html": "028afbd4393cd85780c064858ccc804cd71c17d52835208e88c434d044be5bc5", "words-of-mormon.html": "e18a75dda2066d7db3c40bddedbbf68f1c3f220e796dcd1f46ac8f08b469d04f", "mosiah.html": "ed3c43818944ad30fde7837c80ba4704c4404e991cccceec5e3365acc5951ba8", "alma.html": "ce5e6c9b21f33cc1617d7cd3980046d4e2862ecd29b8416be3c02b3426a9fa2e", "helaman.html": "4d815f262033719422196c710d5f350ee80d27d5f68b9b4431ef782bb79c4876", "3nephi.html": "b4873f25320f5e724c13755712742c22f043aec771d8cff64be29030994a17bd", "4nephi.html": "63348b2fa4b3c2f7b65f0ff83de55ab9e87cb568ea47394776683b7c2b35295f", "mormon.html": "f7a47035d20337170749036a5c638b6c7c30b1d50024e748bd1c3ff61b5c63c0", "ether.html": "50d6663d4e92602ed84d19c8f0fe317ac747997f50967edac4263855744824c9", "moroni.html": "9bb02a81dbbd20234ea29fa9fa674fc8055ad1e92120ece907cc76578d1ac53e", "search_index.json": "b1e893627b9b4baf1d22e08377aa2a0129af0819b1c308e0f7ffba7a33b6ae5f", "stem_index.json": "450cecf6a98e3c95005f7d5079c58d7307d56320cade6537dd27888ece4b8f7b"};
   window.release = function(path) {
     function get(how) {
-      return fetch(path + '?v=eee1d8222e', { cache: how }).then(function(r) {
+      return fetch(path + '?v=0cbdfb3b51', { cache: how }).then(function(r) {
         if (!r.ok) throw new Error('not found: ' + path);
         return r.arrayBuffer();
       }).then(function(bytes) {
@@ -3168,7 +3083,7 @@
   // Until the new edition is saved, a reader's offline copy of an earlier one can still be read, and says what it is. It is
   // taken only from the stores of the releases written down as earlier (editions/earlier-releases.json), newest first, and
   // looked up with caches.match: opening a store would make it again after the worker deleted it (w405).
-  var EARLIER = {"lastOld": 584, "stamps": ["d4d80b598\x64", "1b7ebb85b\x39", "3e36a7e0e\x64", "e973d3413\x66", "79753fff4\x36", "c3fb14d23\x30", "695724ffb\x38", "68c61adf1\x36", "e2dbb2ce4\x30", "8b2d40713\x30", "2232385f2\x65", "1e07e13c0\x66", "b47a965ee\x38", "8fe1bb05d\x63", "eaa0cc991\x62", "f9d944858\x35", "b9d0f9b09\x61", "9607f4df3\x32", "b26cf08dd\x36", "51b4dbee8\x30", "ab2b0aa6f\x36", "b5cc9f628\x34", "dc0cbd769\x33", "3525fdc93\x61", "dab297302\x35", "0d81ceba3\x65", "89c326a1d\x37", "8514a019c\x36", "18ad8bdcc\x36", "5d67a35d1\x65", "f730715d2\x61", "1056987d3\x30", "798d7d9fc\x31", "0aab9947c\x31", "c47b43eaa\x36", "655d742b7\x36", "d9fa72c9e\x30", "abbe80c55\x34", "070a361ab\x64"]};
+  var EARLIER = {"lastOld": 584, "stamps": ["eee1d8222\x65", "d4d80b598\x64", "1b7ebb85b\x39", "3e36a7e0e\x64", "e973d3413\x66", "79753fff4\x36", "c3fb14d23\x30", "695724ffb\x38", "68c61adf1\x36", "e2dbb2ce4\x30", "8b2d40713\x30", "2232385f2\x65", "1e07e13c0\x66", "b47a965ee\x38", "8fe1bb05d\x63", "eaa0cc991\x62", "f9d944858\x35", "b9d0f9b09\x61", "9607f4df3\x32", "b26cf08dd\x36", "51b4dbee8\x30", "ab2b0aa6f\x36", "b5cc9f628\x34", "dc0cbd769\x33", "3525fdc93\x61", "dab297302\x35", "0d81ceba3\x65", "89c326a1d\x37", "8514a019c\x36", "18ad8bdcc\x36", "5d67a35d1\x65", "f730715d2\x61", "1056987d3\x30", "798d7d9fc\x31", "0aab9947c\x31", "c47b43eaa\x36", "655d742b7\x36", "d9fa72c9e\x30", "abbe80c55\x34", "070a361ab\x64"]};
   function earlierAt(name) {
     var stamp = name.slice('bomreader-'.length), v = /^v(\d+)$/.exec(stamp), i = EARLIER.stamps.indexOf(stamp);
     if (name.indexOf('bomreader-') !== 0) return null;
@@ -3516,18 +3431,6 @@
   };
 
   window.toggleEditorial = function(on) { document.body.classList.toggle('editorial-active', on); };
-  window.toggleSections = function(on) {
-    var sectionsOn;
-    if (typeof on === 'undefined') {
-      sectionsOn = !document.body.classList.contains('show-sections');
-    } else {
-      sectionsOn = on;
-    }
-    document.body.classList.toggle('show-sections', sectionsOn);
-    // Update the sheet toggle checkbox
-    var toggle = document.getElementById('sections-toggle');
-    if (toggle) toggle.checked = sectionsOn;
-  };
   // Keep the reader's place across a layout change (Stan 2026-12-06: toggling verse numbers moved his place). Hiding the
   // numbers changes every verse's height above the viewport, so the page jumps; anchor on the first verse whose bottom is
   // below the fixed header, and after the change scroll by however far it moved.
@@ -4824,7 +4727,7 @@
 // =========================================================================
 // SERVICE WORKER — offline support
 // =========================================================================
-var THIS_RELEASE = 'eee1d8222e';
+var THIS_RELEASE = '0cbdfb3b51';
 // asks the browser to look for a new worker now; given up after 10 s, as the page goes on either way
 function lookForUpdate() {
   if (!navigator.serviceWorker) return Promise.resolve();

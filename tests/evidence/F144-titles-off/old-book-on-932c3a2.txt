@@ -1,0 +1,123 @@
+15 book(s) of the release before carry Isaiah help or section titles: 1nephi, 2nephi, 3nephi, 4nephi, alma, enos, ether, helaman, jacob, jarom, mormon, moroni, mosiah, omni, words-of-mormon
+ok   1nephi: the earlier copy goes in by the loader's steps without an error | book-1nephi
+ok   1nephi: all its 618 verses are there | 618
+ok   1nephi: no help of the old kind is left: no dot, no old help line | 0
+ok   1nephi: nothing follows a chapter's last verse: no list of other differences, no line on the headings | 0
+ok   1nephi: nothing in it speaks of AI or a language model, in its text or its markup
+FAIL 1nephi: none of its 99 section titles shows, also with the old switch's class on (F144) | 88
+ok   the switch turns off and on again with it in the page | done
+ok   mosiah keeps its 22 notes
+ok   2nephi: the earlier copy goes in by the loader's steps without an error | book-2nephi
+ok   2nephi: all its 779 verses are there | 779
+ok   2nephi: no help of the old kind is left: no dot, no old help line | 0
+ok   2nephi: nothing follows a chapter's last verse: no list of other differences, no line on the headings | 0
+ok   2nephi: nothing in it speaks of AI or a language model, in its text or its markup
+FAIL 2nephi: none of its 120 section titles shows, also with the old switch's class on (F144) | 59
+ok   the switch turns off and on again with it in the page | done
+ok   1nephi keeps its 70 notes
+ok   3nephi: the earlier copy goes in by the loader's steps without an error | book-3nephi
+ok   3nephi: all its 785 verses are there | 785
+ok   3nephi: no help of the old kind is left: no dot, no old help line | 0
+ok   3nephi: nothing follows a chapter's last verse: no list of other differences, no line on the headings | 0
+ok   3nephi: nothing in it speaks of AI or a language model, in its text or its markup
+FAIL 3nephi: none of its 109 section titles shows, also with the old switch's class on (F144) | 105
+ok   the switch turns off and on again with it in the page | done
+ok   1nephi keeps its 70 notes
+ok   4nephi: the earlier copy goes in by the loader's steps without an error | book-4nephi
+ok   4nephi: all its 49 verses are there | 49
+ok   4nephi: no help of the old kind is left: no dot, no old help line | 0
+ok   4nephi: nothing follows a chapter's last verse: no list of other differences, no line on the headings | 0
+ok   4nephi: nothing in it speaks of AI or a language model, in its text or its markup
+FAIL 4nephi: none of its 8 section titles shows, also with the old switch's class on (F144) | 8
+ok   the switch turns off and on again with it in the page | done
+ok   1nephi keeps its 70 notes
+ok   alma: the earlier copy goes in by the loader's steps without an error | book-alma
+ok   alma: all its 1975 verses are there | 1975
+ok   alma: no help of the old kind is left: no dot, no old help line | 0
+ok   alma: nothing follows a chapter's last verse: no list of other differences, no line on the headings | 0
+ok   alma: nothing in it speaks of AI or a language model, in its text or its markup
+FAIL alma: none of its 240 section titles shows, also with the old switch's class on (F144) | 240
+ok   the switch turns off and on again with it in the page | done
+ok   1nephi keeps its 70 notes
+ok   enos: the earlier copy goes in by the loader's steps without an error | book-enos
+ok   enos: all its 27 verses are there | 27
+ok   enos: no help of the old kind is left: no dot, no old help line | 0
+ok   enos: nothing follows a chapter's last verse: no list of other differences, no line on the headings | 0
+ok   enos: nothing in it speaks of AI or a language model, in its text or its markup
+FAIL enos: none of its 6 section titles shows, also with the old switch's class on (F144) | 6
+ok   the switch turns off and on again with it in the page | done
+ok   1nephi keeps its 70 notes
+ok   ether: the earlier copy goes in by the loader's steps without an error | book-ether
+ok   ether: all its 433 verses are there | 433
+ok   ether: no help of the old kind is left: no dot, no old help line | 0
+ok   ether: nothing follows a chapter's last verse: no list of other differences, no line on the headings | 0
+ok   ether: nothing in it speaks of AI or a language model, in its text or its markup
+FAIL ether: none of its 68 section titles shows, also with the old switch's class on (F144) | 68
+ok   the switch turns off and on again with it in the page | done
+ok   1nephi keeps its 70 notes
+ok   helaman: the earlier copy goes in by the loader's steps without an error | book-helaman
+ok   helaman: all its 497 verses are there | 497
+ok   helaman: no help of the old kind is left: no dot, no old help line | 0
+ok   helaman: nothing follows a chapter's last verse: no list of other differences, no line on the headings | 0
+ok   helaman: nothing in it speaks of AI or a language model, in its text or its markup
+FAIL helaman: none of its 61 section titles shows, also with the old switch's class on (F144) | 61
+ok   the switch turns off and on again with it in the page | done
+ok   1nephi keeps its 70 notes
+ok   jacob: the earlier copy goes in by the loader's steps without an error | book-jacob
+ok   jacob: all its 203 verses are there | 203
+ok   jacob: no help of the old kind is left: no dot, no old help line | 0
+ok   jacob: nothing follows a chapter's last verse: no list of other differences, no line on the headings | 0
+ok   jacob: nothing in it speaks of AI or a language model, in its text or its markup
+FAIL jacob: none of its 32 section titles shows, also with the old switch's class on (F144) | 32
+ok   the switch turns off and on again with it in the page | done
+ok   1nephi keeps its 70 notes
+ok   jarom: the earlier copy goes in by the loader's steps without an error | book-jarom
+ok   jarom: all its 15 verses are there | 15
+ok   jarom: no help of the old kind is left: no dot, no old help line | 0
+ok   jarom: nothing follows a chapter's last verse: no list of other differences, no line on the headings | 0
+ok   jarom: nothing in it speaks of AI or a language model, in its text or its markup
+FAIL jarom: none of its 3 section titles shows, also with the old switch's class on (F144) | 3
+ok   the switch turns off and on again with it in the page | done
+ok   1nephi keeps its 70 notes
+ok   mormon: the earlier copy goes in by the loader's steps without an error | book-mormon
+ok   mormon: all its 227 verses are there | 227
+ok   mormon: no help of the old kind is left: no dot, no old help line | 0
+ok   mormon: nothing follows a chapter's last verse: no list of other differences, no line on the headings | 0
+ok   mormon: nothing in it speaks of AI or a language model, in its text or its markup
+FAIL mormon: none of its 32 section titles shows, also with the old switch's class on (F144) | 32
+ok   the switch turns off and on again with it in the page | done
+ok   1nephi keeps its 70 notes
+ok   moroni: the earlier copy goes in by the loader's steps without an error | book-moroni
+ok   moroni: all its 163 verses are there | 163
+ok   moroni: no help of the old kind is left: no dot, no old help line | 0
+ok   moroni: nothing follows a chapter's last verse: no list of other differences, no line on the headings | 0
+ok   moroni: nothing in it speaks of AI or a language model, in its text or its markup
+FAIL moroni: none of its 22 section titles shows, also with the old switch's class on (F144) | 22
+ok   the switch turns off and on again with it in the page | done
+ok   1nephi keeps its 70 notes
+ok   mosiah: the earlier copy goes in by the loader's steps without an error | book-mosiah
+ok   mosiah: all its 785 verses are there | 785
+ok   mosiah: no help of the old kind is left: no dot, no old help line | 0
+ok   mosiah: nothing follows a chapter's last verse: no list of other differences, no line on the headings | 0
+ok   mosiah: nothing in it speaks of AI or a language model, in its text or its markup
+FAIL mosiah: none of its 101 section titles shows, also with the old switch's class on (F144) | 99
+ok   the switch turns off and on again with it in the page | done
+ok   1nephi keeps its 70 notes
+ok   omni: the earlier copy goes in by the loader's steps without an error | book-omni
+ok   omni: all its 30 verses are there | 30
+ok   omni: no help of the old kind is left: no dot, no old help line | 0
+ok   omni: nothing follows a chapter's last verse: no list of other differences, no line on the headings | 0
+ok   omni: nothing in it speaks of AI or a language model, in its text or its markup
+FAIL omni: none of its 4 section titles shows, also with the old switch's class on (F144) | 4
+ok   the switch turns off and on again with it in the page | done
+ok   1nephi keeps its 70 notes
+ok   words-of-mormon: the earlier copy goes in by the loader's steps without an error | book-words-of-mormon
+ok   words-of-mormon: all its 18 verses are there | 18
+ok   words-of-mormon: no help of the old kind is left: no dot, no old help line | 0
+ok   words-of-mormon: nothing follows a chapter's last verse: no list of other differences, no line on the headings | 0
+ok   words-of-mormon: nothing in it speaks of AI or a language model, in its text or its markup
+FAIL words-of-mormon: none of its 4 section titles shows, also with the old switch's class on (F144) | 4
+ok   the switch turns off and on again with it in the page | done
+ok   1nephi keeps its 70 notes
+ok   no script errors
+15 FAILED
