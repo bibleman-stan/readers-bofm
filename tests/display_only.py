@@ -23,7 +23,8 @@ allow-list: anything it cannot place is FULL, and so is any doubt.
 - editions/earlier-releases.json: only one stamp put at the top of its list (every release does this).
 - *.md outside 0-data and .github, and tests/evidence/: records, not run, not served.
 - The built files (0-data/1830/pages/, 0-data/1830/reader/index.html and sw.js): only with --rebuild, which builds the
-  new commit in a temporary worktree and requires the build to equal the commit byte for byte. Without it, FULL. The
+  new commit in a temporary worktree, its output folders emptied first, and requires the build to equal the
+  commit byte for byte, file for file (a page the build does not write, or one it writes that is missing, is FULL). Without it, FULL. The
   same holds whenever a source of the build changes (reader.html, the Analysis CSS, the release list), built files
   changed or not: a source changed with nothing rebuilt is FULL (found by the --rebuild trial, case C).
 - Everything else is FULL: the offline worker (sw.js), the other generators, data and the reader's books, tests,
@@ -31,7 +32,7 @@ allow-list: anything it cannot place is FULL, and so is any doubt.
 The tests named are the 2026-12-27 short list (bom-reader-private isaiah-notes-inline/to-codbm-short-list.txt), with
 reader_output.mjs always and font-late.mjs for spacing (CodAM 2), and the Isaiah check isa-copy.mjs always.
 """
-import ast, re, subprocess, sys, tempfile
+import ast, re, shutil, subprocess, sys, tempfile
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -50,6 +51,7 @@ SPACING = {"font", "font-family", "font-size", "font-weight", "font-style", "fon
            "border-style", "gap", "row-gap", "column-gap", "hyphens", "word-break", "overflow-wrap", "tab-size"}
 CSS_CONSTANTS = {"editions/make_1830.py": ("CSS", "TAG_STYLE"), "editions/compare.py": ("CSS",)}
 FEEDS = {"editions/reader.html", "editions/earlier-releases.json", *CSS_CONSTANTS}   # the sources the build is made of
+OUTPUT = ("0-data/1830/pages", "0-data/1830/reader")    # everything in them is written by the two generators
 GENERATED = re.compile(r"^0-data/1830/(pages/|reader/index\.html$|reader/sw\.js$)")
 BASE_TESTS = ["release-check", "reader-output", "chapter-head", "joins", "gear", "keys", "switch", "switch-fail",
               "switch-fail-from-last", "old-book", "isa-copy"]
@@ -403,11 +405,13 @@ def rebuild_matches(new):
     t = Path(tempfile.mkdtemp(prefix="display-only-")) / "wt"
     git("worktree", "add", "--detach", str(t), new)
     try:
+        for out in OUTPUT:    # emptied first, so a file the build does not write, or a missing one, shows (CodPipe)
+            shutil.rmtree(t / out)
         for script in ("editions/make_1830.py", "editions/make_reader.py"):
             r = subprocess.run([sys.executable, "-X", "utf8", script], cwd=t, capture_output=True, text=True)
             if r.returncode:
                 raise Full(f"the rebuild failed at {script}: {(r.stdout + r.stderr).strip().splitlines()[-1:]}")
-        left = git("status", "--porcelain", "--untracked-files=no", cwd=t).decode().strip()
+        left = git("status", "--porcelain", "--untracked-files=all", cwd=t).decode().strip()
         if left:
             raise Full("the built files are not the build of the sources: " + left.splitlines()[0])
         return True
