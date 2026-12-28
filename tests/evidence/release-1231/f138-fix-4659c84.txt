@@ -1,0 +1,4 @@
+ok   764 px, Helaman 1, Alma asked for by a scroll (its text 3 s late), the wheel 80 px down meanwhile: when Alma is put in front the verse in view stays where the wheel left it | {"before":392,"afterWheel":312,"afterAlma":312,"shownEarly":false,"shown":true}
+ok   420 px, Helaman 1, Alma asked for by a scroll (its text 3 s late), the wheel 80 px down meanwhile: when Alma is put in front the verse in view stays where the wheel left it | {"before":644,"afterWheel":564,"afterAlma":563,"shownEarly":false,"shown":true}
+all passed
+fix F138 exit 0

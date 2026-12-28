@@ -24,6 +24,10 @@
 // "?" part and the hash both changed and Chrome sends no hashchange then. Cases named F81 and F83; they fail on d996556.
 // F84 (ClAM's mixed walks): the book before, asked for by endless scroll at the top of a book, came late after another book
 // was chosen and was shown above it, so the address named the wrong book and the arrow keys did nothing. Case named F84.
+// Release 12-31 (each fails on 83cc8dc, tests/evidence/release-1231/): F82, a copy of a verse with no height earlier in
+// the page was the verse a jump went to; F61 3b, Back after a typed address went to where the page opened, not the verse
+// being read; F61 4, keys typed just after search opens were lost; F138, a wheel scroll while the book above came late
+// was undone when that book was put in front.
 import {spawn} from 'node:child_process'; import {mkdtempSync,rmSync,readFileSync,existsSync,statSync} from 'node:fs'; import {join,extname} from 'node:path'; import http from 'node:http'; import {tmpdir} from 'node:os'
 // F129: a browser command with no answer in 30 s stops the test at once, naming the command, the step (the last line
 // printed) and the time; one lost answer used to hold a test until run.sh's 600 s limit, unnamed

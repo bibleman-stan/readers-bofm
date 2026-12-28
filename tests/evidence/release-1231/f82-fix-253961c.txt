@@ -1,0 +1,5 @@
+ok   420 px, a hidden copy of Alma 30:5 at the head of Alma, then Alma 30:5 from the verse menu: Alma 30:5 on screen | {"len":3,"hash":"#alma-30-5","bar":"30","at":"30:5","pending":false}
+ok   420 px, Alma 32:21 chosen while Alma comes (1.5 s, no-store), Alma 30:5 0.6 s later: Alma 30:5, try 1 | {"len":3,"hash":"#alma-30-5","bar":"30","at":"30:5","pending":false}
+ok   764 px, a hidden copy of Alma 30:5 at the head of Alma, then Alma 30:5 from the verse menu: Alma 30:5 on screen | {"len":3,"hash":"#alma-30-5","bar":"30","at":"30:5","pending":false}
+ok   764 px, Alma 32:21 chosen while Alma comes (1.5 s, no-store), Alma 30:5 0.6 s later: Alma 30:5, try 1 | {"len":3,"hash":"#alma-30-5","bar":"30","at":"30:5","pending":false}
+all passed

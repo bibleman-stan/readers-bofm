@@ -1,0 +1,13 @@
+ok   420 px, F61 3b: read on to 32:30, then #ether-12-27 typed: Ether 12:27 | {"len":3,"hash":"#ether-12-27","bar":"12","at":"12:27","pending":false}
+ok   420 px, F61 3b: then Back: the verse being read (32:30), not where the page opened | {"len":3,"hash":"#alma-32-30","bar":"32","at":"32:30","pending":false}
+ok   420 px, F61 4: "kinsfolks" typed 0 ms after search opens: every key kept | "kinsfolks"
+ok   420 px, F61 4: "kinsfolks" typed 100 ms after search opens: every key kept | "kinsfolks"
+ok   420 px, F61 4: "kinsfolks" typed 200 ms after search opens: every key kept | "kinsfolks"
+ok   420 px, F61 4: "kinsfolks" typed 1500 ms after search opens: every key kept | "kinsfolks"
+ok   764 px, F61 3b: read on to 32:30, then #ether-12-27 typed: Ether 12:27 | {"len":3,"hash":"#ether-12-27","bar":"12","at":"12:27","pending":false}
+ok   764 px, F61 3b: then Back: the verse being read (32:30), not where the page opened | {"len":3,"hash":"#alma-32-30","bar":"32","at":"32:30","pending":false}
+ok   764 px, F61 4: "kinsfolks" typed 0 ms after search opens: every key kept | "kinsfolks"
+ok   764 px, F61 4: "kinsfolks" typed 100 ms after search opens: every key kept | "kinsfolks"
+ok   764 px, F61 4: "kinsfolks" typed 200 ms after search opens: every key kept | "kinsfolks"
+ok   764 px, F61 4: "kinsfolks" typed 1500 ms after search opens: every key kept | "kinsfolks"
+all passed
