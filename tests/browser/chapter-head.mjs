@@ -1,6 +1,6 @@
 // A chapter opens with its head below the fixed bars, and a verse with its number below them (F110): from a chapter
 // address on a fresh page, from showChapter (the menu's way in), and from both arrows; in a chapter with the Isaiah help,
-// "Help with Isaiah", or the introduction when the help is on. The top bar names the chapter shown, also after a 1 px
+// "Help with Isaiah", or the introduction when the help is on; 2 Nephi 27 by its address and the arrows into it and on. The top bar names the chapter shown, also after a 1 px
 // scroll either way (F48). At 320, 390 and 1280 px, and with the large text size. node chapter-head.mjs <work> <base url>
 import {spawn} from 'node:child_process'; import {tmpdir} from 'node:os'; import {mkdtempSync,rmSync,readFileSync,existsSync} from 'node:fs'; import {join} from 'node:path'
 // F129: a browser command with no answer in 30 s stops the test at once, naming the command, the step (the last line
@@ -47,6 +47,11 @@ try{
   ok(await ev(`document.body.classList.contains('isa-on')`),`${tag}: the help is on`)
   await go('#2nephi-14');await head(14,'.isa-intro',`${tag}: with the help on, the address of 2 Nephi 14 opens with the introduction below the bars`)
   await ev(`document.getElementById('float-next').click()`);await still();await head(15,'.isa-intro',`${tag}: with the help on, the next arrow opens 2 Nephi 15 at its introduction`)
+  // 2 Nephi 27 (Isaiah 29, notes since the Text 10 release): its address, the arrow into it from 26 and on to 28
+  await go('#2nephi-27');await head(27,'.isa-intro',`${tag}: with the help on, the address of 2 Nephi 27 opens with the introduction below the bars`)
+  await ev(`showChapter('2nephi',26)`);await still()
+  await ev(`document.getElementById('float-next').click()`);await still();await head(27,'.isa-intro',`${tag}: with the help on, the next arrow from 26 opens 2 Nephi 27 at its introduction`)
+  await ev(`document.getElementById('float-next').click()`);await still();const n28=await J(num(28,1));ok(n28&&n28.top>=n28.bars&&n28.chap==='28',`${tag}: the next arrow from 27 opens 2 Nephi 28 with "28:1" below the bars`,JSON.stringify(n28))
  }
  ok(!errors.length,'no script errors',errors.join(' / '))
 }catch(e){console.log('FAIL stopped: '+e.message);fails++}
