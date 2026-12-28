@@ -1,13 +1,13 @@
 --- the site of today
 ok   warmed: 15 books and search saved in | bomreader-v584
 --- the saving step fails once
-ok   the old store is still there | bomreader-v584,bomreader-eee1d8222e
+ok   the old store is still there | bomreader-v584,bomreader-11da07d843
 ok   the new page works meanwhile | top 112
 ok   the next opening works | top 112
      planted: Jarom replaced by an empty page in 2 entries
-FAIL while the new worker waits, every saved book opens offline | 14 of 15, the last by 36.2 s
+FAIL while the new worker waits, every saved book opens offline | 14 of 15, the last by 36.0 s
      planted: the new sw.js served without its skipWaiting, 3 times
      worker states: 0.0s old active activated / waiting installed
 STOPPED NOT DECIDED: the new worker did not take over within 60 s; rerun, this is not a pass
-   last requests: 13791ms /sw.js | 13854ms /index.html (fault armed) | 13856ms /index.html (fault armed) | 14473ms /sw.js | 14532ms /index.html | 15272ms /text/1nephi.html?v=eee1d8222e | 15273ms /text/1nephi.html?v=eee1d8222e | 15273ms /text/1nephi.html?v=eee1d8222e | 15274ms /text/1nephi.html?v=eee1d8222e | 15281ms /favicon.ico | 16114ms /sw.js | 16403ms /text/2nephi.html?v=eee1d8222e | 16407ms /favicon.ico | 17336ms /text/jacob.html?v=eee1d8222e | 17342ms /favicon.ico | 18284ms /text/enos.html?v=eee1d8222e | 18287ms /favicon.ico | 19041ms /text/jarom.html?v=eee1d8222e | 19043ms /favicon.ico | 19044ms /text/jarom.html?v=eee1d8222e | 19052ms /sw.js | 43029ms /text/omni.html?v=eee1d8222e | 43031ms /favicon.ico | 43797ms /text/words-of-mormon.html?v=eee1d8222e | 43800ms /favicon.ico | 44565ms /favicon.ico | 45299ms /text/alma.html?v=eee1d8222e | 45305ms /favicon.ico | 46311ms /text/helaman.html?v=eee1d8222e | 46325ms /favicon.ico | 47442ms /text/3nephi.html?v=eee1d8222e | 47448ms /favicon.ico | 48388ms /text/4nephi.html?v=eee1d8222e | 48395ms /favicon.ico | 49223ms /text/mormon.html?v=eee1d8222e | 49226ms /favicon.ico | 49963ms /text/ether.html?v=eee1d8222e | 49968ms /favicon.ico | 50730ms /text/moroni.html?v=eee1d8222e | 50735ms /favicon.ico
+   last requests: 9249ms /sw.js | 9294ms /index.html (fault armed) | 9295ms /index.html (fault armed) | 10002ms /sw.js | 10052ms /index.html | 10715ms /text/1nephi.html?v=11da07d843 | 10716ms /text/1nephi.html?v=11da07d843 | 10717ms /text/1nephi.html?v=11da07d843 | 10718ms /text/1nephi.html?v=11da07d843 | 10722ms /favicon.ico | 11556ms /sw.js | 11843ms /text/2nephi.html?v=11da07d843 | 11849ms /favicon.ico | 12786ms /text/jacob.html?v=11da07d843 | 12792ms /favicon.ico | 13726ms /text/enos.html?v=11da07d843 | 13729ms /favicon.ico | 14459ms /text/jarom.html?v=11da07d843 | 14460ms /favicon.ico | 14462ms /text/jarom.html?v=11da07d843 | 14469ms /sw.js | 38297ms /text/omni.html?v=11da07d843 | 38299ms /favicon.ico | 39031ms /text/words-of-mormon.html?v=11da07d843 | 39033ms /favicon.ico | 39814ms /favicon.ico | 40550ms /text/alma.html?v=11da07d843 | 40557ms /favicon.ico | 41577ms /text/helaman.html?v=11da07d843 | 41592ms /favicon.ico | 42654ms /text/3nephi.html?v=11da07d843 | 42662ms /favicon.ico | 43613ms /text/4nephi.html?v=11da07d843 | 43620ms /favicon.ico | 44484ms /text/mormon.html?v=11da07d843 | 44487ms /favicon.ico | 45231ms /text/ether.html?v=11da07d843 | 45235ms /favicon.ico | 45983ms /text/moroni.html?v=11da07d843 | 45989ms /favicon.ico
 script errors: none

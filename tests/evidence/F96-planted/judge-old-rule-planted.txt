@@ -1,0 +1,11 @@
+ok   a reload 0.1 s before: forgiven | forgiven 1, errors 0
+FAIL an unrelated anchorClick 1.9 s after | forgiven 1, errors 0
+FAIL a reload 1.9 s after the cut | forgiven 1, errors 0
+ok   a reload 2.1 s before | forgiven 0, errors 1
+FAIL an anchorClick before | forgiven 1, errors 0
+ok   a reload of the other tab | forgiven 0, errors 1
+FAIL a reload of a frame inside the page | forgiven 1, errors 0
+ok   another command, Page.navigate | forgiven 0, errors 1
+ok   another step | forgiven 0, errors 1
+ok   two cuts, each after a reload: one forgiven | forgiven 1, errors 1
+4 FAILED

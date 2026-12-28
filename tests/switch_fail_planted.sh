@@ -7,12 +7,16 @@
 #   cut-today           the page reloads itself once while a command of "the site of today" waits: forgiven, it PASSES
 #   cut-today-twice     twice there: the second is counted, it fails
 #   cut-elsewhere       once, in "after the takeover": counted, it fails
+#   cut-navigate        once in "the site of today", by a load the page asks for that is not a reload: counted, it fails
+# and first, with no browser, JUDGE_TEST=1: the rule itself on ten made-up cases (a later reload, an unrelated load...)
 # bash tests/switch_fail_planted.sh <work folder of tests/run.sh, with site-v584, site-new and site-dbg>
 # Run it whenever browser/switch-fail.mjs changes. Exit 0 only if every case came out as it must. About 6 minutes.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd); W=$(cd "$1" && pwd); O="$W/out-planted"; mkdir -p "$O"; bad=0
 win() { command -v cygpath >/dev/null && cygpath -w "$1" || echo "$1"; }
 must() { grep -q -- "$2" "$O/$1.txt" || { echo "$1: missing \"$2\""; bad=1; }; }
+JUDGE_TEST=1 node "$here/browser/switch-fail.mjs" > "$O/judge.txt" 2>&1; rc=$?; echo "judge: exit $rc"
+[ $rc -eq 0 ] || bad=1; must judge '^judge: all 10 cases as they must'
 for c in never never-missing-book never-wrong-book stale-page; do
   PLANT=$c node "$here/browser/switch-fail.mjs" "$(win "$W")" > "$O/$c.txt" 2>&1; rc=$?
   echo "$c: exit $rc"; [ $rc -ne 0 ] || { echo "$c: passed, which it must not"; bad=1; }
@@ -24,11 +28,11 @@ for c in never never-missing-book never-wrong-book stale-page; do
     stale-page) must $c 'planted: the Enos page before the change put back in [1-9]'; must $c '^ok   offline after that'; must $c '^FAIL a page that changed without a new release is renewed in the store' ;;
   esac
 done
-for c in cut-today cut-today-twice cut-elsewhere; do
+for c in cut-today cut-today-twice cut-elsewhere cut-navigate; do
   PLANT=$c node "$here/browser/switch-fail.mjs" "$(win "$W")" > "$O/$c.txt" 2>&1; rc=$?; echo "$c: exit $rc"
   must $c 'planted: a command cut off by the page loading itself'
-  if [ $c = cut-today ]; then [ $rc -eq 0 ] || { echo "$c: did not pass"; bad=1; }; must $c 'forgiven (F96): command Runtime.evaluate'; must $c '^all passed'
+  if [ $c = cut-today ]; then [ $rc -eq 0 ] || { echo "$c: did not pass"; bad=1; }; must $c 'forgiven (F96): command Runtime.evaluate.*the page asked to reload: .* reload '; must $c '^all passed'
   else [ $rc -ne 0 ] || { echo "$c: passed, which it must not"; bad=1; }; must $c 'script errors: command Runtime.evaluate .*navigated or closed'; fi
 done
-[ $bad -eq 0 ] && echo "all seven planted cases came out as they must (logs in $O)" || echo "FAILED (logs in $O)"
+[ $bad -eq 0 ] && echo "the judge's ten cases and all eight planted cases came out as they must (logs in $O)" || echo "FAILED (logs in $O)"
 exit $bad

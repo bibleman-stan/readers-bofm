@@ -6,7 +6,9 @@
 // in every store by the one before it just before going offline, so the store was not renewed. Each must make the run
 // fail or stop (F95). Before every opening offline the browser's own cache is emptied, or it could answer for the store.
 // F96: PLANT=cut-today: the page reloads itself while a command of "the site of today" waits, once: forgiven, the run
-// passes; cut-today-twice: twice there, the second counts; cut-elsewhere: once in "after the takeover": it counts.
+// passes; cut-today-twice: twice there, the second counts; cut-elsewhere: once in "after the takeover": it counts;
+// cut-navigate: once there, by a load the page asks for that is not a reload: it counts. JUDGE_TEST=1: only judge()'s
+// ten made-up cases, no browser.
 import {spawn} from 'node:child_process'; import {tmpdir} from 'node:os'; import {mkdtempSync,rmSync,readFileSync,existsSync,writeFileSync,statSync} from 'node:fs'; import {join,extname} from 'node:path'; import http from 'node:http'; import {createHash} from 'node:crypto'
 // F129: a browser command with no answer in 30 s stops the test at once, naming the command, the step (the last line
 // printed) and the time; one lost answer used to hold a test until run.sh's 600 s limit, unnamed
@@ -14,6 +16,14 @@ const CMD0=Date.now();let cmdSaid='start';{const log=console.log;console.log=(..
 const cmdAsked=(m,p={})=>m+(p.expression?' ('+p.expression.replace(/\s+/g,' ').slice(0,80)+')':p.url?' ('+p.url+')':'')
 const cmdAt=()=>((Date.now()-CMD0)/1000).toFixed(1)+' s'
 const cmdLost=(m,p,kill,step='')=>{const msg=`STOPPED no reply in 30 s to ${cmdAsked(m,p)} at ${cmdAt()}${step?', step "'+step+'"':''}, after: ${cmdSaid}`;console.log(msg);try{kill()}catch{};process.exit(1)}
+// F96: a cut command is forgiven only if it is a Runtime.evaluate of "the site of today" and its own tab's top frame
+// asked to reload (Page.frameRequestedNavigation, reason "reload") at most 2 s before the cut; one at most in a run.
+// After review of bb6601c (CodBM): an unrelated load, or a reload after the cut, forgave it
+const judge=(cuts,loads,tops)=>{const forgiven=[],errors=[];for(const c of cuts){const by=forgiven.length?null:loads.find(n=>n.name===c.name&&n.frameId===tops[c.name]&&n.reason==='reload'&&c.at-n.at>=0&&c.at-n.at<=2000);if(c.method==='Runtime.evaluate'&&c.step==='the site of today'&&by)forgiven.push({c,by});else errors.push(c.e)}return {forgiven,errors}}
+if(process.env.JUDGE_TEST){const cut=(o={})=>({at:10000,name:'a',step:'the site of today',method:'Runtime.evaluate',e:'cut',...o}),load=(o={})=>({at:9900,name:'a',frameId:'F',reason:'reload',...o}),tops={a:'F',b:'H'}
+ const cases=[['a reload 0.1 s before: forgiven',[cut()],[load()],1],['an unrelated anchorClick 1.9 s after',[cut()],[load({at:11900,reason:'anchorClick'})],0],['a reload 1.9 s after the cut',[cut()],[load({at:11900})],0],['a reload 2.1 s before',[cut()],[load({at:7900})],0],['an anchorClick before',[cut()],[load({reason:'anchorClick'})],0],['a reload of the other tab',[cut()],[load({name:'b',frameId:'H'})],0],['a reload of a frame inside the page',[cut()],[load({frameId:'G'})],0],['another command, Page.navigate',[cut({method:'Page.navigate'})],[load()],0],['another step',[cut({step:'after the takeover'})],[load()],0],['two cuts, each after a reload: one forgiven',[cut(),cut({at:12000})],[load(),load({at:11900})],1]]
+ let bad=0;for(const [t,c,l,want] of cases){const r=judge(c,l,tops),ok=r.forgiven.length===want&&r.errors.length===c.length-want;if(!ok)bad++;console.log((ok?'ok   ':'FAIL ')+t+' | forgiven '+r.forgiven.length+', errors '+r.errors.length)}
+ console.log(bad?bad+' FAILED':'judge: all '+cases.length+' cases as they must');process.exit(bad?1:0)}
 const S=process.argv[2], OLD=process.argv[3]||'site-v584', PLANT=process.env.PLANT||''; let root=join(S,OLD), down=false, undecided=false, step='start'; const zz=ms=>new Promise(r=>setTimeout(r,ms))
 const T={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.png':'image/png'}; let log=[], wrong={}
 const T0=Date.now(),reqs=[];const srv=http.createServer((q,r)=>{reqs.push((Date.now()-T0)+'ms '+q.url+(wrong[decodeURIComponent(new URL(q.url,'http://x').pathname)]?' (fault armed)':''));if(down){q.socket.destroy();return}let p=decodeURIComponent(new URL(q.url,'http://x').pathname);let f=join(root,p);
@@ -24,19 +34,18 @@ const dir=mkdtempSync(join(tmpdir(),'chr-'))
 const ch=spawn((process.env.CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe'),['--headless=new','--disable-gpu','--no-first-run','--remote-debugging-port=0','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','--user-data-dir='+dir,'about:blank'],{stdio:'ignore'})
 const until=async(f,n='')=>{let e;for(let i=0;i<400;i++){try{const v=await f();if(v)return v}catch(x){e=x}await zz(50)}throw Error('timeout '+(n||f)+' '+(e||''))}
 let fail=0; const ok=(c,t,x='')=>{if(!c)fail++;console.log((c?'ok   ':'FAIL ')+t+(x!==''?' | '+String(x).replace(/\s+/g,' ').slice(0,150):''))}
-const errors=[],navs=[],cuts=[],selfNavs=[],secs=()=>((Date.now()-T0)/1000).toFixed(1)+' s'
-// F96: a command cut off in "the site of today" while the old v584 page loads itself again (a navigation the page asked
-// for, in that tab, within 2 s) is printed and not counted; one at most. Any other cut command is a script error
-const judgeCuts=()=>{let forgiven=0;for(const c of cuts.splice(0)){const by=selfNavs.find(n=>n.name===c.name&&Math.abs(n.at-c.at)<=2000);if(c.step==='the site of today'&&by&&!forgiven){forgiven++;console.log('     forgiven (F96): '+c.e+'; the page loaded itself: '+by.what)}else errors.push(c.e)}}
+const errors=[],navs=[],cuts=[],selfNavs=[],tops={},secs=()=>((Date.now()-T0)/1000).toFixed(1)+' s'
+// F96: judge() above decides; the forgiven cut is printed with the reload beside it, any other is a script error
+const judgeCuts=()=>{const r=judge(cuts.splice(0),selfNavs,tops);for(const f of r.forgiven)console.log('     forgiven (F96): '+f.c.e+'; the page asked to reload: '+f.by.what);errors.push(...r.errors)}
 try{
  const port=await until(()=>existsSync(join(dir,'DevToolsActivePort'))&&readFileSync(join(dir,'DevToolsActivePort'),'utf8').split('\n')[0]); const api=`http://127.0.0.1:${port}/json`
  // A command that fails is named with its tab, the step and the time, and every page load of both tabs is kept, so a
  // command cut off by a page that loads again can be read against what loaded (F96)
  const tab=async(u='about:blank',name='a')=>{const t=await (await fetch(`${api}/new?${encodeURIComponent(u)}`,{method:'PUT'})).json();const ws=new WebSocket(t.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);let id=0;const w={}
-  ws.onmessage=m=>{const d=JSON.parse(m.data);if(w[d.id]){if(d.error){const e=`command ${w[d.id].m} of tab ${name}, step "${step}", at ${secs()}: ${d.error.message||JSON.stringify(d.error)}`;if(/navigated or closed/.test(d.error.message||''))cuts.push({at:Date.now(),name,step,e});else errors.push(e)}w[d.id].r(d.result||{});delete w[d.id]}else if(d.method==='Runtime.exceptionThrown')errors.push(d.params.exceptionDetails.exception?.description?.split('\n')[0])
-   else if(d.method==='Page.frameNavigated'&&!d.params.frame.parentId)navs.push(`${secs()} ${name} ${d.params.frame.url.replace(B,'/')}`)
-   else if(d.method==='Page.frameRequestedNavigation')selfNavs.push({at:Date.now(),name,what:`${secs()} ${name} ${d.params.reason} ${String(d.params.url).replace(B,'/')}`})}
-  const cmd=(method,params={})=>new Promise(r=>{const k=++id,tm=setTimeout(()=>cmdLost(method,params,()=>ch.kill(),step),30000);w[k]={r:v=>{clearTimeout(tm);r(v)},m:method};ws.send(JSON.stringify({id:k,method,params}))});await cmd('Runtime.enable');await cmd('Page.enable')
+  ws.onmessage=m=>{const d=JSON.parse(m.data);if(w[d.id]){if(d.error){const e=`command ${w[d.id].m} of tab ${name}, step "${step}", at ${secs()}: ${d.error.message||JSON.stringify(d.error)}`;if(/navigated or closed/.test(d.error.message||''))cuts.push({at:Date.now(),name,step,method:w[d.id].m,e});else errors.push(e)}w[d.id].r(d.result||{});delete w[d.id]}else if(d.method==='Runtime.exceptionThrown')errors.push(d.params.exceptionDetails.exception?.description?.split('\n')[0])
+   else if(d.method==='Page.frameNavigated'&&!d.params.frame.parentId&&(tops[name]=d.params.frame.id))navs.push(`${secs()} ${name} ${d.params.frame.url.replace(B,'/')}`)
+   else if(d.method==='Page.frameRequestedNavigation')selfNavs.push({at:Date.now(),name,frameId:d.params.frameId,reason:d.params.reason,what:`${secs()} ${name} ${d.params.reason} ${String(d.params.url).replace(B,'/')}`})}
+  const cmd=(method,params={})=>new Promise(r=>{const k=++id,tm=setTimeout(()=>cmdLost(method,params,()=>ch.kill(),step),30000);w[k]={r:v=>{clearTimeout(tm);r(v)},m:method};ws.send(JSON.stringify({id:k,method,params}))});await cmd('Runtime.enable');await cmd('Page.enable');tops[name]=(await cmd('Page.getFrameTree')).frameTree?.frame?.id
   const o={cmd,ev:async e=>(await cmd('Runtime.evaluate',{expression:e,returnByValue:true,awaitPromise:true})).result?.value,
    go:async u=>{await cmd('Page.bringToFront');await cmd('Page.navigate',{url:'about:blank'});await cmd('Page.navigate',{url:B+u})},
    shot:async n=>writeFileSync(join(S,n),Buffer.from((await cmd('Page.captureScreenshot',{format:'png'})).data,'base64'))};
@@ -47,9 +56,10 @@ try{
  const isNew=t=>t.ev(`document.readyState==='complete'&&typeof window.release==='function'`)
 
  step='the site of today';console.log('--- '+step);const a=await tab();await a.go('#alma-32-21')
- const cutBy=async(t,n)=>{for(let i=0;i<n;i++){await t.ev(`setTimeout(()=>location.reload(),100);new Promise(r=>setTimeout(r,5000))`);await until(()=>t.ev(`document.readyState==='complete'&&!!window.bookMeta`),'the page after its own reload')}console.log('     planted: a command cut off by the page loading itself, '+n+' time(s), step "'+step+'"')}
+ const cutBy=async(t,n,how='location.reload()')=>{for(let i=0;i<n;i++){await t.ev(`setTimeout(()=>${how},100);new Promise(r=>setTimeout(r,5000))`);await until(()=>t.ev(`document.readyState==='complete'&&!!window.bookMeta`),'the page after its own reload')}console.log('     planted: a command cut off by the page loading itself, '+n+' time(s), step "'+step+'", by '+how)}
  const o1=await settled(a,'alma','32:21'); await until(()=>a.ev(`!!navigator.serviceWorker.controller`),'old worker');await a.go('#alma-32-21');await settled(a,'alma','32:21')
  if(PLANT==='cut-today'||PLANT==='cut-today-twice'){await cutBy(a,PLANT==='cut-today'?1:2);await settled(a,'alma','32:21')}
+ if(PLANT==='cut-navigate'){await cutBy(a,1,"location.href='/?f96#alma-32-21'");await settled(a,'alma','32:21')}
  await a.ev(`toggleAid();toggleLines();document.getElementById('versenum-toggle').click()`)
  const set=`JSON.stringify({modern:document.body.classList.contains('aid-active'),lines:document.body.classList.contains('show-lines'),num:!document.body.classList.contains('hide-verse-num')})`
  const before=await a.ev(set); await a.ev(`downloadAllForOffline();openSearch()`)

@@ -1,17 +1,17 @@
 --- the site of today
-     planted: a command cut off by the page loading itself, 2 time(s), step "the site of today"
+     planted: a command cut off by the page loading itself, 2 time(s), step "the site of today", by location.reload()
 ok   warmed: 15 books and search saved in | bomreader-v584
 --- the saving step fails once
-ok   the old store is still there | bomreader-v584,bomreader-eee1d8222e
+ok   the old store is still there | bomreader-v584,bomreader-11da07d843
 ok   the new page works meanwhile | top 112
 ok   the next opening works | top 112
      worker states: 0.0s old active activating
      the browser's step, installed to taking over: 0.0 s (recorded, not judged), no wait seen
-ok   and the next opening finishes the saving: 15 books | bomreader-eee1d8222e
+ok   and the next opening finishes the saving: 15 books | bomreader-11da07d843
 ok   offline after that
 ok   a page that changed without a new release is renewed in the store
-     forgiven (F96): command Runtime.evaluate of tab a, step "the site of today", at 5.1 s: Inspected target navigated or closed; the page loaded itself: 5.1 s a reload /#alma-32
+     forgiven (F96): command Runtime.evaluate of tab a, step "the site of today", at 0.4 s: Inspected target navigated or closed; the page asked to reload: 0.4 s a reload /#alma-32
 404s: 404 /favicon.ico
-script errors: command Runtime.evaluate of tab a, step "the site of today", at 5.5 s: Inspected target navigated or closed
-     page loads (F96): 0.3 s a about:blank | 0.3 s a / | 0.7 s a / | 2.8 s a about:blank | 2.9 s a / | 5.2 s a / | 5.5 s a / | 8.7 s a about:blank | 8.7 s a / | 11.1 s a about:blank | 11.1 s a / | 12.4 s c / | 12.8 s a about:blank | 12.8 s a / | 13.7 s a about:blank | 13.7 s a /1830/enos.html | 14.3 s a about:blank | 14.4 s a /1830/enos.html | 15.0 s a about:blank | 15.0 s a /1830/enos.html
+script errors: command Runtime.evaluate of tab a, step "the site of today", at 3.6 s: Inspected target navigated or closed / command Runtime.evaluate of tab a, step "the site of today", at 3.9 s: Inspected target navigated or closed
+     page loads (F96): 0.3 s a about:blank | 0.3 s a / | 0.6 s a / | 1.3 s a about:blank | 1.3 s a / | 3.6 s a / | 4.0 s a / | 7.4 s a about:blank | 7.5 s a / | 9.9 s a about:blank | 9.9 s a / | 11.2 s c / | 11.2 s a about:blank | 11.2 s a / | 12.1 s a about:blank | 12.1 s a /1830/enos.html | 12.7 s a about:blank | 12.7 s a /1830/enos.html | 13.4 s a about:blank | 13.4 s a /1830/enos.html
 1 FAILED
