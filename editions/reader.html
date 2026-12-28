@@ -3228,7 +3228,9 @@
     }, 100);
   };
 
-  function loadBook(bookId, callback, position, seq) {
+  // edge, if given, is called just before a book is put at the top of the books shown (prepend-visible), so the page can
+  // measure its place then and not before the download (F138: a scroll made while the book came was undone)
+  function loadBook(bookId, callback, position, seq, edge) {
     position = position || 'append';
     var container = document.getElementById('book-content-container');
     // endless scroll asks with the move it was made in (seq): a book that comes after another move is not shown at the edge of
@@ -3240,6 +3242,7 @@
     function useLoaded(existing) {
       if ((position === 'append-visible' || position === 'prepend-visible') && stale()) { if (callback) callback(null); return; }
       if (existing && container && (position === 'append-visible' || position === 'prepend-visible')) {
+        if (position === 'prepend-visible' && edge) edge();
         // Move to the correct chain edge if not already there. Necessary
         // because previously-loaded-then-hidden books may sit elsewhere in DOM.
         if (position === 'append-visible' && container.lastElementChild !== existing) {
@@ -3274,8 +3277,9 @@
           return;
         }
         var shown = had && before.style.display === 'block';    // an earlier copy on screen: this one takes its place there
-        if (before) before.remove();    // the message of an earlier try, or the earlier release's copy
         var late = stale();
+        if (bookDiv && !late && position === 'prepend-visible' && edge) edge();
+        if (before) before.remove();    // the message of an earlier try, or the earlier release's copy
         if (bookDiv) {
           if (late) {
             bookDiv.style.display = 'none';
@@ -3480,21 +3484,21 @@
     var prevId = bookOrder[idx - 1];
     if (loadedBooks[prevId] === 'failed') return;
     _extendingBackward = true;
-    // Capture scroll-anchor before insertion. After prepending the new book,
-    // its height shifts everything below it down — so we add that delta to
-    // scrollTop to keep the user's visual position stable (no jump).
+    // The anchor's place is measured just before the new book goes in (loadBook calls edge then), not now: the download
+    // can take seconds and the reader may scroll meanwhile (F138). After prepending, the new book's height shifts
+    // everything below it down, so we scroll by that delta to keep the reader's visual position stable (no jump).
     var anchorEl = firstEl;
-    var anchorOffsetBefore = anchorEl.getBoundingClientRect().top;
+    var anchorOffsetBefore = null;
     loadBook(prevId, function(newBookDiv) {
       _extendingBackward = false;
-      if (!newBookDiv) return;
+      if (!newBookDiv || anchorOffsetBefore === null) return;
       // Compensate scroll: keep anchorEl at the same viewport position.
       var anchorOffsetAfter = anchorEl.getBoundingClientRect().top;
       var delta = anchorOffsetAfter - anchorOffsetBefore;
       if (delta !== 0) {
         window.scrollBy(0, delta);
       }
-    }, 'prepend-visible', window._moveSeq);
+    }, 'prepend-visible', window._moveSeq, function() { anchorOffsetBefore = anchorEl.getBoundingClientRect().top; });
   }
 
   // ---- UI TOGGLES ----
@@ -4401,9 +4405,12 @@
     var chapter = parts[2] ? parseInt(parts[2]) : 1;
     var verse = parts[3] ? parseInt(parts[3]) : null;
     // Back or Forward to an entry whose reader had read on in the same book: the verse being read, which the entry
-    // keeps (F61); not on a reload (no event), nor in a new entry (a typed address has no state)
+    // keeps (F61); not on a reload (no event), nor in a new entry (a typed address has no state), nor where the address
+    // goes itself (a chapter's entry stays a chapter's: #helaman-9 is not made #helaman-9-1)
     var read = e && history.state && history.state.read && String(history.state.read).match(/^([a-z0-9-]+?)-(\d+)-(\d+)$/);
-    if (read && read[1] === bookId) { chapter = parseInt(read[2]); verse = parseInt(read[3]); }
+    if (read && read[1] === bookId && !(parseInt(read[2]) === chapter && parseInt(read[3]) === (verse || 1))) {
+      chapter = parseInt(read[2]); verse = parseInt(read[3]);
+    }
     if (bookMeta[bookId]) {
       if (verse) {
         // Navigate to chapter, then scroll to verse. The address made the history entry: this jump's writes replace it (F49)

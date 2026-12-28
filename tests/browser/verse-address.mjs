@@ -272,6 +272,20 @@ function late(){const c={}
    ok(v==='kinsfolks',`${W} px, F61 4: "kinsfolks" typed ${after} ms after search opens: every key kept`,JSON.stringify(v))}])),
  }
  for(const [name,go] of Object.entries(f61).filter(([n])=>n.includes(only))) await browser(W,go)
+ // F138 (CodBM's review): a scroll while the book above is still coming was undone when that book was put in front, the
+ // page moved by the place measured before the download. The verse in view must stay where the wheel left it. Fails on 83cc8dc
+ const f138={
+  'F138: a wheel scroll while the book above comes late':async t=>{
+   slow={path:'/text/alma.html',ms:[3000],body:true}
+   const top=`(()=>{let v=document.querySelector('[data-f138]');if(!v){v=[...document.querySelectorAll('#book-helaman .verse')].find(x=>x.offsetHeight&&x.getBoundingClientRect().top>verseLine()+120);v.setAttribute('data-f138','')}return Math.round(v.getBoundingClientRect().top)})()`
+   try{await t.open('#helaman-1'); await t.calm('Helaman 1'); const t0=await t.ev(top); await t.ev('scrollBy(0,-1);scrollBy(0,1)'); await zz(300)
+    await t.cmd('Input.dispatchMouseEvent',{type:'mouseWheel',x:Math.round(W/2),y:400,deltaX:0,deltaY:80}); await zz(900)
+    const t1=await t.ev(top), shownEarly=await t.ev(text('alma')); await zz(3500); await t.calm('Alma came')
+    const t2=await t.ev(top), shown=await t.ev(text('alma'))
+    ok(!shownEarly&&shown&&t0-t1>=40&&Math.abs(t2-t1)<=2,`${W} px, Helaman 1, Alma asked for by a scroll (its text 3 s late), the wheel 80 px down meanwhile: when Alma is put in front the verse in view stays where the wheel left it`,JSON.stringify({before:t0,afterWheel:t1,afterAlma:t2,shownEarly,shown}))
+   }finally{slow=null}},
+ }
+ for(const [name,go] of Object.entries(f138).filter(([n])=>n.includes(only))) await browser(W,go)
 }
 srv.closeAllConnections();srv.close()
 console.log(fail?fail+' FAILED':'all passed'); process.exit(fail?1:0)
