@@ -19,7 +19,22 @@ const errors=[]
 // one case: a fresh Chrome at width W, the notes on or off, the address; find: an expression for the element measured;
 // scroll: pixels the reader scrolls while the font is held (0: none). Gives the place at the landing and after the font
 const shown=sel=>`[...document.querySelectorAll('${sel}')].find(e=>e.getClientRects().length)`
-async function one(W,H,notes,address,find,scroll){
+// hold: the font let through at once, and in the page: a verse jump whose corrective scroll is followed by the reader's
+// wheel (CodBM: the jump stopped watching at its first wait, and the hold then undid the reader), and a hold that a Shift
+// alone leaves on and an ordinary key ends; the font's own event is sent by the page itself (synthetic loadingdone)
+const INPUT=`(async()=>{const z=ms=>new Promise(r=>setTimeout(r,ms));
+ const v=[...document.querySelectorAll('#book-alma .verse-num')].find(e=>e.textContent.trim()==='32:43'&&e.getClientRects().length).closest('.verse');
+ const off=()=>Math.round(v.getBoundingClientRect().top-verseLine()),out={};
+ document.dispatchEvent(new MouseEvent('mousedown',{bubbles:true}));scrollBy(0,150);await z(200);out.before=off();
+ const real=window.scrollTo;let corrected=false;
+ window.scrollTo=function(o){real.call(window,o);if(!corrected){corrected=true;setTimeout(()=>{document.dispatchEvent(new WheelEvent('wheel',{bubbles:true,deltaY:200}));scrollBy(0,200)},150)}};
+ const mine=window._pendingVerseScroll={bookId:'alma',chapter:32,verse:43,seq:window._moveSeq};settleVerse(mine,'alma',32,43);
+ for(let i=0;i<100&&window._pendingVerseScroll;i++)await z(50);await z(800);window.scrollTo=real;out.corrected=corrected;out.wheel=off();
+ for(const key of ['Shift','a']){scrollBy(0,off());await z(100);holdPlace(v,verseLine);await z(100);
+  document.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true}));scrollBy(0,100);await z(100);
+  document.fonts.dispatchEvent(new Event('loadingdone'));await z(200);out[key]=off()}
+ document.dispatchEvent(new MouseEvent('mousedown',{bubbles:true}));return JSON.stringify(out)})()`
+async function one(W,H,notes,address,find,scroll,inPage){
  const dir=mkdtempSync(join(tmpdir(),'chr-'))
  const ch=spawn(chrome,['--headless=new','--disable-gpu','--no-first-run','--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:'ignore'})
  const pf=join(dir,'DevToolsActivePort')
@@ -34,7 +49,7 @@ async function one(W,H,notes,address,find,scroll){
    else if(d.method==='Runtime.exceptionThrown')errors.push(d.params.exceptionDetails.exception?.description?.split('\n')[0])}
   const ev=async e=>(await cmd('Runtime.evaluate',{expression:e,returnByValue:true,awaitPromise:true})).result?.value
   await cmd('Runtime.enable');await cmd('Page.enable')
-  await cmd('Fetch.enable',{patterns:[{urlPattern:'*fonts.gstatic.com*'}]})
+  if(!inPage)await cmd('Fetch.enable',{patterns:[{urlPattern:'*fonts.gstatic.com*'}]})
   await cmd('Emulation.setDeviceMetricsOverride',{width:W,height:H,deviceScaleFactor:2,mobile:W<800})
   await cmd('Page.addScriptToEvaluateOnNewDocument',{source:`try{localStorage.setItem('bomreader-isaiah','${notes?1:0}')}catch(e){}`})
   const still=async()=>{let last=null,same=0;await until(async()=>{const y=await ev('Math.round(scrollY)');same=y===last?same+1:0;last=y;return same>=8&&!(await ev('!!window._pendingVerseScroll'))},'still')}
@@ -44,6 +59,7 @@ async function one(W,H,notes,address,find,scroll){
   const book=address.replace(/-\d+(-\d+)?$/,'')
   await until(()=>ev(`document.querySelectorAll('#book-${book} .verse').length>0`),'the book on the page')
   await still()
+  if(inPage){await until(()=>ev(`document.fonts.check('16px Literata')`),'Literata');await zz(600);await still();return JSON.parse(await ev(inPage))}
   if(scroll>0){await cmd('Input.dispatchMouseEvent',{type:'mouseWheel',x:Math.round(W/2),y:Math.round(H/2),deltaX:0,deltaY:scroll});await zz(300);await still()}
   // a scroll that sends the page no input event, as a drag of the scrollbar does (ClTanakh)
   if(scroll<0){await ev(`scrollBy(0,${-scroll})`);await zz(300);await still()}
@@ -76,6 +92,11 @@ try{
   ok(a.top!=null&&a.top<a.bars-400,'390 px: the page was scrolled 600 px with no input event (as by the scrollbar) while the font was held',JSON.stringify(a))
   // the browser's own anchoring leaves a few px here (3 seen); a hold that had not let go puts the head back under the bars
   ok(b.top!=null&&Math.abs(b.top-a.top)<=6,'390 px: when the font comes after that, the text stays (within 6 px)',`head ${a.top} -> ${b.top}`)}
+ {const r=await one(390,844,true,'alma-32-43',null,0,INPUT)
+  ok(r.corrected&&Math.abs(r.before+150)<=3,'390 px: a verse jump to Alma 32:43 from 150 px away makes its corrective scroll',JSON.stringify(r))
+  ok(Math.abs(r.wheel+200)<=3,'390 px: the reader\'s wheel during the wait after that scroll is kept, not undone',JSON.stringify(r))
+  ok(Math.abs(r.Shift)<=1,'390 px: a Shift pressed alone leaves the hold on: the font puts the verse back',JSON.stringify(r))
+  ok(Math.abs(r.a+100)<=3,'390 px: an ordinary key ends the hold: the verse stays where the reader moved it',JSON.stringify(r))}
  ok(!errors.length,'no script errors',errors.join(' / '))
 }catch(e){console.log('FAIL stopped: '+e.message);fails++}
 console.log(fails?fails+' FAILED':'all passed');process.exit(fails?1:0)

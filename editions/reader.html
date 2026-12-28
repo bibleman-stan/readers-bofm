@@ -4259,6 +4259,8 @@
   // reader scrolls, taps, clicks or presses a key, or another move begins, or it is found more than half a screen from its
   // line (a scrollbar drag sends no event). el: the chapter or verse; line: where its top
   // belongs (barsEnd or verseLine)
+  // a key pressed alone that moves nothing (Shift, Control, Alt, Meta) is not the reader moving (CodBM)
+  function onlyModifier(e) { return e.type === 'keydown' && /^(Shift|Control|Alt|Meta)$/.test(e.key); }
   var heldPlace = null;
   window.holdPlace = function(el, line) {
     if (heldPlace) heldPlace.stop();
@@ -4266,10 +4268,11 @@
     var seq = window._moveSeq, kinds = ['wheel', 'touchstart', 'keydown', 'mousedown'];
     var h = heldPlace = {
       stop: function() {
-        kinds.forEach(function(k) { removeEventListener(k, h.stop, { passive: true, capture: true }); });
+        kinds.forEach(function(k) { removeEventListener(k, h.cut, { passive: true, capture: true }); });
         document.fonts.removeEventListener('loadingdone', h.again);
         if (heldPlace === h) heldPlace = null;
       },
+      cut: function(e) { if (!onlyModifier(e)) h.stop(); },
       again: function() {
         if (heldPlace !== h) return;
         if (window._moveSeq !== seq || window._pendingVerseScroll || !el.isConnected || !el.offsetHeight) return h.stop();
@@ -4280,7 +4283,7 @@
         if (Math.abs(off) >= 1) window.scrollTo({ top: Math.max(0, window.scrollY + off) });
       }
     };
-    kinds.forEach(function(k) { addEventListener(k, h.stop, { passive: true, capture: true }); });
+    kinds.forEach(function(k) { addEventListener(k, h.cut, { passive: true, capture: true }); });
     document.fonts.addEventListener('loadingdone', h.again);
     document.fonts.ready.then(function() { h.again(); });
   };
@@ -4433,6 +4436,7 @@
   window.settleVerse = settleVerse;
   function settleVerse(mine, bookId, chapter, verse, then) {
     var finish = function() {
+      unmark();
       if (window._pendingVerseScroll !== mine) return;
       window._pendingVerseScroll = null;
       // the verse is held while the web font comes, as a chapter is (F132); not where the reader has moved
@@ -4446,11 +4450,12 @@
       if (then) then();
     };
     var touched = false, kinds = ['wheel', 'touchstart', 'keydown', 'mousedown'];
-    var mark = function() { touched = true; };
+    // the reader's input is watched until the jump is over, through a corrective scroll's own wait too (CodBM)
+    var mark = function(e) { if (!onlyModifier(e)) touched = true; };
+    var unmark = function() { kinds.forEach(function(k) { removeEventListener(k, mark, { passive: true, capture: true }); }); };
     kinds.forEach(function(k) { addEventListener(k, mark, { passive: true, capture: true }); });
     whenStill(function() {
-      kinds.forEach(function(k) { removeEventListener(k, mark, { passive: true, capture: true }); });
-      if (window._pendingVerseScroll !== mine) return;
+      if (window._pendingVerseScroll !== mine) return unmark();
       var ref = chapter + ':' + verse, nums = document.querySelectorAll('#book-' + bookId + ' .verse-num');
       for (var i = 0; !touched && i < nums.length; i++) {
         if (nums[i].textContent.trim() !== ref) continue;
