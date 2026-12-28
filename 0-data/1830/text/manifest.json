@@ -4,14 +4,14 @@
     "corrections": 216,
     "headings": 115,
     "boundaries": 16,
-    "words": 268377,
-    "readings": 94
+    "words": 268379,
+    "readings": 95
   },
   "sha256": {
     "1_Nephi.txt": "3cad7643deeb702d5df7af451255e52df6304479b0ff776f8caddb92e7bc4ca9",
     "2_Nephi.txt": "aaa5ee7a75e306728639c09818e1ec3a92ad9b0a378ab83ce7ca1ab63295749f",
     "Jacob.txt": "3caf5d2a4220984bdeae910e6cdb3cd0a89272aa51408ab0ffff9a69e023f624",
-    "Enos.txt": "e4708339f3fb47a8f7db8de4653ec1c8590615c235abb0ddcf9d019466ff100a",
+    "Enos.txt": "84ce34090b53643f3f28b7daa5ebdbd18d5f466f7805edd2c8b72a994bde9623",
     "Jarom.txt": "b3e969dae197108ee618be86156323557c05ed312f725d7e2e2efd97adfeb342",
     "Omni.txt": "d654126e7beeefbb2554f154cc852f199a38ad60bd5b362dbb57079fcaa3cf28",
     "Words_of_Mormon.txt": "c1ec9000f81909fc7618a99386215cd8edbd3ef3955d190e1006b0d83bd55c0a",
@@ -26,8 +26,8 @@
     "headings.tsv": "43431a0c7044de3007a037818e88cc6644bd7e9de4e9829bf8b52cf3c645dad9",
     "paragraphs.tsv": "3cf46cc20aa661548c84d4503a1654441afa720b2460e3ff4c4f7a49d68feac1",
     "boundaries.tsv": "c17312fc17727eb73e5cee92ca31dabadc727070154bd7e063f5f138810b2088",
-    "words.tsv": "19109c3cc23686ba8e409408b60c1b3dc96ad772db3001bf17ab468e4a69d77a",
-    "marks.tsv": "29fbeeedce11baa6e9fe9b92b6ebce6599811cf1d1b5d3acd8fea3b4451b1608"
+    "words.tsv": "fe5dc2337d2eefe809d4ab634b8d965fbb71304732cd80b4fe010ca865739202",
+    "marks.tsv": "dadb0b506194edc0990ddbe3608e3658953a018b97782ed384d9878250d266cb"
   },
-  "readings_sha256": "52e4cc0ae1ae5dd2ab11d792626423a9d7cb1b8cc5d19f3d372a3faa9bb83258"
+  "readings_sha256": "c98bfe6e920c962e34b84536fa5db12c2d58b3efff93fd7997db34fd5ea869bd"
 }

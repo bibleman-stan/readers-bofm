@@ -1,6 +1,6 @@
 {
  "why": "The tables of the Isaiah help on the reader (w434, w436, w439), as ClWiki wrote them: one per chapter (2 Nephi 7, 8, 12-24 and 27; 1 Nephi 20-21; Mosiah 14; 3 Nephi 22). make_reader.py reads every notes-*.tsv here and stops if one is not listed below, differs from its hash, or is missing. A new or corrected table comes from the wiki whole, with this list remade from it.",
- "from": "atu-nlp-wiki 86658759, research/studies/2026-12-26-isaiah/: all 20 tables, on Text 10's word numbers (F150)",
+ "from": "atu-nlp-wiki 86658759, research/studies/2026-12-26-isaiah/: all 20 tables, on Text 10's word numbers (F150); for text 11, notes-3-nephi-22.tsv and notes-mosiah-14.tsv moved to text 11's word numbers by ClWiki (atu-nlp-wiki e708205f, research/audits/2026-12-28-text11/)",
  "sha256": {
   "notes-1-nephi-20.tsv": "2446cad334d6dc5994fcedaa690094d427b0849c5ab14fb1eb0305b7af59f127",
   "notes-1-nephi-21.tsv": "8bb4136a4a4fc702e1d71629e6ef5357b827fed9a4645518c1facd4b1f622718",
@@ -18,9 +18,9 @@
   "notes-23.tsv": "cb31c09c97ab7f541c8ef22e8b95fe9715aa468f666671d547ee21ca06dd51e6",
   "notes-24.tsv": "e7d5baa591a9eb1e28f0ebbde3b4f17e4721f225ca41b99b84b08190e4bbf25f",
   "notes-27.tsv": "bc8f6a9ec280f98ff528499f064117fbf607e654a06d54acfdc5b0d32f423cc2",
-  "notes-3-nephi-22.tsv": "50f8c0836caa769529289a504dcbe6ca983331ca433b238e60fd66e4c8097446",
+  "notes-3-nephi-22.tsv": "163e108d98acca6439e97d3f82c0388cea90428acfbefd0b88f49c5f2b5b4178",
   "notes-7.tsv": "30146dc8dfa7a9431dcf394f7779a813beb2fac9e67927388bc0caaf774fd806",
   "notes-8.tsv": "7fb4f6f0b56d1f9c142a05736b07e85efea10fb6feef576cb941494c0afb03d7",
-  "notes-mosiah-14.tsv": "8cd725aafb761a32265a764fef031c1298134d38d4e66629322ab23db2876e29"
+  "notes-mosiah-14.tsv": "c1d552a86826033e87630d37d0cfeed400deb5d36dffac760a9be2be571af4e1"
  }
 }

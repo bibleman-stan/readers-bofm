@@ -1,0 +1,8 @@
+clauses: 43 verses changed (list 28), extra 15, missing 0, capital marks only 0 []
+speech-units: 32 verses changed (list 17), extra 15, missing 0, capital marks only 0 []
+predicted-pauses: 35 verses changed (list 20), extra 15, missing 0, capital marks only 0 []
+cola: 35 verses changed (list 20), extra 15, missing 0, capital marks only 0 []
+discourse-units: 16 verses changed (list 1), extra 15, missing 0, capital marks only 0 []
+edu-trained: 18 verses changed (list 3), extra 15, missing 0, capital marks only 0 []
+printers-marks: 16 verses changed (list 1), extra 15, missing 0, capital marks only 0 []
+paragraphs: 16 verses changed (list 0), extra 16, missing 0, capital marks only 0 []

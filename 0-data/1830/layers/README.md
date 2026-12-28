@@ -6,7 +6,7 @@ One row per word of `../text/words.tsv`; `break` 1 opens a line.
 
 Stan's own lines, divided by hand, for the chapters he has finished and frozen; exported from his page by the
 wiki (atu-nlp-wiki `admin/gold-study/export_lines.py`). Only the verses of those chapters, each whole. The rows
-carry text 10's word numbers, and the file is the wiki's export byte for byte. Since w437 (Stan, 2026-12-26) the
+carry text 11's word numbers, and the file is the wiki's export byte for byte. Since w437 (Stan, 2026-12-26) the
 partners may repair a clear miss in a finished chapter as an updated version: ClWiki's table then carries the repair, and
 its list of changes says which; the first moves the line opening at 2 Nephi 18:21 from *bestead* to *hardly*. By w438 (the partners' majority under CodAM, 2026-12-27; a choice between
 two defensible readings, not a repair) two more follow the 1830 punctuation: 2 Nephi 20:32 opens its line at *he*, and 21:14 at *they*. The reader's Lines view shows them there and Cola elsewhere (w378, w379); no Analysis view is made from it. `editions/layers.json`
@@ -15,13 +15,13 @@ finished; the commit check and `make_reader.py` refuse the table if it holds a c
 that is (F68). The list grows only from a table ClWiki hands over with the chapter names and its SHA-256; list, table and
 pin change in one commit that names ClWiki's message, made by `python editions/stan_chapters.py <table> <sha256>`.
 
-## layer-clause_relative.tsv (e4cdcbad)
+## layer-clause_relative.tsv (7ec4fe4a)
 
 The Clauses and Tags views (w388, w389): the clause lines (version 4 of the rules, atu-nlp-wiki
 `admin/layer-rules/clauses.md`) with one rule of the colometric tradition (Marschall 2024, §6.1.2; Louw 1973, p. 105). A noun phrase and the relative clause inside it share a line, up to 30 syllables,
 and a relative clause keeps its relative word (or the preposition just before it). Built by CodPipe (settings
-1.9.0) from the text 10 parse as corrected under the written UD rules (UD58; parse manifest 130d6c51). Line
-breaks only: 37,092 lines. Version 4 (F148) adds rule 11: a joined participle in front of
+1.9.0) from the text 11 parse as corrected under the written UD rules (UD59; parse manifest 4c469973). Line
+breaks only: 37,073 lines. Version 4 (F148) adds rule 11: a joined participle in front of
 its noun heads no clause (*there is a true and a living God*, Alma 11:27, not *a true / and a living / God*; 26 places).
 Settings 1.9.0 (F141): a noun phrase and its relative clause are joined
 before the joining words go back on a line, so *that* or *and* moved onto their line no longer keeps them apart
@@ -32,10 +32,10 @@ longer ends on it (*that they might witness / what the Lord had done for his son
 belongs to a deeper clause is not cut from its own (*which the Father hath commanded me / that I should give unto
 you*, 3 Nephi 18:14).
 
-## layer-iu.tsv (b4611766): Speech, version 11
+## layer-iu.tsv (70fcc277): Speech, version 11
 
 The Speech view: breaks where speech would pause, under the written rules (atu-nlp-wiki
-`admin/layer-rules/speech.md`), built by CodPipe from the same corrected parse. 32,001 lines. That page gives each
+`admin/layer-rules/speech.md`), built by CodPipe from the same corrected parse. 31,999 lines. That page gives each
 version's changes, their sources, what each costs and what would reopen it; versions 8 to 11 are its sections
 11 to 14 (F78, F117, F119, F121, F148). Version 8:
 
@@ -63,12 +63,12 @@ Version 11: a joined participle in front of its noun opens no line (*a true and 
 
 The longest line has 64 words (Helaman 3:14); the method has no length limit.
 
-## layer-clause.tsv (3940568a)
+## layer-clause.tsv (7d0b0e3c)
 
-The Clauses lines without that rule, under version 4 like the table above: 37,710 lines. No view reads it; it is kept
+The Clauses lines without that rule, under version 4 like the table above: 37,682 lines. No view reads it; it is kept
 beside the new table (w388). `checks/private_wall.py` clears it by name.
 
-## layer-edu_trained.tsv (fa51692a)
+## layer-edu_trained.tsv (0bee49c8)
 
 EDU breaks predicted by the segmenter of IsaNLP RST Parser v3 (model gumrrg) by Elena Chistova, CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/). Applied to the amended 1830 text; breaks moved to word starts.
 A joining word such as "and" that would stand alone is put at the head of the next line; that step is ours, not the parser's.

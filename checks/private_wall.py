@@ -7,7 +7,8 @@ Why it stays: a file pushed here is published, and deleting it later does not ta
  1. private folders and files by name (Stan's edition, the private base text, licensed sources, uncleared line tables);
  2. a line table in 0-data/1830/layers that no version in editions/layers.json names;
  3. keys and passwords in the text of a file;
- 4. a quoted reading of Royal Skousen's, but for the short notes where the 1830 wording is kept (Stan, 2026-12-20);
+ 4. a quoted reading of Royal Skousen's, but for the short notes where the 1830 wording is kept (Stan, 2026-12-20)
+    and the notes that give his reading of a word or short phrase, credited by name with his book and page (w398);
  5. a table of Stan's lines, known by what it holds, anywhere but 0-data/1830/layers/layer-stan.tsv; and that table
     holding a chapter not on the list of finished chapters in layers.json, lacking one that is, or missing part of one
     (F68; editions/finished_chapters.py says how the list grows).
@@ -40,6 +41,9 @@ READING = re.compile(r"Skousen(?:['\u2019]s)?\s+(?:\w+\s+){0,3}?(?:reads?|readin
 WORDS = r"\u201c(?:[^\s\u201d]+ ?){1,4}\u201d"
 KEPT = re.compile(rf"The 1830 edition prints {WORDS}(?:, and this text keeps it\. Royal Skousen[ ]reads {WORDS}"
                   r"| twice, and this text keeps it\. Royal Skousen[ ]reads it once)\.")
+# w398: a note may give his reading of a word or short phrase, credited by name: at most four words, and his book and page
+KEPT = re.compile(KEPT.pattern + rf"|Royal Skousen[ ]reads {WORDS}(?: for {WORDS})?(?: as a conjecture)? "
+                  r"\(The Book of Mormon: The Earliest Text, Yale University Press, 2009, p\. \d+\)")
 KEPT_IN = ("0-data/1830/notes/", "0-data/1830/pages/", "0-data/1830/reader/")
 
 # in a file that holds only settings no program line can be meant, so there the value needs no digit
@@ -70,6 +74,8 @@ def stan_faults(path, text):
 def calibrate():
     ok = {"layer-clause.tsv", "layer-stan.tsv"}
     note = "The 1830 edition prints \u201cxx\u201d, and this text keeps it. Royal Skousen " + "reads \u201c%s\u201d."
+    book = " (The Book of Mormon: The Earliest Text, Yale University Press, 2009, p. 786)."
+    w398 = "Royal Skousen " + "reads \u201c%s\u201d for \u201cfor\u201d as a conjecture" + book
     twice = "The 1830 edition prints \u201c%s\u201d twice, and this text keeps it. Royal Skousen " + "reads it once."
     page = "0-data/1830/pages/a.html"
     bad = [("6-stan-edits/a.txt", ""), ("private/x.md", ""), ("a/gold.json", ""), ("0-data/1830-base/1.txt", ""), (".env", ""),
@@ -79,12 +85,14 @@ def calibrate():
            ("a.ini", "[db]\npassword" + " = hunter22x9\n"), ("b.ini", "password" + "=synthetic-only\n"),
            ("a.md", twice % "xx"), (page, twice % "a b c d e"), (page, "Royal Skousen " + "reads it once."),
            ("a.md", note % "yy"), (page, note % "a b c d e"), (page, "Royal Skousen " + "reads \u201cyy\u201d."),
-           ("a.md", "Here Skousen's " + 'reading is "yy".'), (page, (note % "yy").replace("\u201c", "\\u201c") + " Skousen " + 'has "zz".')]
+           ("a.md", "Here Skousen's " + 'reading is "yy".'), ("a.md", w398 % "yy"), (page, w398 % "a b c d e"),
+           (page, "Royal Skousen " + "reads \u201cyy\u201d" + book.replace("Yale", "Oxford")), (page, (note % "yy").replace("\u201c", "\\u201c") + " Skousen " + 'has "zz".')]
     good = [("private/README.md", ""), ("research/README.md", ""), ("x/readings-public-placed.tsv", ""), ("index.html", "task-list"),
             (LAYERS + "layer-clause.tsv", ""), (LAYERS + "layer-stan.tsv", ""), ("0-data/1830/pages/alma.html", "golden plates"), ("editions/layers.json", ""),
             ("a.py", "api_key = os.environ.get('KEY')"),
             ("a.yml", "token: ${{ secrets.X }}"),
-            (page, twice % "x y z"), (page, note % "yy"), ("0-data/1830/notes/n.tsv", note % "a b c d"),
+            (page, twice % "x y z"), (page, note % "yy"), (page, w398 % "therefore"), ("0-data/1830/notes/n.tsv", w398 % "a b c d"),
+            ("0-data/1830/notes/n.tsv", note % "a b c d"),
             (page, (note % "yy").replace("\u201c", "\\u201c").replace("\u201d", "\\u201d")),
             ("a.md", "Royal Skousen's work pointed to many of the places we checked.")]
     for p, t in bad:
