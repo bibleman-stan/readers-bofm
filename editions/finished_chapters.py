@@ -15,12 +15,12 @@ before it uses the table. A chapter is finished whole: a table missing some of i
 Stan's lines in part of it and Cola in the rest. And a table of his lines is known by what it holds (the columns book,
 verse, break and by, with "stan" under by), not by its name: an export copied anywhere else in the repository holds
 lines Stan may not have finished (ClAM, 2026-12-23). The predicted lines (w454) are a second table, never mixed with
-his: his table is refused if a row's `by` is anything but stan, verse or none, and the predicted one if a row is by
-stan or a break is by anything but verse or predicted, so neither can be given as the other. Standard library only.
+his. Every row of either has one form (CodBM): a verse's first word break 1 by verse; inside a verse break 1 by stan
+in his table or by predicted in the other, or break 0 by none; any other row, another break value included, is refused,
+so no break is lost or given as the other table's. Standard library only.
 """
 
-STAN_BY = {"stan", "verse", "none"}    # the `by` of a row in Stan's table
-PREDICTED_BY = {"predicted", "verse", "none"}    # and in the predicted table (w454): verse, predicted at a break, none
+INSIDE = {"Stan's": "stan", "the predicted": "predicted"}    # the `by` of a break inside a verse, in each table
 
 
 def chapters_in(text):
@@ -66,29 +66,42 @@ def words_by_chapter(text, chapters=None):
     return out
 
 
-def by_values(text, breaks_only=False):
-    """the values under `by` in a line table, of every row or of the rows that open a line"""
+def misformed(text, inside):
+    """[(word, break, by)] of the rows not in the one form: a verse's first word 1/verse, then 1/<inside> or 0/none"""
     rows = text.splitlines()
     head = rows[0].split("\t") if rows else []
-    if "by" not in head or "break" not in head:
-        raise ValueError("not a line table: no break and by columns")
-    by, br = head.index("by"), head.index("break")
-    return {f[by] if len(f) > by else "" for f in (r.split("\t") for r in rows[1:] if r.strip())
-            if not breaks_only or (len(f) > br and f[br] == "1")}
+    if not {"word", "book", "verse", "break", "by"} <= set(head):
+        raise ValueError("not a line table: no word, book, verse, break and by columns")
+    w, b, v, br, by = (head.index(c) for c in ("word", "book", "verse", "break", "by"))
+    seen, bad = set(), []
+    for row in rows[1:]:
+        if not row.strip():
+            continue
+        f = row.split("\t") + [""] * len(head)
+        first = (f[b], f[v]) not in seen
+        seen.add((f[b], f[v]))
+        got = (f[br], f[by])
+        if got != ("1", "verse") if first else got not in {("1", inside), ("0", "none")}:
+            bad.append((f[w], *got))
+    return bad
 
 
-def fault(text, listed, words=None, kind="Stan's", by_ok=STAN_BY):
+def fault(text, listed, words=None, kind="Stan's"):
     if not isinstance(listed, list) or not listed:
         return "no list of finished chapters beside the table in editions/layers.json"
     try:
         have = chapters_in(text)
-        odd = sorted(by_values(text) - by_ok)
+        bad = misformed(text, INSIDE[kind])
     except (ValueError, IndexError) as e:
         return str(e)
     extra, missing = sorted(have - set(listed)), sorted(set(listed) - have)
     out = []
-    if odd:
-        out.append(f"rows by {', '.join(odd)} in {kind} table")
+    if bad:
+        other = sorted({by for _, _, by in bad if by in INSIDE.values() and by != INSIDE[kind]})
+        if other:
+            out.append(f"rows by {', '.join(other)} in {kind} table")
+        out.append(f"{len(bad)} rows not in the form (a verse's first word 1/verse, then 1/{INSIDE[kind]} or 0/none): "
+                   + ", ".join(f"word {x} ({y}/{z})" for x, y, z in bad[:5]))
     if extra:
         out.append("holds chapters Stan has not finished: " + ", ".join(extra))
     if missing:
@@ -107,15 +120,9 @@ def fault(text, listed, words=None, kind="Stan's", by_ok=STAN_BY):
 
 
 def predicted_fault(text, listed, words=None):
-    """the predicted table (w454): its listed chapters, each whole; by verse, predicted or none, never stan; a break by
-    verse or predicted; at least one row by predicted"""
-    out = [fault(text, listed, words, "the predicted", PREDICTED_BY).replace("not finished", "not listed")]
-    try:
-        odd = sorted(by_values(text, breaks_only=True) - {"verse", "predicted"})
-        if odd:
-            out.append(f"breaks by {', '.join(odd)} in the predicted table")
-        if "predicted" not in by_values(text):
-            out.append("no row by predicted")
-    except (ValueError, IndexError) as e:
-        out.append(str(e))
+    """the predicted table (w454): its listed chapters, each whole, every row in the one form with predicted breaks
+    inside a verse, and at least one such break"""
+    out = [fault(text, listed, words, "the predicted").replace("not finished", "not listed")]
+    if not out[0] and "\t1\tpredicted\t" not in text:
+        out.append("no break by predicted")
     return "; ".join(x for x in out if x)

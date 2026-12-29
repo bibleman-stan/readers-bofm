@@ -74,6 +74,9 @@ run release-check $py -X utf8 "$(win "$T/release_check_refuses.py")" "$(win "$W/
 if [ -f "$T/fast_search.py" ]; then run fast-search $py -X utf8 "$(win "$T/fast_search.py")" "$(win "$W/site-new")"; fi
 run stan-chapters $py -X utf8 "$(win "$T/stan_chapters_test.py")"
 if [ -f "$T/predicted_lines_test.py" ]; then run predicted-lines $py -X utf8 "$(win "$T/predicted_lines_test.py")"; fi
+# the reader's Lines against the table that applies in each chapter (Stan's, predicted, Cola), from the build's own files
+rm -rf "$W/src" && mkdir -p "$W/src" && git -C "$here" archive "$newref" 0-data/1830/text 0-data/1830/layers editions/layers.json | tar -x -C "$W/src"
+if [ -f "$T/reader_lines.py" ]; then run reader-lines $py -X utf8 "$(win "$T/reader_lines.py")" "$(win "$W/site-new")" "$(win "$W/src")"; fi
 run isaiah-links $py -X utf8 "$(win "$T/isaiah_links_test.py")"
 if [ -f "$T/chapter_address.py" ]; then run chapter-address $py -X utf8 "$(win "$T/chapter_address.py")" "$(win "$W/site-new")"; fi
 # every short sequence of moves (F74, F75, F76) and ClAM's mixed walks (F83, F84): seven groups, each its own six browsers, so each stays within its time

@@ -9,7 +9,10 @@ predicted rows only, 1 Nephi 3 neither. Each table marks different breaks, so th
   2. the unfinished chapter takes the predicted lines; 3. the chapter in neither takes Cola;
   4. with no predicted entry in layers.json the unfinished chapter takes Cola, as before w454;
   5. Stan's table with a row by predicted, 6. the predicted table with a row by stan, 7. the predicted table with a
-     break by none, and 8. the predicted table not whole each stop the build and say why.
+     break by none, and 8. the predicted table not whole each stop the build and say why;
+  9-12. CodBM's four (his NO on e15b77e8, which built with each): Stan's break inside a verse by none, a predicted
+     break inside a verse by verse, a predicted break value 2, and every predicted break set to 0 still by predicted:
+     each row not in the one form (a verse's first word 1/verse, then 1/stan or 1/predicted, or 0/none) stops.
 Exit 0 only if all hold. No site is built; standard library only (make_reader's imports are loaded, nothing is read).
 """
 import copy, hashlib, pathlib, sys, tempfile
@@ -113,9 +116,17 @@ with tempfile.TemporaryDirectory() as tmp:
     c, why = cuts(stan, pred.replace("2\t1 Nephi\t1:1\tit\t1\tpredicted", "2\t1 Nephi\t1:1\tit\t1\tstan"))
     check(c is None and "rows by stan" in why, f"6. the predicted table with a row by stan stops: {why}")
     c, why = cuts(stan, pred.replace("8\t1 Nephi\t2:1\tit\t1\tpredicted", "8\t1 Nephi\t2:1\tit\t1\tnone"))
-    check(c is None and "breaks by none" in why, f"7. the predicted table with a break by none stops: {why}")
+    check(c is None and "not in the form" in why, f"7. the predicted table with a break by none stops: {why}")
     c, why = cuts(stan, "".join(l for l in pred.splitlines(True) if not l.startswith("9\t")))
     check(c is None and "not whole: 1 Nephi 2" in why, f"8. the predicted table missing a word of 1 Nephi 2 stops: {why}")
+    for no, what, s_text, p_text in (
+            (9, "Stan's break inside 1:1 by none", stan.replace("2\t1 Nephi\t1:1\tit\t1\tstan", "2\t1 Nephi\t1:1\tit\t1\tnone"), pred),
+            (10, "a predicted break inside 2:1 by verse", stan, pred.replace("8\t1 Nephi\t2:1\tit\t1\tpredicted", "8\t1 Nephi\t2:1\tit\t1\tverse")),
+            (11, "a predicted break value 2", stan, pred.replace("8\t1 Nephi\t2:1\tit\t1\tpredicted", "8\t1 Nephi\t2:1\tit\t2\tpredicted")),
+            (12, "every predicted break 0, still by predicted", stan, pred.replace("\t1\tpredicted\t", "\t0\tpredicted\t"))):
+        assert s_text != stan or p_text != pred, no    # the case is planted
+        c, why = cuts(s_text, p_text)
+        check(c is None and "not in the form" in why, f"{no}. {what} stops: {why}")
 
 print("all passed" if not failed else f"FAILED: {len(failed)}")
 sys.exit(1 if failed else 0)

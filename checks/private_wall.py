@@ -123,8 +123,10 @@ def calibrate():
     assert not finished_chapters.predicted_fault(drafted, two, text), "self-test: a whole predicted table must pass"
     assert "rows by stan" in finished_chapters.predicted_fault(stan, two, text), \
         "self-test: Stan's rows in the predicted table must be refused"
-    assert "breaks by none" in finished_chapters.predicted_fault(drafted.replace("\t1\tpredicted\t", "\t1\tnone\t"), two, text), \
-        "self-test: a break not by verse or predicted in the predicted table must be refused"
+    assert "not in the form" in finished_chapters.predicted_fault(drafted.replace("\t1\tpredicted\t", "\t1\tnone\t"), two, text), \
+        "self-test: a break not by predicted inside a verse of the predicted table must be refused"
+    assert "not in the form" in finished_chapters.fault(stan.replace("\t1\tstan\t", "\t2\tstan\t"), two, text), \
+        "self-test: a break value other than 0 or 1 must be refused"
     assert stan_faults("export/layer-stan-next.tsv", stan), "self-test: Stan's lines outside layer-stan.tsv must be refused"
     assert stan_faults(LAYERS + "layer-other.tsv", stan), "self-test: Stan's lines in another table must be refused"
     assert not stan_faults(LAYERS + "layer-stan.tsv", stan) and not stan_faults("x/layer-iu.tsv", table), \
