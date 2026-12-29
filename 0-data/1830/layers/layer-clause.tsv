@@ -38471,7 +38471,7 @@ word	book	verse	form	break	by	opens
 38470	2 Nephi	13:4	children	0	none	
 38471	2 Nephi	13:4	unto	0	none	
 38472	2 Nephi	13:4	them	0	none	
-38473	2 Nephi	13:4	to	1	clause	
+38473	2 Nephi	13:4	to	0	none	
 38474	2 Nephi	13:4	be	0	none	
 38475	2 Nephi	13:4	their	0	none	
 38476	2 Nephi	13:4	princes	0	none	
@@ -69232,16 +69232,16 @@ word	book	verse	form	break	by	opens
 69231	Mosiah	2:4	appointed	0	none	
 69232	Mosiah	2:4	just	0	none	
 69233	Mosiah	2:4	men	0	none	
-69234	Mosiah	2:4	to	1	clause	
+69234	Mosiah	2:4	to	0	none	
 69235	Mosiah	2:4	be	0	none	
 69236	Mosiah	2:4	their	0	none	
 69237	Mosiah	2:4	teachers	0	none	
-69238	Mosiah	2:4	and	1	clause	
+69238	Mosiah	2:4	and	0	none	
 69239	Mosiah	2:4	also	0	none	
 69240	Mosiah	2:4	a	0	none	
 69241	Mosiah	2:4	just	0	none	
 69242	Mosiah	2:4	man	0	none	
-69243	Mosiah	2:4	to	1	clause	
+69243	Mosiah	2:4	to	0	none	
 69244	Mosiah	2:4	be	0	none	
 69245	Mosiah	2:4	their	0	none	
 69246	Mosiah	2:4	king	0	none	
@@ -91103,7 +91103,7 @@ word	book	verse	form	break	by	opens
 91102	Mosiah	23:8	have	0	none	
 91103	Mosiah	23:8	just	0	none	
 91104	Mosiah	23:8	men	0	none	
-91105	Mosiah	23:8	to	1	clause	
+91105	Mosiah	23:8	to	0	none	
 91106	Mosiah	23:8	be	0	none	
 91107	Mosiah	23:8	your	0	none	
 91108	Mosiah	23:8	kings	0	none	
@@ -91111,9 +91111,9 @@ word	book	verse	form	break	by	opens
 91110	Mosiah	23:8	would	0	none	
 91111	Mosiah	23:8	be	0	none	
 91112	Mosiah	23:8	well	0	none	
-91113	Mosiah	23:8	for	0	none	
+91113	Mosiah	23:8	for	1	clause	
 91114	Mosiah	23:8	you	0	none	
-91115	Mosiah	23:8	to	1	clause	
+91115	Mosiah	23:8	to	0	none	
 91116	Mosiah	23:8	have	0	none	
 91117	Mosiah	23:8	a	0	none	
 91118	Mosiah	23:8	king	0	none	
@@ -97953,7 +97953,7 @@ word	book	verse	form	break	by	opens
 97952	Mosiah	29:11	appoint	0	none	
 97953	Mosiah	29:11	wise	0	none	
 97954	Mosiah	29:11	men	0	none	
-97955	Mosiah	29:11	to	1	clause	
+97955	Mosiah	29:11	to	0	none	
 97956	Mosiah	29:11	be	0	none	
 97957	Mosiah	29:11	judges	0	none	
 97958	Mosiah	29:11	that	1	clause	
@@ -98010,7 +98010,7 @@ word	book	verse	form	break	by	opens
 98009	Mosiah	29:13	have	0	none	
 98010	Mosiah	29:13	just	0	none	
 98011	Mosiah	29:13	men	0	none	
-98012	Mosiah	29:13	to	1	clause	
+98012	Mosiah	29:13	to	0	none	
 98013	Mosiah	29:13	be	0	none	
 98014	Mosiah	29:13	your	0	none	
 98015	Mosiah	29:13	kings	0	none	
@@ -161306,7 +161306,7 @@ word	book	verse	form	break	by	opens
 161305	Alma	47:6	appointed	0	none	
 161306	Alma	47:6	a	0	none	
 161307	Alma	47:6	man	0	none	
-161308	Alma	47:6	to	1	clause	
+161308	Alma	47:6	to	0	none	
 161309	Alma	47:6	be	0	none	
 161310	Alma	47:6	a	0	none	
 161311	Alma	47:6	king	0	none	
@@ -207021,8 +207021,8 @@ word	book	verse	form	break	by	opens
 207020	3 Nephi	2:7	which	1	clause	
 207021	3 Nephi	2:7	was	0	none	
 207022	3 Nephi	2:7	spoken	0	none	
-207023	3 Nephi	2:7	of	1	clause	
-207024	3 Nephi	2:7	by	1	clause	
+207023	3 Nephi	2:7	of	0	none	
+207024	3 Nephi	2:7	by	0	none	
 207025	3 Nephi	2:7	the	0	none	
 207026	3 Nephi	2:7	prophets	0	none	
 207027	3 Nephi	2:7	that	1	clause	
@@ -207690,10 +207690,10 @@ word	book	verse	form	break	by	opens
 207689	3 Nephi	3:3	with	0	none	
 207690	3 Nephi	3:3	great	0	none	
 207691	3 Nephi	3:3	anxiety	0	none	
-207692	3 Nephi	3:3	for	1	clause	
+207692	3 Nephi	3:3	for	0	none	
 207693	3 Nephi	3:3	the	0	none	
 207694	3 Nephi	3:3	word	0	none	
-207695	3 Nephi	3:3	Go	0	none	
+207695	3 Nephi	3:3	Go	1	clause	
 207696	3 Nephi	3:3	down	0	none	
 207697	3 Nephi	3:3	upon	0	none	
 207698	3 Nephi	3:3	the	0	none	
@@ -251004,7 +251004,7 @@ word	book	verse	form	break	by	opens
 251003	Ether	6:22	of	0	none	
 251004	Ether	6:22	their	0	none	
 251005	Ether	6:22	sons	0	none	
-251006	Ether	6:22	to	1	clause	
+251006	Ether	6:22	to	0	none	
 251007	Ether	6:22	be	0	none	
 251008	Ether	6:22	a	0	none	
 251009	Ether	6:22	king	0	none	
@@ -251126,7 +251126,7 @@ word	book	verse	form	break	by	opens
 251125	Ether	6:25	constrain	0	none	
 251126	Ether	6:25	no	0	none	
 251127	Ether	6:25	man	0	none	
-251128	Ether	6:25	to	1	clause	
+251128	Ether	6:25	to	0	none	
 251129	Ether	6:25	be	0	none	
 251130	Ether	6:25	their	0	none	
 251131	Ether	6:25	king	0	none	

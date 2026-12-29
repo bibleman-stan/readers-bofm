@@ -39151,7 +39151,7 @@ word	book	verse	form	break	by	opens
 39150	2 Nephi	14:5	glory	0	none	
 39151	2 Nephi	14:5	of	0	none	
 39152	2 Nephi	14:5	Zion	0	none	
-39153	2 Nephi	14:5	shall	1	pause_lrb	
+39153	2 Nephi	14:5	shall	0	none	
 39154	2 Nephi	14:5	be	0	none	
 39155	2 Nephi	14:5	a	0	none	
 39156	2 Nephi	14:5	defence	0	none	
@@ -161306,7 +161306,7 @@ word	book	verse	form	break	by	opens
 161305	Alma	47:6	appointed	0	none	
 161306	Alma	47:6	a	0	none	
 161307	Alma	47:6	man	0	none	
-161308	Alma	47:6	to	0	none	
+161308	Alma	47:6	to	1	pause_lrb	
 161309	Alma	47:6	be	0	none	
 161310	Alma	47:6	a	0	none	
 161311	Alma	47:6	king	0	none	
@@ -207013,7 +207013,7 @@ word	book	verse	form	break	by	opens
 207012	3 Nephi	2:7	from	0	none	
 207013	3 Nephi	2:7	the	0	none	
 207014	3 Nephi	2:7	time	0	none	
-207015	3 Nephi	2:7	which	1	pause_lrb	
+207015	3 Nephi	2:7	which	0	none	
 207016	3 Nephi	2:7	the	0	none	
 207017	3 Nephi	2:7	sign	0	none	
 207018	3 Nephi	2:7	was	0	none	

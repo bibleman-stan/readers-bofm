@@ -24,7 +24,7 @@ import sentence_caps    # capitals that only open a sentence
 import modern_words    # the word lists for Modern, and the verse-by-verse choices
 
 PINNED = "56f778356fc4c23a7b2a7b0eb7ca1ceb7de75fc5adf4895b8ae91417ca30ad93"
-PARSE_PINNED = "75af5817129f0bf752bec5ec4a7b937c690ad5e52ef03bbd1e063f31921cf587"
+PARSE_PINNED = "d8762e6cd80a19b6537bad996117d8f294cfe39e601e245f97f1cd1cf49ab86a"
 DATA = Path(__file__).resolve().parents[1] / "0-data" / "1830"
 OUT = DATA / "pages"
 NOTES_PINNED = "839ac19b"

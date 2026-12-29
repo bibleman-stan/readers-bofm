@@ -27,12 +27,12 @@ finished; the commit check and `make_reader.py` refuse the table if it holds a c
 that is (F68). The list grows only from a table ClWiki hands over with the chapter names and its SHA-256; list, table and
 pin change in one commit that names ClWiki's message, made by `python editions/stan_chapters.py <table> <sha256>`.
 
-## layer-clause_relative.tsv (f49f31aa)
+## layer-clause_relative.tsv (1642f306)
 
 The Clauses and Tags views (w388, w389): the clause lines (version 4 of the rules, atu-nlp-wiki
 `admin/layer-rules/clauses.md`) with one rule of the colometric tradition (Marschall 2024, §6.1.2; Louw 1973, p. 105). A noun phrase and the relative clause inside it share a line, up to 30 syllables,
 and a relative clause keeps its relative word (or the preposition just before it). Built by CodPipe (settings
-1.9.0) from the text 12 parse as corrected under the written UD rules (UD60; parse manifest 75af5817). Line
+1.9.0) from the text 12 parse as corrected under the written UD rules (UD60; parse manifest d8762e6c). Line
 breaks only: 37,065 lines. Version 4 (F148) adds rule 11: a joined participle in front of
 its noun heads no clause (*there is a true and a living God*, Alma 11:27, not *a true / and a living / God*; 26 places).
 Settings 1.9.0 (F141): a noun phrase and its relative clause are joined
@@ -44,7 +44,7 @@ longer ends on it (*that they might witness / what the Lord had done for his son
 belongs to a deeper clause is not cut from its own (*which the Father hath commanded me / that I should give unto
 you*, 3 Nephi 18:14).
 
-## layer-iu.tsv (b2267d02): Speech, version 11
+## layer-iu.tsv (51295251): Speech, version 11
 
 The Speech view: breaks where speech would pause, under the written rules (atu-nlp-wiki
 `admin/layer-rules/speech.md`), built by CodPipe from the same corrected parse. 32,008 lines. That page gives each
@@ -75,7 +75,7 @@ Version 11: a joined participle in front of its noun opens no line (*a true and 
 
 The longest line has 64 words (Helaman 3:14); the method has no length limit.
 
-## layer-clause.tsv (7ce5808a)
+## layer-clause.tsv (96d1d43e)
 
 The Clauses lines without that rule, under version 4 like the table above: 37,673 lines. No view reads it; it is kept
 beside the new table (w388). `checks/private_wall.py` clears it by name.

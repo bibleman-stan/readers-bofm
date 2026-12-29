@@ -69236,7 +69236,7 @@ word	book	verse	form	break	by	opens
 69235	Mosiah	2:4	be	0	none	
 69236	Mosiah	2:4	their	0	none	
 69237	Mosiah	2:4	teachers	0	none	
-69238	Mosiah	2:4	and	1	cola_nasselqvist	
+69238	Mosiah	2:4	and	0	none	
 69239	Mosiah	2:4	also	0	none	
 69240	Mosiah	2:4	a	0	none	
 69241	Mosiah	2:4	just	0	none	
@@ -161306,7 +161306,7 @@ word	book	verse	form	break	by	opens
 161305	Alma	47:6	appointed	0	none	
 161306	Alma	47:6	a	0	none	
 161307	Alma	47:6	man	0	none	
-161308	Alma	47:6	to	1	cola_nasselqvist	
+161308	Alma	47:6	to	0	none	
 161309	Alma	47:6	be	0	none	
 161310	Alma	47:6	a	0	none	
 161311	Alma	47:6	king	0	none	
@@ -207013,12 +207013,12 @@ word	book	verse	form	break	by	opens
 207012	3 Nephi	2:7	from	0	none	
 207013	3 Nephi	2:7	the	0	none	
 207014	3 Nephi	2:7	time	0	none	
-207015	3 Nephi	2:7	which	1	cola_nasselqvist	
+207015	3 Nephi	2:7	which	0	none	
 207016	3 Nephi	2:7	the	0	none	
 207017	3 Nephi	2:7	sign	0	none	
 207018	3 Nephi	2:7	was	0	none	
 207019	3 Nephi	2:7	given	0	none	
-207020	3 Nephi	2:7	which	0	none	
+207020	3 Nephi	2:7	which	1	cola_nasselqvist	
 207021	3 Nephi	2:7	was	0	none	
 207022	3 Nephi	2:7	spoken	0	none	
 207023	3 Nephi	2:7	of	0	none	
@@ -207690,10 +207690,10 @@ word	book	verse	form	break	by	opens
 207689	3 Nephi	3:3	with	0	none	
 207690	3 Nephi	3:3	great	0	none	
 207691	3 Nephi	3:3	anxiety	0	none	
-207692	3 Nephi	3:3	for	1	cola_nasselqvist	
+207692	3 Nephi	3:3	for	0	none	
 207693	3 Nephi	3:3	the	0	none	
 207694	3 Nephi	3:3	word	0	none	
-207695	3 Nephi	3:3	Go	0	none	
+207695	3 Nephi	3:3	Go	1	cola_nasselqvist	
 207696	3 Nephi	3:3	down	0	none	
 207697	3 Nephi	3:3	upon	0	none	
 207698	3 Nephi	3:3	the	0	none	
@@ -251004,7 +251004,7 @@ word	book	verse	form	break	by	opens
 251003	Ether	6:22	of	0	none	
 251004	Ether	6:22	their	0	none	
 251005	Ether	6:22	sons	0	none	
-251006	Ether	6:22	to	1	cola_nasselqvist	
+251006	Ether	6:22	to	0	none	
 251007	Ether	6:22	be	0	none	
 251008	Ether	6:22	a	0	none	
 251009	Ether	6:22	king	0	none	
