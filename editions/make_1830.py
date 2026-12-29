@@ -27,7 +27,7 @@ PINNED = "56f778356fc4c23a7b2a7b0eb7ca1ceb7de75fc5adf4895b8ae91417ca30ad93"
 PARSE_PINNED = "75af5817129f0bf752bec5ec4a7b937c690ad5e52ef03bbd1e063f31921cf587"
 DATA = Path(__file__).resolve().parents[1] / "0-data" / "1830"
 OUT = DATA / "pages"
-NOTES_PINNED = "1b3a8b0d"
+NOTES_PINNED = "bb1b7afc"
 REGISTRY = Path(__file__).resolve().parent / "layers.json"
 BOOKS = ["1 Nephi", "2 Nephi", "Jacob", "Enos", "Jarom", "Omni", "Words of Mormon", "Mosiah", "Alma", "Helaman",
          "3 Nephi", "4 Nephi", "Mormon", "Ether", "Moroni"]
