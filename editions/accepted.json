@@ -1,0 +1,148 @@
+{
+ "why": "What the partners accepted for this release, for tests/accepted_content.py: names, full checksums and the commits of the partners' own records, never where anything is on a machine. export: ClPipe's export by its name and its manifest's checksum, and the atu-pipeline commit whose record of accepted exports holds CodPipe's acceptance of it; not_held lists the export's files the site does not serve, own the site's files beside it. stan: Stan's lines (0-data/1830/layers/layer-stan.tsv) by their checksum and the wiki commit whose log names it in its newest EXPORT-SHA256 line. draft: the predicted lines (0-data/1830/layers/layer-draft.tsv) by their checksum and the wiki commit whose log names it in its newest EXPORT-SHA256 line for draft-lines. notes: the notes table (0-data/1830/notes/notes-1830.tsv) by its checksum and a wiki commit that records it in full. isaiah: ClWiki's Isaiah notes tables, at the wiki commit they were taken from. modern: ClWiki's Modern tables, each at the wiki commit that last changed it. Every commit must be on its repository's main branch. records: for each of editions/modern-1830.tsv, which-who-1830.tsv, modern-verses.json and layers.json, the wiki commit and the name under which ClWiki's log records its full checksum in an EXPORT-SHA256 line; a file with none fails.",
+ "export": {
+  "name": "text13-ud62-export",
+  "manifest_sha256": "1cfece584a04baad0da8080479bccbdd2bcddcd16514edb3dee2be5d1ad62e6d",
+  "pipeline": "e2db123c22e90387043118cd85a3fc56731a4bd3",
+  "not_held": [
+   "text/manifest-cleared.json",
+   "text/marks.tsv"
+  ],
+  "own": [
+   "layers/README.md",
+   "layers/layer-draft.tsv",
+   "layers/layer-stan.tsv"
+  ]
+ },
+ "stan": {
+  "label": "Stan's lines, as sent by ClWiki",
+  "wiki": "51fd39de9527803cee7f85ca856e1f91b1fc27f8",
+  "sha256": "a2dfeb6f86c481cea237d07581c5bcf319d381429f2ce0db53e76d7fa4a922ff"
+ },
+ "notes": {
+  "label": "the notes table, as ClWiki records its pin",
+  "wiki": "51fd39de9527803cee7f85ca856e1f91b1fc27f8",
+  "sha256": "c32c6ad9ae98e9e2922eef930b5bb02624f6657e506200d240114aa87088d127"
+ },
+ "isaiah": {
+  "commit": "51fd39de9527803cee7f85ca856e1f91b1fc27f8",
+  "tables": {
+   "notes-1-nephi-20.tsv": "2446cad334d6dc5994fcedaa690094d427b0849c5ab14fb1eb0305b7af59f127",
+   "notes-1-nephi-21.tsv": "8b44ae8d551cc4dd8e2a0b548d735115e42b03d76fd40a73473d39f1a96c8ecb",
+   "notes-12.tsv": "022c9b816069c5f2fe799684c2f9577d4a37c2ea941731e08d01622fcfcffc5b",
+   "notes-13.tsv": "dc67b3b948ad91a57ded2a9f243a79b6c8b8715fd8619f9672205023c7eefea4",
+   "notes-14.tsv": "50de565b85c296d5b37c69a0b7392d876f4237742e491880cce05104ae6a7512",
+   "notes-15.tsv": "f1b91236ddf1e42ab86b4b55adce7e5ecf9e7a556d477cf802a29dbca4a71f86",
+   "notes-16.tsv": "6a92bdd378e6ea9fb4c70ba3672259598f685016a767ce91e034b8e43f40b66f",
+   "notes-17.tsv": "d8ee2bbcf4bb572228f0b0476798560aa1129d659caa30a490ac3a4d483fac30",
+   "notes-18.tsv": "a069c0c0ba8f422bcf28ad6fd3e54ce3533b8037c957b27ac00e3c6c0cdaa0ec",
+   "notes-19.tsv": "829611452b0a9ef3737990c28ad8285af1f6a9d38fe2a0e3348f4671861be66d",
+   "notes-20.tsv": "aca49b5117300a3a84d893756353cae57c4d26d9ce49f039545c99ec54c2c20a",
+   "notes-21.tsv": "50466af8c49bf347b29bce1c1dafa4dd3f8a8cb84eab5c9822a320cb1e2d110d",
+   "notes-22.tsv": "6dee3c2b328716865080c4141c374a648b7159acb5ae233d5bec87d460b64796",
+   "notes-23.tsv": "cb31c09c97ab7f541c8ef22e8b95fe9715aa468f666671d547ee21ca06dd51e6",
+   "notes-24.tsv": "caad48a88e469cb600f0ce49b553973cd47219f78baa5425c2e558b21e8e7e9d",
+   "notes-27.tsv": "1382a0ce2015867d0a79510aede81a27b0b5b373b05ea07af532419c2c9eca70",
+   "notes-3-nephi-22.tsv": "a7b9c5b1782449b85c285944f7adaff8d61dedba49d59e1d8796282936608824",
+   "notes-7.tsv": "30146dc8dfa7a9431dcf394f7779a813beb2fac9e67927388bc0caaf774fd806",
+   "notes-8.tsv": "6c5b0f3e8940848d125bf6a00c724408d7dd4046399a908e834ae4bff6a8bd3f",
+   "notes-mosiah-14.tsv": "c1d552a86826033e87630d37d0cfeed400deb5d36dffac760a9be2be571af4e1"
+  }
+ },
+ "modern": [
+  {
+   "table": "modern-fixes-1.tsv",
+   "commit": "fc2e5280",
+   "sha256": "11b9f4c5066aa5bdf30abcc24f328727c4f7265cb1b37fe3bb09d268d3931b51"
+  },
+  {
+   "table": "modern-fixes-2.tsv",
+   "commit": "a0bf8868",
+   "sha256": "72a4b8f5081d1156862e35e8f5090dc742876921f38b83c5b10285f6a791162e"
+  },
+  {
+   "table": "modern-fixes-3.tsv",
+   "commit": "616cd9ad",
+   "sha256": "88f0799d2a28688417df26afaacc5225e702fce6aee700b8fa4549f13ed65d5a"
+  },
+  {
+   "table": "modern-fixes-4.tsv",
+   "commit": "fd62c7ec",
+   "sha256": "88ede8c0f65796b772f4ab798235f635c04b0d3bab58ebeec90f4c3ac5aaf14c"
+  },
+  {
+   "table": "modern-fixes-5.tsv",
+   "commit": "11042592",
+   "sha256": "deeed758d2194001d8b99fcd06bdb51a0da33daf32f4ed6ff22f3d6adf82ecc2"
+  },
+  {
+   "table": "modern-fixes-6.tsv",
+   "commit": "6a6eccbe",
+   "sha256": "261b7a0aa27a468dec2bf6d1fe3899977a8f0a2162447fae398b491d8a3a1bff"
+  },
+  {
+   "table": "modern-fixes-7.tsv",
+   "commit": "ad5ab253",
+   "sha256": "4acea5d867f6459aa7eaadc1d7a5743d4be4fa3aeac5f470d15e486661f4d1ea"
+  },
+  {
+   "table": "modern-fixes-8.tsv",
+   "commit": "9581b19a",
+   "sha256": "ade1a45656dc08febb2415891ef36eabeb1b41b1f1cfd3ba91af6550b1be3d2e"
+  },
+  {
+   "table": "modern-fixes-9.tsv",
+   "commit": "89bc8cd2",
+   "sha256": "8d113fe07361403aac616f3ba498b20ce6ed0d4e0cd123690055359e5353f2a0"
+  },
+  {
+   "table": "modern-fixes-10.tsv",
+   "commit": "908c7f6e",
+   "sha256": "356d95008f677609e11401e01503d6756d9201634c69c88de653835909b9f553"
+  },
+  {
+   "table": "modern-fixes-11.tsv",
+   "commit": "2c71d96f",
+   "sha256": "d459aea9d2a1f121d1ccd5b28b8a9c13657b45a868f890b2a6d40427b6a3a1ef"
+  },
+  {
+   "table": "modern-fixes-12.tsv",
+   "commit": "7dfed238",
+   "sha256": "0716b12f97d81ca5dc78abacb23a6d5bba6604cbcf17c793209602ec6d89355b"
+  },
+  {
+   "table": "modern-fixes-13.tsv",
+   "commit": "e54ded1a",
+   "sha256": "746142d368d83cfc3130f38f8afdb3bf378833f06196932ac5d121bc76c51421"
+  },
+  {
+   "table": "modern-fixes-14.tsv",
+   "commit": "081ed98b",
+   "sha256": "94122b1b00d9cd6012c7e9f8b4adee8afcac471e9e3e9df4250e1bef290be30b"
+  }
+ ],
+ "records": {
+  "editions/modern-1830.tsv": {
+   "wiki": "51fd39de9527803cee7f85ca856e1f91b1fc27f8",
+   "name": "modern-1830"
+  },
+  "editions/which-who-1830.tsv": {
+   "wiki": "51fd39de9527803cee7f85ca856e1f91b1fc27f8",
+   "name": "which-who-1830"
+  },
+  "editions/modern-verses.json": {
+   "wiki": "51fd39de9527803cee7f85ca856e1f91b1fc27f8",
+   "name": "modern-verses"
+  },
+  "editions/layers.json": {
+   "wiki": "51fd39de9527803cee7f85ca856e1f91b1fc27f8",
+   "name": "layers"
+  }
+ },
+ "draft": {
+  "label": "the predicted lines, as sent by ClWiki (w454)",
+  "wiki": "51fd39de9527803cee7f85ca856e1f91b1fc27f8",
+  "name": "draft-lines",
+  "sha256": "655ee4d5731dfe113dcf4cfd78bae80ace8262d3503672d2ee91bdb4fe6dc848"
+ }
+}

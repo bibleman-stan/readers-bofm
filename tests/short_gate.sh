@@ -1,0 +1,26 @@
+# The three steps that decide whether a release may take the short run (rule 2 of atu-method
+# reviews/2026-12-28-release-pace/README.md), with no browser: run.sh's SHORT block runs them first, and a fault trial can
+# run them alone (F156: two planted faults in the built books passed the two Python checks and waited for the rebuild).
+#   bash tests/short_gate.sh <old commit> <new commit> [work folder]
+# 1. tests/short_guard.py: only text, notes, lines or word swaps changed against old;
+# 2. every built file is what the new commit's sources make: the commit is built again in a folder of its own and nothing
+#    under 0-data may differ (a file changed by hand, or left from an older build, means the full run; ClAM);
+# 3. tests/accepted_content.py in the new commit: the content is what the partners accepted, against the export and the
+#    records named in its editions/accepted.json, found through ACCEPTED_EXPORT, ACCEPTED_WIKI and ACCEPTED_PIPELINE (CodWiki).
+# Exit 0 only if all three pass, with the line "SHORT GATE: passed"; otherwise the first refusal is printed and exit 1.
+set -uo pipefail
+here=$(git rev-parse --show-toplevel); T="$here/tests"
+old=${1:?old commit}; new=${2:?new commit}; W=${3:-$(mktemp -d)}
+mkdir -p "$W"; W=$(cd "$W" && pwd)
+py=$(command -v py >/dev/null && echo "py -3" || echo python3)
+win() { command -v cygpath >/dev/null && cygpath -w "$1" || echo "$1"; }
+(cd "$here" && $py -X utf8 "$(win "$T/short_guard.py")" "$old" "$new") || { echo "SHORT RUN REFUSED: this release needs the full run"; exit 1; }
+rb="$W/rebuild"; rm -rf "$rb"; git -C "$here" worktree add -q --detach "$rb" "$new" || exit 1
+(cd "$rb" && $py -X utf8 editions/make_1830.py > /dev/null && $py -X utf8 editions/make_reader.py > /dev/null &&
+ left=$(git status --porcelain --untracked-files=all -- 0-data) && { [ -z "$left" ] || { echo "$left" | head -20; false; }; })
+same=$?; git -C "$here" worktree remove --force "$rb"
+[ $same -eq 0 ] || { echo "SHORT RUN REFUSED: the built files are not what the sources make"; exit 1; }
+git -C "$here" worktree add -q --detach "$rb" "$new" || exit 1
+(cd "$rb" && $py -X utf8 tests/accepted_content.py); acc=$?; git -C "$here" worktree remove --force "$rb"
+[ $acc -eq 0 ] || { echo "SHORT RUN REFUSED: the content is not what was accepted"; exit 1; }
+echo "SHORT GATE: passed"

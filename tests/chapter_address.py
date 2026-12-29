@@ -189,6 +189,7 @@ def main():
     parser.add_argument("site", type=Path, help="directory containing the built reader")
     parser.add_argument("width", nargs="?", choices=("764", "420"), help="default: both")
     parser.add_argument("--jobs", type=int, choices=range(1, 17), default=8)
+    parser.add_argument("--chapters", help="only these, as book-chapter with commas (the short run: tests/changed_chapters.py)")
     args = parser.parse_args()
     root = args.site.resolve()
     for name in ("index.html", "sw.js", "text/alma.html"):
@@ -204,6 +205,17 @@ def main():
     chapters = list(dict.fromkeys((data["bookIds"][v["b"]], int(v["c"])) for v in data["verses"]))
     if len(chapters) != 239 or len(set(b for b, _ in chapters)) != 15:
         parser.error("Expected 239 chapters across 15 books")
+    if args.chapters is not None:
+        wanted = {(b, int(c)) for b, c in (k.rsplit("-", 1) for k in args.chapters.split(",") if k)}
+        unknown = wanted - set(chapters)
+        if unknown:
+            parser.error(f"Not chapters: {sorted(unknown)}")
+        chapters = [k for k in chapters if k in wanted]
+        if not chapters:
+            print("Incomplete browser test: no chapter selected")
+            return 2
+        print(f"selected {len(chapters)} of 239 chapters: " + ",".join(f"{b}-{c}" for b, c in chapters), flush=True)
+    args.jobs = min(args.jobs, len(chapters))
 
     def worker(shard):
         with tempfile.TemporaryDirectory() as profile:

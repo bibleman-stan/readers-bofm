@@ -72,8 +72,9 @@ async function browser(W,body){
  finally{ch.kill();await new Promise(r=>ch.exitCode!==null?r():ch.once('exit',r));for(let i=0;i<20;i++){try{rmSync(dir,{recursive:true,force:true});break}catch{await zz(250)}}}
 }
 const in32=s=>(s.hash==='#alma-32'||s.hash==='#alma-32-1')&&s.bar==='32'
-// ONLY=<words> runs the cases whose name has them; WIDTHS=764 one width (for finding a fault, not for a verdict)
-const only=process.env.ONLY||'', widths=(process.env.WIDTHS||'764,420').split(',').map(Number)
+// ONLY=<words>|<words>|... runs the cases whose name has any of them (| between, as names have commas; F48's ways are
+// named "F48 <way>", F49's jumps "F49 <jump>"); WIDTHS=764 one width (for finding a fault, not for a verdict)
+const only=(process.env.ONLY||'').split('|'), has=n=>only.some(o=>n.includes(o)), widths=(process.env.WIDTHS||'764,420').split(',').map(Number)
 for(const W of widths){
  // F48: three ways to the first verse of Alma 32
  const ways={
@@ -81,7 +82,7 @@ for(const W of widths){
   'a search result':async({ev,click,until})=>{await ev(`openSearch()`);await zz(400);await ev(`(()=>{const i=document.getElementById('search-input');i.value='entering into their synagogues';i.dispatchEvent(new Event('input'))})()`);await until(()=>ev(`[...document.querySelectorAll('.search-result-ref span:first-child')].some(e=>e.textContent==='Alma 32:1')`),'search hit Alma 32:1');await click(`[...document.querySelectorAll('.search-result-ref span:first-child')].find(e=>e.textContent==='Alma 32:1').closest('.search-result')`,'result')},
   'a typed address':async({ev})=>{await ev(`location.hash='#alma-32-1'`)},
  }
- for(const [way,go] of Object.entries(ways).filter(([n])=>n.includes(only))) await browser(W,async t=>{
+ for(const [way,go] of Object.entries(ways).filter(([n])=>has('F48 '+n))) await browser(W,async t=>{
   await t.open(); await go(t); const a=await t.calm('after '+way)
   ok(in32(a)&&a.at==='32:1',`${W} px, Alma 32:1 by ${way}: the address and bar name chapter 32`,JSON.stringify(a))
   await t.ev('window.scrollBy(0,-1)'); const u=await t.calm('1 px up'); ok(in32(u),`${W} px, by ${way}, then a 1 px scroll up: still chapter 32 (after the review)`,JSON.stringify(u))
@@ -97,7 +98,7 @@ for(const W of widths){
   'a search result':[async({ev,click,until})=>{await ev(`openSearch()`);await zz(400);await ev(`(()=>{const i=document.getElementById('search-input');i.value='kinsfolks';i.dispatchEvent(new Event('input'))})()`);await until(()=>ev(`[...document.querySelectorAll('.search-result-ref span:first-child')].some(e=>e.textContent==='Alma 10:11')`),'search hit Alma 10:11');await click(`[...document.querySelectorAll('.search-result-ref span:first-child')].find(e=>e.textContent==='Alma 10:11').closest('.search-result')`,'result')},'10:11','#alma-10-11'],
   'a chapter link':[async({ev})=>{await ev(`location.hash='#helaman-9'`)},null,'#helaman-9'],
  }
- for(const [kind,[go,where,hash]] of Object.entries(jumps).filter(([n])=>n.includes(only))) await browser(W,async t=>{
+ for(const [kind,[go,where,hash]] of Object.entries(jumps).filter(([n])=>has('F49 '+n))) await browser(W,async t=>{
   await t.open('#ether-8-13'); const a=await t.calm('Ether 8:13'); ok(a.at==='8:13',`${W} px, Ether 8:13 opened by its address`,JSON.stringify(a))
   await go(t); const b=await t.calm('after '+kind); ok((where===null||b.at===where)&&b.hash===hash,`${W} px, ${kind}: ${where?'at '+where+', ':''}address ${hash}`,JSON.stringify(b))
   await t.ev('history.back()'); const c=await t.calm('back'); ok(c.at==='8:13'&&/^#ether-8/.test(c.hash),`${W} px, ${kind}, Back: Ether 8:13 again`,JSON.stringify(c))
@@ -260,7 +261,7 @@ function late(){const c={}
    await t.ev(`openNavPanel();showVersePopover('ether',3);document.querySelectorAll('#verse-popover-grid .verse-popover-num')[3].click()`); const a=await t.calm('Ether 3:4')
    ok(a.hash==='#ether-3-4'&&a.at==='3:4',`${W} px, Alma 1, Right held for 40 chapters, Left for 40, 11 s, Ether 3:4: its address`,JSON.stringify(a))},
  }
- for(const [name,go] of Object.entries(review).filter(([n])=>n.includes(only))) await browser(W,go)
+ for(const [name,go] of Object.entries(review).filter(([n])=>has(n))) await browser(W,go)
  // F61 (ClWiki's review of 942c8d3; ClBM's probe atu-builds/reader-preview/F61/): 3b. read on from where a page opened,
  // then a typed address, then Back: the verse being read, not where the page opened; 4. keys typed in the first moments
  // after search opens all reach the box (1500 ms is the control: the keys do reach it). Both fail on 83cc8dc
@@ -302,7 +303,7 @@ function late(){const c={}
    await zz(600); const v=await t.ev(`document.getElementById('search-input').value`)
    ok(v==='kinsfolks',`${W} px, F61 4: "kinsfolks" typed ${after} ms after search opens: every key kept`,JSON.stringify(v))}])),
  }
- for(const [name,go] of Object.entries(f61).filter(([n])=>n.includes(only))) await browser(W,go)
+ for(const [name,go] of Object.entries(f61).filter(([n])=>has(n))) await browser(W,go)
  // F138 (CodBM's review): a scroll while the book above is still coming was undone when that book was put in front, the
  // page moved by the place measured before the download. The verse in view must stay where the wheel left it. Fails on 83cc8dc
  const f138={
@@ -325,7 +326,7 @@ function late(){const c={}
    await t.ev('scrollBy(0,-1);scrollBy(0,1)'); await zz(800); await t.calm('Alma in front'); const t2=await t.ev(top), a1=JSON.parse(await t.ev(alma))
    ok(!a0.shown&&a1.same&&a1.shown&&a1.first&&Math.abs(t2-t1)<=2,`${W} px, Alma 5, #ether-1, #helaman-1-1 (Alma hidden), a 1 px scroll: the same Alma put in front and the verse in view stays put`,JSON.stringify({before:a0,after:a1,t1,t2}))},
  }
- for(const [name,go] of Object.entries(f138).filter(([n])=>n.includes(only))) await browser(W,go)
+ for(const [name,go] of Object.entries(f138).filter(([n])=>has(n))) await browser(W,go)
 }
 srv.closeAllConnections();srv.close()
 console.log(fail?fail+' FAILED':'all passed'); process.exit(fail?1:0)

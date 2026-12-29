@@ -4,6 +4,9 @@
 #   work  a folder this run may fill and empty (default: a new temporary folder)
 # Needs: git, bash, Python 3, Node 20 or later, Chrome (set CHROME if it is not at the usual Windows place).
 # Exit 0 only if every test passed; a test that could not run, or ran out of time, is a failure, never a pass.
+# SHORT=1 bash tests/run.sh ...: the short run, for a release that changes only text, notes, lines or word swaps (rule 2 of
+# atu-method reviews/2026-12-28-release-pace/README.md). It starts only if tests/short_gate.sh lets the release through
+# against old (the guard, the rebuild comparison, the accepted content), and leaves out the tests named in SHORT_SKIPS.
 set -uo pipefail
 here=$(git rev-parse --show-toplevel); T="$here/tests"
 new=${1:-.}; old=${2:-origin/main}; W=${3:-$(mktemp -d)}
@@ -15,6 +18,11 @@ if [ "$new" = "." ]; then
   # the tracked files as they are now, as a commit object that changes nothing (not a stash entry)
   snap=$(git -C "$here" stash create); newref=${snap:-HEAD}
 else newref=$new; fi
+SHORT_SKIPS="verse-address chapter-address moves-quick-front moves-quick-verse moves-quick-intro moves-late-front moves-late-verse moves-walks moves-mix"
+if [ -n "${SHORT:-}" ]; then
+  # the guard, the rebuild comparison and the accepted content, in tests/short_gate.sh (F156: so a fault trial runs them alone)
+  bash "$T/short_gate.sh" "$old" "$newref" "$W" || exit 1
+  echo "SHORT RUN: leaving out $SHORT_SKIPS"; fi
 echo "work folder $W; new $new ($(git -C "$here" rev-parse --short "$newref")); old $old ($(git -C "$here" rev-parse --short "$old"))"
 
 # the sites: as each commit publishes them
@@ -44,6 +52,7 @@ failed=()
 # empty log, which is no pass (ClAM; F129)
 PASSED='^(all passed|all as expected|PASS )|^[0-9]+ px: 0/[0-9]+ wrong, extra failures 0$'
 run() { local name=$1; shift; local t=$SECONDS
+  if [ -n "${SHORT:-}" ] && [[ " $SHORT_SKIPS " == *" $name "* ]]; then echo "$name: left out (short run)"; return; fi
   timeout "${LIMIT:-600}" "$@" > "$O/$name.txt" 2>&1; local rc=$?
   if [ $rc -eq 0 ] && ! grep -qE "$PASSED" "$O/$name.txt"; then rc=3; echo "STOPPED exit 0 but no line saying it passed" >> "$O/$name.txt"; fi
   echo "$name: exit $rc ($((SECONDS-t)) s)"; [ $rc -eq 0 ] || touch "$O/FAILED-$name"; }
@@ -59,6 +68,12 @@ run jump-settle node "$B/jump-settle.mjs" "$WW"
 # 900 s: it took 590-596 s whole in the last full runs, and was cut off at 600 once (2026-12-28); a lost command still
 # stops it within 30 s (F129)
 LIMIT=900 run verse-address node "$B/verse-address.mjs" "$WW"
+# the short run keeps part of verse-address at both widths (CodBM's list, 2026-12-28): F48, F49, Next-scroll-back-Back,
+# Back before a slow book, F61 3b (CodWiki: a longer or shorter Isaiah introduction changes what it tests) and F138.
+# ONLY can pick no case and still pass, so every result in tests/short_verse_address.txt must be in its log, by width and
+# name, as often as listed, and nothing else
+if [ -n "${SHORT:-}" ]; then run verse-address-subset env ONLY="F48 |F49 |Next, a scroll back, Back|Back before a slow book arrives|F61 3b|F138" node "$B/verse-address.mjs" "$WW"
+  run verse-address-subset-names $py -X utf8 "$(win "$T/expect_results.py")" "$(win "$O/verse-address-subset.txt")" "$(win "$T/short_verse_address.txt")"; fi
 run chapter-head node "$B/chapter-head.mjs" "$WW" "$U"
 run view-place node "$B/view-place.mjs" "$WW" "$U"
 run isa-copy node "$B/isa-copy.mjs" "$WW" "$U"
@@ -79,6 +94,10 @@ if [ -f "$T/predicted_lines_test.py" ]; then run predicted-lines $py -X utf8 "$(
 if [ -f "$T/reader_lines.py" ]; then run reader-lines $py -X utf8 "$(win "$T/reader_lines.py")" "$(win "$W/site-new")" "$(win "$W/src")"; fi
 run isaiah-links $py -X utf8 "$(win "$T/isaiah_links_test.py")"
 if [ -f "$T/chapter_address.py" ]; then run chapter-address $py -X utf8 "$(win "$T/chapter_address.py")" "$(win "$W/site-new")"; fi
+# the short run checks the chapters whose text changed and the chapter on each side, at both widths (CodBM); none changed
+# selects nothing, and that fails
+if [ -n "${SHORT:-}" ]; then chs=$($py -X utf8 "$(win "$T/changed_chapters.py")" "$(win "$W/site-old")" "$(win "$W/site-new")")
+  run chapter-address-subset $py -X utf8 "$(win "$T/chapter_address.py")" "$(win "$W/site-new")" --chapters "$chs"; fi
 # every short sequence of moves (F74, F75, F76) and ClAM's mixed walks (F83, F84): seven groups, each its own six browsers, so each stays within its time
 for g in quick-front quick-verse quick-intro late-front late-verse walks mix; do run moves-$g node "$B/moves.mjs" "$WW" site-new $g; done
 
