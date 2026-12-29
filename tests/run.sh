@@ -84,6 +84,9 @@ for g in quick-front quick-verse quick-intro late-front late-verse walks mix; do
 
 echo "--- lines with a failure"
 grep -H "^FAIL\|STOPPED\|FAILED" "$O"/*.txt | cut -c1-300
+# allowed, but shown, so that a worker that always leaves the old store until the next visit is seen (F88, ClAM)
+echo "--- the old store stayed after the takeover (F88, allowed)"
+grep -H "F88: the old store stayed" "$O"/*.txt | cut -c1-300 || echo "none"
 for f in "$O"/FAILED-*; do [ -e "$f" ] && failed+=("${f##*/FAILED-}"); done
 if [ ${#failed[@]} -gt 0 ]; then echo "FAILED: ${failed[*]} (logs in $O)"; exit 1; fi
 echo "all passed (logs in $O)"

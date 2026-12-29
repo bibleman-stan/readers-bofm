@@ -5,7 +5,7 @@
 #   stale-page          the takeover as usual; the changed Enos page replaced in the store by the one before it
 # and two for F88, the old store that stays after the takeover (allowed, if nothing is lost and the next visit removes it):
 #   old-stays           made again by hand with the old Jarom once it went: it PASSES, every book offline, the next visit removes it
-#   old-stays-missing-book  as old-stays, and Jarom taken out of every store: it fails, 14 of 15
+#   old-stays-missing-book  as old-stays, and Jarom opened in the page, then taken out of every store: it fails, 14 of 15
 # and three for F96, the one command cut off by the old page loading itself that is forgiven:
 #   cut-today           the page reloads itself once while a command of "the site of today" waits: forgiven, it PASSES
 #   cut-today-twice     twice there: the second is counted, it fails
@@ -35,10 +35,10 @@ for c in old-stays old-stays-missing-book; do
   PLANT=$c node "$here/browser/switch-fail.mjs" "$(win "$W")" > "$O/$c.txt" 2>&1; rc=$?; echo "$c: exit $rc"
   must $c 'planted: the old store made again with the old Jarom: .*,'; must $c 'F88: the old store stayed after the takeover: '
   if [ $c = old-stays ]; then [ $rc -eq 0 ] || { echo "$c: did not pass"; bad=1; }
-    must $c '^ok   F88: while the old store stays, every saved book opens offline | 15 of 15'
+    must $c '^ok   F88: while the old store stays, every saved book opens offline, each in a fresh document | 15 of 15'
     must $c '^ok   F88: the next visit with a connection removes the old store'; must $c '^all passed'
-  else [ $rc -ne 0 ] || { echo "$c: passed, which it must not"; bad=1; }; must $c 'planted: Jarom taken out of [1-9]'
-    must $c '^FAIL F88: while the old store stays, every saved book opens offline | 14 of 15'; fi
+  else [ $rc -ne 0 ] || { echo "$c: passed, which it must not"; bad=1; }; must $c 'planted: Jarom opened in the page, then taken out of [1-9]'
+    must $c '^FAIL F88: while the old store stays, every saved book opens offline, each in a fresh document | 14 of 15'; fi
 done
 for c in cut-today cut-today-twice cut-elsewhere cut-navigate; do
   PLANT=$c node "$here/browser/switch-fail.mjs" "$(win "$W")" > "$O/$c.txt" 2>&1; rc=$?; echo "$c: exit $rc"

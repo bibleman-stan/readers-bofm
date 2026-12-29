@@ -91,7 +91,7 @@ try{
  const states=[];let seen='',asked='';while(Date.now()-t2<60000){const st=JSON.parse(await a.ev(look));const k=(st.changed?'new active ':'old active ')+st.a+(st.w?' / waiting '+st.w:'');if(k!==seen){seen=k;states.push(((Date.now()-t2)/1000).toFixed(1)+'s '+k)}
   if(st.w)waited=true
   if(!st.w&&k!==asked){asked=k;const v=JSON.parse(await a.ev(who)).v;if(v===nv){took=Date.now()-t2;break}states.push('active answers '+v)}
-  if(st.w&&opened===null){down=true;await a.cmd('Network.clearBrowserCache');if(PLANT.endsWith('-book'))await plantBook();let n=0;for(const b of ids){await a.ev(`location.hash='#${b}-1-1'`);let x=null;try{x=await settled(a,b,'1:1')}catch{}if(x&&x.h>0&&x.t.length>0)n++}down=false;opened=n;booksAt=Date.now()-t2
+  if(st.w&&opened===null){down=true;await a.cmd('Network.clearBrowserCache');if(PLANT.startsWith('never')&&PLANT.endsWith('-book'))await plantBook();let n=0;for(const b of ids){await a.ev(`location.hash='#${b}-1-1'`);let x=null;try{x=await settled(a,b,'1:1')}catch{}if(x&&x.h>0&&x.t.length>0)n++}down=false;opened=n;booksAt=Date.now()-t2
    ok(n===ids.length,'while the new worker waits, every saved book opens offline',n+' of '+ids.length+', the last by '+(booksAt/1000).toFixed(1)+' s')}
   await zz(500)}
 if(PLANT.startsWith('never'))console.log('     planted: the new sw.js served without its skipWaiting, '+log.filter(x=>x==='planted /sw.js').length+' times')
@@ -101,16 +101,17 @@ if(PLANT.startsWith('never'))console.log('     planted: the new sw.js served wit
  // F88: the old store can stay after the takeover, or come back: books an old worker saves after the move (a Download All
  // still running) make it again, and only the next visit with a connection brings them over (sw.js, keepEarlier). That is
  // allowed, not a stop. While it stays every saved book must open offline, and the next visit must remove it. PLANT=
- // old-stays makes it again by hand, once it went, with the old release's Jarom; old-stays-missing-book then also takes
- // Jarom out of every store, the old one left empty.
+ // old-stays makes it again by hand, once it went, with the old release's Jarom; old-stays-missing-book then opens Jarom
+ // in the page and takes it out of every store, the old one left empty. Each book is opened offline in a fresh document,
+ // so a book the page already holds counts only if a store has it (CodBM's review of 166bb3c).
  if(PLANT.startsWith('old-stays')){try{await until(gone,'old store gone after the takeover')}catch{}
   const b64=readFileSync(join(S,OLD,oldJarom.split('?')[0])).toString('base64')
   console.log('     planted: the old store made again with the old Jarom: '+await a.ev(`caches.open(${JSON.stringify(old)}).then(c=>c.put(${JSON.stringify(oldJarom)},new Response(Uint8Array.from(atob('${b64}'),x=>x.charCodeAt(0)),{headers:{'Content-Type':'text/html; charset=utf-8'}}))).then(()=>caches.keys()).then(k=>k.join())`))
-  if(PLANT==='old-stays-missing-book')console.log('     planted: Jarom taken out of '+await a.ev(`(async()=>{let n=0;for(const name of await caches.keys()){const c=await caches.open(name);for(const k of await c.keys())if(/\\/(books|text)\\/jarom\\.html/.test(k.url)){n++;await c.delete(k)}}return n+' entries'})()`))}
+  if(PLANT==='old-stays-missing-book'){await a.ev(`location.hash='#jarom-1-1'`);await settled(a,'jarom','1:1');console.log('     planted: Jarom opened in the page, then taken out of '+await a.ev(`(async()=>{let n=0;for(const name of await caches.keys()){const c=await caches.open(name);for(const k of await c.keys())if(/\\/(books|text)\\/jarom\\.html/.test(k.url)){n++;await c.delete(k)}}return n+' entries'})()`))}}
  let stayed=false;try{await until(gone,'old store gone after the takeover')}catch(e){if(!String(e.message).startsWith('timeout old store gone after the takeover'))throw e;stayed=true}
  if(stayed){const s3=JSON.parse(await storesOf(a));console.log('     F88: the old store stayed after the takeover: '+Object.keys(s3).map(k=>k+' '+s3[k].length).join(', '))
-  await a.cmd('Network.clearBrowserCache');down=true;let n=0;for(const b of ids){await a.ev(`location.hash='#${b}-1-1'`);let x=null;try{x=await settled(a,b,'1:1')}catch{}if(x&&x.h>0&&x.t.length>0)n++}down=false
-  ok(n===ids.length,'F88: while the old store stays, every saved book opens offline',n+' of '+ids.length)
+  await a.cmd('Network.clearBrowserCache');down=true;let n=0;for(const b of ids){await a.cmd('Network.clearBrowserCache');await a.go(`#${b}-1-1`);let x=null;try{x=await settled(a,b,'1:1')}catch{}if(x&&x.h>0&&x.t.length>0)n++}down=false
+  ok(n===ids.length,'F88: while the old store stays, every saved book opens offline, each in a fresh document',n+' of '+ids.length)
   await a.go('#alma-32-21');await settled(a,'alma','32:21');await until(gone,'old store gone at the next visit');ok(1,'F88: the next visit with a connection removes the old store')}
  const s2=JSON.parse(await storesOf(a)),k2=Object.keys(s2)[0];ok(s2[k2].filter(u=>/^\/text\//.test(u)).length===15,'and the next opening finishes the saving: 15 books',k2)
  step='offline after the takeover';await a.cmd('Network.clearBrowserCache');down=true;await a.go('#alma-32-21');ok((await settled(a,'alma','32:21')).top<160,'offline after that');down=false
