@@ -21,7 +21,10 @@ else newref=$new; fi
 SHORT_SKIPS="verse-address chapter-address moves-quick-front moves-quick-verse moves-quick-intro moves-late-front moves-late-verse moves-walks moves-mix"
 if [ -n "${SHORT:-}" ]; then
   # the guard, the rebuild comparison and the accepted content, in tests/short_gate.sh (F156: so a fault trial runs them alone)
-  bash "$T/short_gate.sh" "$old" "$newref" "$W" || exit 1
+  # the guard's base is the last release with a full run (SHORT_BASE); old stays the live release the update starts from.
+  # After a short release they differ: name SHORT_BASE then (CodBM, 2026-12-29)
+  base=${SHORT_BASE:-$old}; echo "SHORT RUN: the last release with a full run, $base; the live release, $old"
+  bash "$T/short_gate.sh" "$base" "$newref" "$W" || exit 1
   echo "SHORT RUN: leaving out $SHORT_SKIPS"; fi
 echo "work folder $W; new $new ($(git -C "$here" rev-parse --short "$newref")); old $old ($(git -C "$here" rev-parse --short "$old"))"
 

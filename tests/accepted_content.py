@@ -79,6 +79,17 @@ pipe = repo(opt.pipeline, "pipeline", "ACCEPTED_PIPELINE")
 
 # 1. the export
 ex = acc["export"]
+# the export's two files the site does not hold, and the site's own files beside the export: fixed here, never taken from
+# accepted.json, so a release cannot let a table through by naming it there (CodBM's and CodPipe's reviews of 51fc017); an
+# accepted.json that names other sets, or the same in another order, is refused, and so is an export-only file in 0-data
+NOT_HELD = ["text/manifest-cleared.json", "text/marks.tsv"]
+OWN = ["layers/README.md", "layers/layer-draft.tsv", "layers/layer-stan.tsv"]
+for key, fixed in (("not_held", NOT_HELD), ("own", OWN)):
+    if ex.get(key) != fixed:
+        say(f"accepted.json: export.{key} is {ex.get(key)}, not the checker's {fixed}")
+for rel in NOT_HELD:
+    if (DATA / rel).exists():
+        say(f"0-data/1830/{rel}: an export-only file is in the site source")
 if not full64(ex.get("manifest_sha256")):
     say("accepted.json: the export's manifest checksum is not 64 hex")
 rec = None
@@ -117,7 +128,7 @@ else:
             f = E / rel
             if not f.is_file() or sha(f.read_bytes()) != h:
                 say(f"export {ex['name']}: {rel} missing or not its listed checksum"); continue
-            if rel in ex["not_held"]:
+            if rel in NOT_HELD:
                 continue
             mine = DATA / rel
             if not mine.is_file():
@@ -128,9 +139,9 @@ else:
         for d in ("text", "parse", "notes", "layers"):
             for f in sorted((DATA / d).iterdir()):
                 rel = f"{d}/{f.name}"
-                if rel not in listed and rel not in ex["own"]:
+                if rel not in listed and rel not in OWN:
                     say(f"0-data/1830/{rel}: neither in the accepted export nor named as the site's own")
-        for rel in ex["not_held"]:
+        for rel in NOT_HELD:
             if rel not in listed:
                 say(f"accepted.json: {rel} is named as not held but the export does not list it")
         print(f"export {ex['name']} ({ex['manifest_sha256'][:8]}): {len(listed)} files whole; {held} held byte for byte")
@@ -321,10 +332,11 @@ if wiki:
             print(f"Modern {t['table']} (wiki {t['commit'][:8]}): {ok} of {n} rows shown as the table says, {rep} replaced by a later table")
 
 # 6. nothing the short run lets through goes unchecked: every file under 0-data/1830/ and every table under editions/
-# is of a class above, or built by the unchanged generators from them (checked by run.sh's rebuild step)
+# is of a class above, or built by the unchanged generators from them (checked by short_gate.sh's rebuild, which empties
+# both folders first, so a file there that neither generator writes is refused)
 BUILT = ("0-data/1830/pages/", "0-data/1830/reader/")
-EXPORTED = set((ex.get("own") or [])) | ({f"{k}" for k in (man["sha256"] if opt.export and (Path(opt.export) / "manifest.json").is_file()
-                                          and sha((Path(opt.export) / "manifest.json").read_bytes()) == ex.get("manifest_sha256") else {})})
+EXPORTED = (set(OWN) | ({f"{k}" for k in (man["sha256"] if opt.export and (Path(opt.export) / "manifest.json").is_file()
+                                          and sha((Path(opt.export) / "manifest.json").read_bytes()) == ex.get("manifest_sha256") else {})})) - set(NOT_HELD)
 OTHER = {"0-data/1830/layers/layer-stan.tsv", "0-data/1830/layers/layer-draft.tsv", "0-data/1830/notes/notes-1830.tsv", "0-data/1830/isaiah/manifest.json"} | \
         {f"0-data/1830/isaiah/{n}" for n in acc["isaiah"]["tables"]}
 for f in sorted(DATA.rglob("*")):

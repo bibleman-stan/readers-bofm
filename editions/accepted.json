@@ -3,7 +3,7 @@
  "export": {
   "name": "text13-ud62-export",
   "manifest_sha256": "1cfece584a04baad0da8080479bccbdd2bcddcd16514edb3dee2be5d1ad62e6d",
-  "pipeline": "e2db123c22e90387043118cd85a3fc56731a4bd3",
+  "pipeline": "d73e385c370d4f26d94888ba32a0f4665a7a4ce6",
   "not_held": [
    "text/manifest-cleared.json",
    "text/marks.tsv"
@@ -123,19 +123,19 @@
  ],
  "records": {
   "editions/modern-1830.tsv": {
-   "wiki": "51fd39de9527803cee7f85ca856e1f91b1fc27f8",
+   "wiki": "63c9d131fba30651b332e02d1ad0bee3bd0e4676",
    "name": "modern-1830"
   },
   "editions/which-who-1830.tsv": {
-   "wiki": "51fd39de9527803cee7f85ca856e1f91b1fc27f8",
+   "wiki": "63c9d131fba30651b332e02d1ad0bee3bd0e4676",
    "name": "which-who-1830"
   },
   "editions/modern-verses.json": {
-   "wiki": "51fd39de9527803cee7f85ca856e1f91b1fc27f8",
+   "wiki": "63c9d131fba30651b332e02d1ad0bee3bd0e4676",
    "name": "modern-verses"
   },
   "editions/layers.json": {
-   "wiki": "51fd39de9527803cee7f85ca856e1f91b1fc27f8",
+   "wiki": "63c9d131fba30651b332e02d1ad0bee3bd0e4676",
    "name": "layers"
   }
  },
