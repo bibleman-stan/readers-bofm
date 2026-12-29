@@ -2778,9 +2778,11 @@
   }
   function isaPillShown() {
     var p = document.getElementById('isa-pill');
-    // the chapter being read: the first whose bottom is below the fixed bars (the top bar's number lags at a chapter's head)
-    var all = document.querySelectorAll('#book-content-container .chapter-content'), ch = null;
-    for (var i = 0; i < all.length; i++) { var r = all[i].getBoundingClientRect(); if (r.height && r.bottom > 108) { ch = all[i]; break; } }
+    // the chapter being read: the one that holds the verse at the reading line, else the first whose bottom is below that
+    // line (the top bar's number lags at a chapter's head); the line is measured, not a fixed 108 px (F165)
+    var v = readingVerse(), ch = v && v.closest('.chapter-content');
+    if (!ch) { var all = document.querySelectorAll('#book-content-container .chapter-content'), y = verseLine();
+      for (var i = 0; i < all.length; i++) { var r = all[i].getBoundingClientRect(); if (r.height && r.bottom > y) { ch = all[i]; break; } } }
     if (p) p.hidden = !(ch && ch.querySelector('.isa-invite'));
   }
   // each note under the line that holds its last word (Lines) or under the verse (paragraph), its words first and its
@@ -2886,17 +2888,8 @@
     w.tabIndex = 0; w.setAttribute('role', 'button'); w.setAttribute('aria-label', swapName(w));
     if (!w.hasAttribute('aria-expanded')) w.setAttribute('aria-expanded', 'false');
   }
-  // the verse being read, as readingHere takes it (the first whose bottom is below 108 px), found by its chapter first
-  function verseRead() {
-    var chs = document.querySelectorAll('#book-content-container .chapter-content'), y = 108;
-    for (var c = 0; c < chs.length; c++) {
-      var cr = chs[c].getBoundingClientRect();
-      if (!cr.height || cr.bottom <= y) continue;
-      var vs = chs[c].querySelectorAll('.verse');
-      for (var i = 0; i < vs.length; i++) { var r = vs[i].getBoundingClientRect(); if (r.height && r.bottom > y) return vs[i]; }
-    }
-    return null;
-  }
+  // the verse being read: the one at the reading line, as everywhere in the reader (F165)
+  function verseRead() { return readingVerse(); }
   // the first change at or after the verse being read; in that verse, the first not under the bars
   function swapHere() {
     var list = swapsShown(), v = verseRead(), bars = barsEnd();
@@ -4310,8 +4303,8 @@
   // the addresses writeHash has set by location.hash whose hashchange is still to come; any other hashchange is a move
   // (Back, Forward, a typed address or a link), also when it names the address we set last
   var ownHashes = [];
-  // Before a move adds its history entry, the entry being left is given the verse being read (the first verse whose
-  // bottom is below 108 px, as reading() takes it), so Back returns to it. Only while the address is still ours: a move
+  // Before a move adds its history entry, the entry being left is given the verse being read (the verse at the reading
+  // line, readingVerse()), so Back returns to it. Only while the address is still ours: a move
   // made by an address already stands in its own entry, which must keep it.
   function markPlace() {
     if (!lastHashWeSet || document.body.classList.contains('welcome-active') || location.hash.slice(1) !== lastHashWeSet) return;
@@ -4324,17 +4317,13 @@
     var here = readingHere();
     if (here && rewrite(here)) lastHashWeSet = here;
   }
-  // the verse being read: the first verse whose bottom is below 108 px, as reading() takes it; null where none is shown
+  // the address of the verse being read, the one at the reading line (readingVerse, F165); null where none is shown
   function readingHere() {
-    var all = document.querySelectorAll('#book-content-container .verse');
-    for (var i = 0; i < all.length; i++) {
-      var r = all[i].getBoundingClientRect();
-      if (!r.height || r.bottom <= 108) continue;
-      var book = all[i].closest('.book-content'), num = all[i].querySelector('.verse-num');
-      if (!book || !num) return null;
-      return book.id.slice(5) + '-' + num.textContent.trim().replace(':', '-');
-    }
-    return null;
+    var v = readingVerse();
+    if (!v) return null;
+    var book = v.closest('.book-content'), num = v.querySelector('.verse-num');
+    if (!book || !num) return null;
+    return book.id.slice(5) + '-' + num.textContent.trim().replace(':', '-');
   }
   // F61: a move made by an address (typed, a link) has its entry before any code of ours runs, so markPlace cannot give
   // the entry left the verse being read, and Back went to where the page had opened. So the entry held keeps that verse
@@ -6187,8 +6176,8 @@ body.show-lines.aid-active:not(.hide-verse-num) .line-g:last-child{margin-bottom
 <script>(function(){function keep(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 var dark=window.toggleDarkMode,size=window.setSize;
 window.toggleDarkMode=function(){dark();keep('bomreader-light',document.body.classList.contains('light-mode')?'1':'0')};
-function held(change){var v=null,top=0,all=document.querySelectorAll('#book-content-container .verse');
-for(var i=0;i<all.length;i++){var r=all[i].getBoundingClientRect();if(r.height&&r.bottom>108){v=all[i];top=r.top;break}}
+// the verse being read is the one at the reading line, readingVerse() (F165; it was a fixed 108 px)
+function held(change){var v=readingVerse(),top=v?v.getBoundingClientRect().top:0;
 change();if(v&&scrollY>0)scrollBy(0,v.getBoundingClientRect().top-top)}
 // one strip for Modern's 1830 words and the Isaiah notes: a labelled Close button, Escape, and the focus back on the mark
 // or word that opened it (CodBM); the marks name the strip as what they open
@@ -6214,18 +6203,17 @@ var w=e.target.closest&&e.target.closest('.aid-active .swap');
 if(w){body.textContent='1830: “'+w.getAttribute('data-orig')+'”';showTip(w)}
 else closeTip(false)});
 // turning a phone reflows the page: the verse being read stays where it was
-var kept=null,wide=innerWidth;function reading(){if(innerWidth!==wide)return;kept=null;var all=document.querySelectorAll('#book-content-container .verse');
-for(var i=0;i<all.length;i++){var r=all[i].getBoundingClientRect();if(r.height&&r.bottom>108){kept={v:all[i],top:r.top,part:r.top<108?(108-r.top)/r.height:0};break}}}
+var kept=null,wide=innerWidth;function reading(){if(innerWidth!==wide)return;kept=null;var v=readingVerse(),y=verseLine();
+if(v){var r=v.getBoundingClientRect();kept={v:v,top:r.top,part:r.top<y?(y-r.top)/r.height:0}}}
 addEventListener('scroll',reading,{passive:true});addEventListener('resize',function(){if(innerWidth===wide)return;wide=innerWidth;
 if(!kept||!document.contains(kept.v)||scrollY<=0){reading();return}var r=kept.v.getBoundingClientRect();
-scrollBy(0,r.top-(kept.part?108-kept.part*r.height:kept.top));reading()});
+scrollBy(0,r.top-(kept.part?verseLine()-kept.part*r.height:kept.top));reading()});
 window.setSize=function(s){held(function(){size(s)});keep('bomreader-size',s)};
 document.addEventListener('DOMContentLoaded',function(){try{if(localStorage.getItem('bomreader-light')==='1'&&
 !document.body.classList.contains('light-mode'))dark();var s=localStorage.getItem('bomreader-size');if(s)size(s)}catch(e){}});
 var a=document.querySelector('.topbar-icons a');function place(){var to='';if(!document.body.classList.contains('welcome-active')){
-var all=document.querySelectorAll('#book-content-container .verse');for(var i=0;i<all.length;i++){var r=all[i].getBoundingClientRect();
-if(r.height&&r.bottom>108){var id=all[i].closest('.book-content').id.slice(5),ref=all[i].querySelector('.verse-num').textContent.trim();
+var v=readingVerse();if(v){var id=v.closest('.book-content').id.slice(5),ref=v.querySelector('.verse-num').textContent.trim();
 to=bookMeta[id].name.toLowerCase().replace(/ /g,'-')+
-'.html#v'+ref.replace(':','-');break}}}a.setAttribute('href','1830/compare/'+to)}
+'.html#v'+ref.replace(':','-')}}a.setAttribute('href','1830/compare/'+to)}
 ['pointerdown','touchstart','focus','click','contextmenu'].forEach(function(e){a.addEventListener(e,place,{passive:true})})})()</script>
 </body></html>

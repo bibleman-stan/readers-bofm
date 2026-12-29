@@ -79,6 +79,7 @@ if [ -n "${SHORT:-}" ]; then run verse-address-subset env ONLY="F48 |F49 |Next, 
   run verse-address-subset-names $py -X utf8 "$(win "$T/expect_results.py")" "$(win "$O/verse-address-subset.txt")" "$(win "$T/short_verse_address.txt")"; fi
 run chapter-head node "$B/chapter-head.mjs" "$WW" "$U"
 run view-place node "$B/view-place.mjs" "$WW" "$U"
+run reading-line node "$B/reading-line.mjs" "$WW" "$U"
 run isa-copy node "$B/isa-copy.mjs" "$WW" "$U"
 run font-late node "$B/font-late.mjs" "$WW" "$U"
 run near node "$B/near.mjs" "$WW" "$U"
