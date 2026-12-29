@@ -3240,7 +3240,7 @@
   // endless-scroll backward extend; caller is responsible for scroll-anchor adjustment).
   // A file of this release. Its bytes are checked, since an old or wrong answer from the network must never be shown as this
   // text; one that fails is asked for once more, past the caches.
-  var SHA256 = {"1nephi.html": "6f372994ff072301a8d8c0ce6c133d8f6419b9608b8e92b044980d986f731289", "2nephi.html": "cae2f5dd7d86fe945c341a15ad8e18e2a9924fd0d2212ea68103dcbfbf4cc2e2", "jacob.html": "9e077f33d5db587506a3809434e801c897e77d57b5ba8f78f09e9c181144689d", "enos.html": "d10c561b27eb116ed1988f190ffe4b0c06bfed336057371b8897cffc1c35a9e6", "jarom.html": "7da1f340967c41dea10a542dbad1e45ce0d1a5576fd38352788edb1e68b53581", "omni.html": "fca49485207282426e1dd1bb5f5db2c3ea06fef9186ee273bf11369573a78635", "words-of-mormon.html": "054e8675589d1edae3f3a88fa35ce60ab63582a4d3338affcce88f798312e559", "mosiah.html": "7de3bd26a51996b4efaa1203a6f06e92c364a21f2ffc603510f2b26925993b62", "alma.html": "85f23c4cf7b070163fb2ecd75e59a514116c94d5d8a5967547022ac595efd76b", "helaman.html": "c9f292e0ca202b10e26cfbcb7ddad68ad9eca5cad9c6f20cf8c1890d2619bbb8", "3nephi.html": "9407fc1a178972945b687407b847c9e2423273b5464b01a3e8ee328b0510fd65", "4nephi.html": "9a3d2360dfb62955dafd32d1c5c4d1b894b0055d0efa36423c9fb07b43ded89c", "mormon.html": "7be3b17cc6830bb8cb4d36684f37b700625913fc38403e54ec5e682b88121bb0", "ether.html": "8bdeae6a66020f02f473331ee4856a737b4d08078d4579b4f7d417ae88a28b88", "moroni.html": "1dd5d969534b2bf234abbedb8acd0bd64175ac2df2ce71430b649750500e93b6", "search_index.json": "6d8d442b73ca6026a4de234a097aba06110689ce27e57d64ac2f27dd6bdbb1a1", "stem_index.json": "450cecf6a98e3c95005f7d5079c58d7307d56320cade6537dd27888ece4b8f7b"};
+  var SHA256 = {"1nephi.html": "6f372994ff072301a8d8c0ce6c133d8f6419b9608b8e92b044980d986f731289", "2nephi.html": "cae2f5dd7d86fe945c341a15ad8e18e2a9924fd0d2212ea68103dcbfbf4cc2e2", "jacob.html": "9e077f33d5db587506a3809434e801c897e77d57b5ba8f78f09e9c181144689d", "enos.html": "d10c561b27eb116ed1988f190ffe4b0c06bfed336057371b8897cffc1c35a9e6", "jarom.html": "7da1f340967c41dea10a542dbad1e45ce0d1a5576fd38352788edb1e68b53581", "omni.html": "fca49485207282426e1dd1bb5f5db2c3ea06fef9186ee273bf11369573a78635", "words-of-mormon.html": "054e8675589d1edae3f3a88fa35ce60ab63582a4d3338affcce88f798312e559", "mosiah.html": "09f2515f7da4d7963fb317bc89a63906890a75c929d6863b9df8faffd4bdcc62", "alma.html": "dedb0b2737705ec7f1d35145aaf0b945a81d352dddab7f487b30137aac772e65", "helaman.html": "2eca4a81f7054b1cb11709b9b51f9878a4dd81df1a1d894b1d9802b75f5f8781", "3nephi.html": "5079bda24cded1b97a5af97d8b653072582151bd7649778cbc6cd1126e6d86ae", "4nephi.html": "afc871d00232787c2cb2218e203086936dea0222888f4f3eb2cba88f263b2358", "mormon.html": "0e68fa1072ca76a24914b3e8de175a0b1e06cd9a90a268a7f82acb265b93ab7e", "ether.html": "810376e6f5e4afd744827d372722f8935731f9cb2c3e8b1a33bfbb74c0680b0e", "moroni.html": "eb35ae29e6efda463673ade25bcf41fa5765acb1fc3f250e34ee38f872c5cce2", "search_index.json": "6d8d442b73ca6026a4de234a097aba06110689ce27e57d64ac2f27dd6bdbb1a1", "stem_index.json": "450cecf6a98e3c95005f7d5079c58d7307d56320cade6537dd27888ece4b8f7b"};
   // F107: the first book can be fetched before a new worker controls the tab. Hand it the
   // checked bytes when it takes over, without waiting here or downloading the book again.
   function keepFirstBook(sw, book, bytes) {
@@ -3266,7 +3266,7 @@
     function get(how) {
       var sw = navigator.serviceWorker;
       var first = sw && !sw.controller && /^text\/([a-z0-9-]+)\.html$/.exec(path);
-      return fetch(path + '?v=4e3d7f1675', { cache: how }).then(function(r) {
+      return fetch(path + '?v=b17469a3b8', { cache: how }).then(function(r) {
         if (!r.ok) throw new Error('not found: ' + path);
         return r.arrayBuffer();
       }).then(function(bytes) {
@@ -3286,7 +3286,7 @@
   // Until the new edition is saved, a reader's offline copy of an earlier one can still be read, and says what it is. It is
   // taken only from the stores of the releases written down as earlier (editions/earlier-releases.json), newest first, and
   // looked up with caches.match: opening a store would make it again after the worker deleted it (w405).
-  var EARLIER = {"lastOld": 584, "stamps": ["2ddf7194f\x38", "f3de25451\x32", "8cc6cf129\x33", "8d6226cfe\x37", "5f37aefb0\x32", "a526bb0d8\x32", "1fbd7bfc0\x31", "0cbdfb3b5\x31", "eee1d8222\x65", "d4d80b598\x64", "1b7ebb85b\x39", "3e36a7e0e\x64", "e973d3413\x66", "79753fff4\x36", "c3fb14d23\x30", "695724ffb\x38", "68c61adf1\x36", "e2dbb2ce4\x30", "8b2d40713\x30", "2232385f2\x65", "1e07e13c0\x66", "b47a965ee\x38", "8fe1bb05d\x63", "eaa0cc991\x62", "f9d944858\x35", "b9d0f9b09\x61", "9607f4df3\x32", "b26cf08dd\x36", "51b4dbee8\x30", "ab2b0aa6f\x36", "b5cc9f628\x34", "dc0cbd769\x33", "3525fdc93\x61", "dab297302\x35", "0d81ceba3\x65", "89c326a1d\x37", "8514a019c\x36", "18ad8bdcc\x36", "5d67a35d1\x65", "f730715d2\x61", "1056987d3\x30", "798d7d9fc\x31", "0aab9947c\x31", "c47b43eaa\x36", "655d742b7\x36", "d9fa72c9e\x30", "abbe80c55\x34", "070a361ab\x64"]};
+  var EARLIER = {"lastOld": 584, "stamps": ["4e3d7f167\x35", "2ddf7194f\x38", "f3de25451\x32", "8cc6cf129\x33", "8d6226cfe\x37", "5f37aefb0\x32", "a526bb0d8\x32", "1fbd7bfc0\x31", "0cbdfb3b5\x31", "eee1d8222\x65", "d4d80b598\x64", "1b7ebb85b\x39", "3e36a7e0e\x64", "e973d3413\x66", "79753fff4\x36", "c3fb14d23\x30", "695724ffb\x38", "68c61adf1\x36", "e2dbb2ce4\x30", "8b2d40713\x30", "2232385f2\x65", "1e07e13c0\x66", "b47a965ee\x38", "8fe1bb05d\x63", "eaa0cc991\x62", "f9d944858\x35", "b9d0f9b09\x61", "9607f4df3\x32", "b26cf08dd\x36", "51b4dbee8\x30", "ab2b0aa6f\x36", "b5cc9f628\x34", "dc0cbd769\x33", "3525fdc93\x61", "dab297302\x35", "0d81ceba3\x65", "89c326a1d\x37", "8514a019c\x36", "18ad8bdcc\x36", "5d67a35d1\x65", "f730715d2\x61", "1056987d3\x30", "798d7d9fc\x31", "0aab9947c\x31", "c47b43eaa\x36", "655d742b7\x36", "d9fa72c9e\x30", "abbe80c55\x34", "070a361ab\x64"]};
   function earlierAt(name) {
     var stamp = name.slice('bomreader-'.length), v = /^v(\d+)$/.exec(stamp), i = EARLIER.stamps.indexOf(stamp);
     if (name.indexOf('bomreader-') !== 0) return null;
@@ -4970,7 +4970,7 @@
 // =========================================================================
 // SERVICE WORKER — offline support
 // =========================================================================
-var THIS_RELEASE = '4e3d7f1675';
+var THIS_RELEASE = 'b17469a3b8';
 // asks the browser to look for a new worker now; given up after 10 s, as the page goes on either way
 function lookForUpdate() {
   if (!navigator.serviceWorker) return Promise.resolve();
