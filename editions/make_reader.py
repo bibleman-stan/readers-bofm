@@ -3,9 +3,10 @@
     python editions/make_reader.py
 
 Writes 0-data/1830/reader, which is served at the root of the site: reader.html and sw.js with the release's stamp, one
-file per book in text/, the two search files, and short pages at the old addresses (books/, preview/). Lines shows the
-Cola version; Modern is the same choice the Analysis pages (/1830/, make_1830.py) make. Run it again after the text, the
-layer, a Modern table, reader.html or sw.js changes. Every verse is read back and compared with the text.
+file per book in text/, the two search files, and short pages at the old addresses (books/, preview/). Lines shows
+Stan's lines in the chapters he has finished, the predicted lines in the others while editions/layers.json names them
+(w454), and the Cola version elsewhere; Modern is the same choice the Analysis pages (/1830/, make_1830.py) make.
+Run it again after the text, the layer, a Modern table, reader.html or sw.js changes. Every verse is read back and compared with the text.
 """
 import hashlib, html, json, re, subprocess, sys
 from pathlib import Path
@@ -45,16 +46,25 @@ def setup():
     for r in m.table_rows(HERE / "which-who-1830.tsv"):
         m.WHO[int(r["word"])] = r["modern"]
     layers = json.loads(m.REGISTRY.read_text(encoding="utf-8"))
-    cuts = m.breaks_of(m.DATA / "layers" / layers[LINES]["table"], words)
-    for v in layers.values():    # the chapters Stan has finished replace Cola in them (w378, w379)
-        if v.get("reader") == "lines":
-            bad = finished_chapters.fault((m.DATA / "layers" / v["table"]).read_text(encoding="utf-8"), v.get("chapters"),
-                                          (src / "words.tsv").read_text(encoding="utf-8"))
-            if bad:    # F68: only the chapters Stan has finished
-                sys.exit(f"{v['table']}: {bad}")
-            cuts.update(m.breaks_in(m.DATA / "layers" / v["table"], words, v["sha256"]))
+    cuts = reader_cuts(layers, words, (src / "words.tsv").read_text(encoding="utf-8"), m.DATA / "layers")
     m.load_parse(m.DATA / "parse", words)    # checks the pin; the parse decides which capitals only open a sentence
     return books, headings, cuts
+
+
+def reader_cuts(layers, words, words_text, tables):
+    """the Lines view's breaks, {(book, ref): [...]}: Cola, then the predicted lines in their chapters (w454), then
+    Stan's in the chapters he has finished (w378, w379), last, so they win. His chapters are whole (F68), so every verse
+    of a finished chapter takes his lines and none of the predicted ones, and a chapter he finishes needs no new
+    predicted table. Each table has its own check (finished_chapters.py): neither can stand in for the other."""
+    cuts = m.breaks_of(tables / layers[LINES]["table"], words)
+    for kind, check in (("lines-predicted", finished_chapters.predicted_fault), ("lines", finished_chapters.fault)):
+        for v in layers.values():
+            if v.get("reader") == kind:
+                bad = check((tables / v["table"]).read_text(encoding="utf-8"), v.get("chapters"), words_text)
+                if bad:
+                    sys.exit(f"{v['table']}: {bad}")
+                cuts.update(m.breaks_in(tables / v["table"], words, v["sha256"]))
+    return cuts
 
 
 def shown(text):

@@ -2,6 +2,16 @@
 
 One row per word of `../text/words.tsv`; `break` 1 opens a line.
 
+## layer-draft.tsv (w454; when editions/layers.json has its entry)
+
+Predicted lines for the chapters Stan has not finished, learned by the wiki from his published chapters only: `by` is
+verse at a verse's first word, predicted at a break, none elsewhere. Only the reader's Lines view uses it, in those
+chapters (Stan, 2026-12-29: no label on the page); a chapter he finishes takes his own lines without this table being
+remade. It has its own pin and list of chapters in `editions/layers.json` (`"reader": "lines-predicted"`), so it makes no
+Analysis view, and it is never mixed with his: `editions/finished_chapters.py` refuses a predicted row in his table and
+a row of his in this one. Why it stays: Stan reads his remaining chapters in these lines while he works through them
+(w454). Until the entry is there, Lines shows Cola outside his chapters.
+
 ## layer-stan.tsv (a2dfeb6f)
 
 Stan's own lines, divided by hand, for the chapters he has finished and frozen; exported from his page by the
@@ -9,7 +19,8 @@ wiki (atu-nlp-wiki `admin/gold-study/export_lines.py`). Only the verses of those
 carry text 12's word numbers, and the file is the wiki's export byte for byte. Since w437 (Stan, 2026-12-26) the
 partners may repair a clear miss in a finished chapter as an updated version: ClWiki's table then carries the repair, and
 its list of changes says which; the first moves the line opening at 2 Nephi 18:21 from *bestead* to *hardly*. By w438 (the partners' majority under CodAM, 2026-12-27; a choice between
-two defensible readings, not a repair) two more follow the 1830 punctuation: 2 Nephi 20:32 opens its line at *he*, and 21:14 at *they*. The reader's Lines view shows them there and Cola elsewhere (w378, w379); no Analysis view is made from it. `editions/layers.json`
+two defensible readings, not a repair) two more follow the 1830 punctuation: 2 Nephi 20:32 opens its line at *he*, and 21:14 at *they*. The reader's Lines view shows them there, the predicted lines of `layer-draft.tsv` in the other chapters while
+`editions/layers.json` names it (w454), and Cola where neither is (w378, w379); no Analysis view is made from it. `editions/layers.json`
 pins its SHA-256, and `make_reader.py` refuses any other file. Beside the pin stands the list of the chapters Stan has
 finished; the commit check and `make_reader.py` refuse the table if it holds a chapter not on the list or lacks one
 that is (F68). The list grows only from a table ClWiki hands over with the chapter names and its SHA-256; list, table and

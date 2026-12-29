@@ -11,7 +11,8 @@ Why it stays: a file pushed here is published, and deleting it later does not ta
     and the notes that give his reading of a word or short phrase, credited by name with his book and page (w398);
  5. a table of Stan's lines, known by what it holds, anywhere but 0-data/1830/layers/layer-stan.tsv; and that table
     holding a chapter not on the list of finished chapters in layers.json, lacking one that is, or missing part of one
-    (F68; editions/finished_chapters.py says how the list grows).
+    (F68; editions/finished_chapters.py says how the list grows); the table of predicted lines (w454) holding a row
+    of his or a chapter not on its own list, and his table holding a predicted row.
 It tests itself on known cases first and refuses to run if one comes out wrong.
 """
 import json, re, subprocess, sys
@@ -115,6 +116,15 @@ def calibrate():
     assert not finished_chapters.fault(stan, two, text), "self-test: whole listed chapters must pass"
     assert "not whole: 1 Nephi 1" in finished_chapters.fault(stan.replace("2\t1 Nephi\t1:1\tNephi\t1\tstan\t\n", ""), two, text), \
         "self-test: a listed chapter with rows missing must be refused"
+    # w454: the predicted lines never pass as his, nor his as predicted
+    drafted = stan.replace("\tstan\t", "\tpredicted\t")
+    assert "rows by predicted" in finished_chapters.fault(drafted, two, text), \
+        "self-test: predicted rows in Stan's table must be refused"
+    assert not finished_chapters.predicted_fault(drafted, two, text), "self-test: a whole predicted table must pass"
+    assert "rows by stan" in finished_chapters.predicted_fault(stan, two, text), \
+        "self-test: Stan's rows in the predicted table must be refused"
+    assert "breaks by none" in finished_chapters.predicted_fault(drafted.replace("\t1\tpredicted\t", "\t1\tnone\t"), two, text), \
+        "self-test: a break not by verse or predicted in the predicted table must be refused"
     assert stan_faults("export/layer-stan-next.tsv", stan), "self-test: Stan's lines outside layer-stan.tsv must be refused"
     assert stan_faults(LAYERS + "layer-other.tsv", stan), "self-test: Stan's lines in another table must be refused"
     assert not stan_faults(LAYERS + "layer-stan.tsv", stan) and not stan_faults("x/layer-iu.tsv", table), \
@@ -160,6 +170,13 @@ def main():
                                       git("show", ":" + words).decode("utf-8"))
         if bad:
             red.append(f"  {stan}: {bad}")
+    # w454: the predicted table, when layers.json names one, against its own list and the words, the same way
+    for v in json.loads(git("show", ":editions/layers.json")).values():
+        if v.get("reader") == "lines-predicted" and (every or {LAYERS + v["table"], words, "editions/layers.json"} & set(names)):
+            bad = finished_chapters.predicted_fault(git("show", ":" + LAYERS + v["table"]).decode("utf-8"), v.get("chapters"),
+                                                    git("show", ":" + words).decode("utf-8"))
+            if bad:
+                red.append(f"  {LAYERS + v['table']}: {bad}")
     if red:
         sys.exit("private wall: refused\n" + "\n".join(red))
     print(f"private wall: {len(names)} files, nothing private")

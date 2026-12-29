@@ -3,6 +3,8 @@
     fault(table_text, listed, words_text) -> "" when the table holds exactly the listed chapters, each with every
                                            word words.tsv has for it, else what is wrong
     is_stan_table(text) -> True for a table of Stan's lines, wherever it lies and whatever it is called
+    predicted_fault(table_text, listed, words_text) -> "" when the table of predicted lines (w454, layer-draft.tsv)
+                                           holds exactly the listed chapters, each whole, and no line of Stan's
 
 Why it stays: the pin in editions/layers.json says which file layer-stan.tsv is, not what is in it, so a new file with a
 new pin would let lines of an unfinished chapter in. The finished chapters are listed beside the pin ("chapters" in the
@@ -12,8 +14,13 @@ checks/private_wall.py runs this at every commit that touches the table, layers.
 before it uses the table. A chapter is finished whole: a table missing some of its verses would show
 Stan's lines in part of it and Cola in the rest. And a table of his lines is known by what it holds (the columns book,
 verse, break and by, with "stan" under by), not by its name: an export copied anywhere else in the repository holds
-lines Stan may not have finished (ClAM, 2026-12-23). Standard library only.
+lines Stan may not have finished (ClAM, 2026-12-23). The predicted lines (w454) are a second table, never mixed with
+his: his table is refused if a row's `by` is anything but stan, verse or none, and the predicted one if a row is by
+stan or a break is by anything but verse or predicted, so neither can be given as the other. Standard library only.
 """
+
+STAN_BY = {"stan", "verse", "none"}    # the `by` of a row in Stan's table
+PREDICTED_BY = {"predicted", "verse", "none"}    # and in the predicted table (w454): verse, predicted at a break, none
 
 
 def chapters_in(text):
@@ -59,15 +66,29 @@ def words_by_chapter(text, chapters=None):
     return out
 
 
-def fault(text, listed, words=None):
+def by_values(text, breaks_only=False):
+    """the values under `by` in a line table, of every row or of the rows that open a line"""
+    rows = text.splitlines()
+    head = rows[0].split("\t") if rows else []
+    if "by" not in head or "break" not in head:
+        raise ValueError("not a line table: no break and by columns")
+    by, br = head.index("by"), head.index("break")
+    return {f[by] if len(f) > by else "" for f in (r.split("\t") for r in rows[1:] if r.strip())
+            if not breaks_only or (len(f) > br and f[br] == "1")}
+
+
+def fault(text, listed, words=None, kind="Stan's", by_ok=STAN_BY):
     if not isinstance(listed, list) or not listed:
         return "no list of finished chapters beside the table in editions/layers.json"
     try:
         have = chapters_in(text)
+        odd = sorted(by_values(text) - by_ok)
     except (ValueError, IndexError) as e:
         return str(e)
     extra, missing = sorted(have - set(listed)), sorted(set(listed) - have)
     out = []
+    if odd:
+        out.append(f"rows by {', '.join(odd)} in {kind} table")
     if extra:
         out.append("holds chapters Stan has not finished: " + ", ".join(extra))
     if missing:
@@ -83,3 +104,18 @@ def fault(text, listed, words=None):
         if part:
             out.append("chapters not whole: " + ", ".join(part) + " (rows missing, or not the text's words)")
     return "; ".join(out)
+
+
+def predicted_fault(text, listed, words=None):
+    """the predicted table (w454): its listed chapters, each whole; by verse, predicted or none, never stan; a break by
+    verse or predicted; at least one row by predicted"""
+    out = [fault(text, listed, words, "the predicted", PREDICTED_BY).replace("not finished", "not listed")]
+    try:
+        odd = sorted(by_values(text, breaks_only=True) - {"verse", "predicted"})
+        if odd:
+            out.append(f"breaks by {', '.join(odd)} in the predicted table")
+        if "predicted" not in by_values(text):
+            out.append("no row by predicted")
+    except (ValueError, IndexError) as e:
+        out.append(str(e))
+    return "; ".join(x for x in out if x)

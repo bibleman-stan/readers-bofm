@@ -27,7 +27,7 @@ that commit, and the programs and records that made it are at the tag `before-cl
 |---|---|
 | `0-data/1830/text/` | the public text, words, headings and paragraph openings, pinned by manifest |
 | `0-data/1830/parse/` | the automatic grammatical parse, pinned; no hand corrections |
-| `0-data/1830/layers/` | one line-break table for each view, with licence notes, and `layer-stan.tsv`: Stan's lines for the chapters he has finished, which the reader's Lines view shows there, and `layer-clause.tsv`: the earlier Clauses lines, kept beside the current ones (w388) |
+| `0-data/1830/layers/` | one line-break table for each view, with licence notes, and `layer-stan.tsv`: Stan's lines for the chapters he has finished, which the reader's Lines view shows there, the predicted lines (`layer-draft.tsv`, w454) in the other chapters when `editions/layers.json` names them, and `layer-clause.tsv`: the earlier Clauses lines, kept beside the current ones (w388) |
 | `0-data/1830/notes/` | notes on the places that differ from the 1830 printing |
 | `0-data/1830/isaiah/` | the tables of the reader's Isaiah help (w434, w436), one for each chapter that quotes Isaiah at length (2 Nephi 7, 8, 12-24 and 27, 1 Nephi 20-21, Mosiah 14, 3 Nephi 22), copied whole from the wiki; `manifest.json` names the wiki commit and each table's hash, and `make_reader.py` stops if they disagree |
 | `0-data/1830/pages/` | the generated pages, served at `/1830/`. `compare/` shows several versions side by side and is where the reader's Analysis link goes. Do not edit them by hand |

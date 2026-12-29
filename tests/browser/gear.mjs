@@ -1,7 +1,8 @@
 // The settings (gear) on the reader and the Analysis pages: the same choices and defaults, and each view hides what the
 // reader hides. node gear.mjs <work> <base url of site-new>
 // <work>/layers.json is editions/layers.json of the build under test (run.sh writes it): the Cola page equals the
-// reader except in the chapters Stan has finished, where the reader shows his lines (w378, w379)
+// reader except in the chapters Stan has finished, where the reader shows his lines (w378, w379), and those of the
+// predicted lines (w454), where it shows them
 import {spawn} from 'node:child_process'; import {tmpdir} from 'node:os'; import {mkdtempSync,rmSync,readFileSync,existsSync,writeFileSync} from 'node:fs'; import {join} from 'node:path'
 // F129: a browser command with no answer in 30 s stops the test at once, naming the command, the step (the last line
 // printed) and the time; one lost answer used to hold a test until run.sh's 600 s limit, unnamed
@@ -62,7 +63,7 @@ try{
   const r=await J(`(()=>{${seen};if(document.body.classList.contains('aid-active')!==${mod==='1'})toggleAid();document.querySelectorAll('#book-${b} .chapter-content').forEach(c=>c.style.display='block');const o={};document.querySelectorAll('#book-${b} .verse').forEach(v=>o[v.querySelector('.verse-num').textContent.trim()]=[...v.querySelectorAll('.line')].map(T).filter(x=>x));return o})()`)
   for(const k in a){cmpd++;if(JSON.stringify(a[k])!==JSON.stringify(r[k]))bad.push([b,mod,k,a[k].find((x,i)=>x!==(r[k]||[])[i]),(r[k]||[]).find((x,i)=>x!==a[k][i])])}
  }
- console.log('Cola against the reader:',cmpd,'verses,',bad.length,'differ',JSON.stringify(bad.slice(0,8)));{const f=join(S,'layers.json'),done=existsSync(f)?JSON.parse(readFileSync(f,'utf8')).stan.chapters:null,name={'1nephi':'1 Nephi','jacob':'Jacob','3nephi':'3 Nephi','moroni':'Moroni','mosiah':'Mosiah'};ok(done,'the list of Stan\'s finished chapters is in <work>/layers.json',f);const other=bad.filter(x=>x.length<5||!(done||[]).includes(name[x[0]]+' '+x[2].split(':')[0]));ok(cmpd>5000&&other.length===0,'the Cola page equals the reader outside Stan\'s finished chapters, both wordings',cmpd+' verses, '+(bad.length-other.length)+' differ in his chapters, '+other.length+' elsewhere '+JSON.stringify(other.slice(0,8)))}
+ console.log('Cola against the reader:',cmpd,'verses,',bad.length,'differ',JSON.stringify(bad.slice(0,8)));{const f=join(S,'layers.json'),L=existsSync(f)?JSON.parse(readFileSync(f,'utf8')):null,done=L?L.stan.chapters.concat(...Object.values(L).filter(v=>v.reader==='lines-predicted').map(v=>v.chapters)):null,name={'1nephi':'1 Nephi','jacob':'Jacob','3nephi':'3 Nephi','moroni':'Moroni','mosiah':'Mosiah'};ok(done,'the list of Stan\'s finished chapters is in <work>/layers.json',f);const other=bad.filter(x=>x.length<5||!(done||[]).includes(name[x[0]]+' '+x[2].split(':')[0]));ok(cmpd>5000&&other.length===0,'the Cola page equals the reader outside Stan\'s finished chapters and the predicted ones, both wordings',cmpd+' verses, '+(bad.length-other.length)+' differ in those chapters, '+other.length+' elsewhere '+JSON.stringify(other.slice(0,8)))}
  // F19/03,04: keep an actual verse through size changes and a phone turn with Settings open.
  await ev('localStorage.clear()')
  await size(390,844)
