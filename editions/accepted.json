@@ -16,8 +16,8 @@
  },
  "stan": {
   "label": "Stan's lines, as sent by ClWiki",
-  "wiki": "51fd39de9527803cee7f85ca856e1f91b1fc27f8",
-  "sha256": "a2dfeb6f86c481cea237d07581c5bcf319d381429f2ce0db53e76d7fa4a922ff"
+  "wiki": "2ae40c9927914ecf68d445c07fbefc6e5766cb3f",
+  "sha256": "946f10d054227656dfd4bfe5a695136cb6ca6ab2631f11336a4a9c123c74dfd2"
  },
  "notes": {
   "label": "the notes table, as ClWiki records its pin",
