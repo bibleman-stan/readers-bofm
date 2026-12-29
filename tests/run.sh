@@ -37,6 +37,8 @@ bash "$T/site_at.sh" "$old" "$W/site-old" || exit 1
 # saved books then and have not visited since are updated from it
 bash "$T/site_at.sh" da5a41a "$W/site-v584" || exit 1
 bash "$T/site_at.sh" "$newref" "$W/site-new" || exit 1
+# the short run's own harness first, in seconds (F170)
+if [ "${SHORT:-}" = 1 ]; then bash "$T/short_preflight.sh" "$W/site-new" || exit 1; fi
 # the list of Stan's finished chapters in the build under test, for gear (the Cola page shows his lines nowhere)
 git -C "$here" show "$newref:editions/layers.json" > "$W/layers.json" || exit 1
 # a copy with one page changed, for the test that a changed page is fetched again

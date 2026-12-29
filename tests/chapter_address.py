@@ -117,6 +117,8 @@ async function run() {
     {width, height, mobile: width === 420, deviceScaleFactor: 1});
   await viewport(860);
   const keys = JSON.parse(process.env.CHAPTERS);
+  // the neighbour comes from the whole order, so a subset can start with a book of one chapter (F170)
+  const all = JSON.parse(process.env.ALL), at = k => all.findIndex(a => a[0] === k[0] && a[1] === k[1]);
   const link = ([book, chapter]) => '#' + book + '-' + chapter;
   const wrong = {};
   let names, total = 0, extra = 0;
@@ -131,7 +133,9 @@ async function run() {
   }
   for (let i = shard; i < keys.length; i += jobs) {
     const here = keys[i];
-    const next = keys[i+1]?.[0] === here[0] ? keys[i+1] : keys[i-1];
+    const j = at(here);
+    const next = all[j+1]?.[0] === here[0] ? all[j+1] : all[j-1];
+    if (j < 0 || !next) throw Error('Shard ' + shard + ' no neighbour for ' + here);
     stage = "open";
     const first = await open(link(here));
     if (!names) names = await evaluate(
@@ -203,6 +207,7 @@ def main():
 
     data = json.loads((root / "data/search_index.json").read_bytes())
     chapters = list(dict.fromkeys((data["bookIds"][v["b"]], int(v["c"])) for v in data["verses"]))
+    every = list(chapters)
     if len(chapters) != 239 or len(set(b for b, _ in chapters)) != 15:
         parser.error("Expected 239 chapters across 15 books")
     if args.chapters is not None:
@@ -220,7 +225,8 @@ def main():
     def worker(shard):
         with tempfile.TemporaryDirectory() as profile:
             env = dict(os.environ, CHROME=chrome, ORIGIN=origin, WIDTH=width, PROFILE=profile,
-                       SHARD=str(shard), JOBS=str(args.jobs), CHAPTERS=json.dumps(chapters))
+                       SHARD=str(shard), JOBS=str(args.jobs), CHAPTERS=json.dumps(chapters),
+                       ALL=json.dumps(every))
             run = subprocess.run(["node", "-e", BROWSER], env=env, stdout=subprocess.PIPE,
                                  text=True, check=True)
             return json.loads(run.stdout)

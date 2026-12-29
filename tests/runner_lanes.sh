@@ -4,7 +4,9 @@ set -euo pipefail
 sourcefile=${1:-$(dirname "$0")/run.sh}
 t=$(mktemp -d)
 trap 'rm -rf "$t"' EXIT
-sed -n '/^failed=()/,/^wait \$l1 /p; /^echo "--- lines with a failure"/,$p' "$sourcefile" > "$t/lanes"
+# run.sh's SHORT_SKIPS line too: run() reads it under SHORT=1, and without it set -u stops run() before any log (F170)
+sed -n '/^SHORT_SKIPS=/p; /^failed=()/,/^wait \$l1 /p; /^echo "--- lines with a failure"/,$p' "$sourcefile" > "$t/lanes"
+grep -q '^SHORT_SKIPS=' "$t/lanes"
 grep -q '^wait ' "$t/lanes"
 grep -q '^if .*failed.*exit 1' "$t/lanes"
 mapfile -t names < <(awk '/^\( run / {for(i=1;i<NF;i++) if($i=="run") print $(i+1)}' "$t/lanes")
