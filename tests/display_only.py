@@ -29,7 +29,7 @@ allow-list: anything it cannot place is FULL, and so is any doubt.
   changed or not: a source changed with nothing rebuilt is FULL (found by the --rebuild trial, case C).
 - Everything else is FULL: the offline worker (sw.js), the other generators, data and the reader's books, tests,
   checks, publishing (.github), files added, deleted or renamed.
-The tests named are the 2026-12-27 short list (bom-reader-private isaiah-notes-inline/to-codbm-short-list.txt), with
+The tests named are the 2026-12-27 short list (kept privately), with
 reader_output.mjs always and font-late.mjs for spacing (CodAM 2), and the Isaiah check isa-copy.mjs always.
 """
 import ast, re, shutil, subprocess, sys, tempfile

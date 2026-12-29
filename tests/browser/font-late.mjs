@@ -4,7 +4,7 @@
 //   the address of 2 Nephi 14, its head (the introduction with the Isaiah notes on, "Isaiah notes" off), at 320, 390 and
 //   1280 px; a verse address deep in a long chapter (Alma 32:43) at 320 and 390 px; and a reader who scrolls while the
 //   font is held, by the wheel and by a scroll that sends no event (a scrollbar drag): what the reader sees must not move. Without the fix the head moved 24-28 px at 320 and 390 px and
-//   3-4 px at 1280 (bom-reader-private reviews/f132-font). node font-late.mjs <work> <base url>
+//   3-4 px at 1280 (kept privately). node font-late.mjs <work> <base url>
 import {spawn} from 'node:child_process'; import {tmpdir} from 'node:os'; import {mkdtempSync,rmSync,readFileSync,existsSync} from 'node:fs'; import {join} from 'node:path'
 // F129: a browser command with no answer in 30 s stops the test at once, naming the command, the step (the last line
 // printed) and the time; one lost answer used to hold a test until run.sh's 600 s limit, unnamed

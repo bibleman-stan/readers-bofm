@@ -354,7 +354,7 @@ console.log(name+': '+(failed-f0)+' failures')}
 // CodBM's ask on 604ae95: Modern on, a verse A with a change and a next verse B with one, A's bottom put 2 px above the
 // reading line (the bars' bottom + 20, read from the page), then Tab into the words: the stop is the first change at or
 // after B, as the verse read is B. (At this boundary a change in A's last row stands above the bars, so the code before
-// F165 also passed it; ../f165-2026-12-29/plants/ shows a wrong verseRead failing it.)
+// F165 also passed it; a planted copy, kept privately, shows a wrong verseRead failing it.)
 for(const b of budgets)for(const lines of [true,false]){
  try{await session({...b,rate:1,start:'#alma-32-1'},async({cmd,ev})=>{
   const key=async(n,shift=false)=>{for(const type of ['keyDown','keyUp'])await cmd('Input.dispatchKeyEvent',{type,code:n,key:n,windowsVirtualKeyCode:{Tab:9}[n],modifiers:shift?8:0});await wait(90)}
