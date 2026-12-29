@@ -119,6 +119,11 @@
    "table": "modern-fixes-14.tsv",
    "commit": "081ed98b",
    "sha256": "94122b1b00d9cd6012c7e9f8b4adee8afcac471e9e3e9df4250e1bef290be30b"
+  },
+  {
+   "table": "modern-fixes-15.tsv",
+   "commit": "7d03c78f",
+   "sha256": "0af32a0b84b788ded4a7713ddc4e1c1ad2f1ca8872bec7b9e580ed99243ed123"
   }
  ],
  "records": {
