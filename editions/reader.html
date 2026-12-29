@@ -883,8 +883,8 @@
   body.light-mode .float-nav { background: rgba(220,220,220,0.7); color: #666; }
   body.light-mode .float-nav:hover { background: rgba(200,200,200,0.9); color: #333; }
 
-  /* Search return button */
-  #search-return-btn {
+  /* Search return: the way back after a search jump, and an x that closes it (Stan, 2026-12-29) */
+  #search-return {
     display: none;
     position: fixed;
     bottom: 20px;
@@ -894,22 +894,40 @@
     color: #7cafc2;
     border: 1px solid rgba(124,175,194,0.3);
     border-radius: 20px;
-    padding: 8px 18px;
     font-size: 0.85em;
-    font-family: inherit;
-    cursor: pointer;
     z-index: 900;
     white-space: nowrap;
+    overflow: hidden;
     transition: opacity 0.3s;
   }
-  #search-return-btn.visible { display: block; }
-  #search-return-btn:hover { background: rgba(60,60,60,0.95); }
-  body.light-mode #search-return-btn {
+  #search-return.visible { display: flex; }
+  #search-return button {
+    background: none;
+    border: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    margin: 0;
+  }
+  #search-return-btn { padding: 8px 10px 8px 18px; }
+  #search-return-close {
+    padding: 0 14px 0 10px;
+    border-left: 1px solid rgba(124,175,194,0.3);
+    font-size: 1.25em;
+    line-height: 1;
+  }
+  #search-return button:hover { background: rgba(60,60,60,0.95); }
+  body.light-mode #search-return {
     background: rgba(240,240,240,0.95);
     color: #4a7a8c;
     border-color: rgba(74,122,140,0.3);
   }
-  body.light-mode #search-return-btn:hover { background: rgba(220,220,220,1); }
+  body.light-mode #search-return-close { border-left-color: rgba(74,122,140,0.3); }
+  body.light-mode #search-return button:hover { background: rgba(220,220,220,1); }
+  @media (max-width: 600px) {
+    #search-return button { min-height: 44px; }
+    #search-return-close { min-width: 44px; padding: 0 12px; }
+  }
   @media (max-width: 600px) {
     .float-nav { width: 26px; height: 44px; line-height: 44px; font-size: 1.1em; }
   }
@@ -2160,7 +2178,7 @@
 <!-- Floating chapter arrows (desktop) -->
 <a id="float-prev" class="float-nav float-nav-prev" href="#" onclick="floatNavPrev(); return false;">&lsaquo;</a>
 <a id="float-next" class="float-nav float-nav-next" href="#" onclick="floatNavNext(); return false;">&rsaquo;</a>
-<button id="search-return-btn" onclick="searchReturn()">&#8592; Return to previous position</button>
+<div id="search-return"><button id="search-return-btn" onclick="searchReturn()">&#8592; Return to previous position</button><button id="search-return-close" onclick="closeSearchReturn()" aria-label="Close">&times;</button></div>
 
 <!-- Progress line -->
 <div class="progress-line" id="progress"></div>
@@ -4438,7 +4456,7 @@
   window.showChapter = function(bookId, chNum) {
     // Hide search return button on manual navigation (not search jumps)
     if (!window._pendingVerseScroll) {
-      var retBtn = document.getElementById('search-return-btn');
+      var retBtn = document.getElementById('search-return');
       if (retBtn) retBtn.classList.remove('visible');
     }
     // Hide about page if visible
@@ -6041,16 +6059,26 @@ async function flushAndReload() {
   }
 
   function showReturnButton() {
-    var btn = document.getElementById('search-return-btn');
+    var btn = document.getElementById('search-return');
     if (!btn) return;
     btn.classList.add('visible');
   }
 
   function hideReturnButton() {
-    var btn = document.getElementById('search-return-btn');
+    var btn = document.getElementById('search-return');
     if (btn) btn.classList.remove('visible');
     searchReturnState = null;
   }
+  // the x: closed until the next search jump shows it again. Focus that was in the pill goes to the Search button, and the
+  // page is not moved for it (CodBM)
+  window.closeSearchReturn = function() {
+    var p = document.getElementById('search-return'), a = document.activeElement, inside = !!(p && a && p.contains(a));
+    hideReturnButton();
+    if (inside) {
+      var s = document.querySelector('.topbar-icon[aria-controls="search-overlay"]');
+      if (s) s.focus({ preventScroll: true });
+    }
+  };
 
   window.searchReturn = function() {
     if (!searchReturnState) return;

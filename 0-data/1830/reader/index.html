@@ -883,8 +883,8 @@
   body.light-mode .float-nav { background: rgba(220,220,220,0.7); color: #666; }
   body.light-mode .float-nav:hover { background: rgba(200,200,200,0.9); color: #333; }
 
-  /* Search return button */
-  #search-return-btn {
+  /* Search return: the way back after a search jump, and an x that closes it (Stan, 2026-12-29) */
+  #search-return {
     display: none;
     position: fixed;
     bottom: 20px;
@@ -894,22 +894,40 @@
     color: #7cafc2;
     border: 1px solid rgba(124,175,194,0.3);
     border-radius: 20px;
-    padding: 8px 18px;
     font-size: 0.85em;
-    font-family: inherit;
-    cursor: pointer;
     z-index: 900;
     white-space: nowrap;
+    overflow: hidden;
     transition: opacity 0.3s;
   }
-  #search-return-btn.visible { display: block; }
-  #search-return-btn:hover { background: rgba(60,60,60,0.95); }
-  body.light-mode #search-return-btn {
+  #search-return.visible { display: flex; }
+  #search-return button {
+    background: none;
+    border: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    margin: 0;
+  }
+  #search-return-btn { padding: 8px 10px 8px 18px; }
+  #search-return-close {
+    padding: 0 14px 0 10px;
+    border-left: 1px solid rgba(124,175,194,0.3);
+    font-size: 1.25em;
+    line-height: 1;
+  }
+  #search-return button:hover { background: rgba(60,60,60,0.95); }
+  body.light-mode #search-return {
     background: rgba(240,240,240,0.95);
     color: #4a7a8c;
     border-color: rgba(74,122,140,0.3);
   }
-  body.light-mode #search-return-btn:hover { background: rgba(220,220,220,1); }
+  body.light-mode #search-return-close { border-left-color: rgba(74,122,140,0.3); }
+  body.light-mode #search-return button:hover { background: rgba(220,220,220,1); }
+  @media (max-width: 600px) {
+    #search-return button { min-height: 44px; }
+    #search-return-close { min-width: 44px; padding: 0 12px; }
+  }
   @media (max-width: 600px) {
     .float-nav { width: 26px; height: 44px; line-height: 44px; font-size: 1.1em; }
   }
@@ -2160,7 +2178,7 @@
 <!-- Floating chapter arrows (desktop) -->
 <a id="float-prev" class="float-nav float-nav-prev" href="#" onclick="floatNavPrev(); return false;">&lsaquo;</a>
 <a id="float-next" class="float-nav float-nav-next" href="#" onclick="floatNavNext(); return false;">&rsaquo;</a>
-<button id="search-return-btn" onclick="searchReturn()">&#8592; Return to previous position</button>
+<div id="search-return"><button id="search-return-btn" onclick="searchReturn()">&#8592; Return to previous position</button><button id="search-return-close" onclick="closeSearchReturn()" aria-label="Close">&times;</button></div>
 
 <!-- Progress line -->
 <div class="progress-line" id="progress"></div>
@@ -3259,7 +3277,7 @@
     function get(how) {
       var sw = navigator.serviceWorker;
       var first = sw && !sw.controller && /^text\/([a-z0-9-]+)\.html$/.exec(path);
-      return fetch(path + '?v=9fe2048eb6', { cache: how }).then(function(r) {
+      return fetch(path + '?v=13b63633d3', { cache: how }).then(function(r) {
         if (!r.ok) throw new Error('not found: ' + path);
         return r.arrayBuffer();
       }).then(function(bytes) {
@@ -3279,7 +3297,7 @@
   // Until the new edition is saved, a reader's offline copy of an earlier one can still be read, and says what it is. It is
   // taken only from the stores of the releases written down as earlier (editions/earlier-releases.json), newest first, and
   // looked up with caches.match: opening a store would make it again after the worker deleted it (w405).
-  var EARLIER = {"lastOld": 584, "stamps": ["c01d786d2\x32", "ef4b0c0b2\x31", "8df87fb22\x64", "aeb85075f\x62", "b17469a3b\x38", "4e3d7f167\x35", "2ddf7194f\x38", "f3de25451\x32", "8cc6cf129\x33", "8d6226cfe\x37", "5f37aefb0\x32", "a526bb0d8\x32", "1fbd7bfc0\x31", "0cbdfb3b5\x31", "eee1d8222\x65", "d4d80b598\x64", "1b7ebb85b\x39", "3e36a7e0e\x64", "e973d3413\x66", "79753fff4\x36", "c3fb14d23\x30", "695724ffb\x38", "68c61adf1\x36", "e2dbb2ce4\x30", "8b2d40713\x30", "2232385f2\x65", "1e07e13c0\x66", "b47a965ee\x38", "8fe1bb05d\x63", "eaa0cc991\x62", "f9d944858\x35", "b9d0f9b09\x61", "9607f4df3\x32", "b26cf08dd\x36", "51b4dbee8\x30", "ab2b0aa6f\x36", "b5cc9f628\x34", "dc0cbd769\x33", "3525fdc93\x61", "dab297302\x35", "0d81ceba3\x65", "89c326a1d\x37", "8514a019c\x36", "18ad8bdcc\x36", "5d67a35d1\x65", "f730715d2\x61", "1056987d3\x30", "798d7d9fc\x31", "0aab9947c\x31", "c47b43eaa\x36", "655d742b7\x36", "d9fa72c9e\x30", "abbe80c55\x34", "070a361ab\x64"]};
+  var EARLIER = {"lastOld": 584, "stamps": ["9fe2048eb\x36", "c01d786d2\x32", "ef4b0c0b2\x31", "8df87fb22\x64", "aeb85075f\x62", "b17469a3b\x38", "4e3d7f167\x35", "2ddf7194f\x38", "f3de25451\x32", "8cc6cf129\x33", "8d6226cfe\x37", "5f37aefb0\x32", "a526bb0d8\x32", "1fbd7bfc0\x31", "0cbdfb3b5\x31", "eee1d8222\x65", "d4d80b598\x64", "1b7ebb85b\x39", "3e36a7e0e\x64", "e973d3413\x66", "79753fff4\x36", "c3fb14d23\x30", "695724ffb\x38", "68c61adf1\x36", "e2dbb2ce4\x30", "8b2d40713\x30", "2232385f2\x65", "1e07e13c0\x66", "b47a965ee\x38", "8fe1bb05d\x63", "eaa0cc991\x62", "f9d944858\x35", "b9d0f9b09\x61", "9607f4df3\x32", "b26cf08dd\x36", "51b4dbee8\x30", "ab2b0aa6f\x36", "b5cc9f628\x34", "dc0cbd769\x33", "3525fdc93\x61", "dab297302\x35", "0d81ceba3\x65", "89c326a1d\x37", "8514a019c\x36", "18ad8bdcc\x36", "5d67a35d1\x65", "f730715d2\x61", "1056987d3\x30", "798d7d9fc\x31", "0aab9947c\x31", "c47b43eaa\x36", "655d742b7\x36", "d9fa72c9e\x30", "abbe80c55\x34", "070a361ab\x64"]};
   function earlierAt(name) {
     var stamp = name.slice('bomreader-'.length), v = /^v(\d+)$/.exec(stamp), i = EARLIER.stamps.indexOf(stamp);
     if (name.indexOf('bomreader-') !== 0) return null;
@@ -4438,7 +4456,7 @@
   window.showChapter = function(bookId, chNum) {
     // Hide search return button on manual navigation (not search jumps)
     if (!window._pendingVerseScroll) {
-      var retBtn = document.getElementById('search-return-btn');
+      var retBtn = document.getElementById('search-return');
       if (retBtn) retBtn.classList.remove('visible');
     }
     // Hide about page if visible
@@ -4959,7 +4977,7 @@
 // =========================================================================
 // SERVICE WORKER — offline support
 // =========================================================================
-var THIS_RELEASE = '9fe2048eb6';
+var THIS_RELEASE = '13b63633d3';
 // asks the browser to look for a new worker now; given up after 10 s, as the page goes on either way
 function lookForUpdate() {
   if (!navigator.serviceWorker) return Promise.resolve();
@@ -6041,16 +6059,26 @@ async function flushAndReload() {
   }
 
   function showReturnButton() {
-    var btn = document.getElementById('search-return-btn');
+    var btn = document.getElementById('search-return');
     if (!btn) return;
     btn.classList.add('visible');
   }
 
   function hideReturnButton() {
-    var btn = document.getElementById('search-return-btn');
+    var btn = document.getElementById('search-return');
     if (btn) btn.classList.remove('visible');
     searchReturnState = null;
   }
+  // the x: closed until the next search jump shows it again. Focus that was in the pill goes to the Search button, and the
+  // page is not moved for it (CodBM)
+  window.closeSearchReturn = function() {
+    var p = document.getElementById('search-return'), a = document.activeElement, inside = !!(p && a && p.contains(a));
+    hideReturnButton();
+    if (inside) {
+      var s = document.querySelector('.topbar-icon[aria-controls="search-overlay"]');
+      if (s) s.focus({ preventScroll: true });
+    }
+  };
 
   window.searchReturn = function() {
     if (!searchReturnState) return;

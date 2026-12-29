@@ -79,7 +79,49 @@ try{
   await d.ev(`(()=>{const v=[...document.querySelectorAll('#book-ether .verse-num')].find(n=>n.textContent.trim()==='8:13').closest('.verse');scrollTo({top:scrollY+v.getBoundingClientRect().top-verseLine()-505})})()`)
   await until(()=>d.ev(`!window._pendingVerseScroll`),'search jump over'); await zz(500); return (await place('8:13')).top}
  const s1=await fromSearch(false); ok(Math.abs(s1-(await d.ev('verseLine()')))<2,`a search result (the word "${word}") stopped 505 px short ends at the verse`,s1)
- ok(await d.ev(`document.getElementById('search-return-btn').classList.contains('visible')`),'and the way back to the search is offered')
+ ok(await d.ev(`document.getElementById('search-return').classList.contains('visible')`),'and the way back to the search is offered')
+ // 6. the x on the way back (Stan, 2026-12-29), at 320 and 1280 px: the pill fits, light and dark; its x is a button of its
+ // own named Close, reached from Return by Tab, about 44 px to touch on a phone. Pressed (a touch at 320 px, Enter at 1280 px)
+ // it closes the pill, and the page and the address stay, and focus goes to Search; Back and a reload do not bring it back; the next search jump shows it again; Return
+ // still goes back to where the search was made
+ const pill=`(()=>{const p=document.getElementById('search-return'),r=document.getElementById('search-return-btn'),x=document.getElementById('search-return-close');if(!p||!r||!x)return JSON.stringify({none:1});const b=p.getBoundingClientRect(),c=x.getBoundingClientRect(),g=r.getBoundingClientRect();return JSON.stringify({shown:getComputedStyle(p).display!=='none',l:Math.round(b.left),rt:Math.round(b.right),w:innerWidth,xw:Math.round(c.width),xh:Math.round(c.height),cx:c.left+c.width/2,cy:c.top+c.height/2,rx:g.left+g.width/2,ry:g.top+g.height/2,btn:x.tagName,label:x.getAttribute('aria-label'),apart:!r.contains(x)&&!x.contains(r),y:Math.round(scrollY),hash:location.hash,focus:document.activeElement?(document.activeElement.id||document.activeElement.getAttribute('aria-label')||document.activeElement.tagName):''})})()`
+ // a press: at a phone width a touch (CodBM), at a desktop width the mouse
+ const tapAt=async(x,y,touch)=>{if(touch){await d.cmd('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await zz(60);await d.cmd('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})}
+  else for(const type of ['mousePressed','mouseReleased'])await d.cmd('Input.dispatchMouseEvent',{type,x,y,button:'left',clickCount:1})}
+ const light0=await d.ev(`document.body.classList.contains('light-mode')`)
+ const key=async(k,code,vk,text)=>{await d.cmd('Input.dispatchKeyEvent',{type:'keyDown',key:k,code,windowsVirtualKeyCode:vk,...(text?{text}:{})});await d.cmd('Input.dispatchKeyEvent',{type:'keyUp',key:k,code,windowsVirtualKeyCode:vk})}
+ const againSearch=async()=>{await d.ev(`openSearch()`);await zz(400);await d.ev(`const i=document.getElementById('search-input');i.value='${word}';i.dispatchEvent(new Event('input',{bubbles:true}))`)
+  await until(()=>d.ev(`[...document.querySelectorAll('.search-result-ref span')].some(x=>x.textContent==='Ether 8:13')`),'the search finds Ether 8:13 again')
+  let going=false;for(let k=0;k<5&&!going;k++){await d.ev(`[...document.querySelectorAll('.search-result-ref span')].find(x=>x.textContent==='Ether 8:13')?.closest('.search-result').click()`)
+   for(let j=0;j<20&&!going;j++){going=!!(await d.ev(`!!window._pendingVerseScroll`));if(!going)await zz(50)}}
+  await until(()=>d.ev(`!window._pendingVerseScroll`),'second search jump over'); await zz(500)}
+ for(const [Wd,Hd] of [[320,640],[1280,860]]){
+  const touch=Wd<800
+  await d.cmd('Emulation.setDeviceMetricsOverride',{width:Wd,height:Hd,deviceScaleFactor:1,mobile:touch}); await d.cmd('Emulation.setTouchEmulationEnabled',touch?{enabled:true,maxTouchPoints:1}:{enabled:false})
+  await fromSearch(false); await zz(300); const p=JSON.parse(await d.ev(pill))
+  ok(p.shown&&p.btn==='BUTTON'&&p.label==='Close'&&p.apart,`${Wd} px: after a search jump the way back has an x of its own, a button named Close`,JSON.stringify(p))
+  if(p.none||!p.shown){console.log(`     ${Wd} px: no x shown, so the steps that press it are left out`);continue}
+  const fit={};for(const lightOn of [false,true]){await d.ev(`document.body.classList.toggle('light-mode',${lightOn})`);await zz(100);const q=JSON.parse(await d.ev(pill));fit[lightOn?'light':'dark']=q.l>=0&&q.rt<=q.w?'fits':`${q.l}..${q.rt} of ${q.w}`}
+  await d.ev(`document.body.classList.toggle('light-mode',${light0})`)
+  ok(fit.light==='fits'&&fit.dark==='fits',`${Wd} px: the whole pill fits the screen, light and dark`,JSON.stringify(fit))
+  if(Wd<800)ok(p.xw>=44&&p.xh>=44,`${Wd} px: the x is at least 44 px each way to touch`,p.xw+' x '+p.xh)
+  await d.ev(`document.getElementById('search-return-btn').focus()`); await key('Tab','Tab',9)
+  ok(await d.ev(`document.activeElement&&document.activeElement.id==='search-return-close'`),`${Wd} px: Tab from Return reaches the x`,await d.ev(`document.activeElement&&(document.activeElement.id||document.activeElement.tagName)`))
+  const before=JSON.parse(await d.ev(pill))
+  if(touch)await tapAt(p.cx,p.cy,true); else {await d.ev(`document.getElementById('search-return-close').focus()`);await key('Enter','Enter',13,'\r')}
+  await zz(1000); const after=JSON.parse(await d.ev(pill))
+  ok(!after.shown&&Math.abs(after.y-before.y)<1&&after.hash===before.hash,`${Wd} px: ${touch?'a touch on':'Enter on'} the x closes the pill, and the page and the address stay (it does not also return)`,JSON.stringify({before:[before.y,before.hash],after:[after.shown,after.y,after.hash]}))
+  ok(after.focus==='Search',`${Wd} px: the focus that was on the x goes to the Search button (CodBM)`,after.focus)
+  await d.cmd('Page.reload'); await until(()=>d.ev(`document.readyState==='complete'&&!!document.getElementById('search-return')`),'reloaded'); await zz(1500); const rl=JSON.parse(await d.ev(pill))
+  ok(!rl.shown&&rl.hash===after.hash,`${Wd} px: a reload just after the x does not bring the pill back`,JSON.stringify([rl.shown,rl.hash]))
+  await d.ev(`history.back()`); await zz(1500); const bk=JSON.parse(await d.ev(pill))
+  ok(!bk.shown&&bk.hash!==after.hash,`${Wd} px: Back then (the address changes) does not bring the pill back`,JSON.stringify([bk.shown,after.hash+' -> '+bk.hash]))
+  await againSearch(); const back=JSON.parse(await d.ev(pill))
+  ok(back.shown,`${Wd} px: the next search jump shows it again`,JSON.stringify(back))
+  await fromSearch(false); await zz(300); const r=JSON.parse(await d.ev(pill)); await tapAt(r.rx,r.ry,touch)
+  const home=await until(async()=>{const h=await d.ev(`location.hash`);return h.startsWith('#alma-32')&&h},'Return to Alma 32').catch(()=>false); await zz(800); const gone=JSON.parse(await d.ev(pill))
+  ok(home&&!gone.shown,`${Wd} px: Return still goes back to where the search was made, and the pill goes`,JSON.stringify({hash:home||await d.ev(`location.hash`),shown:gone.shown}))}
+ await d.cmd('Emulation.setTouchEmulationEnabled',{enabled:false}); await d.cmd('Emulation.setDeviceMetricsOverride',{width:420,height:860,deviceScaleFactor:1,mobile:true})
  const s2=await fromSearch(true); ok(Math.abs(s2-(await d.ev('verseLine()')))>=200,'a reader who presses a key during the search jump is not pulled back',s2)
  // 3. an ordinary jump still ends at the verse
  await jump('#alma-32-21'); const a=JSON.parse(await d.ev(at('alma','32:21'))||'null')||await settled(d,'alma','32:21'); await zz(1500)
