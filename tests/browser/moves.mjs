@@ -57,7 +57,10 @@ function sequences(start,late,n){const all=[];const go=(m,s)=>{if(s.length===n)r
 
 const OPEN=[['alma',5,1],['ether',3,6],['enos',1,5],['jacob',5,40],['mosiah',18,8]], INTRO=['ether','enos','omni'], READ=['enos','ether','jarom']
 const STATE=`(()=>{const sh=e=>!!e&&e.getClientRects().length>0&&e.offsetHeight>40;const vs=[...document.querySelectorAll('#book-content-container .verse')].filter(x=>x.getBoundingClientRect().height);let at=null,bk=null
- for(const x of vs){if(x.getBoundingClientRect().bottom>108){at=x.querySelector('.verse-num')?.textContent.trim()||null;bk=x.closest('.book-content')?.id.slice(5)||null;break}}
+ // the verse read: the first whose bottom is below the reading line, taken from the page (the larger bottom of the two bars,
+ // rounded, + 20, as reading-line.mjs takes it; F165, a fixed 108 before)
+ const line=Math.round(Math.max(0,...['topbar','layer-bar'].map(i=>{const e=document.getElementById(i);return e&&e.getClientRects().length?e.getBoundingClientRect().bottom:0})))+20
+ for(const x of vs){if(x.getBoundingClientRect().bottom>line){at=x.querySelector('.verse-num')?.textContent.trim()||null;bk=x.closest('.book-content')?.id.slice(5)||null;break}}
  const views=[];if(sh(document.getElementById('landing')))views.push('home');if(sh(document.getElementById('about-page')))views.push('about');if(sh(document.getElementById('nav-intro-view')))views.push('intro')
  if(vs.length&&sh(document.getElementById('book-content-container')))views.push('book');const tb=document.getElementById('topbar')
  return JSON.stringify({url:location.protocol,views,hash:location.hash.slice(1),bar:(document.getElementById('topbar-chap')||{}).textContent?.trim()||'',top:!!tb&&tb.offsetHeight>0,bk,at,len:history.length,held:window._holdsEntry?window._holdsEntry():null,pending:!!window._pendingVerseScroll,arr:window._arriving||null})})()`

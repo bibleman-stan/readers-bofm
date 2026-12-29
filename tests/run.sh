@@ -19,7 +19,10 @@ if [ "$new" = "." ]; then
   snap=$(git -C "$here" stash create); newref=${snap:-HEAD}
 else newref=$new; fi
 SHORT_SKIPS="verse-address chapter-address moves-quick-front moves-quick-verse moves-quick-intro moves-late-front moves-late-verse moves-walks moves-mix"
-if [ -n "${SHORT:-}" ]; then
+# SHORT=1 exactly is the short run; unset or 0 is the full run; any other value stops here, so a typo never picks a run
+# (CodAM: SHORT=0 picked the short run when any value did)
+case "${SHORT:-}" in ""|0|1) ;; *) echo "SHORT is '$SHORT': give SHORT=1 for the short run, or leave it unset (or 0) for the full run"; exit 2;; esac
+if [ "${SHORT:-}" = 1 ]; then
   # the guard, the rebuild comparison and the accepted content, in tests/short_gate.sh (F156: so a fault trial runs them alone)
   # the guard's base is the last release with a full run (SHORT_BASE); old stays the live release the update starts from.
   # After a short release they differ: name SHORT_BASE then (CodBM, 2026-12-29)
@@ -55,7 +58,7 @@ failed=()
 # empty log, which is no pass (ClAM; F129)
 PASSED='^(all passed|all as expected|PASS )|^[0-9]+ px: 0/[0-9]+ wrong, extra failures 0$'
 run() { local name=$1; shift; local t=$SECONDS
-  if [ -n "${SHORT:-}" ] && [[ " $SHORT_SKIPS " == *" $name "* ]]; then echo "$name: left out (short run)"; return; fi
+  if [ "${SHORT:-}" = 1 ] && [[ " $SHORT_SKIPS " == *" $name "* ]]; then echo "$name: left out (short run)"; return; fi
   timeout "${LIMIT:-600}" "$@" > "$O/$name.txt" 2>&1; local rc=$?
   if [ $rc -eq 0 ] && ! grep -qE "$PASSED" "$O/$name.txt"; then rc=3; echo "STOPPED exit 0 but no line saying it passed" >> "$O/$name.txt"; fi
   echo "$name: exit $rc ($((SECONDS-t)) s)"; [ $rc -eq 0 ] || touch "$O/FAILED-$name"; }
@@ -75,7 +78,7 @@ LIMIT=900 run verse-address node "$B/verse-address.mjs" "$WW"
 # Back before a slow book, F61 3b (CodWiki: a longer or shorter Isaiah introduction changes what it tests) and F138.
 # ONLY can pick no case and still pass, so every result in tests/short_verse_address.txt must be in its log, by width and
 # name, as often as listed, and nothing else
-if [ -n "${SHORT:-}" ]; then run verse-address-subset env ONLY="F48 |F49 |Next, a scroll back, Back|Back before a slow book arrives|F61 3b|F138" node "$B/verse-address.mjs" "$WW"
+if [ "${SHORT:-}" = 1 ]; then run verse-address-subset env ONLY="F48 |F49 |Next, a scroll back, Back|Back before a slow book arrives|F61 3b|F138" node "$B/verse-address.mjs" "$WW"
   run verse-address-subset-names $py -X utf8 "$(win "$T/expect_results.py")" "$(win "$O/verse-address-subset.txt")" "$(win "$T/short_verse_address.txt")"; fi
 run chapter-head node "$B/chapter-head.mjs" "$WW" "$U"
 run view-place node "$B/view-place.mjs" "$WW" "$U"
@@ -101,7 +104,7 @@ run isaiah-links $py -X utf8 "$(win "$T/isaiah_links_test.py")"
 if [ -f "$T/chapter_address.py" ]; then run chapter-address $py -X utf8 "$(win "$T/chapter_address.py")" "$(win "$W/site-new")"; fi
 # the short run checks the chapters whose text changed and the chapter on each side, at both widths (CodBM); none changed
 # selects nothing, and that fails
-if [ -n "${SHORT:-}" ]; then chs=$($py -X utf8 "$(win "$T/changed_chapters.py")" "$(win "$W/site-old")" "$(win "$W/site-new")")
+if [ "${SHORT:-}" = 1 ]; then chs=$($py -X utf8 "$(win "$T/changed_chapters.py")" "$(win "$W/site-old")" "$(win "$W/site-new")")
   run chapter-address-subset $py -X utf8 "$(win "$T/chapter_address.py")" "$(win "$W/site-new")" --chapters "$chs"; fi
 # every short sequence of moves (F74, F75, F76) and ClAM's mixed walks (F83, F84): seven groups, each its own six browsers, so each stays within its time
 for g in quick-front quick-verse quick-intro late-front late-verse walks mix; do run moves-$g node "$B/moves.mjs" "$WW" site-new $g; done
