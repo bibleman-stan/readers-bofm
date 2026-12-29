@@ -3,8 +3,9 @@
 // and 420 px a verse is put with its bottom 2 px above the reading line (so above it at 108 px it is still below): the
 // verse being read is then the next one, read here from the page, never from the reader's code. Then: the Compare link
 // names it; Back after the next chapter (ArrowRight) returns to it; a text size change keeps its top (within 3 px); a
-// change of width (a phone turned) keeps it at the line and its top where it was (within 3 px); and with the last verse of 2 Nephi 11 put so, 2 Nephi 12 is the
-// chapter being read and its Isaiah button is shown.
+// change of width (a phone turned) keeps it at the line and its top where it was (within 3 px); a tall verse with the
+// line through its middle keeps its fraction (within 0.05) across a width change and back; and with the last verse of
+// 2 Nephi 11 put so, 2 Nephi 12 is the chapter being read and its Isaiah button is shown.
 // node reading-line.mjs <work> <base url of site-new>
 import {spawn} from 'node:child_process'; import {tmpdir} from 'node:os'; import {mkdtempSync,rmSync,readFileSync,existsSync} from 'node:fs'; import {join} from 'node:path'
 // F129: a browser command with no answer in 30 s stops the test at once, naming the command and the step
@@ -72,6 +73,21 @@ try{
     ok(B.verse===s3.verse,`${name}: next chapter, then Back: ${s3.verse} again`,`verse ${B.verse}, address ${B.hash}`)
    }catch(e){ok(false,name+': '+e.message)}
   }
+  // mid-verse: the tallest verse of Alma 32 (4 rows or more) put with the reading line through its middle, at a fraction
+  // read from the page between 0.2 and 0.8; a width change and back keeps it at the line, the fraction within 0.05 and
+  // its top within 3 px (at the boundaries above the fraction is 0, so this is the case that tries reading()'s fraction)
+  try{
+   await open('alma-32-21')
+   const M=await ev(`(()=>{const end=Math.max(0,...['topbar','layer-bar'].map(i=>{const e=document.getElementById(i);return e&&e.getClientRects().length?e.getBoundingClientRect().bottom:0}));
+    const line=Math.round(end)+20;let v=null,h=0;for(const x of document.querySelectorAll('#ch-alma-32 .verse')){const r=x.getBoundingClientRect();if(r.height>h){h=r.height;v=x}}if(!v)return null;
+    const cs=getComputedStyle(v),lh=parseFloat(cs.lineHeight)||1.6*parseFloat(cs.fontSize);const r=v.getBoundingClientRect();scrollBy(0,r.top-(line-0.5*r.height));
+    return {verse:'alma-'+v.querySelector('.verse-num').textContent.trim().replace(':','-'),rows:Math.round(h/lh*10)/10,height:Math.round(h)}})()`)
+   if(!M)throw Error('no verse in Alma 32');await settle();const m0=await look()
+   ok(M.rows>=4&&m0.verse===M.verse&&m0.part>=0.2&&m0.part<=0.8,`${W} px mid-verse: ${M.verse} (${M.rows} rows, ${M.height} px) at the line, fraction ${m0.part}`,JSON.stringify(m0))
+   await cmd('Emulation.setDeviceMetricsOverride',{width:W<600?860:1000,height:W<600?420:900,deviceScaleFactor:1,mobile:W<600});await settle()
+   await cmd('Emulation.setDeviceMetricsOverride',{width:W,height:H,deviceScaleFactor:1,mobile:W<600});await settle();const m1=await look()
+   ok(m1.verse===m0.verse&&Math.abs(m1.part-m0.part)<=0.05&&Math.abs(m1.top-m0.top)<=3,`${W} px mid-verse: turned to ${W<600?860:1000} px and back: ${m0.verse} still at the line, its fraction and top kept`,`verse ${m1.verse}, fraction ${m0.part} to ${m1.part}, top ${m0.top} to ${m1.top}`)
+  }catch(e){ok(false,`${W} px mid-verse: `+e.message)}
   // the chapter being read for the Isaiah button: the last verse of 2 Nephi 11 (no Isaiah notes) put so, 2 Nephi 12's
   // verse 1 is the verse read and the button shows
   try{

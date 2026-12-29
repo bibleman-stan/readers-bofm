@@ -80,6 +80,7 @@ if [ -n "${SHORT:-}" ]; then run verse-address-subset env ONLY="F48 |F49 |Next, 
 run chapter-head node "$B/chapter-head.mjs" "$WW" "$U"
 run view-place node "$B/view-place.mjs" "$WW" "$U"
 run reading-line node "$B/reading-line.mjs" "$WW" "$U"
+run f109-keys node "$B/f109-keys.mjs" "$WW" "$U"
 run isa-copy node "$B/isa-copy.mjs" "$WW" "$U"
 run font-late node "$B/font-late.mjs" "$WW" "$U"
 run near node "$B/near.mjs" "$WW" "$U"
