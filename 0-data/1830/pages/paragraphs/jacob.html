@@ -159,8 +159,8 @@ b.textContent='1830: \u201c'+t.getAttribute('data-o')+'\u201d';else b.textConten
 document.addEventListener('click',show);document.addEventListener('keydown',function(e){if(e.key==='Escape'){hide(true);return}
 if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('nt'))show(e)})})()</script>
 <script>(function(){var btn=document.querySelector('.mod'),on=false;if(!btn)return;
-function set(v){var all=document.querySelectorAll('.v'),first=null,top=0;for(var i=0;i<all.length;i++)
-if(all[i].getBoundingClientRect().bottom>108){first=all[i];top=first.getBoundingClientRect().top;break}
+function set(v){var all=document.querySelectorAll('.v'),first=null,top=0,u=document.querySelector('.ver').getBoundingClientRect().bottom+8;
+for(var i=0;i<all.length;i++)if(all[i].getBoundingClientRect().bottom>u){first=all[i];top=first.getBoundingClientRect().top;break}
 on=v;document.querySelectorAll('.sw').forEach(function(u){var keep=[].slice.call(u.querySelectorAll('.nt'));
 if(u.was===undefined){keep.forEach(function(n){n.remove()});u.was=u.innerHTML;u.setAttribute('data-o',u.textContent)}
 u.innerHTML=v?u.getAttribute('data-m').replace(/(--|\u2014)|([,;:.!?()])|[&<>]/g,function(c,d,p){return d?'<i class="p d">'+d+'</i>':p?'<i class="p">'+p+'</i>':
