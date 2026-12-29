@@ -23,11 +23,11 @@ import compare    # the Compare pages
 import sentence_caps    # capitals that only open a sentence
 import modern_words    # the word lists for Modern, and the verse-by-verse choices
 
-PINNED = "56f778356fc4c23a7b2a7b0eb7ca1ceb7de75fc5adf4895b8ae91417ca30ad93"
-PARSE_PINNED = "d8762e6cd80a19b6537bad996117d8f294cfe39e601e245f97f1cd1cf49ab86a"
+PINNED = "c73850534e5731e7aa16477aa9fa2dd0e37ae6f881d1a11db7e888b3e807f7fb"
+PARSE_PINNED = "60f533cf4cbc2203a0381eca8b2980e1beb46eab70c79df84128199a8f2cb1e9"
 DATA = Path(__file__).resolve().parents[1] / "0-data" / "1830"
 OUT = DATA / "pages"
-NOTES_PINNED = "839ac19b"
+NOTES_PINNED = "c32c6ad9"
 REGISTRY = Path(__file__).resolve().parent / "layers.json"
 BOOKS = ["1 Nephi", "2 Nephi", "Jacob", "Enos", "Jarom", "Omni", "Words of Mormon", "Mosiah", "Alma", "Helaman",
          "3 Nephi", "4 Nephi", "Mormon", "Ether", "Moroni"]

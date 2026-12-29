@@ -1,6 +1,6 @@
 {
  "why": "The tables of the Isaiah help on the reader (w434, w436, w439), as ClWiki wrote them: one per chapter (2 Nephi 7, 8, 12-24 and 27; 1 Nephi 20-21; Mosiah 14; 3 Nephi 22). make_reader.py reads every notes-*.tsv here and stops if one is not listed below, differs from its hash, or is missing. A new or corrected table comes from the wiki whole, with this list remade from it.",
- "from": "atu-nlp-wiki 86658759, research/studies/2026-12-26-isaiah/: all 20 tables, on Text 10's word numbers (F150); for text 11, notes-3-nephi-22.tsv and notes-mosiah-14.tsv moved to text 11's word numbers by ClWiki (atu-nlp-wiki e708205f, research/audits/2026-12-28-text11/); notes-8, 12, 16, 19 and 27 each lose one note that cited only its own chapter (F159, atu-nlp-wiki 9d83baae); notes-1-nephi-21, 21, 24 and 27 changed under w450 (atu-nlp-wiki cacc5552)",
+ "from": "atu-nlp-wiki 86658759, research/studies/2026-12-26-isaiah/: all 20 tables, on Text 10's word numbers (F150); for text 11, notes-3-nephi-22.tsv and notes-mosiah-14.tsv moved to text 11's word numbers by ClWiki (atu-nlp-wiki e708205f, research/audits/2026-12-28-text11/); notes-8, 12, 16, 19 and 27 each lose one note that cited only its own chapter (F159, atu-nlp-wiki 9d83baae); notes-1-nephi-21, 21, 24 and 27 changed under w450 (atu-nlp-wiki cacc5552); for text 13, notes-3-nephi-22.tsv moved to text 13's word numbers by ClWiki (atu-nlp-wiki 51fd39de, research/audits/2026-12-29-text13/)",
  "sha256": {
   "notes-1-nephi-20.tsv": "2446cad334d6dc5994fcedaa690094d427b0849c5ab14fb1eb0305b7af59f127",
   "notes-1-nephi-21.tsv": "8b44ae8d551cc4dd8e2a0b548d735115e42b03d76fd40a73473d39f1a96c8ecb",
@@ -18,7 +18,7 @@
   "notes-23.tsv": "cb31c09c97ab7f541c8ef22e8b95fe9715aa468f666671d547ee21ca06dd51e6",
   "notes-24.tsv": "caad48a88e469cb600f0ce49b553973cd47219f78baa5425c2e558b21e8e7e9d",
   "notes-27.tsv": "1382a0ce2015867d0a79510aede81a27b0b5b373b05ea07af532419c2c9eca70",
-  "notes-3-nephi-22.tsv": "163e108d98acca6439e97d3f82c0388cea90428acfbefd0b88f49c5f2b5b4178",
+  "notes-3-nephi-22.tsv": "a7b9c5b1782449b85c285944f7adaff8d61dedba49d59e1d8796282936608824",
   "notes-7.tsv": "30146dc8dfa7a9431dcf394f7779a813beb2fac9e67927388bc0caaf774fd806",
   "notes-8.tsv": "6c5b0f3e8940848d125bf6a00c724408d7dd4046399a908e834ae4bff6a8bd3f",
   "notes-mosiah-14.tsv": "c1d552a86826033e87630d37d0cfeed400deb5d36dffac760a9be2be571af4e1"
