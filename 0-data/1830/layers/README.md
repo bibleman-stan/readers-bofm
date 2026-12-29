@@ -2,15 +2,16 @@
 
 One row per word of `../text/words.tsv`; `break` 1 opens a line.
 
-## layer-draft.tsv (w454; when editions/layers.json has its entry)
+## layer-draft.tsv (f06eb0ce)
 
-Predicted lines for the chapters Stan has not finished, learned by the wiki from his published chapters only: `by` is
+Predicted lines for the 173 chapters Stan has not finished (4,914 verses, 15,345 breaks inside them; ClWiki's export
+text12-5 on text 12), learned by the wiki from his published chapters only: `by` is
 verse at a verse's first word, predicted at a break, none elsewhere. Only the reader's Lines view uses it, in those
 chapters (Stan, 2026-12-29: no label on the page); a chapter he finishes takes his own lines without this table being
 remade. It has its own pin and list of chapters in `editions/layers.json` (`"reader": "lines-predicted"`), so it makes no
 Analysis view, and it is never mixed with his: `editions/finished_chapters.py` refuses a predicted row in his table and
 a row of his in this one. Why it stays: Stan reads his remaining chapters in these lines while he works through them
-(w454). Until the entry is there, Lines shows Cola outside his chapters.
+(w454). Without its entry, Lines would show Cola outside his chapters.
 
 ## layer-stan.tsv (a2dfeb6f)
 

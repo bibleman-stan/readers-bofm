@@ -8,8 +8,8 @@ when removing a completed item.
 ## Now, on the 1830 edition (2026-12-21)
 
 - Each chapter Stan freezes joins the reader's Lines (w378, w379): ClWiki exports his lines against the current
-  text, ClBM repins `0-data/1830/layers/layer-stan.tsv`. Elsewhere Lines shows the predicted lines (w454) once their
-  table is in, Cola until then.
+  text, ClBM repins `0-data/1830/layers/layer-stan.tsv`. Elsewhere Lines shows the predicted lines of
+  `layer-draft.tsv` (w454).
 
 ## Views and audio
 
