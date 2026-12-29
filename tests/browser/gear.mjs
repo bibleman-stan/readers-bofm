@@ -72,6 +72,8 @@ try{
  const anchor=`(()=>{const v=[...document.querySelectorAll('#book-alma .verse')].find(e=>e.querySelector('.verse-num').textContent.trim()==='32:21')
    const r=v.getBoundingClientRect();return [r.top,r.height,parseFloat(getComputedStyle(v.querySelector('.line')).fontSize)]})()`
  const gear='[aria-controls=sheet]'
+ // the reading line from the page itself, the larger bottom of the two bars + 20, as reading-line.mjs takes it (ClAM)
+ const LINE=`Math.round(Math.max(0,...['topbar','layer-bar'].map(i=>{const e=document.getElementById(i);return e&&e.getClientRects().length?e.getBoundingClientRect().bottom:0})))+20`
  for(const lines of [true,false]){
    await ev(`setLinesMode(${lines});setSize('medium')`)
    await still()
@@ -83,13 +85,17 @@ try{
    await until(()=>ev("document.getElementById('sheet').contains(document.activeElement)"))
    await ev("document.querySelector('#sheet .size-btn[onclick*=large]').click()")
    await still()
-   const after=await J(anchor)
+   const after=await J(anchor),La=await ev(LINE)
    ok(Math.abs(after[0]-before[0])<3&&after[2]>before[2],'larger type keeps 32:21, Lines '+lines,after)
+   // the place is the share of 32:21 above the reading line, read in each shape (F165;
+   // a fixed 108 before), none when the verse starts below the line: after turning, its top is the new line less that share, or where it was when
+   // there is none, as reading() does (CodAM)
+   const part=Math.max(0,(La-after[0])/after[1])
    for(const [w,h] of [[844,390],[390,844]]){
      await size(w,h);await still()
-     const cur=await J(anchor)
+     const cur=await J(anchor),Lc=await ev(LINE)
      ok(await ev("innerWidth==="+w+"&&document.getElementById('sheet').contains(document.activeElement)"),'Settings retains focus at '+w)
-     ok(cur[1]>0&&Math.abs((108-cur[0])/cur[1]-(108-after[0])/after[1])*cur[1]<4,'same place in 32:21 at '+w,cur)
+     ok(cur[1]>0&&Math.abs(cur[0]-(part?Lc-part*cur[1]:after[0]))<4,'same place in 32:21 at '+w,cur.concat([Lc,La]))
    }
    for(const type of ['keyDown','keyUp'])await cmd('Input.dispatchKeyEvent',{type,key:'Escape',code:'Escape',windowsVirtualKeyCode:27})
    await zz(400)
