@@ -242803,10 +242803,10 @@ word	book	verse	form	break	by	opens
 242802	Mormon	8:15	shall	0	none	
 242803	Mormon	8:15	be	0	none	
 242804	Mormon	8:15	done	0	none	
-242805	Mormon	8:15	with	0	none	
+242805	Mormon	8:15	with	1	cola_nasselqvist	
 242806	Mormon	8:15	an	0	none	
 242807	Mormon	8:15	eye	0	none	
-242808	Mormon	8:15	singled	1	cola_nasselqvist	
+242808	Mormon	8:15	singled	0	none	
 242809	Mormon	8:15	to	0	none	
 242810	Mormon	8:15	his	0	none	
 242811	Mormon	8:15	glory	0	none	
