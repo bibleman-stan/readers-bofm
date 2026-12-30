@@ -11,7 +11,22 @@ function normalize(q){
   if(!q)throw Error('Enter a word or grammar condition.');
   return q;
 }
+// Capital words that combine searches inside one verse. A query with no small letter is plain text: AND IT CAME TO PASS.
+const joins=['AND','OR','NOT','BEFORE','AFTER','NEAR','WITHIN'],place=['BEFORE','AFTER','NEAR','WITHIN'];
+function combined(q){
+  if(/^\s*(pattern|without)\s*\{/.test(q)||!/[a-z]/.test(q))return false;
+  let depth=0;
+  for(const x of q.match(/[\p{L}\p{N}_]*\(|\)|[^\s()]+/gu)||[]){
+    // A bracket of a grammar relation, such as child(, holds plain words. A bare bracket holds a search.
+    if(x.endsWith('(')){if(x.length>1||depth)depth++}
+    else if(x===')'){if(depth)depth--}
+    else if(!depth&&joins.includes(x.replace(/^[^A-Z]+|[^A-Z]+$/g,'')))return true;
+  }
+  return false;
+}
+function narrow(q,condition){return (combined(q)?'('+q+')':q)+' '+condition}
 function suggestions(verses,q,hits){
+  if(combined(q))return [];
   const words=normalize(q).split(/\s+/);
   if(!words.every(x=>/^[\p{L}\p{N}’'-]+$/u.test(x)))return [];
   if(!hits.length&&words.length>1){
@@ -78,13 +93,14 @@ function compile(q,tf=false){
     
     throw Error('Sentence patterns are unavailable in this edition. Use Build a query.');
   }
+  const joined=combined(q);
   q=normalize(q);
   const items=q.match(/[()]|[^\s()]+/g);let cursor=0;
-  let budget=0,printed=false,span=1;
+  let budget=0,printed=false,bare=false,span=1,wide=()=>1;
   function group(depth){
     if(depth>5)throw Error('Use at most five nested relationships.');
-    const tests=[],phrase=[];
-    while(cursor<items.length&&items[cursor]!==')'){
+    const tests=[],phrase=[],size=wide;
+    while(cursor<items.length&&items[cursor]!==')'&&!(joined&&!depth&&joins.includes(items[cursor]))){
       let term=items[cursor++],negative=term.startsWith('!');
       if(negative)term=term.slice(1);
       let fn;
@@ -110,7 +126,7 @@ function compile(q,tf=false){
             return found>=n;
           }
           const tok=op.endsWith('token');
-          const last=t.w+Math.max(1,phrase.length)-1;
+          const last=t.w+Math.max(1,phrase.length,depth?1:size())-1;
           const lo=tok?Math.max(0,t.i-n):v.words[Math.max(0,t.w-n)].first;
           const hi=tok?Math.min(v.tokens.length,t.i+n+1):(v.words[last+n+1]?.first??v.tokens.length);
           for(let i=lo;i<hi;i++){
@@ -138,7 +154,7 @@ function compile(q,tf=false){
       }
       tests.push(negative?(t,v,path)=>{const m=path.length,ok=fn(t,v,path);path.length=m;return !ok}:fn);
     }
-    if(!depth&&phrase.length){printed=true;span=phrase.length}
+    if(!depth&&phrase.length){printed=bare=true;span=phrase.length}
     if(phrase.length)tests.unshift((t,v,path)=>{
       if(v.words[t.w].first!==t.i)return false;
       for(let a=0;a<phrase.length;a++)if(!v.words[t.w+a]||!phrase[a](v.words[t.w+a].form))return false;
@@ -148,8 +164,79 @@ function compile(q,tf=false){
     if(!tests.length)throw Error('Empty condition.');
     return (t,v,path)=>tests.every(test=>test(t,v,path));
   }
+  // A combined search keeps every way it can match at a word, {printed,span,path}: of (it OR it came to pass) either may fit what stands beside it.
+  function operand(after){
+    let inner=null;
+    if(items[cursor]==='('){
+      cursor++;inner=expression();
+      if(items[cursor++]!==')')throw Error('Missing closing parenthesis.');
+    }
+    if(cursor>=items.length||items[cursor]===')'||joins.includes(items[cursor])){
+      if(inner)return inner;
+      throw Error('Put a word or a condition '+(after?'after '+after:'before '+(items[cursor]||'the parenthesis'))+'.');
+    }
+    let width=1;
+    printed=bare=false;span=1;wide=inner?()=>width:()=>1;
+    const test=group(0),own={printed,span};wide=()=>1;
+    if(inner&&bare)throw Error('Put AND, OR, NOT, BEFORE, AFTER or NEAR between the parenthesis and the next word.');
+    return (t,v)=>(inner?inner(t,v):[{...own,path:[]}]).flatMap(m=>{
+      const path=m.path.slice();width=m.span;
+      return test(t,v,path)?[{...m,path}]:[];
+    });
+  }
+  function expression(){
+    let left=operand('');const used=[];
+    while(cursor<items.length&&items[cursor]!==')'){
+      const op=items[cursor++];let n=5;
+      if(!joins.includes(op))throw Error('Put AND, OR, NOT, BEFORE, AFTER or NEAR between two searches.');
+      if(op==='WITHIN'){
+        n=Number(items[cursor++]);
+        if(!/^WORDS?$/.test(items[cursor++]||'')||!Number.isInteger(n)||n<1||n>50)throw Error('Write a distance as WITHIN 3 WORDS, from 1 to 50.');
+      }
+      // Nothing is guessed: a mixed order needs parentheses.
+      if(used.length&&(used.includes('OR')!==(op==='OR')||place.includes(op)))throw Error('Use parentheses to show what belongs together, such as '+(op==='OR'||used.includes('OR')?'(heart OR mind) AND soul.':'heart AND (hard BEFORE blind).'));
+      used.push(op);
+      left=join(left,op,n,operand(op));
+    }
+    return left;
+  }
+  function join(a,op,n,b){
+    if(op==='OR')return (t,v)=>{
+      const all=a(t,v);
+      for(const m of b(t,v))if(!all.some(x=>x.span===m.span&&x.printed===m.printed))all.push(m);
+      return all;
+    };
+    return (t,v)=>a(t,v).flatMap(m=>{
+      const end=t.w+m.span-1;
+      for(const u of v.tokens){
+        if(++budget>12000000)throw Error('That search covers too many combinations. Narrow the book or put a specific word first.');
+        if(op==='NOT'){if(b(u,v).length)return [];continue}
+        if(u===t||op==='BEFORE'&&u.i<t.i||op==='AFTER'&&u.i>t.i)continue;
+        if((op==='NEAR'||op==='WITHIN')&&u.w>end+n)break;
+        for(const o of b(u,v)){
+          const last=u.w+o.span-1,gap=u.w>end?u.w-end:last<t.w?t.w-last:0;
+          // Two places are needed. Parts of one printed word, such as can and not, count as two only when both sides are grammar conditions.
+          if(!gap&&(m.printed||o.printed||u.w!==t.w)||(op==='NEAR'||op==='WITHIN')&&gap>n)continue;
+          return [{...m,path:[...m.path,...o.path,u.i]}];
+        }
+      }
+      return op==='NOT'?[m]:[];
+    });
+  }
+  let match;
+  if(joined){
+    const all=expression();if(cursor!==items.length)throw Error('Unexpected closing parenthesis.');
+    match=(t,v,path)=>{
+      if(t.i===0)budget=0;
+      const found=all(t,v);if(!found.length)return false;
+      // The longest match is the one shown.
+      const best=found.reduce((x,y)=>y.span>x.span?y:x);
+      path.push(...best.path);match.printed=best.printed;match.span=best.span;return true;
+    };
+    return match;
+  }
   const fn=group(0);if(cursor!==items.length)throw Error('Unexpected closing parenthesis.');
-  const match=(t,v,path)=>{if(t.i===0)budget=0;return fn(t,v,path)};
+  match=(t,v,path)=>{if(t.i===0)budget=0;return fn(t,v,path)};
   match.printed=printed;match.span=span;return match;
 }
 function run(verses,query,tf=false){
@@ -179,6 +266,6 @@ function neighbors(hits,radius){
   }
   return counts;
 }
-return {unpack,compile,run,suggestions,logDice,neighbors};
+return {unpack,compile,run,suggestions,combined,narrow,logDice,neighbors};
 })();
 if(typeof module!=='undefined')module.exports=Concordance;

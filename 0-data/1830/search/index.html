@@ -1,17 +1,20 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Concordance · Book of Mormon Analysis</title><link rel="stylesheet" href="style.css">
-<script defer src="catalog.js"></script><script defer src="engine.js"></script><script defer src="profile.js"></script><script defer src="profile-view.js"></script><script defer src="app.js"></script></head>
+<script defer src="catalog.js"></script><script defer src="engine.js"></script><script defer src="profile.js"></script><script defer src="profile-view.js"></script><script defer src="guide.js"></script><script defer src="app.js"></script></head>
 <body><header><nav><a id="home" href="../">‹ &nbsp;Book of Mormon &nbsp; / &nbsp; Analysis</a><span id="edition"></span></nav></header>
 <main><div class="title"><h1>Concordance</h1><button id="help">Query guide</button></div>
 <form id="search"><div class="bar"><input type="search" id="q" aria-label="Words or query" placeholder="Enter a word, phrase or grammar query" required maxlength="500" spellcheck="false">
 <button type="button" id="jump-results" aria-controls="tabs" hidden>Skip to results</button>
 <select id="book" aria-label="Book"><option value="">All 15 books</option></select><button class="solid">Search</button></div></form>
-<div class="tools"><button id="build" aria-expanded="true" aria-controls="builder">Build a query</button><select id="example" aria-label="Examples"></select>
+<div class="tools"><button id="examples" aria-expanded="true" aria-controls="start">Examples</button><button id="build" aria-expanded="false" aria-controls="builder">Build a query</button>
 <button id="save">☆ Save</button><select id="saved" aria-label="Saved queries" hidden></select><button id="link">Copy link</button></div>
-<section id="builder"><div id="rules"></div><div class="tools"><button id="add">＋ Add condition</button><button id="apply" class="solid">Run these conditions</button><button id="clear">Reset</button></div><small>Rows apply together. Choose “Same related word” to add another condition to one dependent or head.</small></section>
+<section id="builder" hidden>
+<div class="rule"><button id="proximity">Load example · commanded within 5 words of an adjective</button></div>
+<div id="rules"></div><div class="tools"><button id="add">＋ Add condition</button><button id="apply" class="solid">Run these conditions</button><button id="clear">Reset</button></div>
+<small>Rows apply together. Choose “Either side”, “To the left” or “To the right” for a nearby word. The next printed word is 1 away. Searches stop at the verse boundary. Choose “Same related word” to narrow the preceding condition.</small></section>
 
-<section id="start"><h2>Explore the text</h2><p>Start with a word or phrase, or choose a search below.</p><div id="samples"></div></section>
+<section id="start"><h2>What do you want to find?</h2><p>Type a word or phrase above, or press any search below to run it. You can then change it in the search box. A search looks at one verse at a time.</p><div id="samples"></div></section>
 <p id="older" role="status" hidden>This link was made with another version of the text or its parsing. The search below uses the current version, so the results can differ.</p>
 <p id="status" role="status"></p>
 <div class="tools" id="suggestions" hidden></div>
@@ -35,6 +38,8 @@
 <template id="manual"><h2>Query guide</h2>
 <p>When a search finds matches, press Tab from the search box and Enter on “Skip to results”. Tab through the views to Profile and press Enter to open it.</p>
 <p>Choose an example or build a query from menus. Searches ignore case. Type <code>it came to pass</code> for consecutive printed words within a verse. Punctuation between words is ignored. <code>sm*t?</code> matches any number of letters at * and one at ?. Use | for alternatives.</p>
+<h3>Combine searches</h3><p>Write these words in capitals between two searches: <code>AND</code>, <code>OR</code>, <code>NOT</code>, <code>BEFORE</code>, <code>AFTER</code>, <code>NEAR</code> (within five printed words) and <code>WITHIN 3 WORDS</code>. They work inside one verse, and each side can be a word, a phrase or a grammar condition. The hits are the places of the first search. With <code>OR</code>, both sides give hits.</p>
+<p><code>faith AND faith</code> needs the word at two places. <code>son NOT "Son of Man"</code> leaves out the whole verse if the phrase stands anywhere in it. Use parentheses when OR stands beside another capital word, or after BEFORE, AFTER, NEAR or WITHIN has been used once. A search without any small letter is read as plain words.</p>
 <h3>Find a token</h3><p><code>lemma:smite pos:VERB !form:smote</code> finds a verb under the dictionary entry smite, excluding smote. <code>form:can</code> includes the first token of <i>cannot</i>. Bare <code>can</code> finds only the printed word. A phrase is counted at its first token. Additional filters apply there.</p>
 <p>Straight and curly apostrophes match equally. You can put a phrase in quotation marks or leave them off. A comma between words is optional. If a phrase has no matches, buttons offer joined or hyphenated spellings found in the selected books.</p>
 <p>A hyphen joins a printed word. Search <code>king-men</code> for the whole word. Bare <code>men</code> excludes it. Use <code>form:men</code> to include it where the parser separates the tokens. Printed-word distance counts the compound once. Token distance follows the parse.</p>

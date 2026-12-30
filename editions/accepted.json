@@ -151,8 +151,8 @@
   "sha256": "655ee4d5731dfe113dcf4cfd78bae80ace8262d3503672d2ee91bdb4fe6dc848"
  },
  "search": {
-  "label": "the Analysis concordance, public build, names from the accepted export's manifest, F186 keyboard way to the results (F188; ClAM and CodAM, 2026-12-30)",
-  "commit": "8e22696eaf1e40ce2d47fd263f55d2f5cbc027d2",
+  "label": "the Analysis concordance, public build: combined searches, the guide of example searches, the proximity builder (F189; ClAM, CodAM and CodBM, 2026-12-30)",
+  "commit": "861592e99f390c9b2d4cb436d4a7edd656efe400",
   "folder": "reviews/2026-12-29-analysis-search"
  }
 }

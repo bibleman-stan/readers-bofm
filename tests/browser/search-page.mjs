@@ -37,6 +37,16 @@ try{
  ok(loaded>=1,'its book script was fetched',loaded+' | '+String(names).slice(0,300))
  const shown=await until(()=>ev(`/Mosiah \\d+:\\d+/.test(document.getElementById('results').textContent)`),'results',400).catch(()=>false)
  ok(shown,'a search for "faith" in Mosiah shows verses of Mosiah',(await ev(`document.getElementById('results').textContent`)||'').slice(0,160))
+ // F189: the visual builder's proximity example, after the single-book check. At least one hit, and the count in the
+ // status is the number of marks shown when it is 40 or fewer (one page); the exact count (11 under UD62) is atu-method's
+ // to check against the text and trees of the day (combine-check.py, browser.cjs), so a corrected part of speech does
+ // not stop a good data release here (ClAM)
+ const built=await ev(`(()=>{const get=id=>document.getElementById(id);get('book').value='';get('build').click();get('proximity').click();get('apply').click();return true})()`)
+ ok(built,'the editable proximity example is available')
+ if(built){
+   const matches=await until(()=>ev(`(()=>{const marks=[...document.querySelectorAll('.hit mark')];return document.getElementById('q').value==='printed:commanded near5(pos:ADJ)'&&(()=>{const n=+((document.querySelector('#status strong')||{}).textContent||'').replace(/[^0-9]/g,'');return n>=1&&marks.length>=1&&(n>40||marks.length===n)})()&&marks.every(m=>/^commanded$/i.test(m.textContent))&&document.activeElement===document.querySelector('#tabs [aria-pressed=true]')})()`),'proximity results',400).catch(()=>false)
+   ok(matches,'commanded within five printed words of an adjective: at least one hit, the status count equal to the marks shown, the results focused')
+ }
  // the address without its last slash, which the site sends on to the page (CodBM's case on 0de213b)
  const bare=await ev(`fetch('/1830/search').then(r=>r.ok+' '+new URL(r.url).pathname).catch(e=>'error '+e.message)`)
  ok(/^true \/1830\/search\/$/.test(String(bare)),'/1830/search is sent on to the page',bare)

@@ -44,12 +44,13 @@ for i, (book, name, size) in enumerate(books):
     check(len(b) == size and pm is not None and int(pm.group(1)) == i
           and name == f"book-{i}-{sha(pm.group(2))[:12]}.js", f"{book}: {name}, {size} bytes, named by its payload")
 
-made = {"index.html", "app.js", "engine.js", "style.css", "catalog.js", "profile.js", "profile-view.js"} | {n for _, n, _ in books}
+CODE = {"index.html", "app.js", "engine.js", "style.css", "catalog.js", "profile.js", "profile-view.js", "guide.js"}    # guide.js: F189
+made = CODE | {n for _, n, _ in books}
 have = {p.name for p in S.iterdir()}
 check(have == made, "the folder holds exactly the files the public build makes"
       + (f" (extra {sorted(have - made)}, missing {sorted(made - have)})" if have != made else ""))
 adv = re.compile(r"grew|replayQueries|queries\.js|setRequest|id=\"advanced\"|id=\"expert\"", re.I)
-for n in sorted(have & {"index.html", "app.js", "engine.js", "style.css", "catalog.js", "profile.js", "profile-view.js"}):
+for n in sorted(have & CODE):
     check(not adv.search((S / n).read_text(encoding="utf-8")), f"{n}: no trace of Advanced")
 
 page, sw = ((site / n).read_text(encoding="utf-8") for n in ("index.html", "sw.js"))
