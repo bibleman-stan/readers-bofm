@@ -137,6 +137,7 @@ async function follow(...args){
 }
 async function search(q,book=$('book').value,record=true,view=''){
   const ticket=++rev;
+  if(record)$('older').hidden=true;
   comparisonData=null;detail=null;
   profile.reset();
   panel('');
@@ -164,7 +165,6 @@ async function search(q,book=$('book').value,record=true,view=''){
     }
     $('repeat').href=url(q,book);$('limits').hidden=false;
     books=new Map(data.filter(x=>x.length).map(x=>[x[0].book,x.reduce((n,v)=>n+v.tokens.length,0)]));
-    if(record&&location.hash!==url(q,book))location.hash=url(q,book);
     const unknown=new Set();
     if(catalog.tf)for(const m of q.matchAll(/\b(tense|number|person|case|voice|mood|verbform|gender|degree|prontype|polarity|definite|numtype|poss|reflex)[:=]/gi)){
       const f=m[1].toLowerCase();let count=0;
@@ -181,7 +181,11 @@ async function search(q,book=$('book').value,record=true,view=''){
     if(!record&&new URLSearchParams(location.hash.slice(1)).has('profile'))tab='Profile';
     if(!record&&new URLSearchParams(location.hash.slice(1)).has('compare'))tab=comparison;
     if(view&&view!=='Profile')tab=view;
-    hideResults(!hits.length);arrange();
+    if(record&&location.hash!==url(q,book)){
+      history.pushState(hits.length?viewState(0,'',null):null,'',url(q,book));
+    }
+    hideResults(!hits.length);
+    if(record||!restoreView())arrange();
     if(view==='Profile'&&hits.length)location.hash=profile.href();
   }catch(e){if(ticket===rev)$('status').textContent=e.message}
 }
@@ -209,19 +213,20 @@ function context(h){
   }
   return parts;
 }
-let comparisonData,detail,comparisonPage=0;
+let comparisonData,detail;
 const bookNames=catalog.files.map(([name])=>name);
 $('assignments').innerHTML=bookNames.map(book=>'<label>'+esc(book)+'<select aria-label="'+esc(book)+'"><option>A</option><option>B</option><option value="-">Omit</option></select></label>').join('');
 const selectors=[...$('assignments').querySelectorAll('select')];
 const assignment=()=>selectors.map(x=>x.value).join('');
 const initial=bookNames.map((_,i)=>i===0?'A':'B').join('');
-function comparisonHash(books,k,by){
+function comparisonHash(books,k,by,min){
   const p=new URLSearchParams(url(active,'').slice(1));
   p.set('compare',books);p.set('k',k);p.set('by',by);
+  if(String(min)!=='1')p.set('min',min);
   return '#'+p;
 }
 function applyComparison(){
-  const hash=comparisonHash(assignment(),$('smoothing').value,$('compare-by').value);
+  const hash=comparisonHash(assignment(),$('smoothing').value,$('compare-by').value,$('minimum').value);
   if(hash!==location.hash)history.pushState(null,'',hash);
   arrange();
 }
@@ -231,7 +236,7 @@ $('swap').onclick=()=>{
   applyComparison();
 };
 $('vocabulary').onclick=async()=>{
-  const config=[assignment(),$('smoothing').value,$('compare-by').value];
+  const config=[assignment(),$('smoothing').value,$('compare-by').value,$('minimum').value];
   const ticket=rev+1;
   await search('printed:*','');
   if(ticket!==rev||$('results').hidden)return;
@@ -239,19 +244,23 @@ $('vocabulary').onclick=async()=>{
 };
 function showComparison(){
   const p=new URLSearchParams(location.hash.slice(1));
-  const config=p.get('compare')??initial,k=Number(p.get('k')??100),by=p.get('by')??'form';
+  const config=p.get('compare')??initial,k=Number(p.get('k')??100),by=p.get('by')??'form',min=Number(p.get('min')??1);
+  $('minimum').value=String(min);
   selectors.forEach((s,i)=>s.value=config[i]||'-');
   $('compare-by').value=by;$('smoothing').value=String(k);
   $('compare-back').hidden=true;detail=null;comparisonData=null;
-  $('repeat').href=comparisonHash(config,k,by);
+  $('repeat').href=comparisonHash(config,k,by,min);
   if(!p.has('compare'))history.replaceState(null,'',$('repeat').hash);
   try{
     if(scope)throw Error('Select all books before comparing.');
-    comparisonData=Concordance.compareBooks(selected,hits,config,k,by);
+    comparisonData=Concordance.compareBooks(selected,hits,config,k,by,min);
     rows=comparisonData.rows;
     const included=rows.reduce((n,r)=>n+r.lines[0].length+r.lines[1].length,0);
     $('comparison-summary').textContent=comparisonData.groups.map(g=>g.name+' ('+fmt(g.words)+' words) '+g.books.join(', ')).join(' / ')+
-      ' · k = '+k+' · '+fmt(included)+' hits in '+fmt(rows.length)+' entries · '+fmt(hits.length-included)+' hits omitted. Select a count to read its lines.';
+      ' · k = '+k+' · '+fmt(included)+' hits in '+fmt(rows.length)+' entries · '+fmt(hits.length-included)+' hits not shown (books outside A and B or entries below the minimum).'+
+      ' Minimum total hits: '+fmt(min)+'. Entries below minimum: '+fmt(comparisonData.excluded)+'.'+
+      comparisonData.groups.filter(g=>g.words<10000).map(g=>' In group '+g.name+', one hit alone amounts to '+(1e6/g.words).toFixed(2)+' per million. Treat rare results with care.').join('')+
+      (rows.length?' Select a count to read its lines.':'');
   }catch(e){rows=[];$('comparison-summary').textContent=e.message}
   $('export').disabled=!rows.length;
   draw();
@@ -262,16 +271,49 @@ function comparisonRows(start,chunk){
     lines.map((ls,s)=>'<div><b>'+('AB'[s])+'</b> <button data-i="'+(start+i)+'" data-side="'+s+'" aria-label="'+esc(key)+' in '+('AB'[s])+', '+ls.length+' hits"'+(ls.length?'':' disabled')+'>'+fmt(ls.length)+'</button> hits · '+rates[s].toFixed(2)+'/million · '+books[s]+'/'+comparisonData.groups[s].books.length+' books</div>').join('')+'</div>'
   ).join('');
 }
-$('compare-back').onclick=()=>{arrange();page=comparisonPage;draw();$('list').querySelector('button:enabled')?.focus()};
+function backToList(){history.back()}
+$('compare-back').onclick=backToList;
 function comparisonTable(){
   const {groups,k,by}=comparisonData;
-  return [[by,'A hits','A per million','A books with hits','B hits','B per million','B books with hits','A/B','k','A books','A words','B books','B words'],
-    ...rows.map(r=>[r.key,...r.lines.flatMap((ls,i)=>[ls.length,r.rates[i],r.books[i]]),r.score,k,...groups.flatMap(g=>[g.books.join(', '),g.words])])];
+  return [[by,'A hits','A per million','A books with hits','B hits','B per million','B books with hits','A/B','k','A books','A words','B books','B words','Minimum total hits','Entries below minimum'],
+    ...rows.map(r=>[r.key,...r.lines.flatMap((ls,i)=>[ls.length,r.rates[i],r.books[i]]),r.score,k,...groups.flatMap(g=>[g.books.join(', '),g.words]),comparisonData.min,comparisonData.excluded])];
 }
-let groupName,groupPage;
+let groupName;
 const showingLines=()=>tab==='Concordance'||(tab==='Word groups'&&!!groupName)||(tab===comparison&&!!detail);
 $('length').onchange=()=>arrange();
-$('all-groups').onclick=()=>{arrange();page=groupPage;draw();$('list').querySelector('button')?.focus()};
+$('all-groups').onclick=backToList;
+// Keep display choices in the history entry. Shared query URLs still work
+// without a session, and only opening supporting lines adds a drill-down step.
+const controls=['sort','window','rank','length'];
+function viewState(page,groupName,detail){
+  const settings=Object.fromEntries(controls.map(id=>[id,$(id).value]));
+  return {concordance:true,active,scope,tab,page,settings,groupName,
+    detail:tab===comparison?detail:null};
+}
+function rememberView(returnTo){
+  if($('results').hidden||tab==='Profile')return;
+  const state=viewState(page,groupName,detail);
+  if(returnTo)state.returnTo=returnTo;
+  if(JSON.stringify(history.state)!==JSON.stringify(state))history.replaceState(state,'');
+}
+function restoreView(){
+  const s=history.state;
+  if(!s?.concordance||s.active!==active||s.scope!==scope||!tabs.includes(s.tab))return false;
+  if(s.tab==='Matching words'&&!nearby)return false;
+  for(const id of controls)$(id).value=s.settings[id];
+  tab=s.tab;
+  arrange();
+  if(tab===comparison&&s.detail){
+    const row=rows.find(r=>r.key===s.detail.key);
+    if(row?.lines[s.detail.side]?.length)openLines(row,s.detail.side);
+  }else if(tab==='Word groups'&&s.groupName){
+    const row=rows.find(r=>r[0]===s.groupName);
+    if(row)openLines(row);
+  }
+  if(s.page>0&&s.page*size<rows.length){page=s.page;draw()}
+  if(s.returnTo)rememberView(s.returnTo);
+  return true;
+}
 function arrange(){
   groupName='';
   $('export').disabled=false;
@@ -343,31 +385,41 @@ function draw(){
   }).join('');
   $('page').textContent=!rows.length?'0':fmt(start+1)+'–'+fmt(start+chunk.length)+' of '+fmt(rows.length);
   $('prev').disabled=!page;$('next').disabled=start+size>=rows.length;
+  rememberView();
 }
 $('sort').onchange=$('window').onchange=$('rank').onchange=()=>{
   if($('sort').value.endsWith('3')&&+$('window').value<3)$('window').value='5';
   arrange();
 };
 for(const name of ['prev','next'])$(name).onclick=()=>{page+=name==='next'?1:-1;draw();$('tabs').scrollIntoView()};
+function openLines(h,side){
+  page=0;
+  if(tab===comparison){
+    detail={key:h.key,side};
+    rows=h.lines[detail.side];
+    $('comparison-summary').textContent=h.key+' · '+fmt(rows.length)+' hits in '+comparisonData.groups[detail.side].books.join(', ');
+    $('compare-back').hidden=false;
+  }else{
+    groupName=h[0];
+    rows=Concordance.groups(hits,+$('length').value,boundary?.across?boundary.at:null,groupName);
+    $('hint').textContent=groupName+' / '+fmt(rows.length)+' supporting hits';
+    $('all-groups').hidden=false;
+    if(+$('window').value<4)$('window').value='5';
+  }
+  draw();
+}
 $('list').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   const h=rows[+b.dataset.i];if(showingLines())return inspect(h);
-  if(tab===comparison){
-    comparisonPage=page;page=0;
-    detail={key:h.key,side:+b.dataset.side};
-    rows=h.lines[detail.side];
-    $('comparison-summary').textContent=h.key+' · '+fmt(rows.length)+' hits in '+comparisonData.groups[detail.side].books.join(', ');
-    $('compare-back').hidden=false;draw();$('list').querySelector('button')?.focus();return;
+  if(tab===comparison||tab==='Word groups'||tab==='Matching words'){
+    rememberView({key:tab===comparison?h.key:h[0],side:b.dataset.side});
+  }
+  if(tab===comparison||tab==='Word groups'){
+    history.pushState(null,'');
+    openLines(h,+b.dataset.side);
+    $('list').querySelector('button')?.focus();return;
   }
   const x=h[0];
-  if(tab==='Word groups'){
-    groupName=x;groupPage=page;page=0;
-    rows=Concordance.groups(hits,+$('length').value,boundary?.across?boundary.at:null,x);
-    $('hint').textContent=x+' / '+fmt(rows.length)+' supporting hits';
-    $('all-groups').hidden=false;
-    if(+$('window').value<4)$('window').value='5';
-    draw();$('list').querySelector('button')?.focus();return;
-  }
   if(tab==='Matching words')return follow(nearby.refine(x),scope);
   if(tab==='Books')return follow(active,x);
   const field=tab==='Forms'?(hits[0].display===hits[0].t?'form:':'printed:'):'lemma:';
@@ -459,10 +511,26 @@ function restore(){
     $('start').hidden=false;$('examples').setAttribute('aria-expanded','true');$('suggestions').hidden=$('limits').hidden=true;hideResults(true);
     return;
   }
-  if(q!==active||b!==scope||$('results').hidden)search(q,b,false);
+  if(q!==active||b!==scope||$('results').hidden)return search(q,b,false);
+  else if(restoreView())return;
   else if(p.has('profile')||tab==='Profile'||p.has('compare')||tab===comparison){
     tab=p.has('profile')?'Profile':p.has('compare')?comparison:'Concordance';arrange();
     $('tabs').scrollIntoView({block:'start'});
   }
 }
-window.onhashchange=restore;refresh();restore();
+// Same-address entries for supporting lines fire popstate without hashchange.
+window.onpopstate=async e=>{
+  const s=e.state;
+  if(!s?.concordance)return;
+  await restore();
+  // Only history navigation returns focus. Opening or reloading a link leaves it alone.
+  if(!s.returnTo||$('results').hidden||s.tab!==tab||s.active!==active||s.scope!==scope)return;
+  const enabled=[...$('list').querySelectorAll('button:enabled')];
+  const target=enabled.find(b=>{
+    const row=rows[+b.dataset.i];
+    return (tab===comparison?row.key:row[0])===s.returnTo.key&&b.dataset.side===s.returnTo.side;
+  });
+  (target||enabled[0])?.focus();
+};
+window.onhashchange=e=>{if(e.newURL===location.href&&!history.state?.concordance)restore()};
+refresh();restore();

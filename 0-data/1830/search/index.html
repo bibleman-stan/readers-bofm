@@ -43,11 +43,12 @@
 <div id="assignments"></div>
 <div class="tools">
 <label>Group hits by <select id="compare-by"><option value="form">Form</option><option value="lemma">Lemma of first token</option></select></label>
+<label>Minimum hits in A and B combined <input id="minimum" type="number" min="1" step="1" value="1" required></label>
 <label>Smoothing k <input id="smoothing" type="number" value="100" step="any" required></label>
 <button class="solid">Compare</button><button type="button" id="swap">Swap A and B</button>
 </div></form>
 <details><summary>How to read the comparison</summary>
-<p>Each rate is hits per million printed words in that group, including books with zero hits. Books shows how widely each result occurs. The score divides (rate A + k) by (rate B + k). Above 1 favors A. Below 1 favors B. A larger k draws rare results closer to 1. We start at 100.</p>
+<p>The minimum filters entries after counting. It leaves group sizes and rates unchanged. Each rate is hits per million printed words in that group, including books with zero hits. Books shows how widely each result occurs. The score divides (rate A + k) by (rate B + k). Above 1 favors A. Below 1 favors B. A larger k draws rare results closer to 1. We start at 100.</p>
 <p>The score describes a difference. It cannot establish a cause or statistical significance. See <a href="https://www.sketchengine.eu/wp-content/uploads/2015/04/2009-Simple-maths-for-keywords.pdf" target="_blank" rel="noopener">Kilgarriff (2009), Simple maths for keywords</a> and Brezina (2018), section 3.4, formula 3.6.</p>
 </details>
 <p id="comparison-summary" role="status"></p>

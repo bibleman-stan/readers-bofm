@@ -151,8 +151,8 @@
   "sha256": "655ee4d5731dfe113dcf4cfd78bae80ace8262d3503672d2ee91bdb4fe6dc848"
  },
  "search": {
-  "label": "the Analysis concordance, public build: two groups of books compared by rate, the concordance sorted by neighbouring words, proximity across verses, matching words and word groups (F194; ClAM, CodAM and CodBM, 2026-12-30)",
-  "commit": "2d3ab1185da3c989b72672ef9e70c8875c0b0a38",
+  "label": "the Analysis concordance, public build: Back and Forward return to the chosen view, page, controls and keyboard place, and a comparison of two groups of books has a minimum count and a warning for small groups (F196; ClAM, CodAM and CodBM, 2026-12-30)",
+  "commit": "e25b20c6a5a87f4fb1eee2252ca13c54b04392c9",
   "folder": "reviews/2026-12-29-analysis-search"
  }
 }

@@ -399,7 +399,8 @@ function groups(hits,n,at,selected){
 }
 // Kilgarriff (2009), simple maths. Use every printed word in each group
 // as the denominator, including books with no occurrences of the query.
-function compareBooks(verses,hits,assignment,k=100,by='form'){
+function compareBooks(verses,hits,assignment,k=100,by='form',min=1){
+  if(!Number.isSafeInteger(min)||min<1)throw Error('Choose a positive whole number for minimum hits.');
   if(!Number.isFinite(k)||k<=0)throw Error('Choose a positive smoothing value.');
   if(!['form','lemma'].includes(by))throw Error('Choose forms or lemmas.');
   const sizes=new Map();
@@ -421,7 +422,7 @@ function compareBooks(verses,hits,assignment,k=100,by='form'){
     if(!map.has(key))map.set(key,{key,lines:[[],[]]});
     map.get(key).lines[s].push(h);
   }
-  const rows=[...map.values()];
+  const rows=[...map.values()].filter(r=>r.lines[0].length+r.lines[1].length>=min);
   for(const row of rows){
     row.rates=row.lines.map((ls,s)=>1e6*ls.length/groups[s].words);
     row.books=row.lines.map(ls=>new Set(ls.map(h=>h.v.book)).size);
@@ -429,7 +430,7 @@ function compareBooks(verses,hits,assignment,k=100,by='form'){
     if(!Number.isFinite(row.score)||row.score<=0)throw Error('Choose a larger smoothing value.');
   }
   rows.sort((a,b)=>b.score-a.score||a.key.localeCompare(b.key,'en'));
-  return {groups,rows,k,by};
+  return {groups,rows,k,by,min,excluded:map.size-rows.length};
 }
 return {unpack,compile,run,suggestions,combined,narrow,logDice,neighbors,matchingWords,windows,windowSpec,groups,compareBooks};
 })();
