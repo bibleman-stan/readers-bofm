@@ -15,8 +15,11 @@
 #     the Compare pages' verses) must be JSON, and the markup in its strings is read like the page's own;
 #   - the Analysis concordance (0-data/1830/search/, F175): only its data scripts, catalog.js and the book scripts
 #     book-<n>-<12 hex>.js, may change, be added or go, as a new text or parse makes them (F188, ClWiki); its page, code
-#     and styles must be byte for byte the same. tests/accepted_content.py rebuilds the folder with atu-method's
-#     build.cjs at the accepted commit and compares every file;
+#     and styles must be byte for byte the same. Being scripts, they are read, not only named (ClWiki): catalog.js is
+#     exactly `const catalog=<JSON>;` with the same keys and kinds of value as before, each book script exactly
+#     `SearchBook(<its number>,"<base64>");`, and the book scripts held are those catalog.js names, of its sizes.
+#     tests/accepted_content.py rebuilds the folder with atu-method's build.cjs at the accepted commit and compares
+#     every file;
 #   - any other file, a page added or removed, or any other script or style, means the full run.
 # Exit 0 only if the release qualifies.
 import hashlib, json, re, subprocess, sys
@@ -39,7 +42,7 @@ DATA = re.compile(r"^(0-data/1830/[^.]+\.(tsv|json|txt|md)"                     
                   r"|tests/evidence/.+|[^/]+\.md)$")                                     # records and documents
 PAGE, WORKER = "0-data/1830/reader/index.html", "0-data/1830/reader/sw.js"
 SERVED_HTML = re.compile(r"^0-data/1830/(reader|pages)/.+\.html$")
-SEARCH_DATA = re.compile(r"^0-data/1830/search/(catalog|book-\d+-[0-9a-f]{12})\.js$")    # F188: the rest of search/ is code
+SEARCH_DATA = re.compile(r"0-data/1830/search/(catalog|book-\d+-[0-9a-f]{12})\.js")    # F188: the rest of search/ is code
 # a generator's pins of data files: the name, the file, the length the value must have (None: as long as in the base)
 PINS = {"PINNED": ("0-data/1830/text/manifest.json", 64), "PARSE_PINNED": ("0-data/1830/parse/manifest.json", 64),
         "NOTES_PINNED": ("0-data/1830/notes/notes-1830.tsv", None)}
@@ -207,7 +210,13 @@ for f in changed:
             if what != "errors" and a[what] != b[what]:
                 bad.append(f"{f}: its {what} differ")
         continue
-    if DATA.match(f) or SEARCH_DATA.match(f):
+    # the search folder has its own rule, decided before DATA, which would let a .json, .txt, .tsv or .md there through
+    # (CodAM's review of a1ec7ea)
+    if f.startswith("0-data/1830/search/"):
+        if not SEARCH_DATA.fullmatch(f):
+            bad.append(f"{f}: in the search folder, and not one of its data scripts")
+        continue
+    if DATA.match(f):
         continue
     if re.fullmatch(r"editions/[^/]+\.py", f):
         if not (exists(base, f) and exists(new, f)):
@@ -234,6 +243,41 @@ for f in changed:
                 bad.append(f"{f}: {name} {want} is not the checksum of {path} ({got[:16]})")
         continue
     bad.append(f"{f}: not data, a record or a document")
+
+# the search folder's data scripts, read (ClWiki's review of a1ec7ea): only when one of them changed
+SEARCH = "0-data/1830/search/"
+BOOK = re.compile(rb'SearchBook\((\d+),"([A-Za-z0-9+/]+={0,2})"\);\n')
+if any(f.startswith(SEARCH) for f in changed):
+    def catalog(c):
+        b = show(c, SEARCH + "catalog.js")
+        m = re.fullmatch(rb"const catalog=(\{.*\});\n", b, re.S)
+        if not m:
+            raise ValueError("catalog.js is not exactly const catalog=<JSON>;")
+        return json.loads(m.group(1).decode("utf-8"), parse_constant=lambda x: (_ for _ in ()).throw(ValueError(x)))
+    try:
+        old_cat, new_cat = catalog(base), catalog(new)
+        kinds = lambda d: {k: type(v).__name__ for k, v in d.items()}
+        if kinds(old_cat) != kinds(new_cat):
+            bad.append(f"{SEARCH}catalog.js: its keys or kinds of value differ: {kinds(old_cat)} -> {kinds(new_cat)}")
+        files = new_cat.get("files")
+        if not (isinstance(files, list) and all(isinstance(r, list) and len(r) == 3 and isinstance(r[0], str)
+                                                and isinstance(r[1], str) and type(r[2]) is int for r in files)):
+            bad.append(f"{SEARCH}catalog.js: files is not a list of [book, script, size]")
+            files = []
+        held = {p[len(SEARCH):] for p in git("ls-tree", "-r", "--name-only", new, SEARCH).decode().split()
+                if re.fullmatch(r"book-\d+-[0-9a-f]{12}\.js", p[len(SEARCH):])}
+        named = {r[1] for r in files}
+        if held != named:
+            bad.append(f"{SEARCH}: book scripts held and named differ: {sorted(held ^ named)}")
+        for i, (book, name, size) in enumerate(files):
+            if name not in held:
+                continue
+            b = show(new, SEARCH + name)
+            m = BOOK.fullmatch(b)
+            if not (m and int(m.group(1)) == i and name.startswith(f"book-{i}-") and len(b) == size):
+                bad.append(f"{SEARCH}{name}: not exactly SearchBook({i},\"<base64>\"); of {size} bytes")
+    except (ValueError, UnicodeDecodeError, subprocess.CalledProcessError) as e:
+        bad.append(f"{SEARCH}catalog.js: {e}")
 
 for b in bad:
     print("DIFFERS", b)
