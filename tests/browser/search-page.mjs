@@ -37,10 +37,13 @@ try{
  ok(loaded>=1,'its book script was fetched',loaded+' | '+String(names).slice(0,300))
  const shown=await until(()=>ev(`/Mosiah \\d+:\\d+/.test(document.getElementById('results').textContent)`),'results',400).catch(()=>false)
  ok(shown,'a search for "faith" in Mosiah shows verses of Mosiah',(await ev(`document.getElementById('results').textContent`)||'').slice(0,160))
+ // the address without its last slash, which the site sends on to the page (CodBM's case on 0de213b)
+ const bare=await ev(`fetch('/1830/search').then(r=>r.ok+' '+new URL(r.url).pathname).catch(e=>'error '+e.message)`)
+ ok(/^true \/1830\/search\/$/.test(String(bare)),'/1830/search is sent on to the page',bare)
  await zz(1500)
- // every store on the site: nothing under /1830/search/
- const kept=await ev(`(async()=>{const out=[];for(const k of await caches.keys()){for(const r of await (await caches.open(k)).keys())if(new URL(r.url).pathname.startsWith('/1830/search/'))out.push(k+' '+new URL(r.url).pathname)}return out})()`)
- ok(Array.isArray(kept)&&kept.length===0,'no store holds a file of the search page',JSON.stringify(kept).slice(0,300))
+ // every store on the site: nothing at /1830/search or under it
+ const kept=await ev(`(async()=>{const out=[];for(const k of await caches.keys()){for(const r of await (await caches.open(k)).keys()){const p=new URL(r.url).pathname;if(p==='/1830/search'||p.startsWith('/1830/search/'))out.push(k+' '+p)}}return out})()`)
+ ok(Array.isArray(kept)&&kept.length===0,'no store holds a file of the search page, or its address without the slash',JSON.stringify(kept).slice(0,300))
  const stores=await ev(`caches.keys().then(k=>k.length)`)
  ok(stores>=1,'the reader\'s own store is there (the test looked in a real one)',stores)
  ok(!errors.length,'no script errors',errors.join(' / '))

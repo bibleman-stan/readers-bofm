@@ -56,7 +56,9 @@ page, sw = ((site / n).read_text(encoding="utf-8") for n in ("index.html", "sw.j
 check("1830/search" not in page and not re.search(r"book-\d+-[0-9a-f]{12}\.js", page), "the reader's page does not refer to it")
 # the worker names it once: to leave its addresses to the browser before anything is kept (tests/browser/search-page.mjs
 # checks in a browser that no store holds them)
-leave = "if (url.pathname.startsWith(new URL('1830/search/', self.registration.scope).pathname)) return;"
+leave = ("const search = new URL('1830/search', self.registration.scope).pathname;\n"
+         "  if (url.pathname === search || url.pathname.startsWith(search + '/')) return;")
+sw = sw.replace("\r\n", "\n")
 check(sw.count("1830/search") == 1 and leave in sw and sw.index(leave) < sw.index("event.respondWith(")
       and not re.search(r"book-\d+-[0-9a-f]{12}\.js", sw), "the reader's worker leaves it to the browser, before it keeps anything")
 

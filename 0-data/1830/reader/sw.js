@@ -3,7 +3,7 @@
 // Rules (w405, 2026-12-22): a saved book is never lost in an update; only the stores of releases written down as earlier
 // are ever deleted, and only once everything in them has been brought over; a store is opened only to write to this
 // release's own (looking into one with caches.open would make it again after it was deleted); every download has a limit.
-const VERSION = 'f089386980', STORE = 'bomreader-' + VERSION;
+const VERSION = '1005245193', STORE = 'bomreader-' + VERSION;
 const SHELL = ['./', './index.html'];
 const BOOKS = ['1nephi', '2nephi', 'jacob', 'enos', 'jarom', 'omni', 'words-of-mormon', 'mosiah', 'alma', 'helaman',
   '3nephi', '4nephi', 'mormon', 'ether', 'moroni'];
@@ -179,8 +179,10 @@ self.addEventListener('fetch', event => {
   const request = event.request, url = new URL(request.url);
   const font = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
   if (request.method !== 'GET' || (url.origin !== self.location.origin && !font)) return;
-  // the Analysis concordance (F175) is left to the browser and never kept: its 2.4 MB of book scripts stay out of this store
-  if (url.pathname.startsWith(new URL('1830/search/', self.registration.scope).pathname)) return;
+  // the Analysis concordance (F175) is left to the browser and never kept: its 2.4 MB of book scripts stay out of this store;
+  // its address without the last slash too, which the site answers by sending on to the page (CodBM)
+  const search = new URL('1830/search', self.registration.scope).pathname;
+  if (url.pathname === search || url.pathname.startsWith(search + '/')) return;
   const page = /(\/|\.html|\.js)$/.test(url.pathname) && !url.searchParams.has('v');
   const shell = SHELL.some(s => new URL(s, self.registration.scope).pathname === url.pathname);
   // each visit with a connection finishes a move that could not be finished before
