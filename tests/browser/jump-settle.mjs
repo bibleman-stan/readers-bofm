@@ -181,6 +181,9 @@ try{
  const isShown=(Wd,s,bk,r,name)=>{const w=want(bk,r);ok(!!(s&&w&&s.b===bk&&s.r===r&&words(s.t)===w),`${Wd} px, Jacob to Jarom and back: ${name}: ${bk} ${r} shown, with its words`,JSON.stringify(s&&{b:s.b,r:s.r,hash:s.hash,top:s.top,start:s.t.slice(0,40)}))}
  for(const [Wd,Hd] of [[420,860],[1280,800]]){
   await d.cmd('Emulation.setDeviceMetricsOverride',{width:Wd,height:Hd,deviceScaleFactor:1,mobile:Wd<800})
+  // a fresh history for each width: Chrome keeps about 50 entries in a tab and drops the oldest when full, and the
+  // rounds before this one (F180 added one) filled it, so Back again left the page (ClWiki, 2026-12-30)
+  await d.cmd('Page.resetNavigationHistory')
   await jump('#jacob-7-27'); await settled(d,'jacob','7:27'); isShown(Wd,await calmShown('Jacob 7:27'),'jacob','7:27','the address #jacob-7-27')
   await until(async()=>(await d.ev(chain)).includes('jacob+enos'),'Enos after Jacob').catch(()=>{})
   // 40 px a turn of the wheel, so no verse of Enos is passed over unseen
@@ -192,6 +195,7 @@ try{
   await d.ev('history.back()'); isShown(Wd,await reach('enos','1:3','Back'),'enos','1:3','Back')
   const lb=left?left.b:'enos', lr=left?left.r:'1:1'
   await d.ev('history.back()'); isShown(Wd,await reach(lb,lr,'Back again'),lb,lr,'Back again, to the verse left')
+  console.log(`     ${Wd} px: history entries after Back again: ${(await d.cmd('Page.getNavigationHistory')).entries.length}`)
   await d.ev('history.forward()'); isShown(Wd,await reach('enos','1:3','Forward'),'enos','1:3','Forward')
   await d.ev('history.forward()'); isShown(Wd,await reach('jarom','1:1','Forward again'),'jarom','1:1','Forward again')}
  console.log('script errors:',[...new Set(errors)].join(' / ')||'none'); if(errors.length)fail++
