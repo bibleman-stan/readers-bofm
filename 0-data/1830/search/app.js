@@ -3,6 +3,7 @@ const $=id=>document.getElementById(id), esc=s=>String(s).replaceAll('&','&amp;'
  fmt=x=>x.toLocaleString('en-US'),opt=(v,k=v)=>'<option value="'+esc(v)+'">'+esc(k)+'</option>';
 const local=location.protocol==='file:',base=local?'https://bomreader.com/1830/':'../';
 $('home').href=base;
+for(const x of document.querySelectorAll('[data-name]'))x.textContent=catalog[x.dataset.name];
 $('edition').textContent=catalog.tf?'Private study · UD + Text-Fabric':'1830 edition · Universal Dependencies';
 const note=catalog.tf?'Morphology comes from corrected Text-Fabric nodes. Try tense:Past, number:Plur or person:3. Tokens without that feature cannot satisfy a positive test.':'The public parse has no number, person or tense fields. Forms such as they, we and ye are only a proxy for plural subjects.';
 const examples=[
@@ -101,12 +102,15 @@ const profile=makeProfileView({root:$('profile'),esc,fmt,base:()=>url(active,sco
 let selected=[],frequencies=null;
 const folded=x=>x.toLowerCase().replace(/[‘’]/g,"'");
 $('tabs').innerHTML=tabs.map(x=>'<button>'+x+'</button>').join('');
+function hideResults(hidden){$('results').hidden=$('jump-results').hidden=hidden}
+$('jump-results').onclick=()=>$('tabs').querySelector('[aria-pressed="true"]').focus();
 for(const b of $('tabs').children)b.onclick=()=>{
   if(b.textContent==='Profile'){location.hash=profile.href();return}
   if(tab==='Profile')history.pushState(null,'',url(active,scope));
   tab=b.textContent;arrange();
 };
-function url(q,book){return '#'+new URLSearchParams({q,book,edition:catalog.parse.slice(0,8),mode:catalog.tf?'tf':'ud'})}
+const mode=catalog.tf?'tf':'ud',edition=catalog.parse.slice(0,8);
+function url(q,book){return '#'+new URLSearchParams({q,book,edition,mode})}
 async function search(q,book=$('book').value,record=true){
   const ticket=++rev;
   profile.reset();
@@ -115,7 +119,7 @@ async function search(q,book=$('book').value,record=true){
   $('start').hidden=true;$('suggestions').hidden=true;$('suggestions').replaceChildren();
   $('limits').hidden=true;
   $('list').replaceChildren();hits=[];rows=[];
-  $('q').value=q;$('book').value=book;$('results').hidden=true;
+  $('q').value=q;$('book').value=book;hideResults(true);
   $('status').textContent='Reading the selected books…';
   try{
     if($('book').value!==book)throw Error('Unknown book.');
@@ -141,7 +145,7 @@ async function search(q,book=$('book').value,record=true){
     }
     $('status').innerHTML='<strong>'+fmt(hits.length)+' hits</strong> in '+fmt(new Set(hits.map(h=>h.v)).size)+' verses &nbsp; · &nbsp; Searched '+fmt(result.total)+' tokens in '+fmt(corpus.length)+' verses &nbsp; · &nbsp; 0 verses skipped'+(unknown.size?'<br>'+[...unknown].join(' · '):'')+(hits.length?'':'<br>Try a shorter phrase, a wildcard (*) or all books.');
     if(!record&&new URLSearchParams(location.hash.slice(1)).has('profile'))tab='Profile';
-    $('results').hidden=!hits.length;arrange();
+    hideResults(!hits.length);arrange();
   }catch(e){if(ticket===rev)$('status').textContent=e.message}
 }
 function context(h){
@@ -244,7 +248,16 @@ $('link').onclick=async()=>{
   try{await navigator.clipboard.writeText(link);$('link').textContent='Copied';setTimeout(()=>$('link').textContent='Copy link',1600)}
   catch{prompt('Copy this query link',link)}
 };
-const storeKey='concordance-'+catalog.parse+'-'+catalog.tf;
+// Saved queries outlive a new text or parse. Earlier versions kept them under the parse's checksum: moved here once.
+const storeKey='concordance-'+mode;
+try{
+  const old=Object.keys(localStorage).filter(k=>/^concordance-[0-9a-f]{64}-(true|false)$/.test(k)&&k.endsWith('-'+catalog.tf));
+  if(old.length){
+    const list=[...saved(),...old.flatMap(k=>JSON.parse(localStorage.getItem(k)))];
+    localStorage.setItem(storeKey,JSON.stringify(list.filter(([q,b],i)=>list.findIndex(([x,y])=>x===q&&y===b)===i).slice(0,30)));
+    for(const k of old)localStorage.removeItem(k);
+  }
+}catch{}
 function saved(){
   try{return JSON.parse(localStorage.getItem(storeKey)||'[]')}catch{return []}
 }
@@ -265,13 +278,17 @@ function neighborTable(){
 }
 function restore(){
   const p=new URLSearchParams(location.hash.slice(1));
-  if(p.has('edition')&&(p.get('edition')!==catalog.parse.slice(0,8)||p.get('mode')!==(catalog.tf?'tf':'ud'))){
-    rev++;$('limits').hidden=true;$('status').textContent='This link uses a different dataset. Check the edition before repeating it.';$('results').hidden=true;return;
+  $('older').hidden=true;
+  if(p.has('edition')&&p.get('mode')!==mode){
+    rev++;$('limits').hidden=true;$('status').textContent='This link uses a different dataset. Check the edition before repeating it.';hideResults(true);return;
+  }
+  if(p.has('edition')&&p.get('edition')!==edition){
+    p.set('edition',edition);history.replaceState(null,'','#'+p);$('older').hidden=false;
   }
   const q=p.get('q')||'',b=p.get('book')||'';
   if(!q){
     rev++;panel('builder');$('q').value=active='';$('book').value=scope='';$('status').textContent='';
-    $('start').hidden=false;$('suggestions').hidden=$('results').hidden=$('limits').hidden=true;
+    $('start').hidden=false;$('suggestions').hidden=$('limits').hidden=true;hideResults(true);
     return;
   }
   if(q!==active||b!==scope||$('results').hidden)search(q,b,false);

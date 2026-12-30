@@ -13,6 +13,10 @@
 #     (on...), its inline styles, its executable addresses (javascript:, vbscript:, data:) and the kinds of element in it
 #     equal those of the live page; only its text and ordinary links may differ. A data script (type="application/json",
 #     the Compare pages' verses) must be JSON, and the markup in its strings is read like the page's own;
+#   - the Analysis concordance (0-data/1830/search/, F175): only its data scripts, catalog.js and the book scripts
+#     book-<n>-<12 hex>.js, may change, be added or go, as a new text or parse makes them (F188, ClWiki); its page, code
+#     and styles must be byte for byte the same. tests/accepted_content.py rebuilds the folder with atu-method's
+#     build.cjs at the accepted commit and compares every file;
 #   - any other file, a page added or removed, or any other script or style, means the full run.
 # Exit 0 only if the release qualifies.
 import hashlib, json, re, subprocess, sys
@@ -35,6 +39,7 @@ DATA = re.compile(r"^(0-data/1830/[^.]+\.(tsv|json|txt|md)"                     
                   r"|tests/evidence/.+|[^/]+\.md)$")                                     # records and documents
 PAGE, WORKER = "0-data/1830/reader/index.html", "0-data/1830/reader/sw.js"
 SERVED_HTML = re.compile(r"^0-data/1830/(reader|pages)/.+\.html$")
+SEARCH_DATA = re.compile(r"^0-data/1830/search/(catalog|book-\d+-[0-9a-f]{12})\.js$")    # F188: the rest of search/ is code
 # a generator's pins of data files: the name, the file, the length the value must have (None: as long as in the base)
 PINS = {"PINNED": ("0-data/1830/text/manifest.json", 64), "PARSE_PINNED": ("0-data/1830/parse/manifest.json", 64),
         "NOTES_PINNED": ("0-data/1830/notes/notes-1830.tsv", None)}
@@ -202,7 +207,7 @@ for f in changed:
             if what != "errors" and a[what] != b[what]:
                 bad.append(f"{f}: its {what} differ")
         continue
-    if DATA.match(f):
+    if DATA.match(f) or SEARCH_DATA.match(f):
         continue
     if re.fullmatch(r"editions/[^/]+\.py", f):
         if not (exists(base, f) and exists(new, f)):

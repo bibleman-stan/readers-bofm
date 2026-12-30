@@ -77,6 +77,9 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;b
 td button{padding:3px 6px}
 .scroll{overflow:auto}
 [hidden]{display:none!important}
+.bar{position:relative}
+#jump-results{position:absolute;left:8px;top:calc(100% + 6px);z-index:5;background:var(--card)}
+#jump-results:not(:focus){clip-path:inset(50%);pointer-events:none}
 @media(max-width:720px){
  #q{flex-basis:100%}.bar select{flex:1;border:0}.hit{display:block;padding:12px;line-height:1.6}.ref{display:block;margin-bottom:4px}
  .before,.after{white-space:normal;direction:ltr}

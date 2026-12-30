@@ -28,7 +28,9 @@
 #      letter for letter, the lines letter for letter apart from spaces;
 #   7. the Analysis concordance (0-data/1830/search/, F175): atu-method's build.cjs at the commit named (on its main
 #      branch), run with two arguments on this checkout's 0-data/1830 in a new folder, makes exactly the files held there,
-#      byte for byte. --method or ACCEPTED_METHOD (a clone of atu-method), and Node, are needed; a missing one fails.
+#      byte for byte; and that folder's release.json, the export manifest the page takes the names of the text and parse
+#      from, has the accepted export's manifest checksum, so the page cannot name another export (F188, ClWiki, ClAM).
+#      --method or ACCEPTED_METHOD (a clone of atu-method), and Node, are needed; a missing one fails.
 # Prints "PASS accepted content" only if all of it holds; exit 1 otherwise.
 import argparse, csv, hashlib, html, io, json, os, re, subprocess, sys
 from pathlib import Path
@@ -414,6 +416,14 @@ elif meth:
                 say(f"atu-method {c[:8]}: no folder {se['folder']}")
             else:
                 subprocess.run(["tar", "-x", "-C", str(tmp)], input=arc.stdout, check=True)
+                rel = tmp / se["folder"] / "release.json"
+                if not rel.is_file():
+                    say(f"atu-method {c[:8]}: no release.json in {se['folder']}")
+                elif sha(rel.read_bytes()) != ex.get("manifest_sha256"):
+                    say(f"atu-method {c[:8]}: release.json is not the accepted export's manifest "
+                        f"({sha(rel.read_bytes())[:12]}, accepted {str(ex.get('manifest_sha256'))[:12]})")
+                else:
+                    print(f"Analysis concordance: its release.json is the manifest of export {ex.get('name')}")
                 run = subprocess.run(["node", str(tmp / se["folder"] / "build.cjs"), str(DATA), str(tmp / "public")],
                                      capture_output=True, text=True)
                 if run.returncode != 0:
