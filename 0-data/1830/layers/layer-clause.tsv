@@ -1346,7 +1346,7 @@ word	book	verse	form	break	by	opens
 1345	1 Nephi	2:11	wilderness	0	none	
 1346	1 Nephi	2:11	And	1	clause	
 1347	1 Nephi	2:11	this	0	none	
-1348	1 Nephi	2:11	they	0	none	
+1348	1 Nephi	2:11	they	1	clause	
 1349	1 Nephi	2:11	said	0	none	
 1350	1 Nephi	2:11	he	1	clause	
 1351	1 Nephi	2:11	had	0	none	
@@ -23154,7 +23154,7 @@ word	book	verse	form	break	by	opens
 23153	1 Nephi	21:9	prisoners	0	none	
 23154	1 Nephi	21:9	Go	1	clause	
 23155	1 Nephi	21:9	forth	0	none	
-23156	1 Nephi	21:9	to	0	none	
+23156	1 Nephi	21:9	to	1	clause	
 23157	1 Nephi	21:9	them	0	none	
 23158	1 Nephi	21:9	that	1	clause	
 23159	1 Nephi	21:9	sit	0	none	
@@ -25719,7 +25719,7 @@ word	book	verse	form	break	by	opens
 25718	2 Nephi	1:9	forever	0	none	
 25719	2 Nephi	1:10	But	1	verse	
 25720	2 Nephi	1:10	behold	0	none	
-25721	2 Nephi	1:10	when	0	none	
+25721	2 Nephi	1:10	when	1	clause	
 25722	2 Nephi	1:10	the	0	none	
 25723	2 Nephi	1:10	time	0	none	
 25724	2 Nephi	1:10	cometh	0	none	
@@ -33026,7 +33026,7 @@ word	book	verse	form	break	by	opens
 33025	2 Nephi	7:4	ear	0	none	
 33026	2 Nephi	7:4	to	1	clause	
 33027	2 Nephi	7:4	hear	0	none	
-33028	2 Nephi	7:4	as	1	clause	
+33028	2 Nephi	7:4	as	0	none	
 33029	2 Nephi	7:4	the	0	none	
 33030	2 Nephi	7:4	learned	0	none	
 33031	2 Nephi	7:5	The	1	verse	
@@ -45333,7 +45333,7 @@ word	book	verse	form	break	by	opens
 45332	2 Nephi	25:1	which	1	clause	
 45333	2 Nephi	25:1	were	0	none	
 45334	2 Nephi	25:1	hard	0	none	
-45335	2 Nephi	25:1	for	0	none	
+45335	2 Nephi	25:1	for	1	clause	
 45336	2 Nephi	25:1	many	0	none	
 45337	2 Nephi	25:1	of	0	none	
 45338	2 Nephi	25:1	my	0	none	
@@ -49237,7 +49237,7 @@ word	book	verse	form	break	by	opens
 49236	2 Nephi	27:15	unto	0	none	
 49237	2 Nephi	27:15	the	0	none	
 49238	2 Nephi	27:15	learned	0	none	
-49239	2 Nephi	27:15	saying	0	none	
+49239	2 Nephi	27:15	saying	1	clause	
 49240	2 Nephi	27:15	Read	1	clause	
 49241	2 Nephi	27:15	this	0	none	
 49242	2 Nephi	27:15	I	1	clause	
@@ -55950,7 +55950,7 @@ word	book	verse	form	break	by	opens
 55949	Jacob	2:11	shall	0	none	
 55950	Jacob	2:11	give	0	none	
 55951	Jacob	2:11	thee	0	none	
-55952	Jacob	2:11	unto	0	none	
+55952	Jacob	2:11	unto	1	clause	
 55953	Jacob	2:11	this	0	none	
 55954	Jacob	2:11	people	0	none	
 55955	Jacob	2:12	And	1	verse	
@@ -62678,7 +62678,7 @@ word	book	verse	form	break	by	opens
 62677	Jacob	6:12	can	0	none	
 62678	Jacob	6:12	I	0	none	
 62679	Jacob	6:12	say	0	none	
-62680	Jacob	6:12	more	1	clause	
+62680	Jacob	6:12	more	0	none	
 62681	Jacob	6:13	Finally	1	verse	
 62682	Jacob	6:13	I	0	none	
 62683	Jacob	6:13	bid	0	none	
@@ -83521,12 +83521,12 @@ word	book	verse	form	break	by	opens
 83520	Mosiah	15:7	shall	0	none	
 83521	Mosiah	15:7	be	0	none	
 83522	Mosiah	15:7	led	0	none	
-83523	Mosiah	15:7	crucified	0	none	
+83523	Mosiah	15:7	crucified	1	clause	
 83524	Mosiah	15:7	and	1	clause	
 83525	Mosiah	15:7	slain	0	none	
 83526	Mosiah	15:7	the	1	clause	
 83527	Mosiah	15:7	flesh	0	none	
-83528	Mosiah	15:7	becoming	1	clause	
+83528	Mosiah	15:7	becoming	0	none	
 83529	Mosiah	15:7	subject	0	none	
 83530	Mosiah	15:7	even	0	none	
 83531	Mosiah	15:7	unto	0	none	
@@ -93226,7 +93226,7 @@ word	book	verse	form	break	by	opens
 93225	Mosiah	25:5	land	0	none	
 93226	Mosiah	25:5	of	0	none	
 93227	Mosiah	25:5	Zarahemla	0	none	
-93228	Mosiah	25:5	until	0	none	
+93228	Mosiah	25:5	until	1	clause	
 93229	Mosiah	25:5	the	0	none	
 93230	Mosiah	25:5	time	0	none	
 93231	Mosiah	25:5	they	1	clause	
@@ -93291,8 +93291,8 @@ word	book	verse	form	break	by	opens
 93290	Mosiah	25:8	they	0	none	
 93291	Mosiah	25:8	knew	0	none	
 93292	Mosiah	25:8	not	0	none	
-93293	Mosiah	25:8	what	0	none	
-93294	Mosiah	25:8	to	1	clause	
+93293	Mosiah	25:8	what	1	clause	
+93294	Mosiah	25:8	to	0	none	
 93295	Mosiah	25:8	think	0	none	
 93296	Mosiah	25:8	for	1	clause	
 93297	Mosiah	25:8	when	0	none	
@@ -95988,7 +95988,7 @@ word	book	verse	form	break	by	opens
 95987	Mosiah	27:19	him	0	none	
 95988	Mosiah	27:19	and	1	clause	
 95989	Mosiah	27:19	carried	0	none	
-95990	Mosiah	27:19	helpless	0	none	
+95990	Mosiah	27:19	helpless	1	clause	
 95991	Mosiah	27:19	even	1	clause	
 95992	Mosiah	27:19	until	0	none	
 95993	Mosiah	27:19	he	0	none	
@@ -108265,8 +108265,8 @@ word	book	verse	form	break	by	opens
 108264	Alma	7:12	to	0	none	
 108265	Alma	7:12	the	0	none	
 108266	Alma	7:12	flesh	0	none	
-108267	Alma	7:12	how	0	none	
-108268	Alma	7:12	to	1	clause	
+108267	Alma	7:12	how	1	clause	
+108268	Alma	7:12	to	0	none	
 108269	Alma	7:12	suffer	0	none	
 108270	Alma	7:12	his	0	none	
 108271	Alma	7:12	people	0	none	
@@ -124819,8 +124819,8 @@ word	book	verse	form	break	by	opens
 124818	Alma	19:3	desired	0	none	
 124819	Alma	19:3	to	0	none	
 124820	Alma	19:3	know	0	none	
-124821	Alma	19:3	what	0	none	
-124822	Alma	19:3	she	1	clause	
+124821	Alma	19:3	what	1	clause	
+124822	Alma	19:3	she	0	none	
 124823	Alma	19:3	would	0	none	
 124824	Alma	19:3	that	1	clause	
 124825	Alma	19:3	he	0	none	
@@ -143010,7 +143010,7 @@ word	book	verse	form	break	by	opens
 143009	Alma	32:26	knowledge	0	none	
 143010	Alma	32:27	But	1	verse	
 143011	Alma	32:27	behold	0	none	
-143012	Alma	32:27	if	0	none	
+143012	Alma	32:27	if	1	clause	
 143013	Alma	32:27	ye	0	none	
 143014	Alma	32:27	will	0	none	
 143015	Alma	32:27	awake	0	none	
@@ -160557,7 +160557,7 @@ word	book	verse	form	break	by	opens
 160556	Alma	46:30	them	0	none	
 160557	Alma	46:30	and	1	clause	
 160558	Alma	46:30	this	0	none	
-160559	Alma	46:30	he	0	none	
+160559	Alma	46:30	he	1	clause	
 160560	Alma	46:30	knew	0	none	
 160561	Alma	46:30	that	1	clause	
 160562	Alma	46:30	Amalickiah	0	none	
@@ -164236,7 +164236,7 @@ word	book	verse	form	break	by	opens
 164235	Alma	49:14	Moroni	0	none	
 164236	Alma	49:14	become	0	none	
 164237	Alma	49:14	strong	0	none	
-164238	Alma	49:14	yea	0	none	
+164238	Alma	49:14	yea	1	clause	
 164239	Alma	49:14	even	0	none	
 164240	Alma	49:14	to	0	none	
 164241	Alma	49:14	exceed	0	none	
@@ -233135,7 +233135,7 @@ word	book	verse	form	break	by	opens
 233134	3 Nephi	28:29	may	0	none	
 233135	3 Nephi	28:29	be	0	none	
 233136	3 Nephi	28:29	fulfilled	0	none	
-233137	3 Nephi	28:29	and	1	clause	
+233137	3 Nephi	28:29	and	0	none	
 233138	3 Nephi	28:29	also	0	none	
 233139	3 Nephi	28:29	because	0	none	
 233140	3 Nephi	28:29	of	0	none	

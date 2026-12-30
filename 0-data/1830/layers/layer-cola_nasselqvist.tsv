@@ -23152,9 +23152,9 @@ word	book	verse	form	break	by	opens
 23151	1 Nephi	21:9	to	0	none	
 23152	1 Nephi	21:9	the	0	none	
 23153	1 Nephi	21:9	prisoners	0	none	
-23154	1 Nephi	21:9	Go	1	cola_nasselqvist	
+23154	1 Nephi	21:9	Go	0	none	
 23155	1 Nephi	21:9	forth	0	none	
-23156	1 Nephi	21:9	to	0	none	
+23156	1 Nephi	21:9	to	1	cola_nasselqvist	
 23157	1 Nephi	21:9	them	0	none	
 23158	1 Nephi	21:9	that	0	none	
 23159	1 Nephi	21:9	sit	0	none	
@@ -45330,10 +45330,10 @@ word	book	verse	form	break	by	opens
 45329	2 Nephi	25:1	spake	0	none	
 45330	2 Nephi	25:1	many	0	none	
 45331	2 Nephi	25:1	things	0	none	
-45332	2 Nephi	25:1	which	1	cola_nasselqvist	
+45332	2 Nephi	25:1	which	0	none	
 45333	2 Nephi	25:1	were	0	none	
 45334	2 Nephi	25:1	hard	0	none	
-45335	2 Nephi	25:1	for	0	none	
+45335	2 Nephi	25:1	for	1	cola_nasselqvist	
 45336	2 Nephi	25:1	many	0	none	
 45337	2 Nephi	25:1	of	0	none	
 45338	2 Nephi	25:1	my	0	none	
@@ -50522,7 +50522,7 @@ word	book	verse	form	break	by	opens
 50521	2 Nephi	28:15	and	0	none	
 50522	2 Nephi	28:15	the	0	none	
 50523	2 Nephi	28:15	rich	0	none	
-50524	2 Nephi	28:15	that	1	cola_nasselqvist	
+50524	2 Nephi	28:15	that	0	none	
 50525	2 Nephi	28:15	are	0	none	
 50526	2 Nephi	28:15	puffed	0	none	
 50527	2 Nephi	28:15	up	0	none	
@@ -57083,7 +57083,7 @@ word	book	verse	form	break	by	opens
 57082	Jacob	3:5	unto	0	none	
 57083	Jacob	3:5	our	0	none	
 57084	Jacob	3:5	fathers	0	none	
-57085	Jacob	3:5	that	0	none	
+57085	Jacob	3:5	that	1	cola_nasselqvist	
 57086	Jacob	3:5	they	0	none	
 57087	Jacob	3:5	should	0	none	
 57088	Jacob	3:5	have	0	none	
@@ -83524,9 +83524,9 @@ word	book	verse	form	break	by	opens
 83523	Mosiah	15:7	crucified	0	none	
 83524	Mosiah	15:7	and	0	none	
 83525	Mosiah	15:7	slain	0	none	
-83526	Mosiah	15:7	the	0	none	
+83526	Mosiah	15:7	the	1	cola_nasselqvist	
 83527	Mosiah	15:7	flesh	0	none	
-83528	Mosiah	15:7	becoming	1	cola_nasselqvist	
+83528	Mosiah	15:7	becoming	0	none	
 83529	Mosiah	15:7	subject	0	none	
 83530	Mosiah	15:7	even	0	none	
 83531	Mosiah	15:7	unto	0	none	
@@ -93226,7 +93226,7 @@ word	book	verse	form	break	by	opens
 93225	Mosiah	25:5	land	0	none	
 93226	Mosiah	25:5	of	0	none	
 93227	Mosiah	25:5	Zarahemla	0	none	
-93228	Mosiah	25:5	until	0	none	
+93228	Mosiah	25:5	until	1	cola_nasselqvist	
 93229	Mosiah	25:5	the	0	none	
 93230	Mosiah	25:5	time	0	none	
 93231	Mosiah	25:5	they	0	none	
@@ -108265,8 +108265,8 @@ word	book	verse	form	break	by	opens
 108264	Alma	7:12	to	0	none	
 108265	Alma	7:12	the	0	none	
 108266	Alma	7:12	flesh	0	none	
-108267	Alma	7:12	how	0	none	
-108268	Alma	7:12	to	1	cola_nasselqvist	
+108267	Alma	7:12	how	1	cola_nasselqvist	
+108268	Alma	7:12	to	0	none	
 108269	Alma	7:12	suffer	0	none	
 108270	Alma	7:12	his	0	none	
 108271	Alma	7:12	people	0	none	
@@ -111344,17 +111344,17 @@ word	book	verse	form	break	by	opens
 111343	Alma	9:23	they	0	none	
 111344	Alma	9:23	do	0	none	
 111345	Alma	9:23	have	0	none	
-111346	Alma	9:23	I	0	none	
+111346	Alma	9:23	I	1	cola_nasselqvist	
 111347	Alma	9:23	say	0	none	
 111348	Alma	9:23	unto	0	none	
 111349	Alma	9:23	you	0	none	
-111350	Alma	9:23	that	1	cola_nasselqvist	
+111350	Alma	9:23	that	0	none	
 111351	Alma	9:23	if	0	none	
 111352	Alma	9:23	this	0	none	
 111353	Alma	9:23	be	0	none	
 111354	Alma	9:23	the	0	none	
 111355	Alma	9:23	case	0	none	
-111356	Alma	9:23	that	0	none	
+111356	Alma	9:23	that	1	cola_nasselqvist	
 111357	Alma	9:23	if	0	none	
 111358	Alma	9:23	they	0	none	
 111359	Alma	9:23	should	0	none	
@@ -145634,12 +145634,12 @@ word	book	verse	form	break	by	opens
 145633	Alma	34:28	of	0	none	
 145634	Alma	34:28	these	0	none	
 145635	Alma	34:28	things	0	none	
-145636	Alma	34:28	behold	0	none	
+145636	Alma	34:28	behold	1	cola_nasselqvist	
 145637	Alma	34:28	your	0	none	
 145638	Alma	34:28	prayer	0	none	
 145639	Alma	34:28	is	0	none	
 145640	Alma	34:28	vain	0	none	
-145641	Alma	34:28	and	1	cola_nasselqvist	
+145641	Alma	34:28	and	0	none	
 145642	Alma	34:28	availeth	0	none	
 145643	Alma	34:28	you	0	none	
 145644	Alma	34:28	nothing	0	none	
@@ -164236,7 +164236,7 @@ word	book	verse	form	break	by	opens
 164235	Alma	49:14	Moroni	0	none	
 164236	Alma	49:14	become	0	none	
 164237	Alma	49:14	strong	0	none	
-164238	Alma	49:14	yea	0	none	
+164238	Alma	49:14	yea	1	cola_nasselqvist	
 164239	Alma	49:14	even	0	none	
 164240	Alma	49:14	to	0	none	
 164241	Alma	49:14	exceed	0	none	
@@ -233135,7 +233135,7 @@ word	book	verse	form	break	by	opens
 233134	3 Nephi	28:29	may	0	none	
 233135	3 Nephi	28:29	be	0	none	
 233136	3 Nephi	28:29	fulfilled	0	none	
-233137	3 Nephi	28:29	and	1	cola_nasselqvist	
+233137	3 Nephi	28:29	and	0	none	
 233138	3 Nephi	28:29	also	0	none	
 233139	3 Nephi	28:29	because	0	none	
 233140	3 Nephi	28:29	of	0	none	
