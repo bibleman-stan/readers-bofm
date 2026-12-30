@@ -4,7 +4,9 @@ One row per word of `../text/words.tsv`; `break` 1 opens a line.
 
 ## layer-draft.tsv (655ee4d5)
 
-Predicted lines for the 173 chapters Stan has not finished (4,914 verses, 15,345 breaks inside them; ClWiki's export
+Predicted lines for the 173 chapters Stan had not finished when it was made (4,914 verses, 15,345 breaks inside them;
+since then he has finished five of them, Mosiah 1 to 5, so the reader uses it in 168 chapters, 4,783 verses and
+14,800 breaks; ClWiki's export
 text12-5, its word numbers moved to text 13 by the wiki, 51fd39de), learned by the wiki from his published chapters only: `by` is
 verse at a verse's first word, predicted at a break, none elsewhere. Only the reader's Lines view uses it, in those
 chapters (Stan, 2026-12-29: no label on the page); a chapter he finishes takes his own lines without this table being
@@ -89,10 +91,10 @@ Version 15 (F197, F203, with UD69):
 
 1. The exception that keeps joined nouns together in a subject stops at a clause without a verb and at an apposition
    (*that I should be their ruler / and their teacher*, 2 Nephi 5:19; *with their swords / and their slings*, Alma 49:20).
-2. An adverbial clause set in front of a complement is closed before it (*And it came to pass / after Abinadi had
+2. An adverbial clause set in front of a complement is closed before it (*Now it came to pass / after Abinadi had
    spoken these words / that the people of king Noah*, Mosiah 13:5).
 
-The longest line has 64 words (Helaman 3:14); the method has no length limit.
+The longest line has 54 words (Helaman 14:28); the method has no length limit.
 
 ## layer-clause.tsv (6275acc4)
 
