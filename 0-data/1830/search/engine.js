@@ -240,6 +240,7 @@ function compile(q,tf=false){
   match.printed=printed;match.span=span;return match;
 }
 function run(verses,query,tf=false){
+  if(/\s+ACROSS VERSES$/.test(query))return windows(verses,query,tf);
   const match=compile(query,tf),hits=[],path=[];
   let total=0,words=0;
   for(const v of verses){
@@ -266,6 +267,170 @@ function neighbors(hits,radius){
   }
   return counts;
 }
-return {unpack,compile,run,suggestions,combined,narrow,logDice,neighbors};
+// A single printed-word window, with a one-token filter on its right.
+function windowSpec(query){
+  if(/^\s*(pattern|without)\s*\{/.test(query))return null;
+  const q=normalize(query),joined=combined(query);
+  let dir='near',n,filter,base,refine;
+  if(joined){
+    const m=/^([^()]+?)\s+(?:NEAR|WITHIN\s+(\d+)\s+WORDS?)\s+([^()]+)$/.exec(q);
+    if(!m||m[1].trim().split(/\s+/).some(x=>joins.includes(x))||combined(m[3]))return null;
+    base=m[1];n=Number(m[2]||5);filter=m[3];refine=x=>q+' form:'+x;
+  }else{
+    const m=/(?:^|\s)(near|left|right)(\d*)\(([^()]+)\)$/i.exec(q);
+    if(!m||/[()]/.test(q.slice(0,m.index)))return null;
+    base=q.slice(0,m.index).trim()||'form:*';
+    dir=lower(m[1]);n=Number(m[2]||1);filter=m[3];refine=x=>q.slice(0,-1)+' form:'+x+')';
+  }
+  const terms=filter.trim().split(/\s+/);
+  if(terms.some(x=>!/^!?[a-z]+[:=]/i.test(x))&&terms.length!==1)return null;
+  return {base,dir,n,filter,refine,joined};
+}
+// Traverse adjacent verses without changing the verse-local UD graph or IDs.
+function surrounding(verses){
+  const index=new Map(verses.map((v,i)=>[v,i]));
+  return (v,w)=>{
+    let i=index.get(v),other=v;
+    while(w<0){
+      other=verses[--i];if(other?.book!==v.book)return null;
+      w+=other.words.length;
+    }
+    while(w>=other.words.length){
+      w-=other.words.length;
+      other=verses[++i];if(other?.book!==v.book)return null;
+    }
+    return {v:other,w,word:other.words[w]};
+  };
+}
+function windows(verses,query,tf=false){
+  const plain=query.replace(/\s+ACROSS VERSES$/,'');
+  const across=plain!==query;
+  const spec=windowSpec(plain);
+  if(across&&!spec)throw Error('Use one proximity window before ACROSS VERSES.');
+  const result=run(verses,plain,tf);
+  if(!spec)return result;
+  const {base,dir,n,filter}=spec,test=compile(filter,tf),anchor=compile(base,tf);
+  const at=surrounding(verses),local=new Map(result.hits.map(h=>[h.t,h]));
+  const path=[],extended=[];
+  let extraHits=0;
+  for(const v of verses)for(const t of v.tokens){
+    if(t.w>=n&&t.w+anchor.span+n<=v.words.length)continue;
+    path.length=0;if(!anchor(t,v,path))continue;
+    const existing=local.get(t),last=t.w+anchor.span-1;
+    const h=existing||{v,t,last,display:anchor.printed?v.words[t.w]:t,linked:path.slice()};
+    const outside=[];
+    for(const side of [-1,1]){
+      if(side<0&&dir==='right'||side>0&&dir==='left')continue;
+      const edge=side<0?t.w:last;
+      for(let k=side<0?edge+1:v.words.length-edge;k<=n;k++){
+        const other=at(v,edge+side*k);if(!other)break;
+        const {v:b,word,w}=other;
+        for(let i=word.first;i<(b.words[w+1]?.first??b.tokens.length);i++){
+          path.length=0;if(test(b.tokens[i],b,path))outside.push({v:b,t:b.tokens[i]});
+        }
+      }
+    }
+    if(outside.length){
+      if(!existing)extraHits++;
+      if(across){h.outside=outside;local.set(t,h)}
+    }
+  }
+  result.boundary={across,within:result.hits.length,both:result.hits.length+extraHits,plain,at};
+  if(across){
+    for(const v of verses)for(const t of v.tokens)if(local.has(t))extended.push(local.get(t));
+    result.hits=extended;
+  }
+  return result;
+}
+function matchingWords(query,hits,tf=false){
+  if(!hits.length)return null;
+  const suffix=query.match(/\s+ACROSS VERSES$/)?.[0]||'';
+  const spec=windowSpec(suffix?query.slice(0,-suffix.length):query);
+  if(!spec||!/(?:^|\s)(?:pos|upos|lemma|form)[:=]/i.test(spec.filter))return null;
+  const {dir,n,filter,joined}=spec,refine=x=>spec.refine(x)+suffix;
+  const test=compile(filter,tf),counts=new Map(),path=[];
+  for(const h of hits){
+    const {v,t,last}=h,seen=new Set();
+    const lo=v.words[Math.max(0,t.w-n)].first,hi=v.words[last+n+1]?.first??v.tokens.length;
+    for(let i=lo;i<hi;i++){
+      const u=v.tokens[i];
+      if(dir==='left'&&u.w>=t.w||dir==='right'&&u.w<=last)continue;
+      if(u.w>=t.w&&u.w<=last&&(!joined||t===u||h.display!==t||test.printed))continue;
+      path.length=0;if(!test(u,v,path))continue;
+      add(u);
+    }
+    for(const {t:u} of h.outside||[])add(u);
+    function add(u){
+      const word=lower(u.form);
+      if(!counts.has(word))counts.set(word,[word,0,0]);
+      const row=counts.get(word);row[1]++;
+      if(!seen.has(word)){row[2]++;seen.add(word)}
+    }
+    if(!seen.size)return null;
+  }
+  return {rows:[...counts.values()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'en')),refine};
+}
+// One pair per (target, start of group). A target supports a form once
+// even when the same group occurs at multiple offsets around that target.
+function groups(hits,n,at,selected){
+  if(!Number.isInteger(n)||n<2||n>5)throw Error('Choose a length from 2 to 5 words.');
+  const counts=new Map(),lines=[];
+  for(const h of hits){
+    const seen=new Set();
+    for(let start=h.last-n+1;start<=h.t.w;start++){
+      const words=[];
+      for(let i=start;i<start+n;i++){
+        const word=h.v.words[i]||at?.(h.v,i)?.word;
+        if(!word)break;
+        words.push(lower(word.form));
+      }
+      if(words.length!==n)continue;
+      const key=words.join(' ');
+      if(selected!==undefined){
+        if(key===selected){lines.push(h);break}
+        continue;
+      }
+      if(!counts.has(key))counts.set(key,[key,0,0]);
+      const row=counts.get(key);row[1]++;
+      if(!seen.has(key)){seen.add(key);row[2]++}
+    }
+  }
+  return selected!==undefined?lines:[...counts.values()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'en'));
+}
+// Kilgarriff (2009), simple maths. Use every printed word in each group
+// as the denominator, including books with no occurrences of the query.
+function compareBooks(verses,hits,assignment,k=100,by='form'){
+  if(!Number.isFinite(k)||k<=0)throw Error('Choose a positive smoothing value.');
+  if(!['form','lemma'].includes(by))throw Error('Choose forms or lemmas.');
+  const sizes=new Map();
+  for(const v of verses)sizes.set(v.book,(sizes.get(v.book)||0)+v.words.length);
+  if(assignment.length!==sizes.size||/[^AB-]/.test(assignment))throw Error('Check the book selection.');
+  const groups=['A','B'].map(name=>({name,books:[],words:0})),side=new Map();
+  let i=0;
+  for(const [book,words] of sizes){
+    const s='AB'.indexOf(assignment[i++]);
+    if(s<0)continue;
+    groups[s].words+=words;groups[s].books.push(book);side.set(book,s);
+  }
+  if(groups.some(g=>!g.words))throw Error('Choose at least one book in each group.');
+  const map=new Map();
+  for(const h of hits){
+    const s=side.get(h.v.book);if(s===undefined)continue;
+    const key=lower(by==='lemma'?h.t.lemma:h.last>h.t.w?
+      h.v.words.slice(h.t.w,h.last+1).map(w=>w.form).join(' '):h.display.form);
+    if(!map.has(key))map.set(key,{key,lines:[[],[]]});
+    map.get(key).lines[s].push(h);
+  }
+  const rows=[...map.values()];
+  for(const row of rows){
+    row.rates=row.lines.map((ls,s)=>1e6*ls.length/groups[s].words);
+    row.books=row.lines.map(ls=>new Set(ls.map(h=>h.v.book)).size);
+    row.score=(row.rates[0]+k)/(row.rates[1]+k);
+    if(!Number.isFinite(row.score)||row.score<=0)throw Error('Choose a larger smoothing value.');
+  }
+  rows.sort((a,b)=>b.score-a.score||a.key.localeCompare(b.key,'en'));
+  return {groups,rows,k,by};
+}
+return {unpack,compile,run,suggestions,combined,narrow,logDice,neighbors,matchingWords,windows,windowSpec,groups,compareBooks};
 })();
 if(typeof module!=='undefined')module.exports=Concordance;

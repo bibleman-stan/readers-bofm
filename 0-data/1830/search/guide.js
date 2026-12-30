@@ -4,7 +4,8 @@
 const guide=[
 ['Words and phrases',[
   ['One word','To see every place it is printed.','',[['smite'],['charity']]],
-  ['A word near an adjective','Find commanded within five printed words of any adjective. Change the distance or try the verb in all its forms.','Each target counts once per position. The window stops at the verse boundary.',[['commanded near5(pos:ADJ)'],['lemma:command near5(pos:ADJ)']]],
+  ['Which books use these words more often?','Compare war and peace across two groups. Assign books to A or B, or omit them, then select Compare.','The score depends on the books you choose. Select a hit count to read the passages.',[['war|peace','Compare books']]],
+  ['A word near an adjective','Find commanded within five printed words of any adjective. Change the distance or try the verb in all its forms.','Each target counts once per position. The window stops at the verse boundary by default.',[['commanded near5(pos:ADJ)'],['lemma:command near5(pos:ADJ)']]],
   ['A word in all its forms','When tense or number should not matter: smite, smote, smitten.','',[['lemma:smite']]],
   ['A phrase','When the words must stand next to each other, in this order.','',[['it came to pass that'],['plain and precious']]],
   ['Part of a word','For spellings and endings. * stands for any letters, ? for one letter.','*eth also finds words that are not verbs.',[['smit*|smot*'],['*eth']]],
