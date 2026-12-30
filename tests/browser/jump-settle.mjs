@@ -84,7 +84,7 @@ try{
  // own named Close, reached from Return by Tab, about 44 px to touch on a phone. Pressed (a touch at 320 px, Enter at 1280 px)
  // it closes the pill, and the page and the address stay, and focus goes to Search; Back and a reload do not bring it back; the next search jump shows it again; Return
  // still goes back to where the search was made
- const pill=`(()=>{const p=document.getElementById('search-return'),r=document.getElementById('search-return-btn'),x=document.getElementById('search-return-close');if(!p||!r||!x)return JSON.stringify({none:1});const b=p.getBoundingClientRect(),c=x.getBoundingClientRect(),g=r.getBoundingClientRect();return JSON.stringify({shown:getComputedStyle(p).display!=='none',l:Math.round(b.left),rt:Math.round(b.right),w:innerWidth,xw:Math.round(c.width),xh:Math.round(c.height),cx:c.left+c.width/2,cy:c.top+c.height/2,rx:g.left+g.width/2,ry:g.top+g.height/2,btn:x.tagName,label:x.getAttribute('aria-label'),apart:!r.contains(x)&&!x.contains(r),y:Math.round(scrollY),hash:location.hash,focus:document.activeElement?(document.activeElement.id||document.activeElement.getAttribute('aria-label')||document.activeElement.tagName):''})})()`
+ const pill=`(()=>{const p=document.getElementById('search-return'),r=document.getElementById('search-return-btn'),x=document.getElementById('search-return-close');if(!p||!r||!x)return JSON.stringify({none:1});const b=p.getBoundingClientRect(),c=x.getBoundingClientRect(),g=r.getBoundingClientRect();return JSON.stringify({shown:getComputedStyle(p).display!=='none',l:Math.round(b.left),rt:Math.round(b.right),w:innerWidth,xw:Math.round(c.width),xh:Math.round(c.height),cx:c.left+c.width/2,cy:c.top+c.height/2,rx:g.left+g.width/2,ry:g.top+g.height/2,btn:x.tagName,label:x.getAttribute('aria-label'),apart:!r.contains(x)&&!x.contains(r),y:Math.round(scrollY),hash:location.hash,xs:parseFloat(getComputedStyle(x).fontSize)/parseFloat(getComputedStyle(r).fontSize),line:getComputedStyle(x).borderLeftStyle,focus:document.activeElement?(document.activeElement.id||document.activeElement.getAttribute('aria-label')||document.activeElement.tagName):''})})()`
  // a press: at a phone width a touch (CodBM), at a desktop width the mouse
  const tapAt=async(x,y,touch)=>{if(touch){await d.cmd('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await zz(60);await d.cmd('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})}
   else for(const type of ['mousePressed','mouseReleased'])await d.cmd('Input.dispatchMouseEvent',{type,x,y,button:'left',clickCount:1})}
@@ -104,6 +104,7 @@ try{
   const fit={};for(const lightOn of [false,true]){await d.ev(`document.body.classList.toggle('light-mode',${lightOn})`);await zz(100);const q=JSON.parse(await d.ev(pill));fit[lightOn?'light':'dark']=q.l>=0&&q.rt<=q.w?'fits':`${q.l}..${q.rt} of ${q.w}`}
   await d.ev(`document.body.classList.toggle('light-mode',${light0})`)
   ok(fit.light==='fits'&&fit.dark==='fits',`${Wd} px: the whole pill fits the screen, light and dark`,JSON.stringify(fit))
+  ok(p.xs>1.1&&p.line==='solid',`${Wd} px: the x is drawn larger than Return, with a line before it (CodAM, CodPipe)`,JSON.stringify({size:p.xs,line:p.line}))
   if(Wd<800)ok(p.xw>=44&&p.xh>=44,`${Wd} px: the x is at least 44 px each way to touch`,p.xw+' x '+p.xh)
   await d.ev(`document.getElementById('search-return-btn').focus()`); await key('Tab','Tab',9)
   ok(await d.ev(`document.activeElement&&document.activeElement.id==='search-return-close'`),`${Wd} px: Tab from Return reaches the x`,await d.ev(`document.activeElement&&(document.activeElement.id||document.activeElement.tagName)`))
@@ -115,7 +116,7 @@ try{
   await d.cmd('Page.reload'); await until(()=>d.ev(`document.readyState==='complete'&&!!document.getElementById('search-return')`),'reloaded'); await zz(1500); const rl=JSON.parse(await d.ev(pill))
   ok(!rl.shown&&rl.hash===after.hash,`${Wd} px: a reload just after the x does not bring the pill back`,JSON.stringify([rl.shown,rl.hash]))
   await d.ev(`history.back()`); await zz(1500); const bk=JSON.parse(await d.ev(pill))
-  ok(!bk.shown&&bk.hash!==after.hash,`${Wd} px: Back then (the address changes) does not bring the pill back`,JSON.stringify([bk.shown,after.hash+' -> '+bk.hash]))
+  ok(!bk.shown&&bk.hash!==after.hash&&bk.hash==='#alma-32-21',`${Wd} px: Back then, to #alma-32-21, does not bring the pill back`,JSON.stringify([bk.shown,after.hash+' -> '+bk.hash]))
   await againSearch(); const back=JSON.parse(await d.ev(pill))
   ok(back.shown,`${Wd} px: the next search jump shows it again`,JSON.stringify(back))
   await fromSearch(false); await zz(300); const r=JSON.parse(await d.ev(pill)); await tapAt(r.rx,r.ry,touch)

@@ -910,7 +910,7 @@
     margin: 0;
   }
   #search-return-btn { padding: 8px 10px 8px 18px; }
-  #search-return-close {
+  #search-return #search-return-close {    /* both ids: "#search-return button" above would win over one (CodAM, CodPipe) */
     padding: 0 14px 0 10px;
     border-left: 1px solid rgba(124,175,194,0.3);
     font-size: 1.25em;
@@ -923,11 +923,11 @@
     color: #4a7a8c;
     border-color: rgba(74,122,140,0.3);
   }
-  body.light-mode #search-return-close { border-left-color: rgba(74,122,140,0.3); }
+  body.light-mode #search-return #search-return-close { border-left-color: rgba(74,122,140,0.3); }
   body.light-mode #search-return button:hover { background: rgba(220,220,220,1); }
   @media (max-width: 600px) {
     #search-return button { min-height: 44px; }
-    #search-return-close { min-width: 44px; padding: 0 12px; }
+    #search-return #search-return-close { min-width: 44px; padding: 0 12px; }
   }
   @media (max-width: 600px) {
     .float-nav { width: 26px; height: 44px; line-height: 44px; font-size: 1.1em; }
