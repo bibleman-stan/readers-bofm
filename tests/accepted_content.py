@@ -25,7 +25,10 @@
 #   6. every file under 0-data/1830/ and every table under editions/ is of a class checked here, or built from them by
 #      the unchanged generators (the built books and pages, which run.sh's rebuild step checks): any other fails;
 #   5. both layouts of every verse of every built book (0-data/1830/reader/text/) read back to the text: the paragraph
-#      letter for letter, the lines letter for letter apart from spaces.
+#      letter for letter, the lines letter for letter apart from spaces;
+#   7. the Analysis concordance (0-data/1830/search/, F175): atu-method's build.cjs at the commit named (on its main
+#      branch), run with two arguments on this checkout's 0-data/1830 in a new folder, makes exactly the files held there,
+#      byte for byte. --method or ACCEPTED_METHOD (a clone of atu-method), and Node, are needed; a missing one fails.
 # Prints "PASS accepted content" only if all of it holds; exit 1 otherwise.
 import argparse, csv, hashlib, html, io, json, os, re, subprocess, sys
 from pathlib import Path
@@ -36,6 +39,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--export", default=os.environ.get("ACCEPTED_EXPORT"))
 ap.add_argument("--wiki", default=os.environ.get("ACCEPTED_WIKI"))
 ap.add_argument("--pipeline", default=os.environ.get("ACCEPTED_PIPELINE"))
+ap.add_argument("--method", default=os.environ.get("ACCEPTED_METHOD"))
 opt = ap.parse_args()
 bad = []
 say = lambda x: bad.append(x) or print("FAIL", x)
@@ -76,6 +80,7 @@ def on_main(r, commit, what):
 
 wiki = repo(opt.wiki, "wiki", "ACCEPTED_WIKI")
 pipe = repo(opt.pipeline, "pipeline", "ACCEPTED_PIPELINE")
+meth = repo(opt.method, "method", "ACCEPTED_METHOD")
 
 # 1. the export
 ex = acc["export"]
@@ -334,7 +339,7 @@ if wiki:
 # 6. nothing the short run lets through goes unchecked: every file under 0-data/1830/ and every table under editions/
 # is of a class above, or built by the unchanged generators from them (checked by short_gate.sh's rebuild, which empties
 # both folders first, so a file there that neither generator writes is refused)
-BUILT = ("0-data/1830/pages/", "0-data/1830/reader/")
+BUILT = ("0-data/1830/pages/", "0-data/1830/reader/", "0-data/1830/search/")    # search/: by 7 below
 EXPORTED = (set(OWN) | ({f"{k}" for k in (man["sha256"] if opt.export and (Path(opt.export) / "manifest.json").is_file()
                                           and sha((Path(opt.export) / "manifest.json").read_bytes()) == ex.get("manifest_sha256") else {})})) - set(NOT_HELD)
 OTHER = {"0-data/1830/layers/layer-stan.tsv", "0-data/1830/layers/layer-draft.tsv", "0-data/1830/notes/notes-1830.tsv", "0-data/1830/isaiah/manifest.json"} | \
@@ -392,6 +397,38 @@ for f in sorted((DATA / "reader" / "text").glob("*.html")):
         else:
             lines_ok += 1
 print(f"built books: {para_ok} paragraphs and {lines_ok} sets of lines read back to the text, of {len(text)} verses")
+
+# 7. the Analysis concordance: atu-method's own build at the commit named makes exactly what is held
+se = acc.get("search") or {}
+held = {f.name: f.read_bytes() for f in (DATA / "search").iterdir() if f.is_file()} if (DATA / "search").is_dir() else {}
+if set(se) != {"label", "commit", "folder"}:
+    say("accepted.json: search names other than label, commit and folder")
+elif meth:
+    c = on_main(meth, se["commit"], "the concordance's build")
+    if c:
+        import shutil, tempfile
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            arc = git(meth, "archive", c, se["folder"])
+            if arc.returncode != 0:
+                say(f"atu-method {c[:8]}: no folder {se['folder']}")
+            else:
+                subprocess.run(["tar", "-x", "-C", str(tmp)], input=arc.stdout, check=True)
+                run = subprocess.run(["node", str(tmp / se["folder"] / "build.cjs"), str(DATA), str(tmp / "public")],
+                                     capture_output=True, text=True)
+                if run.returncode != 0:
+                    say(f"the concordance's build at atu-method {c[:8]} stops on this text and parse: "
+                        f"{(run.stderr.strip().splitlines() or ['?'])[-1][:200]}")
+                else:
+                    made = {f.name: f.read_bytes() for f in (tmp / "public").iterdir() if f.is_file()}
+                    for n in sorted(set(made) | set(held)):
+                        if made.get(n) != held.get(n):
+                            say(f"0-data/1830/search/{n}: " + ("not made by the build" if n not in made else
+                                "missing" if n not in held else "not the build's bytes"))
+                    print(f"Analysis concordance: {sum(made.get(n) == b for n, b in held.items())} of {len(made)} files "
+                          f"byte for byte atu-method {c[:8]}'s build")
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
 if bad:
     print(f"FAIL accepted content: {len(bad)} problems")
     sys.exit(1)

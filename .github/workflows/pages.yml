@@ -46,6 +46,7 @@ jobs:
             case "$p" in
               index.html|sw.js|text|data|books) src="0-data/1830/reader/$p" ;;
               1830) src="0-data/1830/pages" ;;
+              1830/search) src="0-data/1830/search" ;;
               preview/1830) src="0-data/1830/reader/preview" ;;
             esac
             if [ ! -e "$src" ]; then

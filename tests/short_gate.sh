@@ -8,7 +8,8 @@
 #    may differ (a file changed by hand, left from an older build, or written by neither generator means the full run;
 #    ClAM, CodBM);
 # 3. tests/accepted_content.py in the new commit: the content is what the partners accepted, against the export and the
-#    records named in its editions/accepted.json, found through ACCEPTED_EXPORT, ACCEPTED_WIKI and ACCEPTED_PIPELINE (CodWiki).
+#    records named in its editions/accepted.json, found through ACCEPTED_EXPORT, ACCEPTED_WIKI, ACCEPTED_PIPELINE (CodWiki)
+#    and ACCEPTED_METHOD (atu-method, for the Analysis concordance's build, F175).
 # Exit 0 only if all three pass, with the line "SHORT GATE: passed"; otherwise the first refusal is printed and exit 1.
 set -uo pipefail
 here=$(git rev-parse --show-toplevel); T="$here/tests"

@@ -1,0 +1,283 @@
+'use strict';
+const $=id=>document.getElementById(id), esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),
+ fmt=x=>x.toLocaleString('en-US'),opt=(v,k=v)=>'<option value="'+esc(v)+'">'+esc(k)+'</option>';
+const local=location.protocol==='file:',base=local?'https://bomreader.com/1830/':'../';
+$('home').href=base;
+$('edition').textContent=catalog.tf?'Private study · UD + Text-Fabric':'1830 edition · Universal Dependencies';
+const note=catalog.tf?'Morphology comes from corrected Text-Fabric nodes. Try tense:Past, number:Plur or person:3. Tokens without that feature cannot satisfy a positive test.':'The public parse has no number, person or tense fields. Forms such as they, we and ye are only a proxy for plural subjects.';
+const examples=[
+['Smite in all its forms','lemma:smite'],['Spelling variants','smit*|smot*'],['A repeated phrase','it came to pass that'],['Heart near hard…','heart|hearts near5(hard*)'],
+['Ye as an object','form:ye rel:obj|iobj'],['You as a subject','form:you rel:nsubj|nsubj:pass'],
+['Object before its verb','pos:NOUN|PROPN rel:obj headAfter(pos:VERB)'],
+['-eth with they, we or ye','pos:VERB|AUX form:*eth child(rel:nsubj|nsubj:pass form:they|we|ye)'],
+['Auxiliary did without not','form:did rel:aux head(pos:VERB !child(lemma:not))'],
+['Passive with a by-agent','child(rel:aux:pass) child(rel:obl:agent child(rel:case form:by))'],
+['If clause before its head','rel:advcl headAfter(form:*) child(rel:mark form:if)'],
+['Lest as clause marker','child(rel:mark form:lest)'],
+['After with that','child(rel:mark form:after) child(rel:mark form:that)'],
+['After without that','child(rel:mark form:after) !child(rel:mark form:that)'],
+['Three coordinated verbs','pos:VERB child(rel:nsubj|nsubj:pass) child2(rel:conj pos:VERB !child(rel:nsubj|nsubj:pass))'],
+['Behold as interjection','form:behold pos:INTJ']];
+if(catalog.tf)examples.unshift(['-eth with plural subject','pos:VERB form:*eth child(rel:nsubj|nsubj:pass number:Plur)'],['Past tense in the passive','tense:Past rel:aux:pass']);
+$('book').innerHTML+=catalog.files.map(([book])=>opt(book)).join('');
+$('example').innerHTML=opt('','Try an example…')+examples.map(([k,v])=>opt(v,k)).join('');
+$('example').onchange=e=>{if(e.target.value)search(e.target.value);e.target.value=''};
+for(const [name,detail,q] of [
+  ['Smite','A single printed word','smite'],
+  ['It came to pass','An exact phrase','it came to pass'],
+  ['Heart near hard…','Within five words, either way','heart|hearts near5(hard*)'],
+  ['Object before verb','Follow a grammatical link','rel:obj headAfter(pos:VERB)'],
+  ['Ye as an object','Filter by grammatical role','form:ye rel:obj|iobj'],
+  catalog.tf?['Plural subjects','Verbs ending in -eth','pos:VERB form:*eth child(rel:nsubj|nsubj:pass number:Plur)']:['Lest','Find the clause it introduces','child(rel:mark form:lest)']
+]){
+  const b=document.createElement('button');b.textContent=name;
+  const info=document.createElement('small');info.textContent=detail;b.append(info);
+  b.onclick=()=>search(q);$('samples').append(b);
+}
+const choices={
+ pos:['VERB','NOUN','PROPN','PRON','AUX','ADJ','ADV','ADP','INTJ','SCONJ','CCONJ','DET','PART','NUM'],
+ rel:['nsubj|nsubj:pass','obj','iobj','nsubj','nsubj:pass','obl:agent','aux','aux:pass','mark','advcl','conj','case','root','acl:relcl'],
+ number:['Plur','Sing'],tense:['Past','Pres'],person:['1','2','3'],voice:['Pass','Act'],verbform:['Fin','Inf','Part','Ger']
+};
+const relations={'':'Target word',child:'Has dependent',head:'Depends on',headAfter:'Head comes later',headBefore:'Head comes first',childBefore:'Earlier dependent',childAfter:'Later dependent',near5:'Within 5 words',left3:'Within 3 to left',right3:'Within 3 to right'};
+const fields={printed:'Printed word',form:'Token form',lemma:'Lemma',pos:'Part of speech',rel:'Dependency'};
+if(catalog.tf)Object.assign(fields,{number:'Number',person:'Person',tense:'Tense',voice:'Voice',verbform:'Verb form',mood:'Mood',case:'Case'});
+const options=obj=>Object.entries(obj).map(([v,k])=>opt(v,k)).join('');
+let serial=0;
+function add(){
+  const div=document.createElement('div'),id='choices'+serial++;
+  div.className='rule';
+  div.innerHTML='<select aria-label="Relationship">'+options(relations)+'</select><select aria-label="Field">'+options(fields)+'</select><select aria-label="Match"><option value="">matches</option><option value="!">excludes</option></select><input placeholder="Value or pattern" list="'+id+'" aria-label="Value"><datalist id="'+id+'"></datalist><button aria-label="Delete condition">×</button>';
+  $('rules').append(div);
+  const [,field,,input,list,remove]=div.children;
+  if(div.previousElementSibling)div.firstElementChild.insertAdjacentHTML('beforeend',opt('same','Same related word'));
+  field.onchange=()=>{input.value='';list.innerHTML=(choices[field.value]||[]).map(x=>opt(x)).join('');input.focus()};
+  remove.onclick=()=>div.remove();
+}
+add();$('add').onclick=add;$('clear').onclick=()=>{$('rules').replaceChildren();add()};
+function panel(id){
+  for(const [p,b] of [['builder','build']]){
+    $(p).hidden=p!==id;$(b).setAttribute('aria-expanded',String(p===id));
+  }
+}
+$('build').onclick=()=>panel($('builder').hidden?'builder':'');
+
+$('apply').onclick=()=>{
+  const terms=[];
+  for(const row of $('rules').children){
+    const [op,f,neg,val]=row.children,x=val.value.trim();
+    if(!x||/[\s()]/.test(x)){val.focus();$('status').textContent='Each row needs one value. Separate alternatives with |.';return}
+    const term=f.value+':'+x;
+    if(op.value==='same'){
+      if(!terms.at(-1)?.endsWith(')')){$('status').textContent='Choose a related word on the preceding row first.';return}
+      terms[terms.length-1]=terms.at(-1).slice(0,-1)+' '+neg.value+term+')';
+    }else terms.push(neg.value+(op.value?op.value+'('+term+')':term));
+  }
+  if(!terms.length){add();return}
+  search(terms.join(' '));
+};
+const cache=new Map(),pending=new Map();
+async function SearchBook(i,payload){
+  const [resolve,reject]=pending.get(i);
+  try{
+    const bin=Uint8Array.from(atob(payload),x=>x.charCodeAt(0));
+    const stream=new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'));
+    resolve(Concordance.unpack(catalog.files[i][0],await new Response(stream).json()));
+  }catch(e){reject(e)}
+  finally{pending.delete(i)}
+}
+function load(i){
+  if(!cache.has(i))cache.set(i,new Promise((resolve,reject)=>{
+    pending.set(i,[resolve,reject]);
+    const s=document.createElement('script');s.src=catalog.files[i][1];
+    s.onerror=()=>{pending.delete(i);reject(Error('Could not load '+catalog.files[i][0]+'. Check the book files.'))};
+    document.head.append(s);
+  }).catch(e=>{cache.delete(i);throw e}));
+  return cache.get(i);
+}
+let rev=0,active='',scope='',hits=[],books,rows=[],tab='Concordance',page=0;
+const tabs=['Concordance','Forms','Lemmas','Books','Profile','Neighbors'],size=40;
+const profile=makeProfileView({root:$('profile'),esc,fmt,base:()=>url(active,scope)});
+let selected=[],frequencies=null;
+const folded=x=>x.toLowerCase().replace(/[‘’]/g,"'");
+$('tabs').innerHTML=tabs.map(x=>'<button>'+x+'</button>').join('');
+for(const b of $('tabs').children)b.onclick=()=>{
+  if(b.textContent==='Profile'){location.hash=profile.href();return}
+  if(tab==='Profile')history.pushState(null,'',url(active,scope));
+  tab=b.textContent;arrange();
+};
+function url(q,book){return '#'+new URLSearchParams({q,book,edition:catalog.parse.slice(0,8),mode:catalog.tf?'tf':'ud'})}
+async function search(q,book=$('book').value,record=true){
+  const ticket=++rev;
+  profile.reset();
+  panel('');
+  
+  $('start').hidden=true;$('suggestions').hidden=true;$('suggestions').replaceChildren();
+  $('limits').hidden=true;
+  $('list').replaceChildren();hits=[];rows=[];
+  $('q').value=q;$('book').value=book;$('results').hidden=true;
+  $('status').textContent='Reading the selected books…';
+  try{
+    if($('book').value!==book)throw Error('Unknown book.');
+    Concordance.compile(q,catalog.tf);
+    const data=await Promise.all(catalog.files.map(([name],i)=>!book||name===book?load(i):[]));
+    if(rev!==ticket)return;
+    const corpus=data.flat(),result=Concordance.run(corpus,q,catalog.tf);
+    selected=corpus;frequencies=null;
+    $('agentNote').hidden=!/obl:agent/i.test(q);
+    active=q;scope=book;hits=result.hits;tab='Concordance';$('sort').value='ref';
+    for(const item of Concordance.suggestions(corpus,q,hits)){
+      const b=document.createElement('button');b.textContent=item.label+' · '+fmt(item.n);
+      b.onclick=()=>search(item.q,book);$('suggestions').append(b);$('suggestions').hidden=false;
+    }
+    $('repeat').href=url(q,book);$('limits').hidden=false;
+    books=new Map(data.filter(x=>x.length).map(x=>[x[0].book,x.reduce((n,v)=>n+v.tokens.length,0)]));
+    if(record&&location.hash!==url(q,book))location.hash=url(q,book);
+    const unknown=new Set();
+    if(catalog.tf)for(const m of q.matchAll(/\b(tense|number|person|case|voice|mood|verbform|gender|degree|prontype|polarity|definite|numtype|poss|reflex)[:=]/gi)){
+      const f=m[1].toLowerCase();let count=0;
+      for(const v of corpus)for(const t of v.tokens)if(!('|'+t.feat.toLowerCase()).includes('|'+f+'='))count++;
+      unknown.add(fmt(count)+' tokens lack '+f);
+    }
+    $('status').innerHTML='<strong>'+fmt(hits.length)+' hits</strong> in '+fmt(new Set(hits.map(h=>h.v)).size)+' verses &nbsp; · &nbsp; Searched '+fmt(result.total)+' tokens in '+fmt(corpus.length)+' verses &nbsp; · &nbsp; 0 verses skipped'+(unknown.size?'<br>'+[...unknown].join(' · '):'')+(hits.length?'':'<br>Try a shorter phrase, a wildcard (*) or all books.');
+    if(!record&&new URLSearchParams(location.hash.slice(1)).has('profile'))tab='Profile';
+    $('results').hidden=!hits.length;arrange();
+  }catch(e){if(ticket===rev)$('status').textContent=e.message}
+}
+function context(h){
+  const {v,t}=h,n=+$('window').value,words=v.words;
+  const a=words[Math.max(0,t.w-n)].start,b=words[h.last+n+1]?.start??v.text.length;
+  return [v.text.slice(a,t.start),h.display.form,v.text.slice(h.display.end,b)];
+}
+function arrange(){
+  page=0;const kw=tab===tabs[0],sort=$('sort').value;
+  const profiling=tab==='Profile';
+  $('options').hidden=$('list').hidden=$('prev').parentElement.hidden=profiling;
+  $('profile').hidden=!profiling;
+  $('repeat').href=profiling?location.hash:url(active,scope);
+  $('association').hidden=tab!=='Neighbors';
+  $('sort').hidden=!kw;$('window').parentElement.hidden=!kw&&tab!=='Neighbors';
+  const advanced=/^\s*pattern\s*\{/.test(active);
+  $('hint').textContent=kw?'Select a hit for its verse and grammar':tab==='Books'?'Hits · per 10,000 tokens':tab==='Neighbors'?fmt(hits.length)+' query hits · ±'+$('window').value+' printed words within each verse · '+(scope||'all books'):advanced?'Counts by anchor':'Select a value to narrow';
+  if(tab==='Neighbors'&&!frequencies){
+    frequencies=new Map();
+    for(const v of selected)for(const word of v.words){
+      const x=folded(word.form);frequencies.set(x,1+(frequencies.get(x)||0));
+    }
+  }
+  for(const b of $('tabs').children)b.setAttribute('aria-pressed',String(b.textContent===tab));
+  if(profiling){profile.show(hits,new URLSearchParams(location.hash.slice(1)));return}
+  if(kw){
+    const key=({t,v,display,last})=>(sort==='form'?display.form:v.words[sort==='left'?t.w-1:last+1]?.form||'').toLowerCase();
+    rows=sort==='ref'?hits:hits.map(h=>[key(h),h]).sort((a,b)=>a[0].localeCompare(b[0],'en')).map(x=>x[1]);
+  }else{
+    const counts=tab==='Neighbors'?Concordance.neighbors(hits,+$('window').value):new Map(),inc=x=>counts.set(x,1+(counts.get(x)||0));
+    if(tab==='Books')for(const name of books.keys())counts.set(name,0);
+    if(tab!=='Neighbors')for(const {v,t,display} of hits){
+      if(tab==='Books')inc(v.book);
+      else inc(folded(tab==='Forms'?display.form:t.lemma));
+    }
+    rows=[...counts];
+    if(tab==='Neighbors')for(const r of rows)r.push(Concordance.logDice(r[1],hits.length,frequencies.get(r[0])));
+    const rank=tab==='Neighbors'&&$('rank').value==='score'?2:1;
+    if(tab!=='Books')rows.sort((a,b)=>b[rank]-a[rank]||b[1]-a[1]||a[0].localeCompare(b[0],'en'));
+  }
+  draw();
+}
+function draw(){
+  const start=page*size,chunk=rows.slice(start,start+size),max=tab==='Concordance'?1:rows.reduce((m,x)=>Math.max(m,x[1]),1);
+  if(tab==='Concordance')$('list').style.setProperty('--kw',Math.max(4,...chunk.map(h=>h.display.form.length))+'ch');
+  const heading=tab==='Neighbors'?'<div class="group neighbor"><strong>Neighbor</strong><strong>Pairs</strong><strong>In scope</strong><strong>logDice</strong></div>':'';
+  $('list').innerHTML=heading+chunk.map((h,i)=>{
+    if(tab==='Concordance'){
+      const [l,x,r]=context(h);
+      return '<button class="hit" data-i="'+(start+i)+'"><span class="ref">'+esc(h.v.book+' '+h.v.ref)+'</span><span class="before"><bdi>'+esc(l)+'</bdi></span> <mark>'+esc(x)+'</mark> <span class="after">'+esc(r)+'</span></button>';
+    }
+    const [name,n]=h;
+    const label=tab!=='Books'&&/^\s*pattern\s*\{/.test(active)?'<span>'+esc(name)+'</span>':'<button data-i="'+(start+i)+'">'+esc(name)+'</button>';
+    if(tab==='Neighbors')return '<div class="group neighbor">'+label+'<span>'+fmt(n)+'</span><span>'+fmt(frequencies.get(name))+'</span><strong>'+h[2].toFixed(2)+'</strong></div>';
+    return '<div class="group">'+label+'<div class="track"><div style="width:'+n/max*100+'%"></div></div><span>'+fmt(n)+'</span><span>'+(tab==='Books'?(10000*n/books.get(name)).toFixed(2):'')+'</span></div>';
+  }).join('');
+  $('page').textContent=fmt(start+1)+'–'+fmt(start+chunk.length)+' of '+fmt(rows.length);
+  $('prev').disabled=!page;$('next').disabled=start+size>=rows.length;
+}
+$('sort').onchange=$('window').onchange=$('rank').onchange=arrange;
+for(const name of ['prev','next'])$(name).onclick=()=>{page+=name==='next'?1:-1;draw();$('tabs').scrollIntoView()};
+$('list').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const h=rows[+b.dataset.i];if(tab==='Concordance')return inspect(h);
+  const x=h[0];
+  if(tab==='Books')return search(active,x);
+  const field=tab==='Forms'?(hits[0].display===hits[0].t?'form:':'printed:'):'lemma:';
+  search(active+' '+(tab==='Neighbors'?'near'+$('window').value+'('+x+')':field+x),scope);
+};
+const dialog=document.querySelector('dialog'),article=dialog.querySelector('article');
+$('close').onclick=()=>dialog.close();
+$('help').onclick=$('guide').onclick=e=>{
+  e.preventDefault();article.replaceChildren($('manual').content.cloneNode(true));$('coverage').textContent=note;dialog.showModal();dialog.scrollTop=0;
+};
+function inspect({v,t,display,linked}){
+  const related=new Set(linked);let last=0,line='';
+  for(const u of v.tokens){
+    if(u.start<last||t!==u&&!related.has(u.i))continue;
+    const shown=u===t?display:u;
+    line+=esc(v.text.slice(last,u.start))+'<mark class="'+(u===t?'':'related')+'">'+esc(shown.form)+'</mark>';
+    last=shown.end;
+  }
+  const href=base+v.book.toLowerCase().replaceAll(' ','-')+'.html#v'+v.ref.replace(':','-');
+  const tokens=v.tokens.filter(u=>t.s===u.s||related.has(u.i));
+  article.innerHTML='<h2>'+esc(v.book+' '+v.ref)+'</h2><a href="'+href+'" target="_blank" rel="noopener">Open in Analysis ↗</a><p class="verse">'+line+esc(v.text.slice(last))+'</p><small>Gold marks your hit. Blue marks related tokens. Select a lemma to search it.</small><div class="scroll"><table><thead><tr><th>Sent.ID</th><th>Word</th><th>Lemma</th><th>POS</th><th>Relation</th><th>Head</th>'+(catalog.tf?'<th>TF node</th><th>Morphology</th>':'')+'</tr></thead><tbody>'+
+  tokens.map(u=>'<tr class="'+(t===u||related.has(u.i)?'related':'')+'"><td>'+u.s+'.'+u.id+'</td><td>'+esc(u.form)+'</td><td><button data-lemma="'+esc(u.lemma)+'">'+esc(u.lemma)+'</button></td><td>'+esc(u.pos)+'</td><td>'+esc(u.rel)+'</td><td>'+esc(u.parent?u.parent.form+' · '+u.head:'ROOT')+'</td>'+(catalog.tf?'<td>'+u.node+'</td><td>'+esc(u.feat.replaceAll('|',' ')||'—')+'</td>':'')+'</tr>').join('')+'</tbody></table></div>';
+  dialog.showModal();dialog.scrollTop=0;
+}
+article.onclick=e=>{if(e.target.dataset.lemma){dialog.close();search('lemma:'+e.target.dataset.lemma,scope)}};
+$('export').onclick=()=>{
+  const data=tab==='Concordance'?[['Book','Verse','Sentence','ID','Left','Match','Right','Lemma','POS','Relation','Head ID','Related sentence.ID','TF node','Features'],
+    ...rows.map(h=>[h.v.book,h.v.ref,h.t.s,h.t.id,...context(h),h.t.lemma,h.t.pos,h.t.rel,h.t.head,h.linked.map(i=>h.v.tokens[i].s+'.'+h.v.tokens[i].id).join(' '),h.t.node||'',h.t.feat])]:
+    tab==='Profile'?profile.table():tab==='Neighbors'?neighborTable():[[tab,'Hits','Per 10k tokens'],...rows.map(([k,n])=>[k,n,tab==='Books'?10000*n/books.get(k):''])];
+  const cell=x=>String(x).replace(/[\t\r\n]/g,' ').replace(/^[=+\-@]/,"'$&");
+  const blob=new Blob([data.map((r,i)=>[...r,i?active:'Query',i?scope||'All':'Scope',i?catalog.parse:'Parse SHA256'].map(cell).join('\t')).join('\n')],{type:'text/tab-separated-values;charset=utf-8'});
+  const a=document.createElement('a');a.download='analysis-'+tab+'.tsv';a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+};
+$('link').onclick=async()=>{
+  const link=tab==='Profile'&&!$('results').hidden?location.href:location.href.split('#')[0]+url($('q').value,$('book').value);
+  try{await navigator.clipboard.writeText(link);$('link').textContent='Copied';setTimeout(()=>$('link').textContent='Copy link',1600)}
+  catch{prompt('Copy this query link',link)}
+};
+const storeKey='concordance-'+catalog.parse+'-'+catalog.tf;
+function saved(){
+  try{return JSON.parse(localStorage.getItem(storeKey)||'[]')}catch{return []}
+}
+function refresh(){
+  const list=saved();$('saved').hidden=!list.length;
+  $('saved').innerHTML=opt('','Saved queries')+list.map(([q,b],i)=>opt(i,(b||'All')+' · '+q)).join('');
+}
+$('save').onclick=()=>{
+  const q=$('q').value,b=$('book').value;
+  try{Concordance.compile(q,catalog.tf);localStorage.setItem(storeKey,JSON.stringify([[q,b],...saved().filter(([x,y])=>x!==q||y!==b)].slice(0,30)));refresh()}
+  catch(e){$('status').textContent=e.message}
+};
+$('saved').onchange=e=>{if(e.target.value)search(...saved()[+e.target.value]);e.target.value=''};
+$('search').onsubmit=e=>{e.preventDefault();search($('q').value)};
+function neighborTable(){
+  return [['Neighbor','Pairs','Query hits','Neighbor in scope','Printed words each side','Boundary','logDice','Counting'],
+    ...rows.map(([k,n,score])=>[k,n,hits.length,frequencies.get(k),+$('window').value,'verse',score,'one pair per hit and neighbor position'])];
+}
+function restore(){
+  const p=new URLSearchParams(location.hash.slice(1));
+  if(p.has('edition')&&(p.get('edition')!==catalog.parse.slice(0,8)||p.get('mode')!==(catalog.tf?'tf':'ud'))){
+    rev++;$('limits').hidden=true;$('status').textContent='This link uses a different dataset. Check the edition before repeating it.';$('results').hidden=true;return;
+  }
+  const q=p.get('q')||'',b=p.get('book')||'';
+  if(!q){
+    rev++;panel('builder');$('q').value=active='';$('book').value=scope='';$('status').textContent='';
+    $('start').hidden=false;$('suggestions').hidden=$('results').hidden=$('limits').hidden=true;
+    return;
+  }
+  if(q!==active||b!==scope||$('results').hidden)search(q,b,false);
+  else if(p.has('profile')||tab==='Profile'){
+    tab=p.has('profile')?'Profile':'Concordance';arrange();
+    $('tabs').scrollIntoView({block:'start'});
+  }
+}
+window.onhashchange=restore;refresh();restore();

@@ -817,7 +817,9 @@ def chapter_counts(books):
 
 def first_page(title, layers, here, chapters):
     """a version's first page: the reader's grid of books"""
-    return page(title, f"<p class=\"start\">Start reading</p>{books_grid(chapters)}", layers, here, head=intro(here, layers))
+    search = "../search/" if here else "search/"
+    entry = f'<p><a href="{search}">Concordance · Search words and grammar</a></p>'
+    return page(title, entry + f"<p class=\"start\">Start reading</p>{books_grid(chapters)}", layers, here, head=intro(here, layers))
 
 
 def write(books, headings, layers, notes, here, cuts, tags=None, paragraphs=None):
