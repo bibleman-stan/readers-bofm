@@ -27,13 +27,16 @@ finished; the commit check and `make_reader.py` refuse the table if it holds a c
 that is (F68). The list grows only from a table ClWiki hands over with the chapter names and its SHA-256; list, table and
 pin change in one commit that names ClWiki's message, made by `python editions/stan_chapters.py <table> <sha256>`.
 
-## layer-clause_relative.tsv (1bb647c6)
+## layer-clause_relative.tsv (1f62e581)
 
-The Clauses and Tags views (w388, w389): the clause lines (version 5 of the rules, atu-nlp-wiki
+The Clauses and Tags views (w388, w389): the clause lines (version 6 of the rules, atu-nlp-wiki
 `admin/layer-rules/clauses.md`) with one rule of the colometric tradition (Marschall 2024, §6.1.2; Louw 1973, p. 105). A noun phrase and the relative clause inside it share a line, up to 30 syllables,
 and a relative clause keeps its relative word (or the preposition just before it). Built by CodPipe (settings
-1.9.0) from the text 13 parse as corrected under the written UD rules (UD62; parse manifest 60f533cf). Line
-breaks only: 37,052 lines. Version 5 (F149) adds rule 12: a joined participle used as a noun heads no clause
+1.9.0) from the text 13 parse as corrected under the written UD rules (UD69; parse manifest c7cf049d). Line
+breaks only: 37,061 lines. Version 6 (F198, F202) adds two rules: one adjective directly after its verb
+heads no clause (*and carried helpless / even until*, Mosiah 27:19; one place), and a clause whose verb is left out
+(relation *orphan*) still heads a clause when a mark or a subject hangs on it (*and your minds / that the mysteries of
+God may be unfolded*; five verses). Version 5 (F149) adds rule 12: a joined participle used as a noun heads no clause
 (*relief to the sick and the afflicted*, Jacob 2:19, not *the sick / and the afflicted*; nine places). Version 4 (F148) adds rule 11: a joined participle in front of
 its noun heads no clause (*there is a true and a living God*, Alma 11:27, not *a true / and a living / God*; 26 places).
 Settings 1.9.0 (F141): a noun phrase and its relative clause are joined
@@ -45,12 +48,12 @@ longer ends on it (*that they might witness / what the Lord had done for his son
 belongs to a deeper clause is not cut from its own (*which the Father hath commanded me / that I should give unto
 you*, 3 Nephi 18:14).
 
-## layer-iu.tsv (44b2c7f4): Speech, version 13
+## layer-iu.tsv (0806be2f): Speech, version 15
 
 The Speech view: breaks where speech would pause, under the written rules (atu-nlp-wiki
-`admin/layer-rules/speech.md`), built by CodPipe from the same corrected parse. 32,009 lines. That page gives each
-version's changes, their sources, what each costs and what would reopen it; versions 8 to 13 are its sections
-11 to 16 (F78, F117, F119, F121, F148, F149, F157). Version 8:
+`admin/layer-rules/speech.md`), built by CodPipe from the same corrected parse. 32,120 lines. That page gives each
+version's changes, their sources, what each costs and what would reopen it; versions 8 to 15 are its sections
+11 to 18 (F78, F117, F119, F121, F148, F149, F157, F168, F197, F203). Version 8:
 
 1. A long phrase in front that a later word takes up again is broken from its clause (*whosoever will not come / the
    same is not compelled to come*, Alma 42:27), from a list read at every place.
@@ -79,12 +82,32 @@ Version 12: a joined participle used as a noun opens no line either (*the sick a
 Version 13: a phrase that only links what is said to what went before (*in fine*; *in other words* right after *or*,
 Alma 32:16) is not counted toward a long clause; three breaks go (Alma 31:11, 40:19, Helaman 12:2).
 
+Version 14 (F168, with UD68): a long apposition is closed, so the next word opens a line (*Jacob / the brother of
+Nephi / which he spake*); short ones stay open, so a name is not left alone on a line.
+
+Version 15 (F197, F203, with UD69):
+
+1. The exception that keeps joined nouns together in a subject stops at a clause without a verb and at an apposition
+   (*that I should be their ruler / and their teacher*, 2 Nephi 5:19; *with their swords / and their slings*, Alma 49:20).
+2. An adverbial clause set in front of a complement is closed before it (*And it came to pass / after Abinadi had
+   spoken these words / that the people of king Noah*, Mosiah 13:5).
+
 The longest line has 64 words (Helaman 3:14); the method has no length limit.
 
-## layer-clause.tsv (c7b851e8)
+## layer-clause.tsv (6275acc4)
 
-The Clauses lines without that rule, under version 5 like the table above: 37,661 lines. No view reads it; it is kept
+The Clauses lines without that rule, under version 6 like the table above: 37,672 lines. No view reads it; it is kept
 beside the new table (w388). `checks/private_wall.py` clears it by name.
+
+## layer-cola_nasselqvist.tsv (ede1e50b)
+
+The Cola view: lines by Dan Nässelqvist's method for Greek prose (`editions/layers.json`), built by CodPipe from the
+same parse and the same clause pieces as Clauses, so the Clauses rules reach it too: 26,705 lines.
+
+## layer-pause_lrb.tsv (d80d9877)
+
+The Predicted pauses view: lines where a formula predicts a break in speech (`editions/layers.json` gives what the
+view says of it), built by CodPipe from the same parse: 42,336 lines.
 
 ## layer-edu_trained.tsv (c4459927)
 

@@ -203855,7 +203855,7 @@ word	book	verse	form	break	by	opens
 203854	Helaman	15:7	know	0	none	
 203855	Helaman	15:7	of	0	none	
 203856	Helaman	15:7	yourselves	0	none	
-203857	Helaman	15:7	for	1	pause_lrb	
+203857	Helaman	15:7	for	0	none	
 203858	Helaman	15:7	ye	0	none	
 203859	Helaman	15:7	have	0	none	
 203860	Helaman	15:7	witnessed	0	none	
@@ -203865,7 +203865,7 @@ word	book	verse	form	break	by	opens
 203864	Helaman	15:7	many	0	none	
 203865	Helaman	15:7	of	0	none	
 203866	Helaman	15:7	them	0	none	
-203867	Helaman	15:7	as	0	none	
+203867	Helaman	15:7	as	1	pause_lrb	
 203868	Helaman	15:7	are	0	none	
 203869	Helaman	15:7	brought	0	none	
 203870	Helaman	15:7	to	0	none	

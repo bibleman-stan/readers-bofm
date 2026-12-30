@@ -2693,7 +2693,7 @@ word	book	verse	form	break	by	opens
 2692	1 Nephi	3:28	also	0	none	
 2693	1 Nephi	3:28	was	0	none	
 2694	1 Nephi	3:28	Lemuel	0	none	
-2695	1 Nephi	3:28	for	0	none	
+2695	1 Nephi	3:28	for	1	clause	
 2696	1 Nephi	3:28	he	0	none	
 2697	1 Nephi	3:28	hearkened	0	none	
 2698	1 Nephi	3:28	unto	0	none	
@@ -69555,11 +69555,11 @@ word	book	verse	form	break	by	opens
 69554	Mosiah	2:9	and	1	clause	
 69555	Mosiah	2:9	your	0	none	
 69556	Mosiah	2:9	hearts	0	none	
-69557	Mosiah	2:9	that	0	none	
+69557	Mosiah	2:9	that	1	clause	
 69558	Mosiah	2:9	ye	0	none	
 69559	Mosiah	2:9	may	0	none	
 69560	Mosiah	2:9	understand	0	none	
-69561	Mosiah	2:9	and	0	none	
+69561	Mosiah	2:9	and	1	clause	
 69562	Mosiah	2:9	your	0	none	
 69563	Mosiah	2:9	minds	0	none	
 69564	Mosiah	2:9	that	1	clause	
@@ -95988,7 +95988,7 @@ word	book	verse	form	break	by	opens
 95987	Mosiah	27:19	him	0	none	
 95988	Mosiah	27:19	and	1	clause	
 95989	Mosiah	27:19	carried	0	none	
-95990	Mosiah	27:19	helpless	1	clause	
+95990	Mosiah	27:19	helpless	0	none	
 95991	Mosiah	27:19	even	1	clause	
 95992	Mosiah	27:19	until	0	none	
 95993	Mosiah	27:19	he	0	none	
@@ -203865,7 +203865,7 @@ word	book	verse	form	break	by	opens
 203864	Helaman	15:7	many	0	none	
 203865	Helaman	15:7	of	0	none	
 203866	Helaman	15:7	them	0	none	
-203867	Helaman	15:7	as	0	none	
+203867	Helaman	15:7	as	1	clause	
 203868	Helaman	15:7	are	0	none	
 203869	Helaman	15:7	brought	0	none	
 203870	Helaman	15:7	to	0	none	
@@ -219680,7 +219680,7 @@ word	book	verse	form	break	by	opens
 219679	3 Nephi	13:25	for	0	none	
 219680	3 Nephi	13:25	your	0	none	
 219681	3 Nephi	13:25	body	0	none	
-219682	3 Nephi	13:25	what	0	none	
+219682	3 Nephi	13:25	what	1	clause	
 219683	3 Nephi	13:25	ye	0	none	
 219684	3 Nephi	13:25	shall	0	none	
 219685	3 Nephi	13:25	put	0	none	
@@ -228730,7 +228730,7 @@ word	book	verse	form	break	by	opens
 228729	3 Nephi	22:14	and	1	clause	
 228730	3 Nephi	22:14	from	0	none	
 228731	3 Nephi	22:14	terror	0	none	
-228732	3 Nephi	22:14	for	0	none	
+228732	3 Nephi	22:14	for	1	clause	
 228733	3 Nephi	22:14	it	0	none	
 228734	3 Nephi	22:14	shall	0	none	
 228735	3 Nephi	22:14	not	0	none	

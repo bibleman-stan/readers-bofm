@@ -2693,7 +2693,7 @@ word	book	verse	form	break	by	opens
 2692	1 Nephi	3:28	also	0	none	
 2693	1 Nephi	3:28	was	0	none	
 2694	1 Nephi	3:28	Lemuel	0	none	
-2695	1 Nephi	3:28	for	0	none	
+2695	1 Nephi	3:28	for	1	cola_nasselqvist	
 2696	1 Nephi	3:28	he	0	none	
 2697	1 Nephi	3:28	hearkened	0	none	
 2698	1 Nephi	3:28	unto	0	none	
@@ -69559,10 +69559,10 @@ word	book	verse	form	break	by	opens
 69558	Mosiah	2:9	ye	0	none	
 69559	Mosiah	2:9	may	0	none	
 69560	Mosiah	2:9	understand	0	none	
-69561	Mosiah	2:9	and	0	none	
+69561	Mosiah	2:9	and	1	cola_nasselqvist	
 69562	Mosiah	2:9	your	0	none	
 69563	Mosiah	2:9	minds	0	none	
-69564	Mosiah	2:9	that	1	cola_nasselqvist	
+69564	Mosiah	2:9	that	0	none	
 69565	Mosiah	2:9	the	0	none	
 69566	Mosiah	2:9	mysteries	0	none	
 69567	Mosiah	2:9	of	0	none	
