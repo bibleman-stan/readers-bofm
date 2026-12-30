@@ -95,13 +95,22 @@ try{
   let going=false;for(let k=0;k<5&&!going;k++){await d.ev(`[...document.querySelectorAll('.search-result-ref span')].find(x=>x.textContent==='Ether 8:13')?.closest('.search-result').click()`)
    for(let j=0;j<20&&!going;j++){going=!!(await d.ev(`!!window._pendingVerseScroll`));if(!going)await zz(50)}}
   await until(()=>d.ev(`!window._pendingVerseScroll`),'second search jump over'); await zz(500)}
- for(const [Wd,Hd] of [[320,640],[1280,860]]){
+ for(const [Wd,Hd] of [[320,640],[375,640],[1280,860]]){
   const touch=Wd<800
   await d.cmd('Emulation.setDeviceMetricsOverride',{width:Wd,height:Hd,deviceScaleFactor:1,mobile:touch}); await d.cmd('Emulation.setTouchEmulationEnabled',touch?{enabled:true,maxTouchPoints:1}:{enabled:false})
   await fromSearch(false); await zz(300); const p=JSON.parse(await d.ev(pill))
   ok(p.shown&&p.btn==='BUTTON'&&p.label==='Close'&&p.apart,`${Wd} px: after a search jump the way back has an x of its own, a button named Close`,JSON.stringify(p))
   if(p.none||!p.shown){console.log(`     ${Wd} px: no x shown, so the steps that press it are left out`);continue}
-  const fit={};for(const lightOn of [false,true]){await d.ev(`document.body.classList.toggle('light-mode',${lightOn})`);await zz(100);const q=JSON.parse(await d.ev(pill));fit[lightOn?'light':'dark']=q.l>=0&&q.rt<=q.w?'fits':`${q.l}..${q.rt} of ${q.w}`}
+  const fit={}
+  for(const lightOn of [false,true]){
+   await d.ev(`document.body.classList.toggle('light-mode',${lightOn})`);await zz(100)
+   const mode=lightOn?'light':'dark',q=JSON.parse(await d.ev(pill))
+   fit[mode]=q.l>=0&&q.rt<=q.w?'fits':`${q.l}..${q.rt} of ${q.w}`
+   const [a,b]=JSON.parse(await d.ev(`JSON.stringify(['search-return','back-to-top'].map(id=>document.getElementById(id).getBoundingClientRect()))`))
+   ok(a.width>0&&a.height>0&&b.width>0&&b.height>0&&
+      (a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top),
+      `${Wd} px ${mode}: Return clears the up button (F180)`,JSON.stringify({a,b}))
+  }
   await d.ev(`document.body.classList.toggle('light-mode',${light0})`)
   ok(fit.light==='fits'&&fit.dark==='fits',`${Wd} px: the whole pill fits the screen, light and dark`,JSON.stringify(fit))
   ok(p.xs>1.1&&p.line==='solid',`${Wd} px: the x is drawn larger than Return, with a line before it (CodAM, CodPipe)`,JSON.stringify({size:p.xs,line:p.line}))

@@ -926,6 +926,7 @@
   body.light-mode #search-return #search-return-close { border-left-color: rgba(74,122,140,0.3); }
   body.light-mode #search-return button:hover { background: rgba(220,220,220,1); }
   @media (max-width: 600px) {
+    #search-return { bottom: 72px; } /* F180: up button at 24px + 40px high + 8px gap */
     #search-return button { min-height: 44px; }
     #search-return #search-return-close { min-width: 44px; padding: 0 12px; }
   }

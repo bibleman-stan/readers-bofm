@@ -9,7 +9,8 @@ hand in 0-data/1830/search; nothing here rebuilds it. This test fails when:
 - the folder holds a file the build does not make;
 - the reader's page refers to it, or its offline worker does not leave its addresses to the browser before it keeps
   anything (its 2.4 MB of book scripts stay out of the reader and its store);
-- the Analysis starting pages lose their link to it.
+- the Analysis starting pages lose their link to it, or any Analysis page loses the search icon in its header that
+  leads to it (F200).
 """
 import hashlib, json, re, sys
 from pathlib import Path
@@ -69,6 +70,18 @@ versions = [p for p in (site / "1830").iterdir() if p.is_dir() and p.name != "se
             and "location.replace(" not in (p / "index.html").read_text(encoding="utf-8")]
 missing = [p.name for p in versions if 'href="../search/"' not in (p / "index.html").read_text(encoding="utf-8")]
 check(versions and not missing, f"each version's starting page links to it ({len(versions)}; without: {missing})")
+
+# F200: every Analysis page but the forwarding ones has the search icon in its header, and it leads here
+icon = re.compile(r'<a class="ic" id="search" href="([^"]+)" aria-label="Search"')
+pages = [p for p in (site / "1830").rglob("*.html") if S not in p.parents
+         and "location.replace(" not in p.read_text(encoding="utf-8")]
+wrong = []
+for p in pages:
+    m = icon.findall(p.read_text(encoding="utf-8"))
+    if len(m) != 1 or (p.parent / m[0]).resolve() != S.resolve():
+        wrong.append(str(p.relative_to(site)))
+check(len(pages) > 150 and not wrong, f"every Analysis page's header has the search icon, leading here ({len(pages)} pages;"
+      f" wrong: {wrong[:5]})")
 
 print("all passed" if not bad else f"{len(bad)} FAILED")
 sys.exit(1 if bad else 0)
