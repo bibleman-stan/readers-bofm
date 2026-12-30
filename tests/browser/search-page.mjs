@@ -1,5 +1,5 @@
 // The Analysis concordance under the reader's offline worker (F175): with the worker in control, the search page at
-// /1830/search/ finds verses, and nothing of it is kept in any store of the reader's: the worker leaves its addresses to
+// /analysis/search/ finds verses, and nothing of it is kept in any store of the reader's: the worker leaves its addresses to
 // the browser, so its 2.4 MB of book scripts never fill a reader's offline space. node search-page.mjs <work> <base url>
 import {spawn} from 'node:child_process'; import {tmpdir} from 'node:os'; import {mkdtempSync,rmSync,readFileSync,existsSync} from 'node:fs'; import {join} from 'node:path'
 // F129: a browser command with no answer in 30 s stops the test at once, naming the command, the step and the time
@@ -27,12 +27,12 @@ try{
  await until(()=>ev(`navigator.serviceWorker.ready.then(()=>true)`),'the worker ready')
  await cmd('Page.reload');await until(()=>ev(`document.readyState==="complete"&&!!navigator.serviceWorker.controller`),'the worker in control')
  // the search page, a search in Mosiah, with the worker in control
- await cmd('Page.navigate',{url:base+'1830/search/'});await until(()=>ev(`document.readyState==="complete"&&!!document.getElementById('q')`),'the search page')
+ await cmd('Page.navigate',{url:base+'analysis/search/'});await until(()=>ev(`document.readyState==="complete"&&!!document.getElementById('q')`),'the search page')
  ok(await ev(`!!navigator.serviceWorker.controller`),'the reader\'s worker controls the search page')
  const book=await ev(`(()=>{const s=document.getElementById('book');const o=[...s.options].find(o=>/Mosiah/.test(o.textContent));if(!o)return '';s.value=o.value;s.dispatchEvent(new Event('change'));return o.value})()`)
  ok(!!book,'Mosiah can be chosen',book)
  await ev(`(()=>{const q=document.getElementById('q');q.value='faith';q.dispatchEvent(new Event('input'));const f=q.form;if(f&&f.requestSubmit)f.requestSubmit();else document.getElementById('search').click()})()`)
- const loaded=await until(()=>ev(`performance.getEntriesByType('resource').map(e=>e.name).filter(n=>/\\/1830\\/search\\/book-\\d+-[0-9a-f]{12}\\.js$/.test(n)).length`),'the book script',400).catch(()=>0)
+ const loaded=await until(()=>ev(`performance.getEntriesByType('resource').map(e=>e.name).filter(n=>/\\/analysis\\/search\\/book-\\d+-[0-9a-f]{12}\\.js$/.test(n)).length`),'the book script',400).catch(()=>0)
  const names=await ev(`performance.getEntriesByType('resource').map(e=>new URL(e.name).pathname.split('/').pop()).join(' ')`)
  ok(loaded>=1,'its book script was fetched',loaded+' | '+String(names).slice(0,300))
  const shown=await until(()=>ev(`/Mosiah \\d+:\\d+/.test(document.getElementById('results').textContent)`),'results',400).catch(()=>false)
@@ -48,11 +48,11 @@ try{
    ok(matches,'commanded within five printed words of an adjective: at least one hit, the status count equal to the marks shown, the results focused')
  }
  // the address without its last slash, which the site sends on to the page (CodBM's case on 0de213b)
- const bare=await ev(`fetch('/1830/search').then(r=>r.ok+' '+new URL(r.url).pathname).catch(e=>'error '+e.message)`)
- ok(/^true \/1830\/search\/$/.test(String(bare)),'/1830/search is sent on to the page',bare)
+ const bare=await ev(`fetch('/analysis/search').then(r=>r.ok+' '+new URL(r.url).pathname).catch(e=>'error '+e.message)`)
+ ok(/^true \/analysis\/search\/$/.test(String(bare)),'/analysis/search is sent on to the page',bare)
  await zz(1500)
- // every store on the site: nothing at /1830/search or under it
- const kept=await ev(`(async()=>{const out=[];for(const k of await caches.keys()){for(const r of await (await caches.open(k)).keys()){const p=new URL(r.url).pathname;if(p==='/1830/search'||p.startsWith('/1830/search/'))out.push(k+' '+p)}}return out})()`)
+ // every store on the site: nothing at /analysis/search or under it
+ const kept=await ev(`(async()=>{const out=[];for(const k of await caches.keys()){for(const r of await (await caches.open(k)).keys()){const p=new URL(r.url).pathname;if(p==='/analysis/search'||p.startsWith('/analysis/search/'))out.push(k+' '+p)}}return out})()`)
  ok(Array.isArray(kept)&&kept.length===0,'no store holds a file of the search page, or its address without the slash',JSON.stringify(kept).slice(0,300))
  const stores=await ev(`caches.keys().then(k=>k.length)`)
  ok(stores>=1,'the reader\'s own store is there (the test looked in a real one)',stores)

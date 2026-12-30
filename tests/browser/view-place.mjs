@@ -64,7 +64,7 @@ try{
    }catch(e){ok(false,name+': '+e.message)}
   }
   // the Analysis pages: each page's own Modern button
-  for(const [page,v] of [['1830/alma.html','v32-1'],['1830/alma.html','v5-30'],['1830/mosiah.html','v18-10']]){
+  for(const [page,v] of [['analysis/alma.html','v32-1'],['analysis/alma.html','v5-30'],['analysis/mosiah.html','v18-10']]){
    const name=`${W} px ${page}#${v}`
    try{
     await cmd('Page.navigate',{url:'about:blank'});await cmd('Page.navigate',{url:base+page+'#'+v})

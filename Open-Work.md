@@ -13,7 +13,7 @@ when removing a completed item.
 
 ## Views and audio
 
-The [1830 edition](https://bomreader.com/1830/) already offers several
+The [1830 edition](https://bomreader.com/analysis/) already offers several
 views. Keep verse position when integrating the selector into the main
 interface. Use the view names in [the reader configuration](editions/layers.json).
 

@@ -2198,7 +2198,7 @@
   </div>
   <div class="topbar-home" id="topbar-home" style="flex:1; text-align:center;"></div>
   <div style="flex:1; display:flex; align-items:center; justify-content:flex-end;" class="topbar-icons">
-    <a class="topbar-icon" href="1830/compare/" title="Analysis: the other ways of dividing the lines" style="width:auto; padding:0 8px; font:600 14px system-ui,sans-serif; color:inherit; text-decoration:underline;">Analysis</a>
+    <a class="topbar-icon" href="analysis/compare/" title="Analysis: the other ways of dividing the lines" style="width:auto; padding:0 8px; font:600 14px system-ui,sans-serif; color:inherit; text-decoration:underline;">Analysis</a>
     <button class="topbar-icon" onclick="openSearch()" aria-controls="search-overlay" aria-label="Search" title="Search">
       <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
     </button>
@@ -2357,7 +2357,7 @@
       <h2 style="margin:0;">About This Edition</h2>
       <a href="#" onclick="showWelcome(); return false;" style="color:#7cafc2; font-size:0.85em; text-decoration:none; white-space:nowrap;">Home ↗</a>
     </div>
-    <p>The first edition (1830), in today’s verses. The wording of the 1830 printing is usually kept. The few exceptions have a note on the <a href="1830/" style="color:#7cafc2;">Analysis pages</a>.</p>
+    <p>The first edition (1830), in today’s verses. The wording of the 1830 printing is usually kept. The few exceptions have a note on the <a href="analysis/" style="color:#7cafc2;">Analysis pages</a>.</p>
 
     <h2>Reading Settings</h2>
 
@@ -3279,7 +3279,7 @@
     function get(how) {
       var sw = navigator.serviceWorker;
       var first = sw && !sw.controller && /^text\/([a-z0-9-]+)\.html$/.exec(path);
-      return fetch(path + '?v=aa614b92c0', { cache: how }).then(function(r) {
+      return fetch(path + '?v=f367341555', { cache: how }).then(function(r) {
         if (!r.ok) throw new Error('not found: ' + path);
         return r.arrayBuffer();
       }).then(function(bytes) {
@@ -4979,7 +4979,7 @@
 // =========================================================================
 // SERVICE WORKER — offline support
 // =========================================================================
-var THIS_RELEASE = 'aa614b92c0';
+var THIS_RELEASE = 'f367341555';
 // asks the browser to look for a new worker now; given up after 10 s, as the page goes on either way
 function lookForUpdate() {
   if (!navigator.serviceWorker) return Promise.resolve();
@@ -6244,6 +6244,6 @@ document.addEventListener('DOMContentLoaded',function(){try{if(localStorage.getI
 var a=document.querySelector('.topbar-icons a');function place(){var to='';if(!document.body.classList.contains('welcome-active')){
 var v=readingVerse();if(v){var id=v.closest('.book-content').id.slice(5),ref=v.querySelector('.verse-num').textContent.trim();
 to=bookMeta[id].name.toLowerCase().replace(/ /g,'-')+
-'.html#v'+ref.replace(':','-')}}a.setAttribute('href','1830/compare/'+to)}
+'.html#v'+ref.replace(':','-')}}a.setAttribute('href','analysis/compare/'+to)}
 ['pointerdown','touchstart','focus','click','contextmenu'].forEach(function(e){a.addEventListener(e,place,{passive:true})})})()</script>
 </body></html>

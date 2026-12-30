@@ -5,7 +5,7 @@
 Writes 0-data/1830/reader, which is served at the root of the site: reader.html and sw.js with the release's stamp, one
 file per book in text/, the two search files, and short pages at the old addresses (books/, preview/). Lines shows
 Stan's lines in the chapters he has finished, the predicted lines in the others while editions/layers.json names them
-(w454), and the Cola version elsewhere; Modern is the same choice the Analysis pages (/1830/, make_1830.py) make.
+(w454), and the Cola version elsewhere; Modern is the same choice the Analysis pages (/analysis/, make_1830.py) make.
 Run it again after the text, the layer, a Modern table, reader.html or sw.js changes. Every verse is read back and compared with the text.
 """
 import hashlib, html, json, re, subprocess, sys

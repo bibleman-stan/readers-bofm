@@ -43,7 +43,7 @@ try{
   const t=await top(id),u=await under();ok(t>=u-1&&t<u+110,n,(await where())+' verse at '+t+', bar ends '+u)}
  const V=['','compare/','cola/','edu-trained/','predicted-pauses/','paragraphs/','grammar-tags/','clauses/','printers-marks/','discourse-units/','speech-units/']
  for(const [w,h] of [[390,844],[1200,800]]){await size(w,h);console.log('---',w,'wide')
-  for(const v of V){await go('1830/'+v,'document.querySelector(".books")');await tap('.books a','Alma');await tap('.books div a','32');
+  for(const v of V){await go('analysis/'+v,'document.querySelector(".books")');await tap('.books a','Alma');await tap('.books div a','32');
    const o=await open();if(v===''||v==='compare/')await shot(`vm-first-${w}${v.slice(0,3)}.png`);const n=await ev(`document.querySelectorAll('#pick div a').length`);if(n!==43||o!=='pick shade')ok(false,v+' box',n+' '+o);
    await tap('#pick div a','21');await landed((v||'verses')+': first page, Alma 32:21',v+'alma.html','v32-21');
    await tap('#books');const o2=await open();await tap('#toc .books a','Ether');await tap('#toc .books div a','12');const o3=await open();if(v==='compare/')await shot(`vm-toc-${w}.png`);if(o2!=='toc shade'||o3!=='toc,pick shade')ok(false,v+' panels',o2+' / '+o3);
@@ -53,14 +53,14 @@ try{
    await tap('#books');await tap('#toc .books div a','3');await tap('#pick>a');await until(()=>ev(`location.hash==='#c3'`));await still();console.log('     whole chapter ->',await where(),await ev('scrollY>0||location.pathname.includes("compare")'))}
   await tap('#books');await tap('#toc .books a','Enos');ok(await ev(`document.querySelector('#pick>a').textContent+' '+document.querySelectorAll('#pick div a').length`)==='Chapter 1 27','a one-chapter book goes to its verses');await tap('#pick div a','18');await landed('Enos 1:18','enos.html','v1-18')
   ok(await ev(`document.documentElement.scrollWidth<=innerWidth`),'no sideways scrolling')}
- console.log('--- keyboard, panels');await cmd('Page.bringToFront');await go('1830/cola/alma.html','true');await ev(`document.getElementById('books').focus()`);await key('Enter',13,'\r');await zz(200);
+ console.log('--- keyboard, panels');await cmd('Page.bringToFront');await go('analysis/cola/alma.html','true');await ev(`document.getElementById('books').focus()`);await key('Enter',13,'\r');await zz(200);
  const at=()=>ev(`(()=>{const e=document.activeElement;return (e.id||e.getAttribute('aria-label')||e.title||e.tagName)})()`)
  ok(await at()==='toc','Enter opens Books and focus goes in',await at());let n=0;while(await at()!=='Alma 5'&&n++<80)await key('Tab',9);await key('Enter',13,'\r');await zz(100);ok(await at()==='pick','Enter on chapter 5 opens its verses')
  await key('Tab',9,undefined,8);ok(await at()==='Alma 5:62','Shift+Tab goes round inside',await at());await key('Tab',9);ok(await ev(`document.activeElement.textContent`)==='Chapter 5','Tab goes round inside')
  await key('Escape',27);ok(await at()==='Alma 5'&&await open()==='toc shade','Escape goes back to the chapters',await open());await key('Escape',27);ok(await at()==='books'&&await open()==='','Escape again closes Books')
-await go('1830/cola/alma.html','true');await tap('#books');await tap('#toc .books div a','5');await cmd('Input.dispatchMouseEvent',{type:'mousePressed',x:1190,y:700,button:'left',clickCount:1});await cmd('Input.dispatchMouseEvent',{type:'mouseReleased',x:1190,y:700,button:'left',clickCount:1});await zz(100);ok(await open()==='toc shade','a tap outside closes only the verses',await open())
+await go('analysis/cola/alma.html','true');await tap('#books');await tap('#toc .books div a','5');await cmd('Input.dispatchMouseEvent',{type:'mousePressed',x:1190,y:700,button:'left',clickCount:1});await cmd('Input.dispatchMouseEvent',{type:'mouseReleased',x:1190,y:700,button:'left',clickCount:1});await zz(100);ok(await open()==='toc shade','a tap outside closes only the verses',await open())
  await ev(`document.documentElement.classList.add('light')`);await tap('#toc .books div a','5');await shot('vm-light.png')
- console.log('--- every chapter of every book: the box against the page');await go('1830/','true');
+ console.log('--- every chapter of every book: the box against the page');await go('analysis/','true');
  console.log(await ev(`(async()=>{let bad=0,n=0;for(const a of document.querySelectorAll('.books a[data-n]')){const d=new DOMParser().parseFromString(await (await fetch(a.href)).text(),'text/html'),want={};for(const v of d.querySelectorAll('.v[id]')){const q=v.id.slice(1).split('-');want[q[0]]=Math.max(want[q[0]]||0,+q[1]);n++}
   a.dataset.n.split(' ').forEach((x,i)=>{if(want[i+1]!==+x)bad++});if(Object.keys(want).length!==a.dataset.n.split(' ').length)bad++}return n+' verses, '+bad+' chapters wrong'})()`))
  console.log(fail?fail+' FAILED':'all passed');process.exitCode=fail?1:0;console.log('errors',errors.filter(e=>!/favicon/.test(e)));ws.close()

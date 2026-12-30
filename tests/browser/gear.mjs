@@ -35,27 +35,33 @@ try{
  const over=()=>ev(`document.documentElement.scrollWidth-innerWidth`)
  let fail=0;const ok=(c,n,x='')=>{if(!c)fail++;console.log((c?'ok   ':'FAIL ')+n+(x!==''?' | '+x:''))}
  await size(400,860)
- await go('1830/','true');await ev('localStorage.clear()');await go('1830/','true');await shot('g-index.png');{const o=await over();ok(o===0,'the index: no sideways scrolling',o)}
- await click('.books a[title="Alma"]');await zz(200);await shot('g-index-open.png');{const n=await ev(`document.querySelectorAll('.books div a').length`),u=await where();ok(n===63&&u==='/1830/','Alma shows its 63 chapters in place',n+' '+u)}
- await click('.books div a:nth-child(32)');await zz(150);await click('#pick>a');await zz(900);{const u=await where(),y=await ev(`Math.round(document.querySelector('#c32').getBoundingClientRect().top)`);ok(u==='/1830/alma.html#c32'&&y>=0&&y<200,'chapter 32 opens at its head',u+' '+y)}
- await go('1830/','true');await click('.books a[title="Enos"]');await zz(150);await click('#pick>a');await zz(900);{const u=await where();ok(u==='/1830/enos.html','Enos (one chapter) opens',u)}
- await go('1830/cola/1-nephi.html#v3-7','true');await shot('g-cola.png')
+ await go('analysis/','true');await ev('localStorage.clear()');await go('analysis/','true');await shot('g-index.png');{const o=await over();ok(o===0,'the index: no sideways scrolling',o)}
+ await click('.books a[title="Alma"]');await zz(200);await shot('g-index-open.png');{const n=await ev(`document.querySelectorAll('.books div a').length`),u=await where();ok(n===63&&u==='/analysis/','Alma shows its 63 chapters in place',n+' '+u)}
+ await click('.books div a:nth-child(32)');await zz(150);await click('#pick>a');await zz(900);{const u=await where(),y=await ev(`Math.round(document.querySelector('#c32').getBoundingClientRect().top)`);ok(u==='/analysis/alma.html#c32'&&y>=0&&y<200,'chapter 32 opens at its head',u+' '+y)}
+ await go('analysis/','true');await click('.books a[title="Enos"]');await zz(150);await click('#pick>a');await zz(900);{const u=await where();ok(u==='/analysis/enos.html','Enos (one chapter) opens',u)}
+ await go('analysis/cola/1-nephi.html#v3-7','true');await shot('g-cola.png')
  const vis=`(()=>{const all=[...document.querySelectorAll('.v')],u=document.querySelector('.ver').getBoundingClientRect().bottom+8;const v=all.find(x=>x.getBoundingClientRect().bottom>u);return [v.id,Math.round(v.getBoundingClientRect().top)]})()`
  const v0=await J(vis);console.log('verse in view',v0);await click('#gear');await zz(500);await shot('g-sheet.png')
  for(const [n,s] of [['punctuation on','[data-k=punct]'],['numbers off','[data-k=verse-num]'],['light','[data-k=light]'],['large','[data-size=large]']]){await ev(`document.querySelector('${s}').click()`);await zz(150);{const v=await J(vis),c=await ev(`document.documentElement.className`);ok(v[0]===v0[0]&&Math.abs(v[1]-v0[1])<3,n+': the verse stays in place',JSON.stringify(v)+' '+c)}}
  await shot('g-sheet-light.png');await cmd('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape'});await zz(400);await shot('g-cola-light.png');{const s=await ev(`getComputedStyle(document.querySelector('#sheet')).visibility`),f=await ev('document.activeElement.id');ok(s==='hidden'&&f==='gear','Escape shuts the settings and the focus goes back to the gear',s+' '+f)}
- await go('1830/compare/1-nephi.html#v3-7','document.querySelectorAll("article").length>0');{const c=await ev(`document.documentElement.className`),o=await over();ok(/\bnonum\b/.test(c)&&/\blight\b/.test(c)&&o===0,'numbers off and light are kept on Compare, no sideways scrolling',c+' '+o);console.log('switches',await J(`[...document.querySelectorAll('#sheet input')].map(x=>x.dataset.k+x.checked)`))}
- await ev('localStorage.clear()');await go('1830/compare/1-nephi.html#v3-7','document.querySelectorAll("article").length>0');await shot('g-compare.png')
+ await go('analysis/compare/1-nephi.html#v3-7','document.querySelectorAll("article").length>0');{const c=await ev(`document.documentElement.className`),o=await over();ok(/\bnonum\b/.test(c)&&/\blight\b/.test(c)&&o===0,'numbers off and light are kept on Compare, no sideways scrolling',c+' '+o);console.log('switches',await J(`[...document.querySelectorAll('#sheet input')].map(x=>x.dataset.k+x.checked)`))}
+ await ev('localStorage.clear()');await go('analysis/compare/1-nephi.html#v3-7','document.querySelectorAll("article").length>0');await shot('g-compare.png')
  await ev(`document.querySelector('.mod').click()`);await zz(300);await shot('g-compare-modern.png')
- await ev('scrollTo(0,0)');await click('#books');await zz(300);await shot('g-toc.png');await click('#toc .books div a:nth-child(9)');await zz(150);await click('#pick>a');await zz(700);{const u=await where(),t=(await ev(`document.querySelector('#title').textContent`)).trim(),c=await ev(`document.querySelector('#toc').className`);ok(u==='/1830/compare/1-nephi.html#c9'&&t==='1 Nephi 9'&&!/open/.test(c),'the Books panel opens chapter 9 and shuts',u+' '+t+' '+c)}
- await click('#books');await zz(200);await click('#toc .books a[title="Words of Mormon"]');await zz(150);await click('#pick>a');await zz(900);{const u=await where();ok(u==='/1830/compare/words-of-mormon.html','the Books panel opens Words of Mormon',u)}await size(360,740);await zz(200);await shot('g-wom360.png');{const o=await over(),r=await ev(`document.querySelector('header .right').getBoundingClientRect().right`);ok(o===0&&r<=360,'at 360 px: no sideways scrolling, the header inside',o+' '+r)}
+ await ev('scrollTo(0,0)');await click('#books');await zz(300);await shot('g-toc.png');await click('#toc .books div a:nth-child(9)');await zz(150);await click('#pick>a');await zz(700);{const u=await where(),t=(await ev(`document.querySelector('#title').textContent`)).trim(),c=await ev(`document.querySelector('#toc').className`);ok(u==='/analysis/compare/1-nephi.html#c9'&&t==='1 Nephi 9'&&!/open/.test(c),'the Books panel opens chapter 9 and shuts',u+' '+t+' '+c)}
+ await click('#books');await zz(200);await click('#toc .books a[title="Words of Mormon"]');await zz(150);await click('#pick>a');await zz(900);{const u=await where();ok(u==='/analysis/compare/words-of-mormon.html','the Books panel opens Words of Mormon',u)}await size(360,740);await zz(200);await shot('g-wom360.png');{const o=await over(),r=await ev(`document.querySelector('header .right').getBoundingClientRect().right`);ok(o===0&&r<=360,'at 360 px: no sideways scrolling, the header inside',o+' '+r)}
+ // F200: the longest title at 320 px beside Reader and the search icon (CodAM, CodBM): it shortens, nothing overlaps
+ await size(320,740);for(const pg of ['compare/words-of-mormon.html','words-of-mormon.html'])for(const big of [0,1]){
+  await go('analysis/'+pg,'true');await ev(`localStorage.setItem('bomreader-size','${big?'large':'medium'}')`);await go('analysis/'+pg,'true');await zz(200)
+  const h=JSON.parse(await ev(`(()=>{const b=document.querySelector('#books'),s=b.querySelector('svg').getBoundingClientRect(),t=b.querySelector('.t').getBoundingClientRect(),g=document.querySelector('header .go').getBoundingClientRect(),q=document.querySelector('#search').getBoundingClientRect(),e=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return JSON.stringify({svg:s.width,tr:t.right,gl:g.left,hit:!!e&&!!e.closest('#search'),o:document.documentElement.scrollWidth-innerWidth})})()`))
+  ok(h.svg===18&&h.tr<=h.gl&&h.hit&&h.o===0,`at 320 px, ${pg}, ${big?'large':'normal'} text: the title ends before Reader, the menu icon 18 px, search takes the click (F200)`,JSON.stringify(h))}
+ await ev('localStorage.clear()')
  await size(400,860);await ev('localStorage.clear()')
  // the Cola page hides what the reader hides
  const slug={'1nephi':'1-nephi','jacob':'jacob','3nephi':'3-nephi','moroni':'moroni','mosiah':'mosiah'}
  const seen=`function T(e){let s='';(function go(n,low){for(const c of n.childNodes){if(c.nodeType===3){s+=low?c.textContent.toLowerCase():c.textContent;continue}if(c.nodeType!==1)continue;const g=getComputedStyle(c);if(g.display==='none'||c.classList.contains('nt'))continue;if(g.fontSize==='0px'){if(/--|\u2014/.test(c.textContent))s+=' ';continue}go(c,low||g.textTransform==='lowercase')}})(e,false);return s.replace(/\\s+/g,' ').trim()}`
  let cmpd=0,bad=[]
  for(const b in slug)for(const mod of ['0','1']){
-  await go('1830/cola/'+slug[b]+'.html','true');await ev(`localStorage.setItem('bomreader-modern','1')`);await go('1830/cola/'+slug[b]+'.html','true')
+  await go('analysis/cola/'+slug[b]+'.html','true');await ev(`localStorage.setItem('bomreader-modern','1')`);await go('analysis/cola/'+slug[b]+'.html','true')
   if(await ev(`document.body.classList.contains('aid')||document.querySelector('.mod').getAttribute('aria-pressed')==='true'`))bad.push([b,mod,'opened with Modern on'])
   if(mod==='1'){await ev(`localStorage.setItem('bomreader-modern','x');document.querySelector('.mod').click()`);if(await ev(`localStorage.getItem('bomreader-modern')`)!=='x')bad.push([b,mod,'Analysis wrote the reader setting'])}
   const a=await J(`(()=>{${seen};const o={};document.querySelectorAll('.v').forEach(v=>o[v.id.slice(1).replace('-',':')]=[...v.querySelectorAll('.l')].filter(l=>!l.hidden).map(T));return o})()`)
@@ -103,7 +109,7 @@ try{
  }
  // F19/05: check a real gap, even though the hidden punctuation has zero font size.
  await ev('localStorage.clear()')
- await go('1830/clauses/alma.html#v22-6',"document.querySelector('#v22-6')")
+ await go('analysis/clauses/alma.html#v22-6',"document.querySelector('#v22-6')")
  const gap=await ev(`(()=>{const dash=document.querySelector('#v22-6 .p.d')
    return dash&&document.documentElement.classList.contains('bare')&&getComputedStyle(dash).fontSize==='0px'&&dash.getBoundingClientRect().width})()`)
  ok(gap>0,'hidden dash in Alma 22:6 still separates words',gap)

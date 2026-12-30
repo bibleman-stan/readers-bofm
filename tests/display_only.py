@@ -51,7 +51,8 @@ SPACING = {"font", "font-family", "font-size", "font-weight", "font-style", "fon
            "border-style", "gap", "row-gap", "column-gap", "hyphens", "word-break", "overflow-wrap", "tab-size"}
 CSS_CONSTANTS = {"editions/make_1830.py": ("CSS", "TAG_STYLE"), "editions/compare.py": ("CSS",)}
 FEEDS = {"editions/reader.html", "editions/earlier-releases.json", *CSS_CONSTANTS}   # the sources the build is made of
-OUTPUT = ("0-data/1830/pages", "0-data/1830/reader")    # everything in them is written by the two generators
+OUTPUT = ("0-data/1830/pages", "0-data/1830/forward", "0-data/1830/reader")    # everything in them is written by the two generators;
+# forward/ (F201) is emptied and rebuilt too, but not GENERATED: a change to it is never display only
 GENERATED = re.compile(r"^0-data/1830/(pages/|reader/index\.html$|reader/sw\.js$)")
 BASE_TESTS = ["release-check", "reader-output", "chapter-head", "joins", "gear", "keys", "switch", "switch-fail",
               "switch-fail-from-last", "old-book", "isa-copy"]

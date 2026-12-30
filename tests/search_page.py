@@ -16,7 +16,7 @@ import hashlib, json, re, sys
 from pathlib import Path
 
 site, src = Path(sys.argv[1]), Path(sys.argv[2])
-S = site / "1830" / "search"
+S = site / "analysis" / "search"
 bad = []
 def sha(b): return hashlib.sha256(b).hexdigest()
 def check(ok, what):
@@ -55,25 +55,26 @@ for n in sorted(have & CODE):
     check(not adv.search((S / n).read_text(encoding="utf-8")), f"{n}: no trace of Advanced")
 
 page, sw = ((site / n).read_text(encoding="utf-8") for n in ("index.html", "sw.js"))
-check("1830/search" not in page and not re.search(r"book-\d+-[0-9a-f]{12}\.js", page), "the reader's page does not refer to it")
+check("analysis/search" not in page and "1830/search" not in page and not re.search(r"book-\d+-[0-9a-f]{12}\.js", page), "the reader's page does not refer to it")
 # the worker names it once: to leave its addresses to the browser before anything is kept (tests/browser/search-page.mjs
 # checks in a browser that no store holds them)
-leave = ("const search = new URL('1830/search', self.registration.scope).pathname;\n"
-         "  if (url.pathname === search || url.pathname.startsWith(search + '/')) return;")
+leave = ("  for (const at of ['analysis/search', '1830/search']) {\n"
+         "    const search = new URL(at, self.registration.scope).pathname;\n"
+         "    if (url.pathname === search || url.pathname.startsWith(search + '/')) return;\n  }")
 sw = sw.replace("\r\n", "\n")
-check(sw.count("1830/search") == 1 and leave in sw and sw.index(leave) < sw.index("event.respondWith(")
-      and not re.search(r"book-\d+-[0-9a-f]{12}\.js", sw), "the reader's worker leaves it to the browser, before it keeps anything")
+check(sw.count("1830/search") == 1 and sw.count("analysis/search") == 1 and leave in sw and sw.index(leave) < sw.index("event.respondWith(")
+      and not re.search(r"book-\d+-[0-9a-f]{12}\.js", sw), "the reader's worker leaves it to the browser, at its address and at the one before F201, before it keeps anything")
 
-check('href="search/"' in (site / "1830/index.html").read_text(encoding="utf-8"), "the Analysis front page links to it")
+check('href="search/"' in (site / "analysis/index.html").read_text(encoding="utf-8"), "the Analysis front page links to it")
 # an old address (make_1830.py MOVED) is a page that sends the reader on, not a starting page
-versions = [p for p in (site / "1830").iterdir() if p.is_dir() and p.name != "search" and (p / "index.html").is_file()
+versions = [p for p in (site / "analysis").iterdir() if p.is_dir() and p.name != "search" and (p / "index.html").is_file()
             and "location.replace(" not in (p / "index.html").read_text(encoding="utf-8")]
 missing = [p.name for p in versions if 'href="../search/"' not in (p / "index.html").read_text(encoding="utf-8")]
 check(versions and not missing, f"each version's starting page links to it ({len(versions)}; without: {missing})")
 
 # F200: every Analysis page but the forwarding ones has the search icon in its header, and it leads here
 icon = re.compile(r'<a class="ic" id="search" href="([^"]+)" aria-label="Search"')
-pages = [p for p in (site / "1830").rglob("*.html") if S not in p.parents
+pages = [p for p in (site / "analysis").rglob("*.html") if S not in p.parents
          and "location.replace(" not in p.read_text(encoding="utf-8")]
 wrong = []
 for p in pages:
@@ -82,6 +83,18 @@ for p in pages:
         wrong.append(str(p.relative_to(site)))
 check(len(pages) > 150 and not wrong, f"every Analysis page's header has the search icon, leading here ({len(pages)} pages;"
       f" wrong: {wrong[:5]})")
+
+# F201: every old /1830/ page, the concordance's included, is a page that sends the reader on to one the site has
+old = sorted((site / "1830").rglob("*.html"))
+lost = []
+for p in old:
+    m = re.search(r"location\.replace\('([^']+)'\+location\.search\+location\.hash\)", p.read_text(encoding="utf-8"))
+    to = (p.parent / m.group(1)) if m else None
+    if not to or not (to / "index.html" if m.group(1).endswith("/") else to).resolve().is_file() \
+            or (site / "analysis") not in (to.resolve() / "x").parents:
+        lost.append(str(p.relative_to(site)))
+check(len(old) >= len(pages) + 1 and (site / "1830/search/index.html").is_file() and not lost,
+      f"every old /1830/ page sends the reader on to a page under /analysis/, keeping ? and # ({len(old)}; wrong: {lost[:5]})")
 
 print("all passed" if not bad else f"{len(bad)} FAILED")
 sys.exit(1 if bad else 0)

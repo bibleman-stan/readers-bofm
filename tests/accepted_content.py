@@ -340,8 +340,8 @@ if wiki:
 
 # 6. nothing the short run lets through goes unchecked: every file under 0-data/1830/ and every table under editions/
 # is of a class above, or built by the unchanged generators from them (checked by short_gate.sh's rebuild, which empties
-# both folders first, so a file there that neither generator writes is refused)
-BUILT = ("0-data/1830/pages/", "0-data/1830/reader/", "0-data/1830/search/")    # search/: by 7 below
+# the generated folders (pages, forward, reader) first, so a file there that neither generator writes is refused)
+BUILT = ("0-data/1830/pages/", "0-data/1830/reader/", "0-data/1830/search/", "0-data/1830/forward/")    # search/: by 7 below; forward/: make_1830.py (F201)
 EXPORTED = (set(OWN) | ({f"{k}" for k in (man["sha256"] if opt.export and (Path(opt.export) / "manifest.json").is_file()
                                           and sha((Path(opt.export) / "manifest.json").read_bytes()) == ex.get("manifest_sha256") else {})})) - set(NOT_HELD)
 OTHER = {"0-data/1830/layers/layer-stan.tsv", "0-data/1830/layers/layer-draft.tsv", "0-data/1830/notes/notes-1830.tsv", "0-data/1830/isaiah/manifest.json"} | \

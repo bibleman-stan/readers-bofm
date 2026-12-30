@@ -1,4 +1,4 @@
-"""The Compare pages of the 1830 edition (/1830/compare/): each verse once, with a letter wherever a chosen version opens a
+"""The Compare pages of the 1830 edition (/analysis/compare/): each verse once, with a letter wherever a chosen version opens a
 line, and under it the lines of each chosen version side by side. Called by make_1830.py, which owns the text, the
 tables, the Modern words and the look; `m` is that module.
 

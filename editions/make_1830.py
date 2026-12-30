@@ -1,9 +1,11 @@
-"""Write the site's /1830/ pages from the public 1830 text, and one set of pages for each version of it.
+"""Write the site's Analysis pages (/analysis/) from the public 1830 text, and one set of pages for each version of it.
 
     python editions/make_1830.py
     python editions/make_1830.py --add <slug> <table file> "<name>" "<one sentence>"
 
-Reads 0-data/1830/{text,layers,parse} and writes 0-data/1830/pages, which the site serves at /1830/. The second form
+Reads 0-data/1830/{text,layers,parse} and writes 0-data/1830/pages, which the site serves at /analysis/, and
+0-data/1830/forward, served at /1830/, where the same pages were until F201: one short page for each that sends the
+reader on. The second form
 registers a new version (an entry in layers.json; its table goes in layers/) and builds it. A version is the same
 pages with each verse divided into lines: a table gives one row per word of the text, and `break` 1 opens a line.
 
@@ -12,7 +14,7 @@ The grammar tags come from the automatic parse, pinned the same way; no hand cor
 Where the text differs from the 1830 printing the word carries a mark; 0-data/1830/notes holds the notes (the wiki's
 table, pinned). Every verse is read back before the script reports success: exactly on the plain pages, and every letter and mark on the pages with lines.
 """
-import csv, hashlib, html, json, re, sys
+import csv, hashlib, html, json, re, shutil, sys
 from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
@@ -27,6 +29,7 @@ PINNED = "c73850534e5731e7aa16477aa9fa2dd0e37ae6f881d1a11db7e888b3e807f7fb"
 PARSE_PINNED = "db6e9c77b92ef9556ea65b92c96f4c0351378ea156ffa16657fcf45388f0db56"
 DATA = Path(__file__).resolve().parents[1] / "0-data" / "1830"
 OUT = DATA / "pages"
+FORWARD = DATA / "forward"    # served at /1830/, the Analysis address until F201 (Stan, 2026-12-30)
 NOTES_PINNED = "c32c6ad9"
 REGISTRY = Path(__file__).resolve().parent / "layers.json"
 BOOKS = ["1 Nephi", "2 Nephi", "Jacob", "Enos", "Jarom", "Omni", "Words of Mormon", "Mosiah", "Alma", "Helaman",
@@ -447,16 +450,27 @@ def about(layers):
 MOVED = {"clause-pieces": "clauses"}    # Atoms (Stan, 2026-12-19, w368: published methods only)
 
 
-def moved():
-    for old, new in MOVED.items():
-        (OUT / old).mkdir(parents=True, exist_ok=True)
-        for name in ["index.html"] + [f"{slug(b)}.html" for b in BOOKS]:
-            to = f"../{new}/{'' if name == 'index.html' else name}"
-            (OUT / old / name).write_text(
-                "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Book of Mormon, 1830</title>"
-                f"<link rel=\"canonical\" href=\"{to}\"><script>location.replace('{to}'+location.hash)</script>"
-                f"<noscript><meta http-equiv=\"refresh\" content=\"0;url={to}\"></noscript></head>"
-                f"<body><a href=\"{to}\">Read on</a></body></html>\n", encoding="utf-8", newline="\n")
+def forward():
+    """F201: every page the site served at /1830/ sends the reader on to its address under /analysis/, the concordance's
+    too, keeping everything after ? and # (the verse, and on the concordance the whole search); location.replace, so Back
+    skips it; a plain link without script. The views in MOVED go straight to the view that replaced them."""
+    if FORWARD.exists():
+        shutil.rmtree(FORWARD)
+    names = sorted({p.relative_to(OUT).as_posix() for p in OUT.rglob("*.html")}
+                   | {f"{old}/{n}" for old in MOVED for n in ["index.html"] + [f"{slug(b)}.html" for b in BOOKS]}
+                   | {"search/index.html"})
+    for name in names:
+        first, _, rest = name.partition("/")
+        target = f"{MOVED.get(first, first)}/{rest}" if rest else name
+        target = target[:-len("index.html")] if target.endswith("index.html") else target
+        to = "../" * (name.count("/") + 1) + "analysis/" + target
+        f = FORWARD / name
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text("<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Book of Mormon, 1830, Analysis</title>"
+                     f"<link rel=\"canonical\" href=\"{to}\"><script>location.replace('{to}'+location.search+location.hash)</script>"
+                     f"<noscript><meta http-equiv=\"refresh\" content=\"0;url={to}\"></noscript></head>"
+                     f"<body><a href=\"{to}\">Open Analysis</a></body></html>\n", encoding="utf-8", newline="\n")
+    return len(names)
 
 
 CLASSES = {"ADJ": "adjective", "ADP": "preposition", "ADV": "adverb", "AUX": "auxiliary", "CCONJ": "conjunction",
@@ -953,7 +967,6 @@ def main():
     parsed = load_parse(DATA / "parse", words)
     write(books, headings, layers, notes, "", {})
     about(layers)
-    moved()
     compare.write(sys.modules[__name__], books, headings, layers, notes, words)
     for key, v in layers.items():
         if v.get("paragraphs"):
@@ -961,6 +974,7 @@ def main():
             continue
         tags = parsed if v.get("tags") else None
         write(books, headings, layers, notes, key, breaks_of(tables / v["table"], words), tags)
+    print(f"forward: {forward()} old /1830/ addresses lead to /analysis/")
 
 
 if __name__ == "__main__":

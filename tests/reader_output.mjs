@@ -32,7 +32,7 @@ console.log('ok   that, pronouns and word boundaries in both layouts')
 // The comma must stay after "record" even when the break falls before "that".
 const layers=['clauses','cola','discourse-units','edu-trained','predicted-pauses','printers-marks','speech-units']
 for(const layer of layers){
-  const verse=read('1830/'+layer+'/3-nephi.html').split('id="v11-15"')[1]?.split('</p>')[0]
+  const verse=read('analysis/'+layer+'/3-nephi.html').split('id="v11-15"')[1]?.split('</p>')[0]
   assert(verse,layer+' missing 3 Nephi 11:15')
   const lines=verse.split('<span class="l">').slice(1).map(s=>plain(
     s.replace(/<u class="sw[^"]*" data-m="([^"]*)">.*?<\/u>/gs,'$1')))
@@ -47,9 +47,9 @@ const captions={
 }
 const books='1-nephi 2-nephi jacob enos jarom omni words-of-mormon mosiah alma helaman 3-nephi 4-nephi mormon ether moroni'.split(' ')
 for(const book of books){
-  const compare=read('1830/compare/'+book+'.html')
+  const compare=read('analysis/compare/'+book+'.html')
   for(const [layer,text] of Object.entries(captions)){
-    const label=read('1830/'+layer+'/'+book+'.html').match(/<div class="label">([^<]*)<\/div>/)?.[1]
+    const label=read('analysis/'+layer+'/'+book+'.html').match(/<div class="label">([^<]*)<\/div>/)?.[1]
     const tip=compare.match(new RegExp('<button [^>]*data-k="'+layer+'"[^>]*title="([^"]*)"'))?.[1]
     assert.equal(label?.split(' \u00b0')[0],text,book+' '+layer+' caption')
     assert.equal(tip?.replaceAll('&#x27;',"'"),text,book+' '+layer+' tooltip')

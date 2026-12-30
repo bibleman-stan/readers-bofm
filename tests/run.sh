@@ -43,8 +43,8 @@ if [ "${SHORT:-}" = 1 ]; then bash "$T/short_preflight.sh" "$W/site-new" || exit
 git -C "$here" show "$newref:editions/layers.json" > "$W/layers.json" || exit 1
 # a copy with one page changed, for the test that a changed page is fetched again
 rm -rf "$W/site-dbg"; cp -R "$W/site-new" "$W/site-dbg"
-sed -i '0,/<title>[^<]*<\/title>/s//<title>changed<\/title>/' "$W/site-dbg/1830/enos.html"
-grep -q '<title>changed' "$W/site-dbg/1830/enos.html" || { echo "could not make site-dbg"; exit 1; }
+sed -i '0,/<title>[^<]*<\/title>/s//<title>changed<\/title>/' "$W/site-dbg/analysis/enos.html"
+grep -q '<title>changed' "$W/site-dbg/analysis/enos.html" || { echo "could not make site-dbg"; exit 1; }
 # a true next release of the new build, for page-choice
 bash "$T/next_release.sh" "$newref" "$W/next.html" || exit 1
 
@@ -105,6 +105,7 @@ if [ -f "$T/reader_lines.py" ]; then run reader-lines $py -X utf8 "$(win "$T/rea
 # the Analysis concordance (F175): pinned to this commit's text and parse, the public build only, kept out of the reader
 run search-page $py -X utf8 "$(win "$T/search_page.py")" "$(win "$W/site-new")" "$(win "$W/src")"
 run search-page-store node "$B/search-page.mjs" "$WW" "$U"
+run forward node "$B/forward.mjs" "$(win "$W/site-new")" "$U"
 run isaiah-links $py -X utf8 "$(win "$T/isaiah_links_test.py")"
 if [ -f "$T/chapter_address.py" ]; then run chapter-address $py -X utf8 "$(win "$T/chapter_address.py")" "$(win "$W/site-new")"; fi
 # the short run checks the chapters whose text changed and the chapter on each side, at both widths (CodBM); none changed

@@ -45,12 +45,12 @@ try{
     else if(getComputedStyle(l).display!=='block')o.notBlock++;
     if(i<ls.length-1&&only(l.textContent)){if(only(plain(l)))o.loneKept++;else o.lone++}})});return o})()`)
  const good=(n,r,on)=>check(n,!r.split&&!r.glued&&!r.needless&&!r.notBlock&&(on?!r.lone:!r.groups),JSON.stringify(r))
- await go('1830/edu-trained/1-nephi.html','true');if(!await ev(`document.body.classList.contains('aid')`))await ev(`document.querySelector('.mod').click()`)
+ await go('analysis/edu-trained/1-nephi.html','true');if(!await ev(`document.body.classList.contains('aid')`))await ev(`document.querySelector('.mod').click()`)
  await ev(`(()=>{const g=document.querySelector('.g');[...g.childNodes].forEach(n=>{if(n.nodeType===3)n.remove()})})()`);check('the test catches a missing space',(await scan('.g','.l','.v',true,['u.sw','data-o'])).glued===1)
  const books=['1-nephi','2-nephi','jacob','enos','jarom','omni','words-of-mormon','mosiah','alma','helaman','3-nephi','4-nephi','mormon','ether','moroni']
  for(const pg of ['clauses','edu-trained','discourse-units','speech-units','cola','predicted-pauses','printers-marks']){
   const T={},U={};let heights=0
-  for(const bk of books){await go('1830/'+pg+'/'+bk+'.html','true');if(await ev(`document.body.classList.contains('aid')`))await ev(`document.querySelector('.mod').click()`)
+  for(const bk of books){await go('analysis/'+pg+'/'+bk+'.html','true');if(await ev(`document.body.classList.contains('aid')`))await ev(`document.querySelector('.mod').click()`)
    const h0=await ev('document.body.scrollHeight');let r=await scan('.g','.l','.v',false,['u.sw','data-o']);for(const k in r)U[k]=(U[k]||0)+r[k]
    await ev(`document.querySelector('.mod').click()`);r=await scan('.g','.l','.v',true,['u.sw','data-o']);for(const k in r)T[k]=(T[k]||0)+r[k]
    await ev(`document.querySelector('.mod').click()`);if(await ev('document.body.scrollHeight')!==h0)heights++}
@@ -59,7 +59,7 @@ try{
  // Compare, every version on
  await ev(`localStorage.setItem('bomreader-compare','clauses,discourse-units,edu-trained,cola,speech-units,printers-marks,predicted-pauses');localStorage.setItem('bomreader-modern','0')`)
  const C={},D={};let wrong=0
- for(const [bk,n] of [['1-nephi',22],['alma',12],['3-nephi',10]]){await cmd('Page.navigate',{url:'about:blank'});await go('1830/compare/'+bk+'.html',"document.querySelectorAll('article').length>0")
+ for(const [bk,n] of [['1-nephi',22],['alma',12],['3-nephi',10]]){await cmd('Page.navigate',{url:'about:blank'});await go('analysis/compare/'+bk+'.html',"document.querySelectorAll('article').length>0")
   for(let c=1;c<=n;c++){await ev(`location.hash='c${c}'`);await until(()=>ev(`new RegExp(' ${c}$').test(document.querySelector('#title').textContent)`));
    let r=await scan('.g','.cols>div>div:not(.g),.g>div','article',false,['u.sw','data-o']);for(const k in r)D[k]=(D[k]||0)+r[k];const h=await ev('document.body.scrollHeight')
    await ev(`document.querySelector('.mod').click()`);
@@ -68,8 +68,8 @@ try{
    r=await scan('.g','.cols>div>div:not(.g),.g>div','.cols>div',true,['u.sw','data-o']);for(const k in r)C[k]=(C[k]||0)+r[k]
    await ev(`document.querySelector('.mod').click()`);if(await ev('document.body.scrollHeight')!==h)wrong++}}
  good('Compare Modern on',C,true);good('Compare Modern off',D,false);check('Compare goes back',wrong===0);check('Compare sideways',(await over())===0)
- await ev(`localStorage.setItem('bomreader-modern','1')`);await go('1830/compare/1-nephi.html#v1-7',"document.querySelectorAll('article').length>0");check('Compare opens with Modern off',await ev(`document.querySelector('.mod').getAttribute('aria-pressed')!=='true'&&!document.querySelector('u.sw.on,.aid')`));await ev(`document.querySelector('.mod').click()`);check('Compare leaves the reader setting alone',await ev(`localStorage.getItem('bomreader-modern')`)==='1');await shot('join-compare.png')
- await go('1830/edu-trained/1-nephi.html#v1-7','true');await shot('join-edu.png')
+ await ev(`localStorage.setItem('bomreader-modern','1')`);await go('analysis/compare/1-nephi.html#v1-7',"document.querySelectorAll('article').length>0");check('Compare opens with Modern off',await ev(`document.querySelector('.mod').getAttribute('aria-pressed')!=='true'&&!document.querySelector('u.sw.on,.aid')`));await ev(`document.querySelector('.mod').click()`);check('Compare leaves the reader setting alone',await ev(`localStorage.getItem('bomreader-modern')`)==='1');await shot('join-compare.png')
+ await go('analysis/edu-trained/1-nephi.html#v1-7','true');await shot('join-edu.png')
  // the preview
  await ev(`localStorage.setItem('bomreader-modern','0')`)
  for(const bk of ['1nephi','mosiah','alma','helaman','3nephi','ether']){await cmd('Page.navigate',{url:'about:blank'});await go('#'+bk,`document.querySelectorAll('#book-${bk} .verse').length>0`)

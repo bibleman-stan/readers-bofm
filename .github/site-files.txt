@@ -12,9 +12,11 @@ icon-192.png
 icon-512.png
 text/
 data/
-1830/
+analysis/
 # the Analysis concordance (F175): atu-method's public build, kept out of the reader and its offline store
-1830/search/
+analysis/search/
+# the Analysis address until F201: one short page for each old page, sending the reader on to /analysis/
+1830/
 
 # Old addresses (w376): short pages that lead to the front page.
 books/
