@@ -16,8 +16,8 @@
  },
  "stan": {
   "label": "Stan's lines, as sent by ClWiki",
-  "wiki": "4750313f76d3011ae49469a088f7e78535516551",
-  "sha256": "0dbef40c0cb148c775142f093fb25c02fe1890d6939896e10ba592a72337775e"
+  "wiki": "0032f03aa12fb641e3092c9be74193b20b71d2f7",
+  "sha256": "5efea61f1b52f5e96c25c460d6b3b73709915fcfd45a854accdc94a39826794e"
  },
  "notes": {
   "label": "the notes table, as ClWiki records its pin",
@@ -160,7 +160,7 @@
    "name": "modern-verses"
   },
   "editions/layers.json": {
-   "wiki": "1fcd5b5bc3ccce6f262d09d06af07249838d9b2c",
+   "wiki": "9db8da1affc318cb32138cfb005eaf63ca43d148",
    "name": "layers"
   }
  },
