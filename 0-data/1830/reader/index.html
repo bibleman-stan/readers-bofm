@@ -551,7 +551,8 @@
     width: 100%;
     font-size: 0.76em;
     line-height: 1.55;
-    color: #b8b2a8;
+    color: var(--text);
+    opacity: 0.85;
     padding: 8px 2px 4px;
     margin-top: 4px;
     border-top: 1px solid var(--border);
@@ -808,11 +809,14 @@
   .lines-help a { color: var(--accent); }
   /* the example: two of Stan's lines (Mosiah 2:17) in a box narrow enough that the first always goes on in a row below;
      its indent is fixed, since the reader's own can be switched off (tests/reader_lines.py) */
-  .lines-help-example { margin: 0.4em 0 0.9em; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; }
+  .nav-intro-back svg { width: 18px; height: 18px; fill: currentColor; vertical-align: middle; }
+  .about-example .ex-mod { color: #7cafc2; }
+  body.light-mode .about-example .ex-mod { color: #3a7a92; }
+  .lines-help-example, .about-example { margin: 0.4em 0 0.9em; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; }
   .lines-help-example .ex-box { width: 18em; max-width: 100%; }
   .lines-help-example .ex-line { line-height: 1.22; margin-bottom: calc(var(--cola-gap) + 0.5em); padding-left: 1.4em; text-indent: -1.4em; }
   .lines-help-example .ex-line:last-child { margin-bottom: 0; }
-  .lines-help-example figcaption { font-size: 0.8em; color: var(--text-dim, inherit); opacity: 0.75; margin-top: 0.5em; }
+  .lines-help-example figcaption, .about-example figcaption { font-size: 0.8em; color: var(--text-dim, inherit); opacity: 0.75; margin-top: 0.5em; }
   .lines-help-close { font: inherit; font-size: 0.9em; padding: 6px 16px; border-radius: 999px; cursor: pointer;
     background: rgba(124,175,194,.12); color: var(--text); border: 1px solid rgba(124,175,194,.35); }
   button.landing-link { background: none; border: 0; padding: 0; font-family: inherit; }
@@ -2215,6 +2219,8 @@
 <!-- Top bar -->
 <div class="topbar" id="topbar">
   <div style="flex:1; display:flex; align-items:center; gap:8px; min-width:0;">
+    <!-- home, top left on every view (F222) -->
+    <button class="topbar-icon" id="topbar-homebtn" onclick="showWelcome()" aria-label="Home" title="Home"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></button>
     <button class="topbar-icon" id="topbar-hamburger" onclick="toggleNavPanel()" aria-controls="nav-panel" aria-label="Menu" title="Menu" style="display:none;">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
     </button>
@@ -2402,53 +2408,39 @@
   <!-- About page — full feature guide -->
   <div id="about-page">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.3em;">
-      <h2 style="margin:0;">About This Edition</h2>
+      <h2 style="margin:0;">About this version of the Book of Mormon</h2>
       <a href="#" onclick="showWelcome(); return false;" style="color:#7cafc2; font-size:0.85em; text-decoration:none; white-space:nowrap;">Home ↗</a>
     </div>
-    <p>The first edition (1830), in today’s verses. The wording of the 1830 printing is usually kept. The few exceptions have a note on the <a href="analysis/" style="color:#7cafc2;">Analysis pages</a>.</p>
+    <!-- the text: ClWiki's refinement of the owner's draft (F223, wiki 88376df7); the same on analysis/about.html -->
+    <p><b>The text.</b> This site uses the first edition (1830). The wording of the 1830 printing is usually kept. The few exceptions have a note on the <a href="analysis/" style="color:#7cafc2;">Analysis pages</a>. Royal Skousen’s work informed some of the places where the 1830 text has been modified. Other editions of the Book of Mormon influenced others.</p>
+    <p><b>Marks.</b> On the Analysis pages, ° marks a note. A pale ° marks a slip of a letter. Tap the mark to read the note.</p>
+    <p><b>Modern wording.</b> To make the text more approachable for modern readers, the Modern button shows archaic words and phrases in more modern English. Words and phrases that have been changed appear in blue. Tap one to see the original.</p>
+    <figure class="about-example" data-verse="Mosiah 1:2" data-orig="And it came to pass that" data-mod="And">
+      <div class="ex-box"><span class="ex-mod">And</span> he had three sons</div>
+      <figcaption>Mosiah 1:2 with Modern on. The blue word stands for the 1830 words “And it came to pass that”.</figcaption>
+    </figure>
+    <p><b>Brief summaries.</b> A very brief overview of each book gives readers essential background and key themes. <a href="#introductions" style="color:#7cafc2;">Read the summaries</a></p>
+    <p><b>The lines.</b> Line breaks show the divisions between ideas, clauses, or chunks of speech. When a line is too long for the screen, it continues on the next row, indented to distinguish it from a new line. Turn Lines off to read the text in the Book of Mormon’s modern verse divisions.</p>
+    <figure class="lines-help-example" data-verse="Mosiah 2:17">
+      <div class="ex-box">
+        <div class="ex-line">that ye may learn that when ye are in the service of your fellow beings</div>
+        <div class="ex-line">ye are only in the service of your God</div>
+      </div>
+      <figcaption>Two lines of Mosiah 2:17. The first is too long for this box, so it goes on below, a little to the right.</figcaption>
+    </figure>
+    <p><b>Mechanical breaks.</b> Automated text parsers and segmenters were used to create some of the layers on the site. The <a href="analysis/" style="color:#7cafc2;">Analysis view</a> lets you examine these divisions and explore how different linguistic theories map onto the text of the Book of Mormon.</p>
+    <p><b>Search and study.</b> Find a word or phrase anywhere in the text, explore its different forms, and see the words around it. Compare how often words appear in different books, explore how sentences are built, or find a verse you only partly remember. <a href="analysis/search/" style="color:#7cafc2;">Explore the search and study tools</a></p>
 
-    <h2>Reading Settings</h2>
-
-    <div class="feature-card">
-      <div class="feature-name">Lines</div>
-      <div class="feature-desc">Short lines for easier reading. Off: verses. A line too long for the screen goes on in the row below, a little to the right.</div>
-    </div>
-
-    <div class="feature-card">
-      <div class="feature-name">Modern words</div>
-      <div class="feature-desc">Old words in today’s English. Tap a blue word for the original.</div>
-    </div>
+    <h2>Also in the reader</h2>
 
     <div class="feature-card">
       <div class="feature-name">Help with Isaiah</div>
       <div class="feature-desc">In the chapters that quote Isaiah at length: an introduction, who is who, headings, and a short note under the hard lines, each with its source. The switch "Isaiah notes" at the head of the chapter, or the same button at the top, turns them on and off.</div>
     </div>
 
-    <div class="feature-card" style="display:none"><!-- audio hidden 2026-11-30 (a28) -->
-      <div class="feature-name">Listen</div>
-      <div class="feature-desc">Reads the chapter aloud. Tap a line to jump there.</div>
-    </div>
-
-    <div class="feature-card">
-      <div class="feature-name">Verse numbers</div>
-      <div class="feature-desc">Show or hide them.</div>
-    </div>
-
-    <div class="feature-card">
-      <div class="feature-name">Text size</div>
-      <div class="feature-desc">Small, medium or large.</div>
-    </div>
-
-    <h2>Other Features</h2>
-
     <div class="feature-card">
       <div class="feature-name">Search</div>
       <div class="feature-desc">Searches the whole book. A word finds its other forms too (day finds days and day’s); in quotes, only that spelling. Quotes for a phrase; AND, OR, NOT, NEAR to combine (NEAR: within five words; NEAR9: within nine).</div>
-    </div>
-
-    <div class="feature-card">
-      <div class="feature-name">Book introductions</div>
-      <div class="feature-desc">In the menu, tap a book’s name, then Intro. All the introductions are on one page, the one-chapter books’ too.</div>
     </div>
 
     <p style="margin-top: 2em; font-size: 0.9em; color: #8899aa;">Problems or ideas: <a href="mailto:bom.reader.edition@gmail.com" style="color: #8899aa;">bom.reader.edition@gmail.com</a></p>
@@ -2465,6 +2457,7 @@
     <div class="landing-books" id="landing-books">
       <!-- Generated dynamically by JS -->
     </div>
+    <a class="landing-link" href="#introductions">Brief summaries of each book</a><br>
     <a class="landing-link" onclick="showAboutPage()">Learn more about the features</a><br>
     <button type="button" class="landing-link" id="lines-help-landing" onclick="openLinesHelp(this)" aria-haspopup="dialog" aria-controls="lines-help">How line breaks are shown</button>
   </div>
@@ -2573,24 +2566,6 @@
     {id: 'moroni', name: 'Moroni', html: '<p>The narrator of the final book is still Moroni. He is now alone, writing after the destruction of his people and the death of his father. Moroni knows that he is finishing the record, and he writes directly for future readers who will live long after his own time.</p><p>Moroni includes teachings about church practices, such as ordinances and leadership, to help future believers understand how Christ\u2019s church should function. He also preserves powerful teachings from his father, Mormon, especially about faith, hope, and charity. These teachings explain not just what to believe, but what kind of people followers of Christ are meant to become.</p><p>More than any other book, Moroni speaks directly to the reader. He bears personal testimony, explains how God continues to work through miracles, and invites readers to seek God sincerely. The book ends with Moroni\u2019s promise that God will answer those who ask in faith and with real intent.</p><p><strong>One key theme to watch for:</strong><br>God is a God of miracles, and He does not change. He continues to reveal Himself and confirm truth to all who will seek Him through faith in Jesus Christ. God offers His covenant relationship to everyone who will accept the conditions, especially trusting in the power of Jesus Christ.</p>'}
   ];
 
-  // ---- BOOK INTRODUCTIONS ----
-  var bookIntros = {
-    '1nephi': '<p>The narrator of this book is a man named Nephi. He is the son of a prophet of God named Lehi. Nephi tells the story of his family when they left Jerusalem around 600 BC, during the final years of the kingdom of Judah. This was at about the same time period as described in the Old Testament in 2 Kings 24\u201325 and 2 Chronicles 36 (just before Jerusalem was destroyed by Babylon).</p><p>Nephi explains how God warned his father to leave Jerusalem and how each family member reacted in a different way. Lehi trusted God\u2019s warning. Nephi learned to trust God through hard experiences. Nephi\u2019s older brothers, Laman and Lemuel, struggled to trust God and often complained.</p><p><strong>One key theme to watch for:</strong><br>God helps and protects those who choose to trust Him, even when doing so is hard and the future is unclear.</p>',
-    '2nephi': '<p>The narrator is still Nephi. This book begins soon after the family has reached a new land, but it quickly becomes more about teaching than travel.</p><p>A large part of 2 Nephi is sermons and prophecy. Nephi includes long passages from Isaiah and then explains why they matter. If Isaiah feels difficult, do not panic. The main message is easier than the details.</p><p><strong>One key theme to watch for:</strong><br>God makes covenants and keeps His promises, and repentance opens the way back to Him.</p>',
-    'jacob': '<p>The narrator is Jacob, Nephi\u2019s brother, who serves as a priest and teacher. He speaks to a community that has been in the new land for some time.</p><p>Jacob warns his people about pride, mistreating the poor, and breaking family trust. He also teaches strongly about Christ and about God\u2019s mercy for those who repent.</p><p><strong>One key theme to watch for:</strong><br>God cares about the condition of the heart, not just outward religion.</p>',
-    'enos': '<p>The narrator is Enos, the son of Jacob. This is a short, personal story.</p><p>Enos describes a deep experience of prayer, forgiveness, and change. After he finds peace with God, he begins to pray for his people and even for his enemies.</p><p><strong>One key theme to watch for:</strong><br>Honest prayer can lead to forgiveness, peace, and fill us with the desire to bless others.</p>',
-    'jarom': '<p>The narrator is Jarom, a descendant of Jacob. He writes briefly and covers many years quickly.</p><p>Jarom explains that the people had wars and problems, but prophets continued to teach, and many still tried to keep God\u2019s commandments.</p><p><strong>One key theme to watch for:</strong><br>Even in hard times, God supports those who keep seeking Him.</p>',
-    'omni': '<p>Even though it is very short, the book of Omni has more than one narrator. It is a short record that covers a period of more than 200 years.</p><p>The writers give short updates about wars, leadership changes, and an important move to a new place. Some major events are mentioned very quickly because the record is small.</p><p><strong>One key theme to watch for:</strong><br>God gathers and blesses those who remain loyal to Him, and He scatters those who choose to reject Him.</p>',
-    'words-of-mormon': '<p>The narrator is Mormon, a prophet and historian who lived hundreds of years after Nephi. This book is a bridge, and it is meant to help you understand a big shift in the text.</p><p><strong>One important note:</strong><br>Up to this point you have been reading what are often called the \u201csmall plates\u201d of Nephi, which focus heavily on spiritual teaching and family history. Starting in Mosiah, you move into a different set of records (often called the \u201clarge plates\u201d), which are more like a national history with sermons, missions, and wars. Mormon is explaining why both sets are included.</p><p><strong>One key theme to watch for:</strong><br>God can guide what is preserved in scripture, even across centuries, to bless later readers.</p>',
-    'mosiah': '<p>In Mosiah, Mormon is the main narrator. There are multiple characters and story lines. You will hear from King Benjamin, King Mosiah, King Limhi, Abinadi, Alma, and others.</p><p>This book includes major sermons, major conversions, and big changes in how the people are led. It also introduces different groups of people and locations, so new names may appear quickly. If you feel lost, keep track of the main themes: teaching, covenant-making, missionary work, and community change.</p><p>One of the most important figures in this book is Abinadi, a prophet who boldly warns a corrupt king and his priests. Abinadi is rejected and killed, but his words change one listener, a man named Alma. Alma\u2019s conversion begins a line of prophets, teachers, and leaders whose influence continues through Alma, Helaman, and leads all the way to the visit of Jesus Christ in 3 Nephi.</p><p><strong>One key theme to watch for:</strong><br>One faithful witness can start a chain of belief that not only affects everyone around them but also can last for generations.</p>',
-    'alma': '<p>This book continues the story that began with the prophet Abinadi in Mosiah, following Alma and those who carry forward his teachings as they face opposition, growth, and conflict. Mormon continues to be the main narrator.</p><p>Alma is one of the longest books and it contains many stories and sermons. You will see conversion, missionary work, church problems, debates about belief, and major wars. Some chapters are fast-moving stories; others are long teachings. This is a good place to slow down and read in smaller pieces.</p><p><strong>One key theme to watch for:</strong><br>Even during times of trouble, political conflict, or war, God remembers His covenant people and gives them strength and protection.</p>',
-    'helaman': '<p>This book continues the story that began with the prophet Abinadi in Mosiah, now showing what happens in the next generations as the people rise and fall again and again. Mormon is still the narrator of the stories.</p><p>The main characters are Helaman and his sons, but you will also see other leaders and groups, including a very wicked man named Gadianton. This book shows a society swinging back and forth between faith and pride. It includes political conflict (including secret criminal and political conspiracies) and repeated warnings from prophets.</p><p><strong>One key theme to watch for:</strong><br>As the coming of the Messiah draws near, people are divided more clearly. The righteous grow stronger in faith, while the wicked become more open and brazen in rejecting God, setting their hearts on worldly things, and engaging in acts of wickedness.</p>',
-    '3nephi': '<p>The long chain of prophets and believers that began with Abinadi reaches its fulfillment here. The warnings, divisions, and preparations of earlier generations lead to this moment. Mormon continues to be the narrator, but during long portions, Jesus Christ himself is quoted.</p><p>The book begins with great destruction and grief, which mark the end of widespread wickedness. What follows is healing and renewal. Jesus Christ appears to the people after His resurrection. He invites them to come to Him, heals the sick, blesses children, teaches His gospel, and establishes peace among those who will follow Him.</p><p><strong>One key theme to watch for:</strong><br>Jesus Christ is the answer to long preparation. He brings healing after judgment and peace after division, and He gathers all who are willing to come to Him.</p>',
-    '4nephi': '<p>This short book is a summary of the two generations after Christ\u2019s visit. It shows what life can look like when people truly live the gospel together.</p><p>The people have long peace and unity in a society filled with economic equality and great miracles, but over time pride returns and the community breaks apart. The book moves quickly, so pay attention to the pattern.</p><p><strong>One key theme to watch for:</strong><br>When people truly live the gospel of Jesus Christ, peace can last for generations. When that devotion fades, division quickly returns.</p>',
-    'mormon': '<p>This book has two narrators: Mormon, the historian who also wrote Words of Mormon. He is also a military leader living near the end of his people\u2019s history. However, at the end of the book, Mormon\u2019s son Moroni takes over and explains that his father was killed in war before he could finish his work.</p><p>Mormon describes the story of his life. He tells it in the context of when his people have chosen to reject God and are in deep spiritual and military decline: they are losing wars to their enemies, refusing to repent, and are finally destroyed. Mormon writes his story with sorrow, but also with a desire to warn and to preserve hope for future readers.</p><p><strong>One key theme to watch for:</strong><br>When a society knowingly rejects God, it collapses. Even then, God continues to reach out to individuals who will listen.</p>',
-    'ether': '<p>The narrator is now Moroni, who continues writing after the death of his father. However, the story he tells in Ether is much older. The Book of Ether is a record about the Jaredites, a people who lived long before Nephi\u2019s time. Although the Jaredite civilization lasted for many centuries, Moroni gives only a brief summary of their history. He focuses mainly on their kings and on the moments when the people chose to listen to, or reject, God\u2019s prophets.</p><p>Ether begins with a remarkable revelation of the Lord Jesus Christ to a faithful man who lived near the time of the Tower of Babel. This man and his people leave the Old World and travel to the New World thousands of years before the birth of Jesus Christ. The book shows a long rise followed by a tragic fall, much like what later happens to the Nephites. The story includes kings, wars, prophets, and many chances to repent. It also contains one of the clearest teachings in the Book of Mormon about how God can strengthen people in their weakness.</p><p><strong>One key theme to watch for:</strong><br>Societies that honor God\u2019s prophets are preserved and blessed. When people reject and seek to destroy God\u2019s prophets, He allows them to destroy themselves.</p>',
-    'moroni': '<p>The narrator of the final book is still Moroni. He is now alone, writing after the destruction of his people and the death of his father. Moroni knows that he is finishing the record, and he writes directly for future readers who will live long after his own time.</p><p>Moroni includes teachings about church practices, such as ordinances and leadership, to help future believers understand how Christ\u2019s church should function. He also preserves powerful teachings from his father, Mormon, especially about faith, hope, and charity. These teachings explain not just what to believe, but what kind of people followers of Christ are meant to become.</p><p>More than any other book, Moroni speaks directly to the reader. He bears personal testimony, explains how God continues to work through miracles, and invites readers to seek God sincerely. The book ends with Moroni\u2019s promise that God will answer those who ask in faith and with real intent.</p><p><strong>One key theme to watch for:</strong><br>God is a God of miracles, and He does not change. He continues to reveal Himself and confirm truth to all who will seek Him through faith in Jesus Christ. God offers His covenant relationship to everyone who will accept the conditions, especially trusting in the power of Jesus Christ.</p>'
-  };
 
   // ---- DEITY HIGHLIGHTING ----
   var deityPatterns = [
@@ -3328,7 +3303,7 @@
     function get(how) {
       var sw = navigator.serviceWorker;
       var first = sw && !sw.controller && /^text\/([a-z0-9-]+)\.html$/.exec(path);
-      return fetch(path + '?v=eab7cbf164', { cache: how }).then(function(r) {
+      return fetch(path + '?v=035910ae05', { cache: how }).then(function(r) {
         if (!r.ok) throw new Error('not found: ' + path);
         return r.arrayBuffer();
       }).then(function(bytes) {
@@ -3348,7 +3323,7 @@
   // Until the new edition is saved, a reader's offline copy of an earlier one can still be read, and says what it is. It is
   // taken only from the stores of the releases written down as earlier (editions/earlier-releases.json), newest first, and
   // looked up with caches.match: opening a store would make it again after the worker deleted it (w405).
-  var EARLIER = {"lastOld": 584, "stamps": ["d1f08000c\x39", "86343b22f\x39", "cc33690a4\x31", "a6a4d0fb9\x34", "9f311b092\x39", "681beb8b1\x62", "57ea95a2c\x35", "2e1863efb\x35", "687294bb6\x64", "96b1a1480\x33", "3b3bb5564\x36", "46cadb47c\x61", "ac2dbb63e\x63", "86d431f94\x31", "c084b5de2\x34", "9bfc2a29d\x38", "100524519\x33", "1d0e7093a\x64", "9fe2048eb\x36", "c01d786d2\x32", "ef4b0c0b2\x31", "8df87fb22\x64", "aeb85075f\x62", "b17469a3b\x38", "4e3d7f167\x35", "2ddf7194f\x38", "f3de25451\x32", "8cc6cf129\x33", "8d6226cfe\x37", "5f37aefb0\x32", "a526bb0d8\x32", "1fbd7bfc0\x31", "0cbdfb3b5\x31", "eee1d8222\x65", "d4d80b598\x64", "1b7ebb85b\x39", "3e36a7e0e\x64", "e973d3413\x66", "79753fff4\x36", "c3fb14d23\x30", "695724ffb\x38", "68c61adf1\x36", "e2dbb2ce4\x30", "8b2d40713\x30", "2232385f2\x65", "1e07e13c0\x66", "b47a965ee\x38", "8fe1bb05d\x63", "eaa0cc991\x62", "f9d944858\x35", "b9d0f9b09\x61", "9607f4df3\x32", "b26cf08dd\x36", "51b4dbee8\x30", "ab2b0aa6f\x36", "b5cc9f628\x34", "dc0cbd769\x33", "3525fdc93\x61", "dab297302\x35", "0d81ceba3\x65", "89c326a1d\x37", "8514a019c\x36", "18ad8bdcc\x36", "5d67a35d1\x65", "f730715d2\x61", "1056987d3\x30", "798d7d9fc\x31", "0aab9947c\x31", "c47b43eaa\x36", "655d742b7\x36", "d9fa72c9e\x30", "abbe80c55\x34", "070a361ab\x64"]};
+  var EARLIER = {"lastOld": 584, "stamps": ["eab7cbf16\x34", "d1f08000c\x39", "86343b22f\x39", "cc33690a4\x31", "a6a4d0fb9\x34", "9f311b092\x39", "681beb8b1\x62", "57ea95a2c\x35", "2e1863efb\x35", "687294bb6\x64", "96b1a1480\x33", "3b3bb5564\x36", "46cadb47c\x61", "ac2dbb63e\x63", "86d431f94\x31", "c084b5de2\x34", "9bfc2a29d\x38", "100524519\x33", "1d0e7093a\x64", "9fe2048eb\x36", "c01d786d2\x32", "ef4b0c0b2\x31", "8df87fb22\x64", "aeb85075f\x62", "b17469a3b\x38", "4e3d7f167\x35", "2ddf7194f\x38", "f3de25451\x32", "8cc6cf129\x33", "8d6226cfe\x37", "5f37aefb0\x32", "a526bb0d8\x32", "1fbd7bfc0\x31", "0cbdfb3b5\x31", "eee1d8222\x65", "d4d80b598\x64", "1b7ebb85b\x39", "3e36a7e0e\x64", "e973d3413\x66", "79753fff4\x36", "c3fb14d23\x30", "695724ffb\x38", "68c61adf1\x36", "e2dbb2ce4\x30", "8b2d40713\x30", "2232385f2\x65", "1e07e13c0\x66", "b47a965ee\x38", "8fe1bb05d\x63", "eaa0cc991\x62", "f9d944858\x35", "b9d0f9b09\x61", "9607f4df3\x32", "b26cf08dd\x36", "51b4dbee8\x30", "ab2b0aa6f\x36", "b5cc9f628\x34", "dc0cbd769\x33", "3525fdc93\x61", "dab297302\x35", "0d81ceba3\x65", "89c326a1d\x37", "8514a019c\x36", "18ad8bdcc\x36", "5d67a35d1\x65", "f730715d2\x61", "1056987d3\x30", "798d7d9fc\x31", "0aab9947c\x31", "c47b43eaa\x36", "655d742b7\x36", "d9fa72c9e\x30", "abbe80c55\x34", "070a361ab\x64"]};
   function earlierAt(name) {
     var stamp = name.slice('bomreader-'.length), v = /^v(\d+)$/.exec(stamp), i = EARLIER.stamps.indexOf(stamp);
     if (name.indexOf('bomreader-') !== 0) return null;
@@ -4127,6 +4102,14 @@
       var backBtn = document.createElement('button');
       backBtn.className = 'nav-intro-back';
       backBtn.innerHTML = '&#8592; Back';
+      // home, top left here too, since this view has no top bar (F222)
+      var homeBtn = document.createElement('button');
+      homeBtn.className = 'nav-intro-back';
+      homeBtn.setAttribute('aria-label', 'Home');
+      homeBtn.title = 'Home';
+      homeBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>';
+      homeBtn.onclick = function() { showWelcome(); };
+      header.appendChild(homeBtn);
       backBtn.onclick = function() {
         // back to what was under the introductions, in the same history entry: the book at its chapter, or the front
         // page (F74: restoring only the books left an empty page when Home had hidden their container)
@@ -4254,7 +4237,14 @@
         chGrid.appendChild(ch);
       }
       expand.appendChild(chGrid);
-      /* Intro text removed from landing page — now accessed via About column in nav panel */
+      // the book's summary under its chapters, so the chapters stay in reach on a phone (F224, as before 2d8784d)
+      var summary = bookIntrosFull.filter(function(b) { return b.id === id; })[0];
+      if (summary) {
+        var intro = document.createElement('div');
+        intro.className = 'picker-intro';
+        intro.innerHTML = summary.html;
+        expand.appendChild(intro);
+      }
       grid.appendChild(expand);
     }
   }
@@ -5086,7 +5076,7 @@
 // =========================================================================
 // SERVICE WORKER — offline support
 // =========================================================================
-var THIS_RELEASE = 'eab7cbf164';
+var THIS_RELEASE = '035910ae05';
 // asks the browser to look for a new worker now; given up after 10 s, as the page goes on either way
 function lookForUpdate() {
   if (!navigator.serviceWorker) return Promise.resolve();
