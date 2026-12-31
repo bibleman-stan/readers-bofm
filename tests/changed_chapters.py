@@ -1,7 +1,8 @@
 # The chapters the short run's chapter-address checks: those whose built text differs between the live site and the new
 # one, with the chapter before and after each in the reading order (book boundaries included) (CodBM, 2026-12-28).
 #   py -3 -X utf8 tests/changed_chapters.py <live site folder> <new site folder>
-# Prints the chosen chapters as book-chapter, comma-separated (nothing if none changed; chapter_address.py then fails).
+# Prints the chosen chapters as book-chapter, comma-separated (nothing if none changed: run.sh then checks that text/ is
+# the same in both sites and runs its fixed set, F213).
 # When more than 40 change, it takes the 10 that grew most and the 10 that shrank most, every changed chapter that ends a
 # book, and every 8th changed chapter in the reading order, each with its neighbours. The counts go to stderr.
 import json, re, sys

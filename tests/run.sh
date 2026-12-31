@@ -108,10 +108,17 @@ run search-page-store node "$B/search-page.mjs" "$WW" "$U"
 run forward node "$B/forward.mjs" "$(win "$W/site-new")" "$U"
 run isaiah-links $py -X utf8 "$(win "$T/isaiah_links_test.py")"
 if [ -f "$T/chapter_address.py" ]; then run chapter-address $py -X utf8 "$(win "$T/chapter_address.py")" "$(win "$W/site-new")"; fi
-# the short run checks the chapters whose text changed and the chapter on each side, at both widths (CodBM); none changed
-# selects nothing, and that fails
-if [ "${SHORT:-}" = 1 ]; then chs=$($py -X utf8 "$(win "$T/changed_chapters.py")" "$(win "$W/site-old")" "$(win "$W/site-new")")
-  run chapter-address-subset $py -X utf8 "$(win "$T/chapter_address.py")" "$(win "$W/site-new")" --chapters "$chs"; fi
+# the short run checks the chapters whose text changed and the chapter on each side, at both widths (CodBM). When none
+# changed and the two sites' text/ is the same byte for byte, a fixed set named here runs instead, said so in the log;
+# a selection that fails, or nothing selected while text/ differs, fails the step (F213: UD69 changed no reader text)
+FIXED_CHAPTERS="1nephi-1,1nephi-2,enos-1,jarom-1,omni-1,words-of-mormon-1,mosiah-17,mosiah-18,mosiah-19,alma-29,alma-30,alma-31,4nephi-1,moroni-9,moroni-10"
+if [ "${SHORT:-}" = 1 ]; then chs=$($py -X utf8 "$(win "$T/changed_chapters.py")" "$(win "$W/site-old")" "$(win "$W/site-new")"); sel=$?
+  if [ $sel -ne 0 ]; then run chapter-address-subset sh -c "echo 'the chapter selection failed (exit $sel)'; exit 2"
+  elif [ -z "$chs" ] && ! diff -rq "$W/site-old/text" "$W/site-new/text" > /dev/null; then
+    run chapter-address-subset sh -c "echo 'nothing selected, but text/ differs between the two sites'; exit 2"
+  elif [ -z "$chs" ]; then run chapter-address-subset sh -c 'echo "no reader chapter changed: text/ is the same in both sites, so the fixed set"; exec "$@"' _ \
+    $py -X utf8 "$(win "$T/chapter_address.py")" "$(win "$W/site-new")" --chapters "$FIXED_CHAPTERS"
+  else run chapter-address-subset $py -X utf8 "$(win "$T/chapter_address.py")" "$(win "$W/site-new")" --chapters "$chs"; fi; fi
 # every short sequence of moves (F74, F75, F76) and ClAM's mixed walks (F83, F84): seven groups, each its own six browsers, so each stays within its time
 for g in quick-front quick-verse quick-intro late-front late-verse walks mix; do run moves-$g node "$B/moves.mjs" "$WW" site-new $g; done
 
