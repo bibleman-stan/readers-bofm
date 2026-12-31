@@ -54,9 +54,10 @@ made = CODE | {n for _, n, _ in books}
 have = {p.name for p in S.iterdir()}
 check(have == made, "the folder holds exactly the files the public build makes"
       + (f" (extra {sorted(have - made)}, missing {sorted(made - have)})" if have != made else ""))
-# the Advanced matcher as code (its file grew.js and its function grewSubset), not the English word: wordtree.js says a
+# the Advanced matcher as code (its file grew.js and its function grewSubset), its name with the capital and its site
+# (grew.fr; ClAM on decfd2c: the source index.html names both), not the lower-case English word: wordtree.js says a
 # fork "grew from" (CodPipe on d9519a7)
-adv = re.compile(r"grew\.js|grewSubset|replayQueries|queries\.js|setRequest|id=\"advanced\"|id=\"expert\"", re.I)
+adv = re.compile(r"(?-i:\bGrew\b)|grew\.fr|grew\.js|grewSubset|replayQueries|queries\.js|setRequest|id=\"advanced\"|id=\"expert\"", re.I)
 for n in sorted(have & CODE):
     check(not adv.search((S / n).read_text(encoding="utf-8")), f"{n}: no trace of Advanced")
 
