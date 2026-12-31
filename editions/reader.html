@@ -6034,8 +6034,6 @@ async function flushAndReload() {
     if (held >= 0 && container.children[held]) container.children[held].focus({ preventScroll: true });
   }
 
-  function isExactQuery(query) { return /^".*"$/.test((query || '').trim()); }
-
   function highlightText(text, query) {
     if (!query) return escapeHtml(text);
     var escaped = escapeHtml(text);
@@ -6055,7 +6053,7 @@ async function flushAndReload() {
     if (isPhrase) {
       reStr = wordSource(patterns.join('|'), true);
     } else {
-      reStr = wordSource(patterns.join('|'), isExactQuery(query));
+      reStr = wordSource(patterns.join('|'), /^".*"$/.test((query || '').trim()));
     }
     var re = new RegExp(reStr, 'gi');
     return escaped.replace(re, '$1<span class="search-highlight">$2</span>');
