@@ -22,7 +22,7 @@
 <style>
   :root {
     --line-height: 2.35;
-    --wrap-indent: 0.75em;
+    --wrap-indent: 1.1em;
     --verse-gap: 6px;
     --cola-gap: 1em;
     --punct-opacity: 0;
@@ -790,6 +790,26 @@
   }
   .landing-link:hover { text-decoration: underline; }
 
+  /* How line breaks are shown (Stan 2026-12-31): the dialog of the "?" in the top bar and of the landing page's link */
+  .lines-help-scrim { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 250; display: none; }
+  .lines-help-scrim.open { display: block; }
+  .lines-help { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 260;
+    width: min(28em, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow-y: auto; box-sizing: border-box;
+    background: var(--bg-raised); color: var(--text); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px 20px 16px; font-size: 1rem; line-height: 1.5; }
+  .lines-help[hidden] { display: none; }
+  .lines-help h2 { font-size: 1.1em; margin: 0 0 0.6em; }
+  .lines-help p { margin: 0 0 0.7em; }
+  .lines-help a { color: var(--accent); }
+  /* the example: two real lines (Mosiah 18:8) in a box narrow enough that the second always goes on in a row below */
+  .lines-help-example { margin: 0.4em 0 0.9em; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; }
+  .lines-help-example .ex-box { width: 12em; max-width: 100%; }
+  .lines-help-example .ex-line { line-height: 1.3; margin-bottom: 0.3em; padding-left: var(--wrap-indent); text-indent: calc(var(--wrap-indent) * -1); }
+  .lines-help-example figcaption { font-size: 0.8em; color: var(--text-dim, inherit); opacity: 0.75; margin-top: 0.5em; }
+  .lines-help-close { font: inherit; font-size: 0.9em; padding: 6px 16px; border-radius: 999px; cursor: pointer;
+    background: rgba(124,175,194,.12); color: var(--text); border: 1px solid rgba(124,175,194,.35); }
+  button.landing-link { background: none; border: 0; padding: 0; font-family: inherit; }
+
   @media (max-width: 380px) {
     .landing-books {
       grid-template-columns: repeat(4, 1fr);
@@ -1003,8 +1023,8 @@
   }
   body.show-lines .line {
     display: block;
-    margin-bottom: var(--cola-gap);
-    line-height: 1.45;
+    margin-bottom: calc(var(--cola-gap) + 0.3em);
+    line-height: 1.3;
   }
   body.show-lines .line.verse-diff {
     display: none;  /* KJV diff annotation hidden in Lines mode — only shown via diff layer toggle */
@@ -1015,7 +1035,7 @@
   /* Verse numbers hidden: one even gap between every line. Otherwise a verse's last line
      dropped to the 6px verse gap while lines inside a verse kept the full line gap. */
   body.show-lines.hide-verse-num .line:last-of-type {
-    margin-bottom: var(--cola-gap);
+    margin-bottom: calc(var(--cola-gap) + 0.3em);
   }
   body.show-lines.hide-verse-num .verse {
     margin-bottom: 0;
@@ -2199,6 +2219,9 @@
   <div class="topbar-home" id="topbar-home" style="flex:1; text-align:center;"></div>
   <div style="flex:1; display:flex; align-items:center; justify-content:flex-end;" class="topbar-icons">
     <a class="topbar-icon" href="analysis/compare/" title="Analysis: the other ways of dividing the lines" style="width:auto; padding:0 8px; font:600 14px system-ui,sans-serif; color:inherit; text-decoration:underline;">Analysis</a>
+    <button class="topbar-icon" id="lines-help-open" onclick="openLinesHelp(this)" aria-haspopup="dialog" aria-controls="lines-help" aria-label="How line breaks are shown" title="How line breaks are shown">
+      <svg viewBox="0 0 24 24"><path d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"/></svg>
+    </button>
     <button class="topbar-icon" onclick="openSearch()" aria-controls="search-overlay" aria-label="Search" title="Search">
       <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
     </button>
@@ -2247,6 +2270,24 @@
 </div>
 
 <!-- Bottom sheet (reading controls) -->
+<!-- How line breaks are shown (Stan 2026-12-31): opened by the "?" in the top bar and by the landing page's link -->
+<div class="lines-help-scrim" id="lines-help-scrim" onclick="closeLinesHelp()"></div>
+<div class="lines-help" id="lines-help" role="dialog" aria-modal="true" aria-labelledby="lines-help-title" tabindex="-1" hidden>
+  <h2 id="lines-help-title">How line breaks are shown</h2>
+  <p>The text is divided into short lines.</p>
+  <p>A new line starts at the left edge.</p>
+  <p>When a line is too long for your screen, it goes on in the row below. That row starts a little to the right, so you can see that it is still the same line.</p>
+  <figure class="lines-help-example">
+    <div class="ex-box">
+      <div class="ex-line">and to be called his people</div>
+      <div class="ex-line">and are willing to bear one another’s burdens that they may be light</div>
+    </div>
+    <figcaption>Two lines of Mosiah 18:8. The second is too long for this box, so it goes on in the rows below, a little to the right.</figcaption>
+  </figure>
+  <p>Turn Lines off to see whole verses instead.</p>
+  <p><a href="analysis/about.html">More about the lines on the Analysis pages</a></p>
+  <button type="button" class="lines-help-close" onclick="closeLinesHelp()">Close</button>
+</div>
 <div class="sheet-scrim" id="sheetScrim" onclick="toggleSheet()"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1" aria-label="Settings">
   <div class="sheet-handle-area"><div class="sheet-handle"></div></div>
@@ -2363,7 +2404,7 @@
 
     <div class="feature-card">
       <div class="feature-name">Lines</div>
-      <div class="feature-desc">Short lines for easier reading. Off: verses.</div>
+      <div class="feature-desc">Short lines for easier reading. Off: verses. A line too long for the screen goes on in the row below, a little to the right.</div>
     </div>
 
     <div class="feature-card">
@@ -2417,7 +2458,8 @@
     <div class="landing-books" id="landing-books">
       <!-- Generated dynamically by JS -->
     </div>
-    <a class="landing-link" onclick="showAboutPage()">Learn more about the features</a>
+    <a class="landing-link" onclick="showAboutPage()">Learn more about the features</a><br>
+    <button type="button" class="landing-link" id="lines-help-landing" onclick="openLinesHelp(this)" aria-haspopup="dialog" aria-controls="lines-help">How line breaks are shown</button>
   </div>
 
   <!-- Book content loaded dynamically by JS -->
@@ -3129,7 +3171,7 @@
 
   window.toggleWrapIndent = function(on) {
     tabOverrides[currentTab].wrap = on;
-    root.style.setProperty('--wrap-indent', on ? '0.75em' : '0em');
+    root.style.setProperty('--wrap-indent', on ? '1.1em' : '0em');
   };
 
   window.setSpacing = function(level) {
@@ -3197,7 +3239,7 @@
     applyTextMode(savedLinesMode());
     root.style.setProperty('--punct-opacity', punct ? '0' : '1');
     document.body.classList.toggle('hide-punct', punct);
-    root.style.setProperty('--wrap-indent', wrap ? '0.75em' : '0em');
+    root.style.setProperty('--wrap-indent', wrap ? '1.1em' : '0em');
     root.style.setProperty('--line-height', spacingValues[spacing]);
     root.style.setProperty('--cola-gap', colaGapValues[spacing]);
     root.style.setProperty('--font-size', sizeValues[size]);
@@ -4721,6 +4763,44 @@
       document.body.classList.add('transitions-enabled');
     }, 300);
   });
+
+  // How line breaks are shown: the dialog keeps the keyboard inside it while open; Escape and Close give focus back to
+  // the control that opened it (the "?" or the landing page's link); the page under it does not scroll (Stan 2026-12-31)
+  (function() {
+    var opener = null;
+    window.openLinesHelp = function(from) {
+      var d = document.getElementById('lines-help');
+      opener = from || document.activeElement;
+      d.hidden = false;
+      document.getElementById('lines-help-scrim').classList.add('open');
+      d.focus({ preventScroll: true });
+    };
+    window.closeLinesHelp = function() {
+      var d = document.getElementById('lines-help');
+      if (d.hidden) return;
+      d.hidden = true;
+      document.getElementById('lines-help-scrim').classList.remove('open');
+      if (opener && opener.focus) opener.focus({ preventScroll: true });
+      opener = null;
+    };
+    // first in the capture phase: while it is open no other key handler of the page (the chapter arrows, the other
+    // dialogs' Escape) sees a key
+    document.addEventListener('keydown', function(e) {
+      var d = document.getElementById('lines-help');
+      if (!d || d.hidden) return;
+      e.stopPropagation();
+      if (e.key === 'Escape') { e.preventDefault(); closeLinesHelp(); return; }
+      if (e.key !== 'Tab') return;
+      var f = Array.prototype.slice.call(d.querySelectorAll('a[href], button'));
+      var first = f[0], last = f[f.length - 1], a = document.activeElement;
+      if (e.shiftKey && (a === first || a === d)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (a === last || !d.contains(a))) { e.preventDefault(); first.focus(); }
+    }, true);
+    document.addEventListener('focusin', function(e) {
+      var d = document.getElementById('lines-help');
+      if (d && !d.hidden && !d.contains(e.target)) d.focus({ preventScroll: true });
+    });
+  })();
 
   // Escape key handler
   document.addEventListener('keydown', function(e) {
@@ -6257,7 +6337,7 @@ async function flushAndReload() {
 <!-- narration.js retired 2026-12-01 (a50): audio is off the site until it is regenerated -->
 <style>.line-g{display:contents}body.show-lines .line-g .line{margin-bottom:var(--cola-gap)}
 body.show-lines:not(.hide-verse-num) .line-g:last-child .line:last-child{margin-bottom:0}
-body.show-lines.aid-active .line-g{display:block;line-height:1.45;margin-bottom:var(--cola-gap);padding-left:var(--wrap-indent);text-indent:calc(var(--wrap-indent) * -1)}
+body.show-lines.aid-active .line-g{display:block;line-height:1.3;margin-bottom:calc(var(--cola-gap) + 0.3em);padding-left:var(--wrap-indent);text-indent:calc(var(--wrap-indent) * -1)}
 body.show-lines.aid-active:not(.hide-verse-num) .line-g:last-child{margin-bottom:0}body.show-lines.aid-active .line-g .line{display:inline;padding:0}</style>
 <script>(function(){function keep(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 var dark=window.toggleDarkMode,size=window.setSize;
