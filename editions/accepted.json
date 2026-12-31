@@ -129,11 +129,16 @@
    "table": "modern-fixes-16.tsv",
    "commit": "9ec7c701",
    "sha256": "f5ef7633d4f340a3a849c81efee6d945dfa86966362e3037754ca7144c5445fb"
+  },
+  {
+   "table": "modern-fixes-17.tsv",
+   "commit": "b583269c",
+   "sha256": "2f8b5f1674406ac216f437fa2233fb2a1d1223650055378c4dba6fed4dad22e6"
   }
  ],
  "records": {
   "editions/modern-1830.tsv": {
-   "wiki": "63c9d131fba30651b332e02d1ad0bee3bd0e4676",
+   "wiki": "fbada38d5a6e6128bda25e9f2970c85d32460e5e",
    "name": "modern-1830"
   },
   "editions/which-who-1830.tsv": {
@@ -141,7 +146,7 @@
    "name": "which-who-1830"
   },
   "editions/modern-verses.json": {
-   "wiki": "884ce03e6927586287f6c3de0ab4ceaa85ee2a6f",
+   "wiki": "fbada38d5a6e6128bda25e9f2970c85d32460e5e",
    "name": "modern-verses"
   },
   "editions/layers.json": {
