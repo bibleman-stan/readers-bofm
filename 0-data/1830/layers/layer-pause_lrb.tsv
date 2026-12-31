@@ -35125,7 +35125,7 @@ word	book	verse	form	break	by	opens
 35124	2 Nephi	9:21	creature	0	none	
 35125	2 Nephi	9:21	both	1	pause_lrb	
 35126	2 Nephi	9:21	men	0	none	
-35127	2 Nephi	9:21	women	1	pause_lrb	
+35127	2 Nephi	9:21	women	0	none	
 35128	2 Nephi	9:21	and	0	none	
 35129	2 Nephi	9:21	children	0	none	
 35130	2 Nephi	9:21	which	1	pause_lrb	
@@ -71413,7 +71413,7 @@ word	book	verse	form	break	by	opens
 71412	Mosiah	3:5	walk	0	none	
 71413	Mosiah	3:5	the	1	pause_lrb	
 71414	Mosiah	3:5	blind	0	none	
-71415	Mosiah	3:5	to	1	pause_lrb	
+71415	Mosiah	3:5	to	0	none	
 71416	Mosiah	3:5	receive	0	none	
 71417	Mosiah	3:5	their	0	none	
 71418	Mosiah	3:5	sight	0	none	
@@ -96594,7 +96594,7 @@ word	book	verse	form	break	by	opens
 96593	Mosiah	27:34	Ammon	0	none	
 96594	Mosiah	27:34	and	1	pause_lrb	
 96595	Mosiah	27:34	Aaron	0	none	
-96596	Mosiah	27:34	and	1	pause_lrb	
+96596	Mosiah	27:34	and	0	none	
 96597	Mosiah	27:34	Omner	0	none	
 96598	Mosiah	27:34	and	0	none	
 96599	Mosiah	27:34	Himni	0	none	
@@ -102159,7 +102159,7 @@ word	book	verse	form	break	by	opens
 102158	Alma	2:34	rather	0	none	
 102159	Alma	2:34	the	0	none	
 102160	Alma	2:34	bank	0	none	
-102161	Alma	2:34	which	0	none	
+102161	Alma	2:34	which	1	pause_lrb	
 102162	Alma	2:34	was	0	none	
 102163	Alma	2:34	on	0	none	
 102164	Alma	2:34	the	0	none	
@@ -102486,7 +102486,7 @@ word	book	verse	form	break	by	opens
 102485	Alma	3:3	had	0	none	
 102486	Alma	3:3	been	0	none	
 102487	Alma	3:3	slain	0	none	
-102488	Alma	3:3	upon	0	none	
+102488	Alma	3:3	upon	1	pause_lrb	
 102489	Alma	3:3	the	0	none	
 102490	Alma	3:3	bank	0	none	
 102491	Alma	3:3	of	0	none	
@@ -120529,7 +120529,7 @@ word	book	verse	form	break	by	opens
 120528	Alma	16:6	the	0	none	
 120529	Alma	16:6	river	0	none	
 120530	Alma	16:6	Sidon	0	none	
-120531	Alma	16:6	in	0	none	
+120531	Alma	16:6	in	1	pause_lrb	
 120532	Alma	16:6	the	0	none	
 120533	Alma	16:6	south	0	none	
 120534	Alma	16:6	wilderness	0	none	
@@ -120605,7 +120605,7 @@ word	book	verse	form	break	by	opens
 120604	Alma	16:7	the	0	none	
 120605	Alma	16:7	south	0	none	
 120606	Alma	16:7	wilderness	0	none	
-120607	Alma	16:7	which	0	none	
+120607	Alma	16:7	which	1	pause_lrb	
 120608	Alma	16:7	was	0	none	
 120609	Alma	16:7	on	0	none	
 120610	Alma	16:7	the	0	none	
@@ -123575,7 +123575,7 @@ word	book	verse	form	break	by	opens
 123574	Alma	18:9	father	0	none	
 123575	Alma	18:9	of	0	none	
 123576	Alma	18:9	Lamoni	0	none	
-123577	Alma	18:9	who	0	none	
+123577	Alma	18:9	who	1	pause_lrb	
 123578	Alma	18:9	was	0	none	
 123579	Alma	18:9	king	0	none	
 123580	Alma	18:9	over	0	none	
@@ -155949,7 +155949,7 @@ word	book	verse	form	break	by	opens
 155948	Alma	43:27	the	0	none	
 155949	Alma	43:27	river	0	none	
 155950	Alma	43:27	Sidon	0	none	
-155951	Alma	43:27	in	0	none	
+155951	Alma	43:27	in	1	pause_lrb	
 155952	Alma	43:27	the	0	none	
 155953	Alma	43:27	wilderness	0	none	
 155954	Alma	43:28	And	1	verse	
@@ -156458,7 +156458,7 @@ word	book	verse	form	break	by	opens
 156457	Alma	43:41	in	1	pause_lrb	
 156458	Alma	43:41	the	0	none	
 156459	Alma	43:41	valley	0	none	
-156460	Alma	43:41	on	0	none	
+156460	Alma	43:41	on	1	pause_lrb	
 156461	Alma	43:41	the	0	none	
 156462	Alma	43:41	other	0	none	
 156463	Alma	43:41	side	0	none	
@@ -164327,7 +164327,7 @@ word	book	verse	form	break	by	opens
 164326	Alma	49:16	in	1	pause_lrb	
 164327	Alma	49:16	the	0	none	
 164328	Alma	49:16	valley	0	none	
-164329	Alma	49:16	on	0	none	
+164329	Alma	49:16	on	1	pause_lrb	
 164330	Alma	49:16	the	0	none	
 164331	Alma	49:16	east	0	none	
 164332	Alma	49:16	of	0	none	
@@ -165436,7 +165436,7 @@ word	book	verse	form	break	by	opens
 165435	Alma	50:11	West	0	none	
 165436	Alma	50:11	Sea	0	none	
 165437	Alma	50:11	running	1	pause_lrb	
-165438	Alma	50:11	by	0	none	
+165438	Alma	50:11	by	1	pause_lrb	
 165439	Alma	50:11	the	0	none	
 165440	Alma	50:11	head	0	none	
 165441	Alma	50:11	of	0	none	
@@ -183953,7 +183953,7 @@ word	book	verse	form	break	by	opens
 183952	Alma	62:42	was	0	none	
 183953	Alma	62:42	once	0	none	
 183954	Alma	62:42	more	0	none	
-183955	Alma	62:42	peace	1	pause_lrb	
+183955	Alma	62:42	peace	0	none	
 183956	Alma	62:42	established	1	pause_lrb	
 183957	Alma	62:42	among	0	none	
 183958	Alma	62:42	the	0	none	
@@ -186109,7 +186109,7 @@ word	book	verse	form	break	by	opens
 186108	Helaman	1:27	slaughter	0	none	
 186109	Helaman	1:27	both	1	pause_lrb	
 186110	Helaman	1:27	men	0	none	
-186111	Helaman	1:27	women	1	pause_lrb	
+186111	Helaman	1:27	women	0	none	
 186112	Helaman	1:27	and	0	none	
 186113	Helaman	1:27	children	0	none	
 186114	Helaman	1:27	taking	1	pause_lrb	
@@ -234308,7 +234308,7 @@ word	book	verse	form	break	by	opens
 234307	4 Nephi	1:5	and	1	pause_lrb	
 234308	4 Nephi	1:5	the	0	none	
 234309	4 Nephi	1:5	blind	0	none	
-234310	4 Nephi	1:5	to	1	pause_lrb	
+234310	4 Nephi	1:5	to	0	none	
 234311	4 Nephi	1:5	receive	0	none	
 234312	4 Nephi	1:5	their	0	none	
 234313	4 Nephi	1:5	sight	0	none	
@@ -244283,7 +244283,7 @@ word	book	verse	form	break	by	opens
 244282	Mormon	9:8	read	0	none	
 244283	Mormon	9:8	the	0	none	
 244284	Mormon	9:8	Scriptures	0	none	
-244285	Mormon	9:8	if	0	none	
+244285	Mormon	9:8	if	1	pause_lrb	
 244286	Mormon	9:8	so	0	none	
 244287	Mormon	9:8	they	0	none	
 244288	Mormon	9:8	do	0	none	

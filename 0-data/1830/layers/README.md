@@ -29,13 +29,15 @@ finished; the commit check and `make_reader.py` refuse the table if it holds a c
 that is (F68). The list grows only from a table ClWiki hands over with the chapter names and its SHA-256; list, table and
 pin change in one commit that names ClWiki's message, made by `python editions/stan_chapters.py <table> <sha256>`.
 
-## layer-clause_relative.tsv (64946e97)
+## layer-clause_relative.tsv (cc61aa3d)
 
-The Clauses and Tags views (w388, w389): the clause lines (version 6 of the rules, atu-nlp-wiki
+The Clauses and Tags views (w388, w389): the clause lines (version 7 of the rules, atu-nlp-wiki
 `admin/layer-rules/clauses.md`) with one rule of the colometric tradition (Marschall 2024, §6.1.2; Louw 1973, p. 105). A noun phrase and the relative clause inside it share a line, up to 30 syllables,
 and a relative clause keeps its relative word (or the preposition just before it). Built by CodPipe (settings
-1.9.0) from the text 13 parse as corrected under the written UD rules (UD71; parse manifest f5aaf912). Line
-breaks only: 37,046 lines. Version 6 (F198, F202) adds two rules: one adjective directly after its verb
+1.9.0) from the text 13 parse as corrected under the written UD rules (UD72; parse manifest 82d66ec3). Line
+breaks only: 37,047 lines. Version 7 (F219, with UD72) adds rule 15: a verb form joined to a preposition heads no clause (*which was
+prepared with and according to a preparatory redemption*, Alma 13:3, not *with / and according to / a preparatory
+redemption*; one place). Version 6 (F198, F202) adds two rules: one adjective directly after its verb
 heads no clause (*and carried helpless / even until*, Mosiah 27:19; one place), and a clause whose verb is left out
 (relation *orphan*) still heads a clause when a mark or a subject hangs on it (*and your minds / that the mysteries of
 God may be unfolded*; five verses). Version 5 (F149) adds rule 12: a joined participle used as a noun heads no clause
@@ -50,12 +52,12 @@ longer ends on it (*that they might witness / what the Lord had done for his son
 belongs to a deeper clause is not cut from its own (*which the Father hath commanded me / that I should give unto
 you*, 3 Nephi 18:14).
 
-## layer-iu.tsv (629a3f9a): Speech, version 16
+## layer-iu.tsv (9f3b6bab): Speech, version 17
 
 The Speech view: breaks where speech would pause, under the written rules (atu-nlp-wiki
-`admin/layer-rules/speech.md`), built by CodPipe from the same corrected parse. 32,121 lines. That page gives each
-version's changes, their sources, what each costs and what would reopen it; versions 8 to 16 are its sections
-11 to 19 (F78, F117, F119, F121, F148, F149, F157, F168, F197, F203, F195). Version 8:
+`admin/layer-rules/speech.md`), built by CodPipe from the same corrected parse. 32,445 lines. That page gives each
+version's changes, their sources, what each costs and what would reopen it; versions 8 to 17 are its sections
+11 to 20 (F78, F117, F119, F121, F148, F149, F157, F168, F197, F203, F195, F219). Version 8:
 
 1. A long phrase in front that a later word takes up again is broken from its clause (*whosoever will not come / the
    same is not compelled to come*, Alma 42:27), from a list read at every place.
@@ -104,26 +106,42 @@ Version 16 (F195, with UD70):
 3. A *while* clause that hangs on a noun is broken like an adverbial clause (*in the days of temptation / while the
    children of Israel were in the wilderness*, Jacob 1:7).
 
+Version 17 (F219, with UD72), on an address, the words said to the one spoken to:
+
+1. A line ends after an address that opens its clause (*And now my beloved brethren / I desire that ye should
+   remember*, Alma 34:37).
+2. A line ends after an address that closes its clause when another clause follows, unless that clause opens with
+   *that* (*And now I ask of you my brethren / how will any of you*, Alma 5:22).
+
+Neither breaks where the next words go on with the address, or where a line would then open after one or two words;
+both only add breaks.
+
 The longest line has 54 words (Helaman 14:28); the method has no length limit.
 
-## layer-clause.tsv (022b7ab3)
+## layer-clause.tsv (370e1d49)
 
-The Clauses lines without that rule, under version 6 like the table above: 37,658 lines. No view reads it; it is kept
+The Clauses lines without that rule, under version 7 like the table above: 37,659 lines. No view reads it; it is kept
 beside the new table (w388). `checks/private_wall.py` clears it by name.
 
-## layer-cola_nasselqvist.tsv (a31dd2d1)
+## layer-cola_nasselqvist.tsv (8575eff8)
 
 The Cola view: lines by Dan Nässelqvist's method for Greek prose (`editions/layers.json`), built by CodPipe from the
-same parse and the same clause pieces as Clauses, so the Clauses rules reach it too: 26,707 lines.
+same parse and the same clause pieces as Clauses, so the Clauses rules reach it too: 26,709 lines.
 Version 4 (F195, with UD70; atu-nlp-wiki `admin/layer-rules/cola.md`, section 6): a relative or question word goes
 on the line of its own clause (*I found the man / which the angel said unto me*, Alma 10:8), and a short piece made
 only of such words joins the piece after it (*the time is now at hand / that except ye do bestir yourselves*,
 Alma 60:29).
+Version 5 (F219, with UD72; the same page, section 3): what completes *become* or *wax* counts as a predicate
+(*Many had become hardened / because of the exceeding great length of the war*, Alma 62:41); a name directly after
+its noun is not cut from it (*on the east of the river Sidon*, Alma 43:53); a possessive is no place for a cut (*and
+because of their many flocks*, Alma 4:6, not *because of / their many flocks*); and an adjective used as a noun, with
+its own article or possessive, is a place for one (*did go forth / with their sick and their afflicted*, 3 Nephi
+17:9).
 
-## layer-pause_lrb.tsv (606e9503)
+## layer-pause_lrb.tsv (6bbc4690)
 
 The Predicted pauses view: lines where a formula predicts a break in speech (`editions/layers.json` gives what the
-view says of it), built by CodPipe from the same parse: 42,335 lines.
+view says of it), built by CodPipe from the same parse: 42,339 lines.
 
 ## layer-edu_trained.tsv (c4459927)
 

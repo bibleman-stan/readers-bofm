@@ -15265,7 +15265,7 @@ word	book	verse	form	break	by	opens
 15264	1 Nephi	15:33	God	0	none	
 15265	1 Nephi	15:33	if	1	clause	
 15266	1 Nephi	15:33	so	0	none	
-15267	1 Nephi	15:33	The	0	none	
+15267	1 Nephi	15:33	The	1	clause	
 15268	1 Nephi	15:33	kingdom	0	none	
 15269	1 Nephi	15:33	of	0	none	
 15270	1 Nephi	15:33	God	0	none	
@@ -25556,7 +25556,7 @@ word	book	verse	form	break	by	opens
 25555	2 Nephi	1:7	captivity	0	none	
 25556	2 Nephi	1:7	if	1	clause	
 25557	2 Nephi	1:7	so	0	none	
-25558	2 Nephi	1:7	it	0	none	
+25558	2 Nephi	1:7	it	1	clause	
 25559	2 Nephi	1:7	shall	0	none	
 25560	2 Nephi	1:7	be	0	none	
 25561	2 Nephi	1:7	because	0	none	
@@ -71420,7 +71420,7 @@ word	book	verse	form	break	by	opens
 71419	Mosiah	3:5	and	0	none	
 71420	Mosiah	3:5	the	0	none	
 71421	Mosiah	3:5	deaf	0	none	
-71422	Mosiah	3:5	to	1	clause	
+71422	Mosiah	3:5	to	0	none	
 71423	Mosiah	3:5	hear	0	none	
 71424	Mosiah	3:5	and	1	clause	
 71425	Mosiah	3:5	curing	0	none	
@@ -116763,10 +116763,10 @@ word	book	verse	form	break	by	opens
 116762	Alma	13:3	was	0	none	
 116763	Alma	13:3	prepared	0	none	
 116764	Alma	13:3	with	0	none	
-116765	Alma	13:3	and	1	clause	
+116765	Alma	13:3	and	0	none	
 116766	Alma	13:3	according	0	none	
 116767	Alma	13:3	to	0	none	
-116768	Alma	13:3	a	1	clause	
+116768	Alma	13:3	a	0	none	
 116769	Alma	13:3	preparatory	0	none	
 116770	Alma	13:3	redemption	0	none	
 116771	Alma	13:3	for	0	none	
@@ -154085,7 +154085,7 @@ word	book	verse	form	break	by	opens
 154084	Alma	42:13	destroyed	0	none	
 154085	Alma	42:13	if	1	clause	
 154086	Alma	42:13	so	0	none	
-154087	Alma	42:13	God	0	none	
+154087	Alma	42:13	God	1	clause	
 154088	Alma	42:13	would	0	none	
 154089	Alma	42:13	cease	0	none	
 154090	Alma	42:13	to	0	none	
@@ -205058,7 +205058,7 @@ word	book	verse	form	break	by	opens
 205057	Helaman	16:18	come	0	none	
 205058	Helaman	16:18	if	1	clause	
 205059	Helaman	16:18	so	0	none	
-205060	Helaman	16:18	and	0	none	
+205060	Helaman	16:18	and	1	clause	
 205061	Helaman	16:18	he	0	none	
 205062	Helaman	16:18	be	0	none	
 205063	Helaman	16:18	the	0	none	
@@ -215211,10 +215211,10 @@ word	book	verse	form	break	by	opens
 215210	3 Nephi	9:15	and	0	none	
 215211	3 Nephi	9:15	all	0	none	
 215212	3 Nephi	9:15	things	0	none	
-215213	3 Nephi	9:15	that	0	none	
+215213	3 Nephi	9:15	that	1	clause	
 215214	3 Nephi	9:15	in	0	none	
 215215	3 Nephi	9:15	them	0	none	
-215216	3 Nephi	9:15	is	1	clause	
+215216	3 Nephi	9:15	is	0	none	
 215217	3 Nephi	9:15	I	1	clause	
 215218	3 Nephi	9:15	was	0	none	
 215219	3 Nephi	9:15	with	0	none	
@@ -234312,7 +234312,7 @@ word	book	verse	form	break	by	opens
 234311	4 Nephi	1:5	receive	0	none	
 234312	4 Nephi	1:5	their	0	none	
 234313	4 Nephi	1:5	sight	0	none	
-234314	4 Nephi	1:5	and	1	clause	
+234314	4 Nephi	1:5	and	0	none	
 234315	4 Nephi	1:5	the	0	none	
 234316	4 Nephi	1:5	deaf	0	none	
 234317	4 Nephi	1:5	to	0	none	
@@ -244285,7 +244285,7 @@ word	book	verse	form	break	by	opens
 244284	Mormon	9:8	Scriptures	0	none	
 244285	Mormon	9:8	if	1	clause	
 244286	Mormon	9:8	so	0	none	
-244287	Mormon	9:8	they	0	none	
+244287	Mormon	9:8	they	1	clause	
 244288	Mormon	9:8	do	0	none	
 244289	Mormon	9:8	not	0	none	
 244290	Mormon	9:8	understand	0	none	
@@ -244396,10 +244396,10 @@ word	book	verse	form	break	by	opens
 244395	Mormon	9:11	and	0	none	
 244396	Mormon	9:11	all	0	none	
 244397	Mormon	9:11	things	0	none	
-244398	Mormon	9:11	that	0	none	
+244398	Mormon	9:11	that	1	clause	
 244399	Mormon	9:11	in	0	none	
 244400	Mormon	9:11	them	0	none	
-244401	Mormon	9:11	is	1	clause	
+244401	Mormon	9:11	is	0	none	
 244402	Mormon	9:12	Behold	1	verse	
 244403	Mormon	9:12	he	0	none	
 244404	Mormon	9:12	created	0	none	

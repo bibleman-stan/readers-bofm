@@ -5892,9 +5892,9 @@ word	book	verse	form	break	by	opens
 5891	1 Nephi	7:19	yea	0	none	
 5892	1 Nephi	7:19	and	0	none	
 5893	1 Nephi	7:19	also	0	none	
-5894	1 Nephi	7:19	her	1	cola_nasselqvist	
+5894	1 Nephi	7:19	her	0	none	
 5895	1 Nephi	7:19	mother	0	none	
-5896	1 Nephi	7:19	and	0	none	
+5896	1 Nephi	7:19	and	1	cola_nasselqvist	
 5897	1 Nephi	7:19	one	0	none	
 5898	1 Nephi	7:19	of	0	none	
 5899	1 Nephi	7:19	the	0	none	
@@ -20485,9 +20485,9 @@ word	book	verse	form	break	by	opens
 20484	1 Nephi	18:19	tears	0	none	
 20485	1 Nephi	18:19	and	0	none	
 20486	1 Nephi	18:19	prayers	0	none	
-20487	1 Nephi	18:19	and	0	none	
+20487	1 Nephi	18:19	and	1	cola_nasselqvist	
 20488	1 Nephi	18:19	also	0	none	
-20489	1 Nephi	18:19	my	1	cola_nasselqvist	
+20489	1 Nephi	18:19	my	0	none	
 20490	1 Nephi	18:19	children	0	none	
 20491	1 Nephi	18:19	did	0	none	
 20492	1 Nephi	18:19	not	0	none	
@@ -20851,9 +20851,9 @@ word	book	verse	form	break	by	opens
 20850	1 Nephi	19:1	father	0	none	
 20851	1 Nephi	19:1	and	0	none	
 20852	1 Nephi	19:1	also	0	none	
-20853	1 Nephi	19:1	our	1	cola_nasselqvist	
+20853	1 Nephi	19:1	our	0	none	
 20854	1 Nephi	19:1	journeyings	0	none	
-20855	1 Nephi	19:1	in	0	none	
+20855	1 Nephi	19:1	in	1	cola_nasselqvist	
 20856	1 Nephi	19:1	the	0	none	
 20857	1 Nephi	19:1	wilderness	0	none	
 20858	1 Nephi	19:1	and	0	none	
@@ -28325,8 +28325,8 @@ word	book	verse	form	break	by	opens
 28324	2 Nephi	3:2	of	0	none	
 28325	2 Nephi	3:2	thy	0	none	
 28326	2 Nephi	3:2	seed	0	none	
-28327	2 Nephi	3:2	with	0	none	
-28328	2 Nephi	3:2	thy	1	cola_nasselqvist	
+28327	2 Nephi	3:2	with	1	cola_nasselqvist	
+28328	2 Nephi	3:2	thy	0	none	
 28329	2 Nephi	3:2	brethren	0	none	
 28330	2 Nephi	3:2	for	0	none	
 28331	2 Nephi	3:2	thy	0	none	
@@ -38113,14 +38113,14 @@ word	book	verse	form	break	by	opens
 38112	2 Nephi	12:12	hosts	0	none	
 38113	2 Nephi	12:12	soon	0	none	
 38114	2 Nephi	12:12	cometh	0	none	
-38115	2 Nephi	12:12	upon	1	cola_nasselqvist	
+38115	2 Nephi	12:12	upon	0	none	
 38116	2 Nephi	12:12	all	0	none	
 38117	2 Nephi	12:12	nations	0	none	
 38118	2 Nephi	12:12	yea	0	none	
 38119	2 Nephi	12:12	upon	0	none	
 38120	2 Nephi	12:12	every	0	none	
 38121	2 Nephi	12:12	one	0	none	
-38122	2 Nephi	12:12	yea	0	none	
+38122	2 Nephi	12:12	yea	1	cola_nasselqvist	
 38123	2 Nephi	12:12	upon	0	none	
 38124	2 Nephi	12:12	the	0	none	
 38125	2 Nephi	12:12	proud	0	none	
@@ -39125,9 +39125,9 @@ word	book	verse	form	break	by	opens
 39124	2 Nephi	14:5	of	0	none	
 39125	2 Nephi	14:5	mount	0	none	
 39126	2 Nephi	14:5	Zion	0	none	
-39127	2 Nephi	14:5	and	0	none	
+39127	2 Nephi	14:5	and	1	cola_nasselqvist	
 39128	2 Nephi	14:5	upon	0	none	
-39129	2 Nephi	14:5	her	1	cola_nasselqvist	
+39129	2 Nephi	14:5	her	0	none	
 39130	2 Nephi	14:5	assemblies	0	none	
 39131	2 Nephi	14:5	a	0	none	
 39132	2 Nephi	14:5	cloud	0	none	
@@ -65501,7 +65501,7 @@ word	book	verse	form	break	by	opens
 65500	Jarom	1:8	became	0	none	
 65501	Jarom	1:8	exceeding	0	none	
 65502	Jarom	1:8	rich	0	none	
-65503	Jarom	1:8	in	0	none	
+65503	Jarom	1:8	in	1	cola_nasselqvist	
 65504	Jarom	1:8	gold	0	none	
 65505	Jarom	1:8	and	0	none	
 65506	Jarom	1:8	in	0	none	
@@ -65514,9 +65514,9 @@ word	book	verse	form	break	by	opens
 65513	Jarom	1:8	in	0	none	
 65514	Jarom	1:8	fine	0	none	
 65515	Jarom	1:8	workmanship	0	none	
-65516	Jarom	1:8	of	1	cola_nasselqvist	
+65516	Jarom	1:8	of	0	none	
 65517	Jarom	1:8	wood	0	none	
-65518	Jarom	1:8	in	0	none	
+65518	Jarom	1:8	in	1	cola_nasselqvist	
 65519	Jarom	1:8	buildings	0	none	
 65520	Jarom	1:8	and	0	none	
 65521	Jarom	1:8	in	0	none	
@@ -72624,8 +72624,8 @@ word	book	verse	form	break	by	opens
 72623	Mosiah	4:6	and	0	none	
 72624	Mosiah	4:6	his	0	none	
 72625	Mosiah	4:6	wisdom	0	none	
-72626	Mosiah	4:6	and	0	none	
-72627	Mosiah	4:6	his	1	cola_nasselqvist	
+72626	Mosiah	4:6	and	1	cola_nasselqvist	
+72627	Mosiah	4:6	his	0	none	
 72628	Mosiah	4:6	patience	0	none	
 72629	Mosiah	4:6	and	0	none	
 72630	Mosiah	4:6	his	0	none	
@@ -76079,9 +76079,9 @@ word	book	verse	form	break	by	opens
 76078	Mosiah	7:22	and	0	none	
 76079	Mosiah	7:22	even	0	none	
 76080	Mosiah	7:22	all	0	none	
-76081	Mosiah	7:22	our	1	cola_nasselqvist	
+76081	Mosiah	7:22	our	0	none	
 76082	Mosiah	7:22	grain	0	none	
-76083	Mosiah	7:22	of	0	none	
+76083	Mosiah	7:22	of	1	cola_nasselqvist	
 76084	Mosiah	7:22	every	0	none	
 76085	Mosiah	7:22	kind	0	none	
 76086	Mosiah	7:22	and	0	none	
@@ -79473,8 +79473,8 @@ word	book	verse	form	break	by	opens
 79472	Mosiah	11:4	and	0	none	
 79473	Mosiah	11:4	his	0	none	
 79474	Mosiah	11:4	wives	0	none	
-79475	Mosiah	11:4	and	0	none	
-79476	Mosiah	11:4	his	1	cola_nasselqvist	
+79475	Mosiah	11:4	and	1	cola_nasselqvist	
+79476	Mosiah	11:4	his	0	none	
 79477	Mosiah	11:4	concubines	0	none	
 79478	Mosiah	11:4	and	0	none	
 79479	Mosiah	11:4	also	0	none	
@@ -82508,10 +82508,10 @@ word	book	verse	form	break	by	opens
 82507	Mosiah	13:24	man	0	none	
 82508	Mosiah	13:24	servant	0	none	
 82509	Mosiah	13:24	nor	0	none	
-82510	Mosiah	13:24	his	1	cola_nasselqvist	
+82510	Mosiah	13:24	his	0	none	
 82511	Mosiah	13:24	maid	0	none	
 82512	Mosiah	13:24	servant	0	none	
-82513	Mosiah	13:24	nor	0	none	
+82513	Mosiah	13:24	nor	1	cola_nasselqvist	
 82514	Mosiah	13:24	his	0	none	
 82515	Mosiah	13:24	ox	0	none	
 82516	Mosiah	13:24	nor	0	none	
@@ -103643,7 +103643,7 @@ word	book	verse	form	break	by	opens
 103642	Alma	4:6	to	0	none	
 103643	Alma	4:6	wax	0	none	
 103644	Alma	4:6	proud	0	none	
-103645	Alma	4:6	because	0	none	
+103645	Alma	4:6	because	1	cola_nasselqvist	
 103646	Alma	4:6	of	0	none	
 103647	Alma	4:6	their	0	none	
 103648	Alma	4:6	exceeding	0	none	
@@ -103653,11 +103653,11 @@ word	book	verse	form	break	by	opens
 103652	Alma	4:6	fine	0	none	
 103653	Alma	4:6	silks	0	none	
 103654	Alma	4:6	and	0	none	
-103655	Alma	4:6	their	1	cola_nasselqvist	
+103655	Alma	4:6	their	0	none	
 103656	Alma	4:6	fine	0	none	
 103657	Alma	4:6	twined	0	none	
 103658	Alma	4:6	linen	0	none	
-103659	Alma	4:6	and	0	none	
+103659	Alma	4:6	and	1	cola_nasselqvist	
 103660	Alma	4:6	because	0	none	
 103661	Alma	4:6	of	0	none	
 103662	Alma	4:6	their	0	none	
@@ -141566,8 +141566,8 @@ word	book	verse	form	break	by	opens
 141565	Alma	31:28	and	0	none	
 141566	Alma	31:28	their	0	none	
 141567	Alma	31:28	ringlets	0	none	
-141568	Alma	31:28	and	0	none	
-141569	Alma	31:28	their	1	cola_nasselqvist	
+141568	Alma	31:28	and	1	cola_nasselqvist	
+141569	Alma	31:28	their	0	none	
 141570	Alma	31:28	bracelets	0	none	
 141571	Alma	31:28	and	0	none	
 141572	Alma	31:28	their	0	none	
@@ -149188,10 +149188,10 @@ word	book	verse	form	break	by	opens
 149187	Alma	37:23	their	0	none	
 149188	Alma	37:23	brethren	0	none	
 149189	Alma	37:23	yea	0	none	
-149190	Alma	37:23	their	1	cola_nasselqvist	
+149190	Alma	37:23	their	0	none	
 149191	Alma	37:23	secret	0	none	
 149192	Alma	37:23	works	0	none	
-149193	Alma	37:23	their	0	none	
+149193	Alma	37:23	their	1	cola_nasselqvist	
 149194	Alma	37:23	works	0	none	
 149195	Alma	37:23	of	0	none	
 149196	Alma	37:23	darkness	0	none	
@@ -156662,8 +156662,8 @@ word	book	verse	form	break	by	opens
 156661	Alma	43:45	liberties	0	none	
 156662	Alma	43:45	their	0	none	
 156663	Alma	43:45	wives	0	none	
-156664	Alma	43:45	and	0	none	
-156665	Alma	43:45	their	1	cola_nasselqvist	
+156664	Alma	43:45	and	1	cola_nasselqvist	
+156665	Alma	43:45	their	0	none	
 156666	Alma	43:45	children	0	none	
 156667	Alma	43:45	and	0	none	
 156668	Alma	43:45	their	0	none	
@@ -165216,8 +165216,8 @@ word	book	verse	form	break	by	opens
 165215	Alma	50:6	against	0	none	
 165216	Alma	50:6	the	0	none	
 165217	Alma	50:6	coming	0	none	
-165218	Alma	50:6	of	0	none	
-165219	Alma	50:6	their	1	cola_nasselqvist	
+165218	Alma	50:6	of	1	cola_nasselqvist	
+165219	Alma	50:6	their	0	none	
 165220	Alma	50:6	enemies	0	none	
 165221	Alma	50:6	round	0	none	
 165222	Alma	50:6	about	0	none	
@@ -165815,8 +165815,8 @@ word	book	verse	form	break	by	opens
 165814	Alma	50:21	yea	0	none	
 165815	Alma	50:21	their	0	none	
 165816	Alma	50:21	murderings	0	none	
-165817	Alma	50:21	and	0	none	
-165818	Alma	50:21	their	1	cola_nasselqvist	
+165817	Alma	50:21	and	1	cola_nasselqvist	
+165818	Alma	50:21	their	0	none	
 165819	Alma	50:21	plunderings	0	none	
 165820	Alma	50:21	their	0	none	
 165821	Alma	50:21	idolatry	0	none	
@@ -175496,9 +175496,9 @@ word	book	verse	form	break	by	opens
 175495	Alma	56:54	to	0	none	
 175496	Alma	56:54	deliver	0	none	
 175497	Alma	56:54	up	0	none	
-175498	Alma	56:54	their	1	cola_nasselqvist	
+175498	Alma	56:54	their	0	none	
 175499	Alma	56:54	weapons	0	none	
-175500	Alma	56:54	of	0	none	
+175500	Alma	56:54	of	1	cola_nasselqvist	
 175501	Alma	56:54	war	0	none	
 175502	Alma	56:54	and	0	none	
 175503	Alma	56:54	also	0	none	
@@ -175868,9 +175868,9 @@ word	book	verse	form	break	by	opens
 175867	Alma	57:6	an	0	none	
 175868	Alma	57:6	addition	0	none	
 175869	Alma	57:6	to	0	none	
-175870	Alma	57:6	our	1	cola_nasselqvist	
+175870	Alma	57:6	our	0	none	
 175871	Alma	57:6	army	0	none	
-175872	Alma	57:6	from	0	none	
+175872	Alma	57:6	from	1	cola_nasselqvist	
 175873	Alma	57:6	the	0	none	
 175874	Alma	57:6	land	0	none	
 175875	Alma	57:6	of	0	none	
@@ -177724,9 +177724,9 @@ word	book	verse	form	break	by	opens
 177723	Alma	58:12	our	0	none	
 177724	Alma	58:12	possessions	0	none	
 177725	Alma	58:12	and	0	none	
-177726	Alma	58:12	our	1	cola_nasselqvist	
+177726	Alma	58:12	our	0	none	
 177727	Alma	58:12	wives	0	none	
-177728	Alma	58:12	and	0	none	
+177728	Alma	58:12	and	1	cola_nasselqvist	
 177729	Alma	58:12	our	0	none	
 177730	Alma	58:12	children	0	none	
 177731	Alma	58:12	and	0	none	
@@ -183863,17 +183863,17 @@ word	book	verse	form	break	by	opens
 183862	Alma	62:41	of	0	none	
 183863	Alma	62:41	the	0	none	
 183864	Alma	62:41	war	0	none	
-183865	Alma	62:41	between	0	none	
+183865	Alma	62:41	between	1	cola_nasselqvist	
 183866	Alma	62:41	the	0	none	
 183867	Alma	62:41	Nephites	0	none	
-183868	Alma	62:41	and	1	cola_nasselqvist	
+183868	Alma	62:41	and	0	none	
 183869	Alma	62:41	the	0	none	
 183870	Alma	62:41	Lamanites	0	none	
 183871	Alma	62:41	many	0	none	
 183872	Alma	62:41	had	0	none	
 183873	Alma	62:41	become	0	none	
 183874	Alma	62:41	hardened	0	none	
-183875	Alma	62:41	because	0	none	
+183875	Alma	62:41	because	1	cola_nasselqvist	
 183876	Alma	62:41	of	0	none	
 183877	Alma	62:41	the	0	none	
 183878	Alma	62:41	exceeding	0	none	
@@ -187326,9 +187326,9 @@ word	book	verse	form	break	by	opens
 187325	Helaman	3:9	their	0	none	
 187326	Helaman	3:9	temples	0	none	
 187327	Helaman	3:9	and	0	none	
-187328	Helaman	3:9	their	1	cola_nasselqvist	
+187328	Helaman	3:9	their	0	none	
 187329	Helaman	3:9	synagogues	0	none	
-187330	Helaman	3:9	and	0	none	
+187330	Helaman	3:9	and	1	cola_nasselqvist	
 187331	Helaman	3:9	their	0	none	
 187332	Helaman	3:9	sanctuaries	0	none	
 187333	Helaman	3:9	and	0	none	
@@ -187467,7 +187467,7 @@ word	book	verse	form	break	by	opens
 187466	Helaman	3:14	and	0	none	
 187467	Helaman	3:14	their	0	none	
 187468	Helaman	3:14	preaching	0	none	
-187469	Helaman	3:14	and	1	cola_nasselqvist	
+187469	Helaman	3:14	and	0	none	
 187470	Helaman	3:14	their	0	none	
 187471	Helaman	3:14	prophecies	0	none	
 187472	Helaman	3:14	and	0	none	
@@ -187478,19 +187478,19 @@ word	book	verse	form	break	by	opens
 187477	Helaman	3:14	building	0	none	
 187478	Helaman	3:14	of	0	none	
 187479	Helaman	3:14	ships	0	none	
-187480	Helaman	3:14	and	0	none	
-187481	Helaman	3:14	their	1	cola_nasselqvist	
+187480	Helaman	3:14	and	1	cola_nasselqvist	
+187481	Helaman	3:14	their	0	none	
 187482	Helaman	3:14	building	0	none	
 187483	Helaman	3:14	of	0	none	
 187484	Helaman	3:14	temples	0	none	
 187485	Helaman	3:14	and	0	none	
 187486	Helaman	3:14	of	0	none	
 187487	Helaman	3:14	synagogues	0	none	
-187488	Helaman	3:14	and	0	none	
+187488	Helaman	3:14	and	1	cola_nasselqvist	
 187489	Helaman	3:14	their	0	none	
 187490	Helaman	3:14	sanctuaries	0	none	
 187491	Helaman	3:14	and	0	none	
-187492	Helaman	3:14	their	1	cola_nasselqvist	
+187492	Helaman	3:14	their	0	none	
 187493	Helaman	3:14	righteousness	0	none	
 187494	Helaman	3:14	and	0	none	
 187495	Helaman	3:14	their	0	none	
@@ -207258,8 +207258,8 @@ word	book	verse	form	break	by	opens
 207257	3 Nephi	2:12	and	0	none	
 207258	3 Nephi	2:12	their	0	none	
 207259	3 Nephi	2:12	privileges	0	none	
-207260	3 Nephi	2:12	of	0	none	
-207261	3 Nephi	2:12	their	1	cola_nasselqvist	
+207260	3 Nephi	2:12	of	1	cola_nasselqvist	
+207261	3 Nephi	2:12	their	0	none	
 207262	3 Nephi	2:12	church	0	none	
 207263	3 Nephi	2:12	and	0	none	
 207264	3 Nephi	2:12	of	0	none	
@@ -214131,11 +214131,11 @@ word	book	verse	form	break	by	opens
 214130	3 Nephi	8:17	earth	0	none	
 214131	3 Nephi	8:17	became	0	none	
 214132	3 Nephi	8:17	deformed	0	none	
-214133	3 Nephi	8:17	because	0	none	
+214133	3 Nephi	8:17	because	1	cola_nasselqvist	
 214134	3 Nephi	8:17	of	0	none	
 214135	3 Nephi	8:17	the	0	none	
 214136	3 Nephi	8:17	tempests	0	none	
-214137	3 Nephi	8:17	and	1	cola_nasselqvist	
+214137	3 Nephi	8:17	and	0	none	
 214138	3 Nephi	8:17	the	0	none	
 214139	3 Nephi	8:17	thunderings	0	none	
 214140	3 Nephi	8:17	and	0	none	
@@ -222482,11 +222482,11 @@ word	book	verse	form	break	by	opens
 222481	3 Nephi	17:9	did	0	none	
 222482	3 Nephi	17:9	go	0	none	
 222483	3 Nephi	17:9	forth	0	none	
-222484	3 Nephi	17:9	with	0	none	
+222484	3 Nephi	17:9	with	1	cola_nasselqvist	
 222485	3 Nephi	17:9	their	0	none	
 222486	3 Nephi	17:9	sick	0	none	
 222487	3 Nephi	17:9	and	0	none	
-222488	3 Nephi	17:9	their	1	cola_nasselqvist	
+222488	3 Nephi	17:9	their	0	none	
 222489	3 Nephi	17:9	afflicted	0	none	
 222490	3 Nephi	17:9	and	0	none	
 222491	3 Nephi	17:9	their	0	none	
@@ -234042,8 +234042,8 @@ word	book	verse	form	break	by	opens
 234041	3 Nephi	30:2	your	0	none	
 234042	3 Nephi	30:2	secret	0	none	
 234043	3 Nephi	30:2	abominations	0	none	
-234044	3 Nephi	30:2	and	0	none	
-234045	3 Nephi	30:2	your	1	cola_nasselqvist	
+234044	3 Nephi	30:2	and	1	cola_nasselqvist	
+234045	3 Nephi	30:2	your	0	none	
 234046	3 Nephi	30:2	idolatries	0	none	
 234047	3 Nephi	30:2	and	0	none	
 234048	3 Nephi	30:2	of	0	none	
@@ -237918,8 +237918,8 @@ word	book	verse	form	break	by	opens
 237917	Mormon	2:27	the	0	none	
 237918	Mormon	2:27	great	0	none	
 237919	Mormon	2:27	calamity	0	none	
-237920	Mormon	2:27	of	0	none	
-237921	Mormon	2:27	my	1	cola_nasselqvist	
+237920	Mormon	2:27	of	1	cola_nasselqvist	
+237921	Mormon	2:27	my	0	none	
 237922	Mormon	2:27	people	0	none	
 237923	Mormon	2:27	because	0	none	
 237924	Mormon	2:27	of	0	none	
@@ -241175,8 +241175,8 @@ word	book	verse	form	break	by	opens
 241174	Mormon	6:7	with	0	none	
 241175	Mormon	6:7	their	0	none	
 241176	Mormon	6:7	wives	0	none	
-241177	Mormon	6:7	and	0	none	
-241178	Mormon	6:7	their	1	cola_nasselqvist	
+241177	Mormon	6:7	and	1	cola_nasselqvist	
+241178	Mormon	6:7	their	0	none	
 241179	Mormon	6:7	children	0	none	
 241180	Mormon	6:7	did	0	none	
 241181	Mormon	6:7	now	0	none	
@@ -246287,8 +246287,8 @@ word	book	verse	form	break	by	opens
 246286	Ether	1:41	of	0	none	
 246287	Ether	1:41	every	0	none	
 246288	Ether	1:41	kind	0	none	
-246289	Ether	1:41	and	0	none	
-246290	Ether	1:41	thy	1	cola_nasselqvist	
+246289	Ether	1:41	and	1	cola_nasselqvist	
+246290	Ether	1:41	thy	0	none	
 246291	Ether	1:41	family	0	none	
 246292	Ether	1:41	and	0	none	
 246293	Ether	1:41	also	0	none	
@@ -246298,9 +246298,9 @@ word	book	verse	form	break	by	opens
 246297	Ether	1:41	and	0	none	
 246298	Ether	1:41	his	0	none	
 246299	Ether	1:41	family	0	none	
-246300	Ether	1:41	and	0	none	
+246300	Ether	1:41	and	1	cola_nasselqvist	
 246301	Ether	1:41	also	0	none	
-246302	Ether	1:41	thy	1	cola_nasselqvist	
+246302	Ether	1:41	thy	0	none	
 246303	Ether	1:41	friends	0	none	
 246304	Ether	1:41	and	0	none	
 246305	Ether	1:41	their	0	none	
