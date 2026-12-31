@@ -1,8 +1,12 @@
 'use strict';
 // The start page's first row: a few questions a reader of this book might ask, each answered by a small
 // picture drawn from the text itself and opened in full by one click (F210). ClAM, 2026-12-30.
-// Nothing here is stored: every picture is counted from the loaded text when the page opens, with the same
-// functions as the full views, so a card can never disagree with the view it opens.
+// Every picture is counted from the text with the same functions as the full views, so a card cannot disagree
+// with the view it opens. Four are counted when the page opens. The third needs the links of every word of the
+// text, which takes a slow device seconds to count; its few figures (six words, one link, two wordings) are counted
+// when the site is built, by facts() below, and kept in start-data.js (start-build.cjs). The page gives them with
+// the `kept` option. They are used only if they were counted for this card from a text of as many verses and parsed
+// words; else the card counts them here, when alike.js is loaded, or shows no picture.
 // The page gives open({query,against,view,book,ref}); the views named here must be loaded before show({verses}).
 const makeStart=(()=>{
   const cards=[
@@ -31,6 +35,39 @@ const makeStart=(()=>{
     });
     return out+'</svg>';
   }
+  // The third card's figures, counted from the text: the words used most like the card's word, and one real link.
+  function alikeFacts(verses,c){
+    const ix=makeAlike.index(verses),who=makeAlike.subject(find(verses,c.query)),list=who&&makeAlike.like(ix,who.word,6);
+    if(!list?.length)return null;
+    // One real link for the word a newcomer would not expect in the list: of those the two share with a noun,
+    // verb, adjective or adverb (a shared "with" or "the" explains nothing), the one with the most places for
+    // both (the smaller of the two counts), then the heavier.
+    const name=w=>w.split('\t')[0],odd=list.find(o=>name(o.word)===c.why),mine=ix.places.get(who.word),theirs=odd&&ix.places.get(odd.word);
+    const least=f=>Math.min(mine.get(f),theirs.get(f)),link=odd&&odd.shared.filter(([f])=>/^(NOUN|PROPN|VERB|ADJ|ADV)$/.test(f.split('\t')[2])).sort((p,q)=>least(q[0])-least(p[0])||q[1]-p[1])[0];
+    let why=null;
+    if(link){
+      // The link is shown, not named: for each of the two words the shortest wording in the text that holds
+      // it, from the one word to the other as printed. The counts are of this one kind of link.
+      const f=link[0],[rel,lemma]=f.slice(1).split('\t');
+      const shortest=w=>find(verses,makeAlike.query(w,f)).map(x=>{
+        const t=x.t,o=f[0]==='>'?t.parent:t.kids.find(k=>k.rel===rel&&k.lemma.toLowerCase()===lemma);if(!o)return null;
+        const lo=t.i<o.i?t:o,hi=t.i<o.i?o:t;return {size:hi.i-lo.i,text:x.v.text.slice(lo.start,hi.end)};
+      }).filter(Boolean).sort((p,q)=>p.size-q.size)[0];
+      const a=shortest(who.word),b=shortest(odd.word);
+      why={lemma,a:a?a.text:'',b:b?b.text:'',na:mine.get(f),nb:theirs.get(f)};
+    }
+    return {query:c.query,ask:c.why,word:name(who.word),list:list.map(o=>name(o.word)),why};
+  }
+  const parsed=verses=>verses.reduce((n,v)=>n+v.tokens.length,0);
+  // What a build keeps: the third card's figures, with the size of the text they were counted from.
+  const facts=verses=>({verses:verses.length,tokens:parsed(verses),alike:alikeFacts(verses,cards.find(c=>c.id==='alike'))});
+  // The kept figures, if they are this card's and this text's and of the shape drawn below; else nothing.
+  function read(kept,verses,c){
+    const f=kept?.alike,y=f?.why,text=x=>typeof x==='string',count=x=>Number.isInteger(x)&&x>0;
+    if(!f||kept.verses!==verses.length||kept.tokens!==parsed(verses)||f.query!==c.query||f.ask!==c.why||!text(f.word)||!Array.isArray(f.list)||!f.list.length||!f.list.every(text))return null;
+    if(y!==null&&!(y&&text(y.lemma)&&text(y.a)&&text(y.b)&&count(y.na)&&count(y.nb)))return null;
+    return f;
+  }
   const pictures={
     pair({verses,esc,fmt},c){
       const a=find(verses,c.query),b=find(verses,c.against),by=new Map();
@@ -46,28 +83,11 @@ const makeStart=(()=>{
       return lanes(verses,[hits])+'<p class="got">'+fmt(hits.length)+' places in '+s.L.books.filter(b=>b.count).length+' of '+s.L.books.length+' books'+
         (top?'<br>thickest in '+esc(top.book+' '+top.ch)+' ('+fmt(top.hits.length)+' places, '+(1000*top.hits.length/top.words).toFixed(0)+' in every 1,000 words)':'')+'</p>';
     },
-    alike({verses,esc,fmt},c){
-      const ix=makeAlike.index(verses),who=makeAlike.subject(find(verses,c.query)),list=who&&makeAlike.like(ix,who.word,6);
-      if(!list?.length)return '';
-      // One real link for the word a newcomer would not expect in the list: of those the two share with a noun,
-      // verb, adjective or adverb (a shared "with" or "the" explains nothing), the one with the most places for
-      // both (the smaller of the two counts), then the heavier.
-      const name=w=>w.split('\t')[0],odd=list.find(o=>name(o.word)===c.why),mine=ix.places.get(who.word),theirs=odd&&ix.places.get(odd.word);
-      const least=f=>Math.min(mine.get(f),theirs.get(f)),link=odd&&odd.shared.filter(([f])=>/^(NOUN|PROPN|VERB|ADJ|ADV)$/.test(f.split('\t')[2])).sort((p,q)=>least(q[0])-least(p[0])||q[1]-p[1])[0];
-      let why='';
-      if(link){
-        // The link is shown, not named: for each of the two words the shortest wording in the text that holds
-        // it, from the one word to the other as printed. The counts are of this one kind of link.
-        const f=link[0],[rel,lemma]=f.slice(1).split('\t'),n=k=>fmt(k)+(k===1?' place':' places');
-        const shortest=w=>find(verses,makeAlike.query(w,f)).map(x=>{
-          const t=x.t,o=f[0]==='>'?t.parent:t.kids.find(k=>k.rel===rel&&k.lemma.toLowerCase()===lemma);if(!o)return null;
-          const lo=t.i<o.i?t:o,hi=t.i<o.i?o:t;return {size:hi.i-lo.i,text:x.v.text.slice(lo.start,hi.end)};
-        }).filter(Boolean).sort((p,q)=>p.size-q.size)[0];
-        const a=shortest(who.word),b=shortest(odd.word),na=mine.get(f),nb=theirs.get(f);
-        why='<p class="got">Why '+esc(c.why)+'? Both stand with “'+esc(lemma)+'” in the same way'+(a&&b?': “'+esc(a.text)+'”, “'+esc(b.text)+'”':'')+
-          ' <small>('+(na===nb?n(na)+' each':esc(name(who.word))+' in '+n(na)+', '+esc(c.why)+' in '+n(nb))+')</small></p>';
-      }
-      return '<p class="chips">'+list.map(o=>'<span>'+esc(name(o.word))+'</span>').join(' ')+'</p>'+why;
+    alike({verses,esc,fmt,kept},c){
+      const f=read(kept,verses,c)||(typeof makeAlike==='undefined'?null:alikeFacts(verses,c));if(!f)return '';
+      const n=k=>fmt(k)+(k===1?' place':' places'),y=f.why;
+      return '<p class="chips">'+f.list.map(w=>'<span>'+esc(w)+'</span>').join(' ')+'</p>'+(y?'<p class="got">Why '+esc(c.why)+'? Both stand with “'+esc(y.lemma)+'” in the same way'+(y.a&&y.b?': “'+esc(y.a)+'”, “'+esc(y.b)+'”':'')+
+        ' <small>('+(y.na===y.nb?n(y.na)+' each':esc(f.word)+' in '+n(y.na)+', '+esc(c.why)+' in '+n(y.nb))+')</small></p>':'');
     },
     company({verses,esc,fmt},c){
       const s=makeSketch.counts({a:{query:c.query,hits:find(verses,c.query)},b:{query:c.against,hits:find(verses,c.against)}});
@@ -86,11 +106,12 @@ const makeStart=(()=>{
         (kids.length?'; '+kids.map(t=>'<em>'+esc(t.form)+'</em>').join(', ')+' depend on it':'')+'</p>';
     }
   };
-  function make({root,esc,fmt,open}){
+  // kept: the page's way to the build's figures, a function that gives the content of start-data.js, or nothing.
+  function make({root,esc,fmt,open,kept=null}){
     const draw=input=>{
       root.innerHTML='<div class="starts">'+cards.map((c,i)=>{
         let picture='';
-        if(input?.verses)try{picture=pictures[c.id]({...input,esc,fmt},c)}catch(e){picture=''}
+        if(input?.verses)try{picture=pictures[c.id]({...input,esc,fmt,kept:c.id==='alike'&&kept?kept():null},c)}catch(e){picture=''}
         return '<button class="start-card" data-i="'+i+'"><span class="ask">'+esc(c.ask)+'</span><span class="say">'+esc(c.say)+'</span>'+
           '<span class="pic">'+(picture||(input?.verses?'':'<span class="wait">reading the text…</span>'))+'</span>'+
           '<span class="go"><code>'+esc(c.query+(c.against?'  ·  '+c.against:''))+'</code> <span>'+esc(c.view)+' →</span></span></button>';
@@ -100,6 +121,6 @@ const makeStart=(()=>{
     draw(null);
     return {show:draw,cards};
   }
-  return Object.assign(make,{cards,pictures,lanes});
+  return Object.assign(make,{cards,pictures,lanes,facts,read});
 })();
 if(typeof module!=='undefined')module.exports=makeStart;

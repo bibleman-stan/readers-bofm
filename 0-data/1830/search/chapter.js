@@ -31,8 +31,11 @@ const makeChapter=(()=>{
     }
     // A word of content: one that the parse most often tags as a noun, verb, adjective, adverb or name.
     const content=new Set([...tags].filter(([l,m])=>CONTENT.has([...m].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1))[0][0])).map(x=>x[0]));
-    kept.set(verses,L={chapters,at,total,words,books,content,tops:new Map()});return L;
+    kept.set(verses,L={chapters,at,total,words,books,content,tops:new Map(),forms:null,counted:new Map()});return L;
   }
+  // The printed words of every verse as they are compared (small letters, one kind of apostrophe): made once for a
+  // text, when a chapter's repeated wordings are first counted, and kept with its layout.
+  function folded(verses){const L=layout(verses);if(!L.forms){L.forms=new Map();for(const v of verses)L.forms.set(v,v.words.map(w=>fold(w.form)))}return L.forms}
   // The dictionary words used more often in the chapter than in all the other chapters, the most marked first.
   function marked(L,c,{k=K,min=MIN,limit=TOP}={}){
     const rest=L.words-c.words,out=[];
@@ -45,7 +48,7 @@ const makeChapter=(()=>{
   }
   // Runs of printed words, inside one verse, that stand at least twice in the chapter.
   function repeated(verses,c,{least=3,most=12,limit=12}={}){
-    const seqs=c.verses.map(v=>v.words.map(w=>fold(w.form))),all=new Map();
+    const forms=folded(verses),seqs=c.verses.map(v=>forms.get(v)||v.words.map(w=>fold(w.form))),all=new Map();
     for(let len=most;len>=least;len--){
       const m=new Map();
       seqs.forEach((f,vi)=>{for(let i=0;i+len<=f.length;i++){
@@ -68,7 +71,7 @@ const makeChapter=(()=>{
     const byLen=new Map(),firsts=new Set();
     for(const r of shown){let s=byLen.get(r.len);if(!s)byLen.set(r.len,s=new Map());s.set(r.run,r);firsts.add(r.run.slice(0,r.run.indexOf(' ')))}
     if(shown.length)for(const v of verses){
-      const f=v.words.map(w=>fold(w.form));
+      const f=forms.get(v);
       for(let i=0;i<f.length;i++){
         if(!firsts.has(f[i]))continue;
         for(const [len,s] of byLen){if(i+len>f.length)continue;const r=s.get(f.slice(i,i+len).join(' '));if(r)r.all++}
@@ -91,8 +94,15 @@ const makeChapter=(()=>{
     }
     return out.sort((a,b)=>b.shared.length-a.shared.length||a.c.i-b.c.i).slice(0,6);
   }
+  // What is counted for a chapter is kept with the text's layout, for each choice of the numbers that can be
+  // chosen: a chapter opened again is not counted again. The view draws from a copy, so nothing it adds stays here.
   function counts(verses,book,ch,opts={}){
     const L=layout(verses),c=L.at.get(book+' '+ch);if(!c)throw Error('There is no '+book+' '+ch+' in this text.');
+    const key=c.i+' '+(opts.k??K)+' '+(opts.min??MIN)+' '+(opts.limit??TOP);let r=L.counted.get(key);
+    if(!r)L.counted.set(key,r=count(verses,L,c,opts));
+    return r;
+  }
+  function count(verses,L,c,opts){
     const short=c.words<SHORT,marks=short?[]:marked(L,c,opts),own=[],once=[];
     for(const [lemma,n] of c.lemmas)if(L.total.get(lemma)===n)(n===1?once:own).push({lemma,n});
     own.sort((a,b)=>b.n-a.n||cmp(a.lemma,b.lemma));once.sort((a,b)=>cmp(a.lemma,b.lemma));
@@ -118,7 +128,7 @@ const makeChapter=(()=>{
     let state=null;
     const one=(n,a,b)=>fmt(n)+' '+(n===1?a:b);
     function draw(s){
-      const r=counts(s.verses,s.book,s.chapter);state=s;s.r=r;
+      const r={...counts(s.verses,s.book,s.chapter)};state=s;s.r=r;
       // the word a link names: its row in the list of marked words is marked; where the word stands below the rows
       // the page starts with, the list is shown as far as that word
       r.at=-1;r.word=s.word||'';

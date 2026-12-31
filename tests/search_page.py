@@ -50,7 +50,12 @@ CODE = {"index.html", "app.js", "engine.js", "style.css", "catalog.js", "profile
         # F210 round one (atu-method 87ea059): its views, their style sheet and Related words (related-data.js, loaded only by
         # that panel, carries the WordNet notice)
         "alike.js", "arcs.js", "chapter.js", "forms.js", "map.js", "near.js", "overview.js", "recall.js", "related.js",
-        "related-data.js", "sketch.js", "start.js", "steps.js", "versus.js", "views.css", "wordtree.js"}
+        "related-data.js", "sketch.js", "start.js", "steps.js", "versus.js", "views.css", "wordtree.js",
+        # F210's studies (atu-method 1c26e8e, the combined search release): their scripts, and the counts the build makes
+        # for Words like it, Fill the gap, Repeated passages and the start page (alike-, blank-, repeats-, start-data.js)
+        "alike-data.js", "blank-data.js", "blank.js", "changes.js", "company.js", "compare.js", "lit.js", "patterns.js",
+        "repeats-data.js", "repeats.js", "repetitions.js", "show.js", "sides.js", "signposts.js", "start-data.js",
+        "studies.js", "tables.js", "usual.js"}
 made = CODE | {n for _, n, _ in books}
 have = {p.name for p in S.iterdir()}
 check(have == made, "the folder holds exactly the files the public build makes"

@@ -2,6 +2,9 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Concordance · Book of Mormon Analysis</title><link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="views.css">
+<script defer src="tables.js"></script>
+<script defer src="studies.js"></script>
+<script defer src="start-data.js"></script>
 <script defer src="start.js"></script>
 <script defer src="forms.js"></script>
 <script defer src="related.js"></script>
@@ -21,7 +24,7 @@
 </div>
 <small id="op-help" role="status"></small>
 <div class="tools"><button id="learn" aria-expanded="false" aria-controls="walk">Build a search, step by step</button>
-<button id="remember">Closest verses</button><button id="browse-chapter">Explore a chapter</button></div>
+<button id="remember">Closest verses</button><button id="browse-chapter">Explore a chapter</button><button id="signposts">Turns in the argument</button></div>
 <section id="walk" hidden><small>These examples search all 15 books.</small><div id="walk-content"></div></section>
 <div class="tools"><button id="examples" aria-expanded="true" aria-controls="start">Examples</button><button id="build" aria-expanded="false" aria-controls="builder">Build a query</button>
 <button id="save">☆ Save</button><select id="saved" aria-label="Saved queries" hidden></select><button id="link">Copy link</button></div>
@@ -49,6 +52,7 @@
 <div class="results" hidden id="results"><div class="tools"><div id="tabs"></div><button id="export">↓ Export TSV</button><button id="csv">↓ Export CSV</button></div>
 <div class="tools" id="options"><select id="sort" aria-label="Result order"><option value="ref">Scripture order</option><option value="left">Sort by word before</option><option value="right">Sort by word after</option><option value="left2">Second word before</option><option value="right2">Second word after</option><option value="left3">Third word before</option><option value="right3">Third word after</option><option value="form">Sort by form</option></select><label>Context <select id="window"><option>2</option><option selected>5</option><option>10</option></select> words</label><span id="hint"></span></div>
 <section id="association" hidden>
+<button type="button" id="company-open">Show graph</button>
 <div class="tools"><label>Rank by <select id="rank"><option value="pairs">Pair count</option><option value="score">logDice</option></select></label>
 <a href="https://nlp.fi.muni.cz/raslan/2008/papers/13.pdf#page=4" target="_blank" rel="noopener">logDice · Rychlý (2008), p. 9 ↗</a></div>
 <small>A neighbor shared by two hits counts twice. Overlapping windows can push this score above 14.</small>
@@ -68,7 +72,7 @@
 <small>A place matching both searches counts on both sides. The shares do not tell us why usage differs.</small>
 </form>
 <p id="visual-status" role="status"></p>
-<div id="overview" hidden></div><div id="versus" hidden></div><div id="sketch" hidden></div><div id="wordtree" hidden></div>
+<div id="overview" hidden></div><div id="versus" hidden></div><div id="sketch" hidden></div><div id="wordtree" hidden></div><div id="patterns" hidden></div>
 <button hidden id="back-chart">Return to chart</button>
 <div id="map" hidden></div>
 </section>
@@ -91,6 +95,9 @@
 <button id="compare-back" hidden>Back to comparison</button>
 </section>
 <div class="tools" id="line-tools">
+<button type="button" id="sides-open">On either side</button>
+<button type="button" id="usual-open">Words in common</button>
+<button type="button" id="lit-open">Places in the chapter</button>
 <label>Then by <select id="sort2"></select></label>
 <label>Then by <select id="sort3" aria-label="Third sort key"></select></label>
 <form class="tools" id="sample-form">
@@ -98,7 +105,7 @@
 <label>Seed <input id="seed" type="number" min="0" max="4294967295" required value="1" style="width:8em"></label>
 <button>Apply</button> <button id="unsample" type="button">All hits</button>
 </form><span id="sample-note" role="status"></span></div>
-<div id="list"></div><div class="pager"><button id="prev">‹ Previous</button><span id="page"></span><button id="next">Next ›</button></div></div>
+<div id="table-tools" hidden></div><div id="list"></div><div id="table-note" aria-live="polite" hidden></div><div class="pager"><button id="prev">‹ Previous</button><span id="page"></span><button id="next">Next ›</button></div></div>
 <footer><span data-name="text_name"></span> · <span data-name="parse_name"></span> · 1830 edition &nbsp; / &nbsp; Results follow the annotations. A match can reflect a parsing error. <a href="#guide" id="guide">Read the limits</a></footer></main>
 <dialog><button id="close" aria-label="Close">×</button><a class="home-link" href="/">Home</a><article></article></dialog>
 <template id="manual"><h2>Query guide</h2>
@@ -116,7 +123,7 @@
 <p><code>heart|hearts near5(hard*)</code> looks within five printed words on either side in the verse. Use <code>left3</code> or <code>right3</code> for one direction. The token versions are <code>nearToken5</code>, <code>leftToken3</code> and <code>rightToken3</code>. Select a hit to inspect the sentence and dependency links.</p>
 <p>Printed-word windows exclude the whole phrase and measure from its two ends. Token distances use the first token. For counts, a final apostrophe outside the token is ignored, so Moses’ counts with Moses and fathers’ with fathers.</p>
 <h3>Coverage</h3><p id="coverage"></p><p>Absent annotations cannot establish a negative linguistic finding. This version cannot identify speakers, a human antecedent, the agent God across voices, reported speech boundaries, main-clause openings, commands, intervening time clauses or purpose versus result. Searches for those meanings have no available count. A surface match or dependency is only evidence for the condition you wrote.</p>
-<p>Book rates use all UD tokens in the book. Neighbors count printed words within the verse, once per matching window. A repeated word can contribute twice. Results and exports count one hit per matching anchor regardless of how many dependents qualify.</p>
+<p>Book rates use all printed words in the book. Neighbors count printed words within the verse, once per matching window. A repeated word can contribute twice. Results and exports count one hit per matching anchor regardless of how many dependents qualify.</p>
 <h3>With the keyboard</h3>
 <p>When a search finds matches, press Tab from the search box and Enter on “Skip to results”. Tab through the views to Profile and press Enter to open it.</p></template>
 </body></html>
