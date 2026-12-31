@@ -16298,7 +16298,7 @@ word	book	verse	form	break	by	opens
 16297	1 Nephi	16:23	wood	0	none	
 16298	1 Nephi	16:23	a	0	none	
 16299	1 Nephi	16:23	bow	0	none	
-16300	1 Nephi	16:23	and	1	iu	
+16300	1 Nephi	16:23	and	0	none	
 16301	1 Nephi	16:23	out	0	none	
 16302	1 Nephi	16:23	of	0	none	
 16303	1 Nephi	16:23	a	0	none	
@@ -38678,7 +38678,7 @@ word	book	verse	form	break	by	opens
 38677	2 Nephi	13:12	And	1	verse	
 38678	2 Nephi	13:12	my	0	none	
 38679	2 Nephi	13:12	people	0	none	
-38680	2 Nephi	13:12	children	1	iu	
+38680	2 Nephi	13:12	children	0	none	
 38681	2 Nephi	13:12	are	0	none	
 38682	2 Nephi	13:12	their	0	none	
 38683	2 Nephi	13:12	oppressors	0	none	
@@ -202340,7 +202340,7 @@ word	book	verse	form	break	by	opens
 202339	Helaman	14:2	five	0	none	
 202340	Helaman	14:2	years	0	none	
 202341	Helaman	14:2	more	0	none	
-202342	Helaman	14:2	cometh	0	none	
+202342	Helaman	14:2	cometh	1	iu	
 202343	Helaman	14:2	and	1	iu	
 202344	Helaman	14:2	behold	0	none	
 202345	Helaman	14:2	then	0	none	
@@ -238049,7 +238049,7 @@ word	book	verse	form	break	by	opens
 238048	Mormon	3:1	ten	0	none	
 238049	Mormon	3:1	years	0	none	
 238050	Mormon	3:1	more	0	none	
-238051	Mormon	3:1	had	0	none	
+238051	Mormon	3:1	had	1	iu	
 238052	Mormon	3:1	passed	0	none	
 238053	Mormon	3:1	away	0	none	
 238054	Mormon	3:1	And	1	iu	
@@ -247073,7 +247073,7 @@ word	book	verse	form	break	by	opens
 247072	Ether	2:13	of	0	none	
 247073	Ether	2:13	the	0	none	
 247074	Ether	2:13	place	0	none	
-247075	Ether	2:13	Moriancumer	1	iu	
+247075	Ether	2:13	Moriancumer	0	none	
 247076	Ether	2:13	and	1	iu	
 247077	Ether	2:13	they	0	none	
 247078	Ether	2:13	dwelt	0	none	

@@ -1192,7 +1192,7 @@ word	book	verse	form	break	by	opens
 1191	1 Nephi	2:8	of	0	none	
 1192	1 Nephi	2:8	the	0	none	
 1193	1 Nephi	2:8	river	0	none	
-1194	1 Nephi	2:8	Laman	0	none	
+1194	1 Nephi	2:8	Laman	1	pause_lrb	
 1195	1 Nephi	2:8	and	1	pause_lrb	
 1196	1 Nephi	2:8	it	0	none	
 1197	1 Nephi	2:8	emptied	0	none	
@@ -15862,7 +15862,7 @@ word	book	verse	form	break	by	opens
 15861	1 Nephi	16:12	into	0	none	
 15862	1 Nephi	16:12	the	0	none	
 15863	1 Nephi	16:12	wilderness	0	none	
-15864	1 Nephi	16:12	across	0	none	
+15864	1 Nephi	16:12	across	1	pause_lrb	
 15865	1 Nephi	16:12	the	0	none	
 15866	1 Nephi	16:12	river	0	none	
 15867	1 Nephi	16:12	Laman	0	none	
@@ -16296,7 +16296,7 @@ word	book	verse	form	break	by	opens
 16295	1 Nephi	16:23	out	0	none	
 16296	1 Nephi	16:23	of	0	none	
 16297	1 Nephi	16:23	wood	0	none	
-16298	1 Nephi	16:23	a	1	pause_lrb	
+16298	1 Nephi	16:23	a	0	none	
 16299	1 Nephi	16:23	bow	0	none	
 16300	1 Nephi	16:23	and	1	pause_lrb	
 16301	1 Nephi	16:23	out	0	none	
@@ -109807,7 +109807,7 @@ word	book	verse	form	break	by	opens
 109806	Alma	8:18	by	0	none	
 109807	Alma	8:18	the	0	none	
 109808	Alma	8:18	way	0	none	
-109809	Alma	8:18	which	0	none	
+109809	Alma	8:18	which	1	pause_lrb	
 109810	Alma	8:18	was	0	none	
 109811	Alma	8:18	on	0	none	
 109812	Alma	8:18	the	0	none	
@@ -130379,8 +130379,8 @@ word	book	verse	form	break	by	opens
 130378	Alma	22:32	on	1	pause_lrb	
 130379	Alma	22:32	the	0	none	
 130380	Alma	22:32	line	0	none	
-130381	Alma	22:32	Bountiful	0	none	
-130382	Alma	22:32	and	0	none	
+130381	Alma	22:32	Bountiful	1	pause_lrb	
+130382	Alma	22:32	and	1	pause_lrb	
 130383	Alma	22:32	the	0	none	
 130384	Alma	22:32	land	0	none	
 130385	Alma	22:32	Desolation	0	none	
@@ -156082,7 +156082,7 @@ word	book	verse	form	break	by	opens
 156081	Alma	43:31	on	0	none	
 156082	Alma	43:31	the	0	none	
 156083	Alma	43:31	south	0	none	
-156084	Alma	43:31	of	0	none	
+156084	Alma	43:31	of	1	pause_lrb	
 156085	Alma	43:31	the	0	none	
 156086	Alma	43:31	hill	0	none	
 156087	Alma	43:31	Riplah	0	none	
@@ -166373,7 +166373,7 @@ word	book	verse	form	break	by	opens
 166372	Alma	50:34	they	0	none	
 166373	Alma	50:34	had	0	none	
 166374	Alma	50:34	come	0	none	
-166375	Alma	50:34	to	0	none	
+166375	Alma	50:34	to	1	pause_lrb	
 166376	Alma	50:34	the	0	none	
 166377	Alma	50:34	borders	0	none	
 166378	Alma	50:34	of	0	none	
@@ -182817,7 +182817,7 @@ word	book	verse	form	break	by	opens
 182816	Alma	62:18	plains	0	none	
 182817	Alma	62:18	of	0	none	
 182818	Alma	62:18	Nephihah	0	none	
-182819	Alma	62:18	which	0	none	
+182819	Alma	62:18	which	1	pause_lrb	
 182820	Alma	62:18	is	0	none	
 182821	Alma	62:18	near	0	none	
 182822	Alma	62:18	the	0	none	
@@ -188681,7 +188681,7 @@ word	book	verse	form	break	by	opens
 188680	Helaman	4:5	all	0	none	
 188681	Helaman	4:5	the	0	none	
 188682	Helaman	4:5	lands	0	none	
-188683	Helaman	4:5	even	0	none	
+188683	Helaman	4:5	even	1	pause_lrb	
 188684	Helaman	4:5	unto	0	none	
 188685	Helaman	4:5	the	0	none	
 188686	Helaman	4:5	land	0	none	
@@ -202340,7 +202340,7 @@ word	book	verse	form	break	by	opens
 202339	Helaman	14:2	five	0	none	
 202340	Helaman	14:2	years	0	none	
 202341	Helaman	14:2	more	0	none	
-202342	Helaman	14:2	cometh	0	none	
+202342	Helaman	14:2	cometh	1	pause_lrb	
 202343	Helaman	14:2	and	1	pause_lrb	
 202344	Helaman	14:2	behold	0	none	
 202345	Helaman	14:2	then	0	none	
@@ -208704,13 +208704,13 @@ word	book	verse	form	break	by	opens
 208703	3 Nephi	3:23	to	0	none	
 208704	3 Nephi	3:23	the	0	none	
 208705	3 Nephi	3:23	line	0	none	
-208706	3 Nephi	3:23	which	0	none	
+208706	3 Nephi	3:23	which	1	pause_lrb	
 208707	3 Nephi	3:23	was	0	none	
 208708	3 Nephi	3:23	between	0	none	
 208709	3 Nephi	3:23	the	0	none	
 208710	3 Nephi	3:23	land	0	none	
 208711	3 Nephi	3:23	Bountiful	0	none	
-208712	3 Nephi	3:23	and	0	none	
+208712	3 Nephi	3:23	and	1	pause_lrb	
 208713	3 Nephi	3:23	the	0	none	
 208714	3 Nephi	3:23	land	0	none	
 208715	3 Nephi	3:23	Desolation	0	none	
@@ -238049,7 +238049,7 @@ word	book	verse	form	break	by	opens
 238048	Mormon	3:1	ten	0	none	
 238049	Mormon	3:1	years	0	none	
 238050	Mormon	3:1	more	0	none	
-238051	Mormon	3:1	had	0	none	
+238051	Mormon	3:1	had	1	pause_lrb	
 238052	Mormon	3:1	passed	0	none	
 238053	Mormon	3:1	away	0	none	
 238054	Mormon	3:1	And	1	pause_lrb	
@@ -239000,7 +239000,7 @@ word	book	verse	form	break	by	opens
 238999	Mormon	4:1	against	0	none	
 239000	Mormon	4:1	the	0	none	
 239001	Mormon	4:1	Lamanites	0	none	
-239002	Mormon	4:1	out	0	none	
+239002	Mormon	4:1	out	1	pause_lrb	
 239003	Mormon	4:1	of	0	none	
 239004	Mormon	4:1	the	0	none	
 239005	Mormon	4:1	land	0	none	
@@ -239650,7 +239650,7 @@ word	book	verse	form	break	by	opens
 239649	Mormon	4:19	exceeding	0	none	
 239650	Mormon	4:19	sore	0	none	
 239651	Mormon	4:19	battle	0	none	
-239652	Mormon	4:19	fought	0	none	
+239652	Mormon	4:19	fought	1	pause_lrb	
 239653	Mormon	4:19	in	0	none	
 239654	Mormon	4:19	the	0	none	
 239655	Mormon	4:19	land	0	none	
@@ -240985,7 +240985,7 @@ word	book	verse	form	break	by	opens
 240984	Mormon	6:4	pitch	0	none	
 240985	Mormon	6:4	our	0	none	
 240986	Mormon	6:4	tents	0	none	
-240987	Mormon	6:4	round	0	none	
+240987	Mormon	6:4	round	1	pause_lrb	
 240988	Mormon	6:4	about	0	none	
 240989	Mormon	6:4	the	0	none	
 240990	Mormon	6:4	hill	0	none	
@@ -247073,7 +247073,7 @@ word	book	verse	form	break	by	opens
 247072	Ether	2:13	of	0	none	
 247073	Ether	2:13	the	0	none	
 247074	Ether	2:13	place	0	none	
-247075	Ether	2:13	Moriancumer	0	none	
+247075	Ether	2:13	Moriancumer	1	pause_lrb	
 247076	Ether	2:13	and	1	pause_lrb	
 247077	Ether	2:13	they	0	none	
 247078	Ether	2:13	dwelt	0	none	
@@ -247850,7 +247850,7 @@ word	book	verse	form	break	by	opens
 247849	Ether	3:1	the	0	none	
 247850	Ether	3:1	mount	0	none	
 247851	Ether	3:1	Shelem	0	none	
-247852	Ether	3:1	because	0	none	
+247852	Ether	3:1	because	1	pause_lrb	
 247853	Ether	3:1	of	0	none	
 247854	Ether	3:1	its	0	none	
 247855	Ether	3:1	exceeding	0	none	
