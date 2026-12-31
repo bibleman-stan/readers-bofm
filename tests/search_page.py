@@ -78,10 +78,16 @@ for m in re.finditer(r"<div\b|</div>", page[p0:] if p0 >= 0 else ""):
     if depth == 0:
         p1 = p0 + m.end(); break
 inside = [m for m in plain.finditer(page) if 0 <= p0 <= m.start() < p1 and not any(a <= m.start() < b for a, b in hidden)]
+# the link's tag holds one href and nothing but a class, a style or a title beside it (no onclick or other handler), and
+# only its href is cut before the rest is searched, so a second mention on the same tag still fails (CodBM on cd9bd94)
+attr = re.compile(r"""\s([^\s=<>/"']+)(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s<>"']+))?""")
+names = [[a.lower() for a in attr.findall(m.group()[2:-1])] for m in inside]
+clean = all(n.count("href") == 1 and set(n) <= {"href", "class", "style", "title"} for n in names)
 rest = page
 for m in reversed(inside):
-    rest = rest[:m.start()] + rest[m.end():]
-check(len(inside) == 1 and "analysis/search" not in rest and "1830/search" not in rest and not re.search(r"book-\d+-[0-9a-f]{12}\.js", rest),
+    h = m.start() + m.group().index('href="analysis/search/"')
+    rest = rest[:h] + rest[h + len('href="analysis/search/"'):]
+check(len(inside) == 1 and clean and "analysis/search" not in rest and "1830/search" not in rest and not re.search(r"book-\d+-[0-9a-f]{12}\.js", rest),
       f"the reader's page refers to it only by one plain link on its About page ({len(inside)} such link(s), 1 expected)")
 # the worker names it once: to leave its addresses to the browser before anything is kept (tests/browser/search-page.mjs
 # checks in a browser that no store holds them)
