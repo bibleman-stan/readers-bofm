@@ -74,14 +74,20 @@ try{
  await ev(`localStorage.setItem('bomreader-modern','0')`)
  for(const bk of ['1nephi','mosiah','alma','helaman','3nephi','ether']){await cmd('Page.navigate',{url:'about:blank'});await go('#'+bk,`document.querySelectorAll('#book-${bk} .verse').length>0`)
   await ev(`document.querySelectorAll('#book-${bk} .chapter-content').forEach(c=>c.style.display='block');document.body.classList.remove('transitions-enabled')`);await zz(300)
-  // gaps to the quarter pixel: a gap of 1.5em is 25.5 px at 17 px text, laid out as 25.5 +- 1/32, which whole pixels split
-  // into 25 and 26 (the 544e0fe full run, a112); a real step between two gaps is a pixel or more
-  const V='#book-'+bk+' .verse',gaps=()=>ev(`(()=>{const on=document.body.classList.contains('aid-active'),o={};document.querySelectorAll('${V}').forEach(v=>{let p=null;[...v.querySelectorAll('.line-g,.line')].filter(e=>on?!(e.matches('.line')&&e.closest('.line-g')):e.matches('.line')).forEach(e=>{const b=e.getBoundingClientRect();if(p!==null){const g=Math.round((b.top-p)*4)/4;o[g]=(o[g]||0)+1}p=b.bottom})});return Object.keys(o).join(',')})()`)
-  const last=()=>ev(`(()=>{const o={};document.querySelectorAll('${V}').forEach(v=>{const e=[...v.querySelectorAll('.line,.line-g')].filter(x=>getComputedStyle(x).display==='block').pop();if(e){const g=Math.round((v.getBoundingClientRect().bottom-e.getBoundingClientRect().bottom)*4)/4;o[g]=(o[g]||0)+1}});return Object.keys(o).join(',')})()`)
+  // Allow the observed +/- 1/32 CSS px of layout noise, even across a rounding boundary.
+  const tolerance=1/16
+  const uniform=(a,b)=>{
+   const all=a.concat(b)
+   return a.length>0&&a.length===b.length&&all.every(Number.isFinite)&&Math.max(...all)-Math.min(...all)<=tolerance
+  }
+  const sameEnds=(a,b)=>a.length>0&&a.length===b.length&&a.every((x,i)=>x!==null&&b[i]!==null&&Math.abs(x-b[i])<=tolerance)
+  const range=a=>a.length ? [Math.min(...a),Math.max(...a)].join("..") : "empty"
+  const V='#book-'+bk+' .verse',gaps=()=>ev(`(()=>{const on=document.body.classList.contains('aid-active'),o=[];document.querySelectorAll('${V}').forEach(v=>{let p=null;[...v.querySelectorAll('.line-g,.line')].filter(e=>on?!(e.matches('.line')&&e.closest('.line-g')):e.matches('.line')).forEach(e=>{const b=e.getBoundingClientRect();if(p!==null){o.push(b.top-p)}p=b.bottom})});return o})()`)
+  const last=()=>ev(`(()=>{const o=[];document.querySelectorAll('${V}').forEach(v=>{const e=[...v.querySelectorAll('.line,.line-g')].filter(x=>getComputedStyle(x).display==='block').pop();if(e){o.push(v.getBoundingClientRect().bottom-e.getBoundingClientRect().bottom)}});return o})()`)
   const r0=await scan('.line-g','.line',V,false,['.swap','data-orig']),g0=await gaps(),l0=await last(),h0=await ev(`document.querySelector('#book-${bk}').offsetHeight`)
   await ev('toggleAid()');await zz(300);const r1=await scan('.line-g','.line',V,true,['.swap','data-orig']),g1=await gaps(),l1=await last();if(bk==='1nephi'){await ev(`document.querySelector('.line-g').scrollIntoView({block:'center'})`);await shot('join-reader.png')}
   await ev('toggleAid()');await zz(300);const h1=await ev(`document.querySelector('#book-${bk}').offsetHeight`)
-  good('preview '+bk+' on',r1,true);good('preview '+bk+' off',r0,false);check('preview '+bk+' spacing',g0===g1&&l0===l1&&!g0.includes(',')&&h0===h1,[g0,g1,l0,l1,h0,h1].join(' | '))
+  good('preview '+bk+' on',r1,true);good('preview '+bk+' off',r0,false);check('preview '+bk+' spacing',uniform(g0,g1)&&sameEnds(l0,l1)&&h0===h1,[range(g0),range(g1),range(l0),range(l1),h0,h1].join(' | '))
  }
  console.log(fail?fail+' FAILED':'all passed');process.exitCode=fail?1:0
  console.log('errors:',errors.filter(e=>!/favicon|manifest|sw\.js/.test(e)).slice(0,6))
