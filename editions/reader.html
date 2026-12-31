@@ -5448,8 +5448,12 @@ async function flushAndReload() {
   // belongs to the word it follows. No lookbehind (older phones lack it): the edge before the word is group 1, the
   // word group 2, and a highlight puts group 1 back.
   var WORD_EDGE = "[^A-Za-z0-9_\u2019'-]";
-  function wordSource(body) {
-    return '(^|' + WORD_EDGE + ')(' + body + ")(?=(?:[\u2019'](?:s)?)?(?:$|" + WORD_EDGE + '))';
+  function wordSource(body, strict) {
+    return '(^|' + WORD_EDGE + ')(' + body + ')(?=' + (strict ? '' : "(?:[\u2019'](?:s)?)?") + '(?:$|' + WORD_EDGE + '))';
+  }
+  // a quoted word or phrase: literal whole printed words, joined by any run of spaces
+  function phraseSource(phrase) {
+    return phrase.trim().split(/\s+/).map(termSource).join('\\s+');
   }
   // a typed word as a pattern: its own characters, and either apostrophe for an apostrophe
   function termSource(term) {
@@ -5483,11 +5487,11 @@ async function flushAndReload() {
 
   // Find all word-index positions where a term matches in the verse
   function termWordPositions(term, verseText) {
-    var words = verseText.toLowerCase().replace(/[^\w\s'-]/g, '').split(/\s+/);
+    var words = verseText.toLowerCase().replace(/\u2019/g, "'").replace(/[^\w\s'-]/g, '').split(/\s+/);
     var positions = [];
     if (term.charAt(0) === '"' && term.charAt(term.length - 1) === '"') {
       // Exact phrase: find where the phrase starts in word array
-      var phrase = term.slice(1, -1).toLowerCase().split(/\s+/);
+      var phrase = term.slice(1, -1).toLowerCase().replace(/\u2019/g, "'").trim().split(/\s+/);
       for (var i = 0; i <= words.length - phrase.length; i++) {
         var match = true;
         for (var p = 0; p < phrase.length; p++) {
@@ -5500,7 +5504,7 @@ async function flushAndReload() {
       var forms = expandStemForms(term);
       for (var i = 0; i < words.length; i++) {
         for (var f = 0; f < forms.length; f++) {
-          var re = new RegExp('^' + forms[f].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i');
+          var re = new RegExp('^' + forms[f].replace(/\u2019/g, "'").replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + "(?:'s?)?$", 'i');
           if (re.test(words[i])) { positions.push(i); break; }
         }
       }
@@ -5545,8 +5549,7 @@ async function flushAndReload() {
   function termMatchesVerse(term, verseText) {
     if (term.charAt(0) === '"' && term.charAt(term.length - 1) === '"') {
       // Exact phrase match
-      var phrase = term.slice(1, -1).toLowerCase();
-      return verseText.toLowerCase().indexOf(phrase) !== -1;
+      return new RegExp(wordSource(phraseSource(term.slice(1, -1)), true), 'i').test(verseText);
     }
     // Single word: stem-expand and word-boundary match
     var forms = expandStemForms(term);
@@ -5754,7 +5757,10 @@ async function flushAndReload() {
     var hits = [];
     var bookCounts = new Array(searchIndex.books.length).fill(0);
     var corpusAllowed = getCorpusAllowedBookIdx(); // null = no filter
-    var termRes = (searchTerms || []).map(function(f) { return new RegExp(wordSource(termSource(f)), 'i'); });
+    var termRes = (searchTerms || []).map(function(f) {
+      return new RegExp(isExact ? wordSource(phraseSource(f), true) : f.indexOf(' ') >= 0 ? wordSource(phraseSource(f), true)
+        : wordSource(termSource(f)), 'i');
+    });
     // a single word's forms found inside a hyphenated word: the whole printed word is group 2
     var single = !wildcardData && !boolMatcher && !isExact && searchTerms && searchTerms[0].indexOf(' ') < 0;
     var piece = "[A-Za-z0-9_\u2019']+";
@@ -5775,16 +5781,9 @@ async function flushAndReload() {
         // Boolean mode
         matched = boolMatcher(v.t);
       } else {
-        var tLower = v.t.toLowerCase();
         for (var j = 0; j < searchTerms.length; j++) {
-          // Word-boundary match: ensure the term is a whole word (not substring)
-          // For single words, use word-boundary regex; for phrases, use indexOf
-          if (!isExact && searchTerms.length > 1 || (searchTerms[0].indexOf(' ') >= 0)) {
-            if (tLower.indexOf(searchTerms[j]) !== -1) { matched = true; break; }
-          } else {
-            // a printed word (wordSource): not found inside a hyphenated word
-            if (termRes[j].test(v.t)) { matched = true; break; }
-          }
+          // every form and phrase as whole printed words (wordSource): never inside a longer or hyphenated word
+          if (termRes[j].test(v.t)) { matched = true; break; }
         }
       }
 
@@ -6035,6 +6034,8 @@ async function flushAndReload() {
     if (held >= 0 && container.children[held]) container.children[held].focus({ preventScroll: true });
   }
 
+  function isExactQuery(query) { return /^".*"$/.test((query || '').trim()); }
+
   function highlightText(text, query) {
     if (!query) return escapeHtml(text);
     var escaped = escapeHtml(text);
@@ -6046,18 +6047,18 @@ async function flushAndReload() {
     // Build regex from all matched forms (stem-expanded or exact)
     var forms = lastSearchForms.length > 0 ? lastSearchForms : [query.toLowerCase()];
     var patterns = forms.map(function(f) {
-      return termSource(escapeHtml(f));
+      return phraseSource(escapeHtml(f));
     });
     // For single-word forms, use word boundaries; for phrases, plain match
     var isPhrase = forms.some(function(f) { return f.indexOf(' ') >= 0; });
     var reStr;
     if (isPhrase) {
-      reStr = '(' + patterns.join('|') + ')';
+      reStr = wordSource(patterns.join('|'), true);
     } else {
-      reStr = wordSource(patterns.join('|'));
+      reStr = wordSource(patterns.join('|'), isExactQuery(query));
     }
     var re = new RegExp(reStr, 'gi');
-    return escaped.replace(re, isPhrase ? '<span class="search-highlight">$1</span>' : '$1<span class="search-highlight">$2</span>');
+    return escaped.replace(re, '$1<span class="search-highlight">$2</span>');
   }
 
   function escapeHtml(s) {
