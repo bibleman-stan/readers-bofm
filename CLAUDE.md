@@ -27,7 +27,7 @@ display is fixed here. Never repair a line break by editing HTML.
 | What | Where |
 |---|---|
 | public text, parse and notes (pinned by hash), and the break tables (checked word by word against the text) | `0-data/1830/` |
-| Analysis pages, served at https://bomreader.com/1830/ | `0-data/1830/pages/`, made by `python editions/make_1830.py` |
+| Analysis pages, served at https://bomreader.com/analysis/ (the old `/1830/` addresses forward there) | `0-data/1830/pages/`, made by `python editions/make_1830.py` |
 | the front page, the 1830 reader | `0-data/1830/reader/`, made by `python editions/make_reader.py` from `editions/reader.html` and `editions/sw.js` |
 | what gets published at all | `.github/site-files.txt` |
 
