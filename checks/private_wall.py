@@ -29,6 +29,17 @@ NAMES = [re.compile(p, re.I) for p in (
     r"skousen-breaks", r"(^|/)(parry|parallel_index|hardy_)", r"(^|/)lds-scriptures\.txt$", r"\.pdf$")]
 SECRETS = re.compile(r"AIza[0-9A-Za-z_\-]{35}|\bsk[-_](?:ant-|live_|proj-)?[0-9A-Za-z_\-]{32,}|\bgh[pousr]_[0-9A-Za-z]{36}"
                      r"|-----BEGIN [A-Z ]*PRIVATE KEY-----")
+# the concordance's packed book scripts (0-data/1830/search/book-N-<12 hex>.js, atu-method's build, which
+# tests/accepted_content.py compares byte for byte with the named commit's build) are long base64 runs, where a key's shape
+# turns up by chance (UD73's Alma script). Only in a file with that name whose whole text is the build's one form,
+# SearchBook(N,"<base64>"); with the N of its name, a key's shape inside the run (base64 characters on both sides) is not
+# taken for a key; one beside a quote still is. Any other file, ordinary code under such a name too, keeps the rule above
+# (CodAM on 7cc1bd6 and 7349592)
+PACKED = re.compile(r"^0-data/1830/search/book-(\d+)-[0-9a-f]{12}\.js$")
+PACKED_BODY = re.compile(r'SearchBook\((\d+),"[0-9A-Za-z+/]*={0,2}"\);\n?')
+B64 = "[0-9A-Za-z+/]"
+SECRETS_PACKED = re.compile(SECRETS.pattern.replace("AIza[0-9A-Za-z_\\-]{35}", f"(?<!{B64})AIza[0-9A-Za-z_\\-]{{35}}|AIza[0-9A-Za-z_\\-]{{35}}(?!{B64})", 1))
+assert SECRETS_PACKED.pattern.count("AIza") == 2 and SECRETS.pattern.count("AIza") == 1, "the packed key rule"
 # a settings line that gives a password: the value has a digit, so a program's "api_key = os.environ" passes
 PASSWORD = re.compile(r"""^\s*["']?(?:\w+[_-])?(?:password|passwd|pwd|secret|api[_-]?key|token)["']?\s*[:=]\s*["']?"""
                       r"""(?=[^\s"']*\d)[^\s"'<>{}$();]{8,}["']?,?\s*$""", re.I | re.M)
@@ -56,7 +67,9 @@ def faults(path, text, cleared):
     out = [f"private by name ({p.pattern})" for p in NAMES if p.search(path)]
     if path.lower().startswith(LAYERS) and path.lower().endswith(".tsv") and path[len(LAYERS):] not in cleared:
         out.append("a line table that no version in editions/layers.json names")
-    if SECRETS.search(text) or (PASSWORD_THERE if SETTINGS.search(path) else PASSWORD).search(text):
+    name, body = PACKED.search(path), PACKED_BODY.fullmatch(text)
+    packed = bool(name and body and name.group(1) == body.group(1))
+    if (SECRETS_PACKED if packed else SECRETS).search(text) or (PASSWORD_THERE if SETTINGS.search(path) else PASSWORD).search(text):
         out.append("a key or password")
     if "skousen" in text.lower():
         plain = text.replace("\\u201c", "\u201c").replace("\\u201d", "\u201d")
@@ -83,6 +96,18 @@ def calibrate():
            ("x/layer-sentence.tsv", ""), ("x/readings-private.tsv", ""), ("research/a.pdf", ""), ("x/v1.tsv", ""),
            (LAYERS + "layer-new.tsv", ""), ("a.js", "k='AIza" + "a" * 35 + "'"), ("a.py", "sk-ant-" + "b" * 40),
            ("backup/private/a.txt", ""), (".env.local", ""), (LAYERS + "layer-new.TSV", ""), ("a.tf", "k=AIza" + "a" * 35),
+           ("a.js", "jOq7H" + "AIza" + "B6" * 18), ("0-data/1830/search/book-8-0123456789ab.js", "k='AIza" + "a" * 35 + "'"),
+           ("0-data/1830/search/book-8-0123456789ab.js", 'SearchBook(8,"' + "AIza" + "a" * 35 + 'B6");'),
+           ("0-data/1830/search/book-8-0123456789ab.js", 'SearchBook(8,"B6' + "AIza" + "a" * 35 + '");'),
+           ("0-data/1830/search/book-8-x.js", 'SearchBook(8,"jOq7H' + "AIza" + "B6" * 18 + '");'),
+           ("a/0-data/1830/search/book-8-0123456789ab.js", 'SearchBook(8,"jOq7H' + "AIza" + "B6" * 18 + '");'),
+           # ordinary code under a book script's name, a second statement after the wrapper, and another book's number
+           ("0-data/1830/search/book-8-0123456789ab.js", "var k='jOq7H" + "AIza" + "B6" * 18 + "';"),
+           ("0-data/1830/search/book-8-0123456789ab.js", 'SearchBook(8,"jOq7H' + "AIza" + "B6" * 18 + '");fetch(1);'),
+           ("0-data/1830/search/book-8-0123456789ab.js", 'SearchBook(9,"jOq7H' + "AIza" + "B6" * 18 + '");'),
+           # a key with _ or - in it (not base64), inside a packed run (CodBM on 7349592)
+           ("0-data/1830/search/book-8-0123456789ab.js", 'SearchBook(8,"jOq7H' + "AIza" + "B6" * 8 + "_x" + "B6" * 9 + '");'),
+           ("0-data/1830/search/book-8-0123456789ab.js", 'SearchBook(8,"jOq7H' + "AIza" + "B6" * 8 + "-x" + "B6" * 9 + '");'),
            ("a.ini", "[db]\npassword" + " = hunter22x9\n"), ("b.ini", "password" + "=synthetic-only\n"),
            ("a.md", twice % "xx"), (page, twice % "a b c d e"), (page, "Royal Skousen " + "reads it once."),
            ("a.md", note % "yy"), (page, note % "a b c d e"), (page, "Royal Skousen " + "reads \u201cyy\u201d."),
@@ -91,6 +116,9 @@ def calibrate():
     good = [("private/README.md", ""), ("research/README.md", ""), ("x/readings-public-placed.tsv", ""), ("index.html", "task-list"),
             (LAYERS + "layer-clause.tsv", ""), (LAYERS + "layer-stan.tsv", ""), ("0-data/1830/pages/alma.html", "golden plates"), ("editions/layers.json", ""),
             ("a.py", "api_key = os.environ.get('KEY')"),
+            # a key's shape inside the packed run of a concordance book script (UD73's Alma), after a letter or a + or /
+            ("0-data/1830/search/book-8-0123456789ab.js", 'SearchBook(8,"jOq7H' + "AIza" + "B6" * 18 + '");\n'),
+            ("0-data/1830/search/book-10-0123456789ab.js", 'SearchBook(10,"q+/' + "AIza" + "B6" * 18 + '/x==");'),
             ("a.yml", "token: ${{ secrets.X }}"),
             (page, twice % "x y z"), (page, note % "yy"), (page, w398 % "therefore"), ("0-data/1830/notes/n.tsv", w398 % "a b c d"),
             ("0-data/1830/notes/n.tsv", note % "a b c d"),
