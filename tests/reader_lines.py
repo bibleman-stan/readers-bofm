@@ -9,8 +9,8 @@ dropped, entities read) and compared with the lines the applicable table gives: 
 cut here from the table and words.tsv, not by the generator's code: a line opens at the last space before a word whose
 row has break 1. Verses with no break inside them are counted on their own, so a verse that should be one line is
 checked too. The help dialog's example in index.html (the <figure> with data-verse) is checked the same way: its verse
-must be in a chapter on Stan's list and its lines must be consecutive lines of his table there. Exit 0 only if all 6604
-verses are found and every one matches, and the example does.
+must be in a chapter on Stan's list and its two lines (the caption says two) must be consecutive lines of his table
+there. Exit 0 only if all 6604 verses are found and every one matches, and the example does.
 """
 import html, json, re, sys
 from html.parser import HTMLParser
@@ -112,7 +112,7 @@ if fig:
              for x in re.findall(r'<div class="ex-line">(.*?)</div>', fig.group(2), re.S)]
     name, lines = want(book, ref)
     n = len(shown)
-    ex_ok = name == "Stan" and n >= 2 and any(lines[i:i + n] == shown for i in range(len(lines) - n + 1))
+    ex_ok = name == "Stan" and n == 2 and any(lines[i:i + n] == shown for i in range(len(lines) - n + 1))
     print(f"help example: {book} {ref}, {n} lines, {name}'s table: {'the same' if ex_ok else 'NOT the same'}")
 else:
     print("help example: NOT FOUND")

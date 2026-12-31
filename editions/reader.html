@@ -801,7 +801,7 @@
   .lines-help { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1001; overscroll-behavior: contain;
     width: min(28em, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow-y: auto; box-sizing: border-box;
     background: var(--bg-raised); color: var(--text); border: 1px solid var(--border); border-radius: 14px;
-    padding: 18px 20px 16px; font-size: 1rem; line-height: 1.5; }
+    padding: 18px 20px 16px; font-size: var(--font-size); line-height: 1.5; } /* the reader's own text size, so the example looks as the page does (CodBM) */
   .lines-help[hidden] { display: none; }
   .lines-help h2 { font-size: 1.1em; margin: 0 0 0.6em; }
   .lines-help p { margin: 0 0 0.7em; }
