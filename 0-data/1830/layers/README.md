@@ -5,8 +5,8 @@ One row per word of `../text/words.tsv`; `break` 1 opens a line.
 ## layer-draft.tsv (655ee4d5)
 
 Predicted lines for the 173 chapters Stan had not finished when it was made (4,914 verses, 15,345 breaks inside them;
-since then he has finished five of them, Mosiah 1 to 5, so the reader uses it in 168 chapters, 4,783 verses and
-14,800 breaks; ClWiki's export
+since then he has finished eleven of them, Mosiah 1 to 11, so the reader uses it in 162 chapters, 4,652 verses and
+14,341 breaks; ClWiki's export
 text12-5, its word numbers moved to text 13 by the wiki, 51fd39de), learned by the wiki from his published chapters only: `by` is
 verse at a verse's first word, predicted at a break, none elsewhere. Only the reader's Lines view uses it, in those
 chapters (Stan, 2026-12-29: no label on the page); a chapter he finishes takes his own lines without this table being
