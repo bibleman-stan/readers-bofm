@@ -75,7 +75,11 @@ try{
  for(const bk of ['1nephi','mosiah','alma','helaman','3nephi','ether']){await cmd('Page.navigate',{url:'about:blank'});await go('#'+bk,`document.querySelectorAll('#book-${bk} .verse').length>0`)
   await ev(`document.querySelectorAll('#book-${bk} .chapter-content').forEach(c=>c.style.display='block');document.body.classList.remove('transitions-enabled')`);await zz(300)
   // The gap between real lines is 1.5em of a line's own text (25.5 px at the default 17 px). The 1.5 is fixed here;
-  // the pixels come from the line's computed font size (CodAM). Alma can round either way by 1/16px.
+  // the pixels come from the line's computed font size (CodAM).
+  // F228: every reading is taken with its chapter scrolled to the window top. Far down a long book (Alma, ~600,000
+  // px) Chrome keeps positions to 1/16 px or coarser, so a verse read there rounds by where the book starts on the
+  // page, not by its own lines (the e2165a5 short run: Mosiah above became shorter and one Alma verse fell 3/16 px
+  // off). Each verse is read once; the count and the farthest reading from the window top are checked.
   // Joining two lines removes a gap. Check each mode against the target independently.
   const fontPx=await ev(`parseFloat(getComputedStyle(document.querySelector('#book-${bk} .line')).fontSize)`)
   const expectedGap=1.5*fontPx, gapTolerance=1/16, endTolerance=1/8
@@ -84,12 +88,22 @@ try{
   const sameEnds=(a,b)=>a.length>0&&a.length===b.length&&a.every((x,i)=>
    Number.isFinite(x)&&Number.isFinite(b[i])&&Math.max(Math.abs(x),Math.abs(b[i]),Math.abs(x-b[i]))<=endTolerance)
   const range=a=>a.length ? [Math.min(...a),Math.max(...a)].join("..") : "empty"
-  const V='#book-'+bk+' .verse',gaps=()=>ev(`(()=>{const on=document.body.classList.contains('aid-active'),o=[];document.querySelectorAll('${V}').forEach(v=>{let p=null;[...v.querySelectorAll('.line-g,.line')].filter(e=>on?!(e.matches('.line')&&e.closest('.line-g')):e.matches('.line')).forEach(e=>{const b=e.getBoundingClientRect();if(p!==null){o.push(b.top-p)}p=b.bottom})});return o})()`)
-  const last=()=>ev(`(()=>{const o=[];document.querySelectorAll('${V}').forEach(v=>{const e=[...v.querySelectorAll('.line,.line-g')].filter(x=>getComputedStyle(x).display==='block').pop();if(e){o.push(v.getBoundingClientRect().bottom-e.getBoundingClientRect().bottom)}});return o})()`)
-  const r0=await scan('.line-g','.line',V,false,['.swap','data-orig']),g0=await gaps(),l0=await last(),h0=await ev(`document.querySelector('#book-${bk}').offsetHeight`)
-  await ev('toggleAid()');await zz(300);const r1=await scan('.line-g','.line',V,true,['.swap','data-orig']),g1=await gaps(),l1=await last();if(bk==='1nephi'){await ev(`document.querySelector('.line-g').scrollIntoView({block:'center'})`);await shot('join-reader.png')}
+  const V='#book-'+bk+' .verse'
+  // byChapter runs a measure over each chapter's verses with that chapter at the window top, then puts the window back.
+  // It returns the readings in verse order, how many verses it read, how many the book has, and the farthest reading.
+  const byChapter=measure=>ev(`(()=>{const y0=scrollY,vs=[...document.querySelectorAll('${V}')],groups=new Map();let far=0,n=0;const o=[]
+   vs.forEach(v=>{const c=v.closest('.chapter-content')||v;if(!groups.has(c))groups.set(c,[]);groups.get(c).push(v)})
+   const at=r=>{far=Math.max(far,Math.abs(r.top),Math.abs(r.bottom));return r}
+   for(const [c,list] of groups){window.scrollTo({top:scrollY+c.getBoundingClientRect().top,behavior:'instant'});list.forEach(v=>{n++;(${measure})(v,o,at)})}
+   window.scrollTo({top:y0,behavior:'instant'});return {o,n,all:vs.length,far}})()`)
+  const covered=m=>m.n===m.all&&m.all>0&&m.far<65536
+  const gaps=()=>byChapter(`(v,o,at)=>{const on=document.body.classList.contains('aid-active');let p=null;[...v.querySelectorAll('.line-g,.line')].filter(e=>on?!(e.matches('.line')&&e.closest('.line-g')):e.matches('.line')).forEach(e=>{const b=at(e.getBoundingClientRect());if(p!==null){o.push(b.top-p)}p=b.bottom})}`)
+  const last=()=>byChapter(`(v,o,at)=>{const e=[...v.querySelectorAll('.line,.line-g')].filter(x=>getComputedStyle(x).display==='block').pop();if(e){o.push(at(v.getBoundingClientRect()).bottom-at(e.getBoundingClientRect()).bottom)}}`)
+  const r0=await scan('.line-g','.line',V,false,['.swap','data-orig']),G0=await gaps(),L0=await last(),g0=G0.o,l0=L0.o,h0=await ev(`document.querySelector('#book-${bk}').offsetHeight`)
+  await ev('toggleAid()');await zz(300);const r1=await scan('.line-g','.line',V,true,['.swap','data-orig']),G1=await gaps(),L1=await last(),g1=G1.o,l1=L1.o;if(bk==='1nephi'){await ev(`document.querySelector('.line-g').scrollIntoView({block:'center'})`);await shot('join-reader.png')}
   await ev('toggleAid()');await zz(300);const h1=await ev(`document.querySelector('#book-${bk}').offsetHeight`)
   good('preview '+bk+' on',r1,true);good('preview '+bk+' off',r0,false);check('preview '+bk+' spacing',validGaps(g0)&&validGaps(g1)&&sameEnds(l0,l1)&&h0===h1,['expected '+expectedGap,range(g0),range(g1),range(l0),range(l1),h0,h1].join(' | '))
+  check('preview '+bk+' every verse read near the window top',[G0,L0,G1,L1].every(covered),[G0,L0,G1,L1].map(m=>m.n+'/'+m.all+' far '+m.far).join(' | '))
  }
  console.log(fail?fail+' FAILED':'all passed');process.exitCode=fail?1:0
  console.log('errors:',errors.filter(e=>!/favicon|manifest|sw\.js/.test(e)).slice(0,6))
