@@ -22,7 +22,7 @@
 <style>
   :root {
     --line-height: 2.35;
-    --wrap-indent: 1.1em;
+    --wrap-indent: 1.4em;
     --verse-gap: 6px;
     --cola-gap: 1em;
     --punct-opacity: 0;
@@ -810,7 +810,7 @@
      its indent is fixed, since the reader's own can be switched off (tests/reader_lines.py) */
   .lines-help-example { margin: 0.4em 0 0.9em; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; }
   .lines-help-example .ex-box { width: 18em; max-width: 100%; }
-  .lines-help-example .ex-line { line-height: 1.3; margin-bottom: calc(var(--cola-gap) + 0.3em); padding-left: 1.1em; text-indent: -1.1em; }
+  .lines-help-example .ex-line { line-height: 1.22; margin-bottom: calc(var(--cola-gap) + 0.5em); padding-left: 1.4em; text-indent: -1.4em; }
   .lines-help-example .ex-line:last-child { margin-bottom: 0; }
   .lines-help-example figcaption { font-size: 0.8em; color: var(--text-dim, inherit); opacity: 0.75; margin-top: 0.5em; }
   .lines-help-close { font: inherit; font-size: 0.9em; padding: 6px 16px; border-radius: 999px; cursor: pointer;
@@ -1030,8 +1030,8 @@
   }
   body.show-lines .line {
     display: block;
-    margin-bottom: calc(var(--cola-gap) + 0.3em);
-    line-height: 1.3;
+    margin-bottom: calc(var(--cola-gap) + 0.5em);
+    line-height: 1.22;
   }
   body.show-lines .line.verse-diff {
     display: none;  /* KJV diff annotation hidden in Lines mode — only shown via diff layer toggle */
@@ -1042,7 +1042,7 @@
   /* Verse numbers hidden: one even gap between every line. Otherwise a verse's last line
      dropped to the 6px verse gap while lines inside a verse kept the full line gap. */
   body.show-lines.hide-verse-num .line:last-of-type {
-    margin-bottom: calc(var(--cola-gap) + 0.3em);
+    margin-bottom: calc(var(--cola-gap) + 0.5em);
   }
   body.show-lines.hide-verse-num .verse {
     margin-bottom: 0;
@@ -3178,7 +3178,7 @@
 
   window.toggleWrapIndent = function(on) {
     tabOverrides[currentTab].wrap = on;
-    root.style.setProperty('--wrap-indent', on ? '1.1em' : '0em');
+    root.style.setProperty('--wrap-indent', on ? '1.4em' : '0em');
   };
 
   window.setSpacing = function(level) {
@@ -3246,7 +3246,7 @@
     applyTextMode(savedLinesMode());
     root.style.setProperty('--punct-opacity', punct ? '0' : '1');
     document.body.classList.toggle('hide-punct', punct);
-    root.style.setProperty('--wrap-indent', wrap ? '1.1em' : '0em');
+    root.style.setProperty('--wrap-indent', wrap ? '1.4em' : '0em');
     root.style.setProperty('--line-height', spacingValues[spacing]);
     root.style.setProperty('--cola-gap', colaGapValues[spacing]);
     root.style.setProperty('--font-size', sizeValues[size]);
@@ -6362,9 +6362,9 @@ async function flushAndReload() {
 })();
 </script>
 <!-- narration.js retired 2026-12-01 (a50): audio is off the site until it is regenerated -->
-<style>.line-g{display:contents}body.show-lines .line-g .line{margin-bottom:calc(var(--cola-gap) + 0.3em)}
+<style>.line-g{display:contents}body.show-lines .line-g .line{margin-bottom:calc(var(--cola-gap) + 0.5em)}
 body.show-lines:not(.hide-verse-num) .line-g:last-child .line:last-child{margin-bottom:0}
-body.show-lines.aid-active .line-g{display:block;line-height:1.3;margin-bottom:calc(var(--cola-gap) + 0.3em);padding-left:var(--wrap-indent);text-indent:calc(var(--wrap-indent) * -1)}
+body.show-lines.aid-active .line-g{display:block;line-height:1.22;margin-bottom:calc(var(--cola-gap) + 0.5em);padding-left:var(--wrap-indent);text-indent:calc(var(--wrap-indent) * -1)}
 body.show-lines.aid-active:not(.hide-verse-num) .line-g:last-child{margin-bottom:0}body.show-lines.aid-active .line-g .line{display:inline;padding:0}</style>
 <script>(function(){function keep(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 var dark=window.toggleDarkMode,size=window.setSize;
