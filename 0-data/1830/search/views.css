@@ -1,0 +1,564 @@
+/* Styles of the views added in F210: "At a glance" (overview.js) and the sentence diagram (arcs.js).
+   Word classes: three families, each one colour, and a line that is whole for the head class of a family
+   and broken for the class beside it. Colour never stands alone: the class is always written or spoken as well.
+   The three colours were checked together, any pair side by side, for the two common kinds of colour blindness
+   and for ordinary sight, on this page's light and dark cards (validate_palette.js of the chart guide, 2026-12-30). */
+:root{--thing:#257de0;--action:#f47230;--describing:#00b894;--glue:#8c979c}
+@media(prefers-color-scheme:dark){:root{--thing:#338ced;--action:#e76624;--describing:#00a888;--glue:#7f8b91}}
+.pos-NOUN,.pos-PROPN,.pos-PRON{--pc:var(--thing)}
+.pos-VERB,.pos-AUX{--pc:var(--action)}
+.pos-ADJ,.pos-ADV{--pc:var(--describing)}
+.pos-ADP,.pos-CCONJ,.pos-SCONJ,.pos-DET,.pos-NUM,.pos-PART,.pos-INTJ,.pos-X,.pos-SYM,.pos-PUNCT{--pc:var(--glue)}
+.pos-PRON,.pos-AUX,.pos-ADV{--pd:dashed;--pdash:5 3}
+/* A word in running text, coloured by class: the concordance switches this on with .by-class on a parent. */
+.by-class [class*=pos-],span.word[class*=pos-],button.word[class*=pos-]{border-bottom:3px var(--pd,solid) var(--pc);background:color-mix(in srgb,var(--pc) 13%,transparent);border-radius:3px 3px 0 0;padding:0 2px}
+.by-class .pos-ADP,.by-class .pos-CCONJ,.by-class .pos-SCONJ,.by-class .pos-DET,.by-class .pos-NUM,.by-class .pos-PART,.by-class .pos-INTJ,.by-class .pos-X,.by-class .pos-SYM,.by-class .pos-PUNCT{background:none;border-bottom-color:transparent}
+
+/* At a glance */
+.lead{font:400 clamp(20px,2.4vw,26px)/1.3 Georgia,serif;margin:18px 0 4px}
+.lead strong{font-weight:400;color:var(--blue)}
+.second{margin:0 0 14px;color:var(--muted)}.second strong{color:var(--ink)}
+.glance{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px;align-items:start}
+/* The overview's cards differ much in height: they are packed in columns, so that no hole is left under a short one. */
+.glance.flow{display:block;columns:330px 3;column-gap:14px}
+.glance.flow .card{break-inside:avoid;margin:0 0 14px}
+.glance.flow .card.wide{column-span:all}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:14px 16px 12px;min-width:0}
+.card.wide{grid-column:1/-1}
+.card h3{font-size:19px;margin:0 0 2px}
+.note{color:var(--muted);font-size:13.5px;line-height:1.4;margin:2px 0 8px}
+.note.measure{margin:10px 0 0;padding-top:8px;border-top:1px solid var(--rule)}
+.note.foot{margin:16px 0 0;max-width:75ch}
+.rows{display:grid;gap:1px}
+.rows .row{display:grid;grid-template-columns:minmax(0,11fr) minmax(40px,8fr) 9.5ch;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-radius:5px;background:none;color:var(--ink);padding:4px 6px;margin:0 -6px;width:calc(100% + 12px);font-size:14.5px}
+.rows .row:hover{background:var(--wash)}
+.row .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .name small{font-size:12.5px;margin-left:4px}
+.rows.wrap .row{grid-template-columns:minmax(0,15fr) minmax(36px,6fr) 9.5ch;align-items:start}
+.rows.wrap .row .name{white-space:normal}
+.rows.wrap .row .track{margin-top:7px}
+.row .num{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;white-space:nowrap;text-align:right}
+.track{display:block;height:8px;border-radius:4px;background:color-mix(in srgb,var(--rule) 55%,transparent);overflow:hidden}
+.track span{display:block;height:100%;min-width:2px;border-radius:0 4px 4px 0;background:var(--blue)}
+.strip{display:block;width:100%;height:92px;border-radius:6px;cursor:pointer}
+.strip .seg{fill:var(--wash);stroke:var(--card);stroke-width:2}.strip .seg.odd{fill:color-mix(in srgb,var(--wash) 55%,var(--card))}
+.strip .ticks rect{fill:var(--blue)}
+.strip .zone{fill:transparent}.strip .zone:hover{fill:color-mix(in srgb,var(--gold) 55%,transparent)}
+.strip-names{display:flex;font-size:11.5px;color:var(--muted);margin-top:-16px;pointer-events:none;position:relative}
+.strip-names span{overflow:hidden;white-space:nowrap;text-align:center;flex:none}
+.strip-say{margin:4px 0 0;font-size:13.5px;color:var(--ink);min-height:1.4em}
+
+/* The sentence drawn */
+.arcs-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.arcs-tools button{padding:4px 11px;font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 10px;margin-left:auto;font-size:12.5px;color:var(--muted)}
+.legend .word{color:var(--ink)}
+.arcs-scroll{overflow-x:auto;border:1px solid var(--rule);border-radius:8px;background:var(--card);padding:6px 0}
+svg.arcs{display:block}
+.arc path{fill:none;stroke:var(--muted);stroke-width:1.2;opacity:.55}
+.arc .rel{font:11px system-ui,sans-serif;fill:var(--muted);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.arc.on path,.arc.near path{stroke:var(--blue);stroke-width:2;opacity:1}
+.arc.on .rel,.arc.near .rel{fill:var(--blue);font-weight:600}
+#arc-end path,marker path{fill:var(--muted);stroke:none}
+g.word{cursor:pointer}
+g.word rect{fill:color-mix(in srgb,var(--pc) 13%,var(--card));stroke:none}
+g.word .bar{stroke:var(--pc);stroke-width:3;stroke-dasharray:var(--pdash,none)}
+g.word .form{font:17px Georgia,serif;fill:var(--ink)}
+g.word .tag{font:11px system-ui,sans-serif;fill:var(--muted)}
+g.word.found rect{fill:var(--gold)}g.word.tied rect{fill:var(--link)}
+g.word:hover rect,g.word.picked rect{stroke:var(--blue);stroke-width:2}
+g.word:focus-visible{outline:none}g.word:focus-visible rect{stroke:var(--blue);stroke-width:3}
+.outline,.outline ul{list-style:none;margin:0;padding-left:22px;border-left:1px solid var(--rule)}
+.outline{padding-left:0;border:0}
+.outline li{margin:5px 0}
+.outline button.word{font:17px Georgia,serif;color:var(--ink);padding:1px 6px;border-width:0 0 3px}
+.outline button.word.found{background:var(--gold)}.outline button.word.tied{background:var(--link)}
+.outline button.word.picked{outline:2px solid var(--blue)}
+.ways{margin-top:10px;padding:12px 14px;border:1px solid var(--blue);border-radius:8px;background:var(--card)}
+.ways strong{font:400 19px Georgia,serif}
+.ways .rows{margin-top:8px}
+.ways .row{grid-template-columns:minmax(0,1fr) auto}
+.ways code{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+@media(max-width:520px){.rows .row{grid-template-columns:minmax(0,10fr) minmax(30px,5fr) auto}.ways .row{grid-template-columns:minmax(0,1fr)}.legend{margin-left:0}}
+
+/* A or B? The two searches take the first two colours of the chart palette (checked as a pair with the third). */
+.vs-key{margin:14px 0 0;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.swatch{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--thing)}.swatch.b{background:var(--action);margin-left:10px}
+.strip.two{height:100px}
+.strip .ticks.a rect{fill:var(--thing)}.strip .ticks.b rect{fill:var(--action)}
+.vs-rows{display:grid;gap:5px}
+.vs-row{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr) minmax(150px,auto);gap:12px;align-items:center;font-size:14.5px}
+.vs-bar{position:relative;display:flex;gap:2px;height:16px}
+.vs-row.none .vs-bar{border-bottom:1px dashed var(--rule);height:8px}
+.vs-bar .part{padding:0;border:0;min-width:3px;height:100%;border-radius:0}
+.vs-bar .part.a{background:var(--thing);border-radius:4px 0 0 4px}.vs-bar .part.b{background:var(--action);border-radius:0 4px 4px 0}
+.vs-bar .part:only-of-type{border-radius:4px}
+.vs-bar .part:hover{filter:brightness(1.15)}
+.whisker{position:absolute;top:50%;height:0;border-top:2px solid var(--ink);pointer-events:none;min-width:2px}
+.whisker::before,.whisker::after{content:"";position:absolute;top:-6px;height:10px;border-left:2px solid var(--ink)}
+.whisker::before{left:0}.whisker::after{right:0}
+.vs-row .num{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;white-space:nowrap;text-align:right}
+.vs-row.none{color:var(--muted)}
+@media(max-width:560px){.vs-row{grid-template-columns:minmax(0,1fr) auto}.vs-bar{grid-column:1/-1;order:3}}
+
+/* Two words by their company: bars run outward from the word in the middle. */
+.sk-rows{display:grid;gap:2px}
+.sk-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(70px,auto) minmax(0,1fr);gap:8px;align-items:center;font-size:14.5px}
+.sk-row .name{text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:14ch}
+.sk-half{display:flex;align-items:center;gap:6px;border:0;background:none;padding:3px 0;border-radius:4px;min-width:0}
+.sk-half.a{flex-direction:row}.sk-half.b{flex-direction:row-reverse}
+.sk-half .num{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;min-width:2.2ch;text-align:right}
+.sk-half.b .num{text-align:left}
+.sk-track{flex:1;display:flex;height:10px;min-width:0}
+.sk-half.a .sk-track{justify-content:flex-end}
+.sk-track span{display:block;height:100%;border-radius:4px 0 0 4px;background:var(--thing)}
+.sk-half.b .sk-track span{border-radius:0 4px 4px 0;background:var(--action)}
+.sk-half:disabled{opacity:1;cursor:default}.sk-half:disabled:hover{background:none}
+
+/* Words used like this one */
+.alike{display:grid;gap:8px;max-width:820px}
+.alike details.card{padding:0}
+.alike summary{display:grid;grid-template-columns:minmax(0,9fr) minmax(40px,10fr) auto;gap:12px;align-items:center;padding:10px 16px;cursor:pointer;list-style:none;border-radius:10px}
+.alike summary::-webkit-details-marker{display:none}
+.alike summary:hover{background:var(--wash)}
+.alike summary .name{font:19px Georgia,serif}
+.alike summary .num{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;white-space:nowrap}
+.alike .why{padding:0 16px 12px;border-top:1px solid var(--rule)}
+.row3{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:3px 0;font-size:14.5px}
+.row3 button,.why p button{padding:3px 9px;font-size:13.5px}
+@media(max-width:560px){.row3{grid-template-columns:minmax(0,1fr) auto}.row3 .name{grid-column:1/-1}}
+.weak{font-weight:600;color:var(--ink)}
+
+/* The start page's question cards */
+.starts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,215px),1fr));gap:12px;margin:18px 0 8px}
+.start-card{display:flex;flex-direction:column;gap:6px;text-align:left;padding:14px 14px 12px;border-radius:10px;color:var(--ink);min-height:215px}
+.start-card:hover{background:var(--card);border-color:var(--blue);box-shadow:0 4px 15px #142b3918}
+.start-card .ask{display:block;padding:0;border:0;font:400 19px/1.25 Georgia,serif}
+.start-card .say{color:var(--muted);font-size:13.5px;line-height:1.35}
+.start-card .pic{flex:1;display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:74px}
+.start-card .go{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:12.5px;color:var(--blue)}
+.start-card .go code{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.start-card .go span{white-space:nowrap}
+.mini{display:block;width:100%;height:44px;border-radius:5px}
+.mini .seg{fill:var(--wash)}.mini .edge{fill:var(--card)}
+.mini .ticks rect{fill:var(--blue)}.mini .ticks.a rect{fill:var(--thing)}.mini .ticks.b rect{fill:var(--action)}
+.got{margin:0;font-size:13px;line-height:1.45;color:var(--ink)}
+.got .swatch{width:9px;height:9px;margin:0 2px 0 0}.got .swatch.b{margin-left:6px}
+.chips{margin:0;display:flex;flex-wrap:wrap;gap:5px}
+.chips span{font:15px Georgia,serif;padding:1px 8px;border-radius:12px;background:var(--wash)}
+.wait{color:var(--muted);font-size:13px}
+
+/* Word tree: a wording per branch, sized by the square root of its count (wordtree.js). */
+.wt-tools{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:4px 0 10px;font-size:14px}
+.wt-tools .note{margin:0 0 0 -8px}
+.wt-tools select{padding:4px 6px}
+.wt-sides{display:inline-flex}
+.wt-sides button{padding:5px 12px;border-radius:0}
+.wt-sides button:first-child{border-radius:6px 0 0 6px}.wt-sides button:last-child{border-radius:0 6px 6px 0;border-left:0}
+.wt-sides button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:var(--card)}
+.wt-long{border:0;background:none;padding:0;color:var(--blue);font:inherit;text-align:left}
+.wt-long:hover{background:none;text-decoration:underline}
+.wt-scroll{overflow-x:auto;padding:10px 4px 12px;background:var(--card);border:1px solid var(--rule);border-radius:10px}
+ul.wt,ul.wt ul{list-style:none;margin:0;padding:0}
+/* The page styles .before and .after for the concordance columns (right to left, cut off); a tree is neither. */
+ul.wt{display:flex;width:max-content;min-width:100%;direction:ltr;text-align:left;overflow:visible;white-space:normal}
+ul.wt.before{justify-content:flex-end}
+ul.wt li{display:flex;align-items:center}
+ul.wt.before li{flex-direction:row-reverse}
+ul.wt .wt-row{display:inline-flex;align-items:center;flex:none}
+ul.wt.before .wt-row{flex-direction:row-reverse}
+ul.wt ul.wt-kids{display:flex;flex-direction:column;align-items:flex-start;border-left:2px solid var(--rule);border-radius:9px 0 0 9px;margin:3px 0 3px 2px;padding:1px 0 1px 5px}
+ul.wt.before ul.wt-kids{align-items:flex-end;border-left:0;border-right:2px solid var(--rule);border-radius:0 9px 9px 0;margin:3px 2px 3px 0;padding:1px 5px 1px 0}
+ul.wt li.shut>ul{display:none}
+ul.wt button{border:0;background:none;color:var(--ink);border-radius:5px;max-width:none;white-space:nowrap}
+ul.wt button:hover,ul.wt button:focus-visible{background:var(--wash)}
+ul.wt .wt-word{font-family:Georgia,serif;line-height:1.15;padding:1px 6px}
+ul.wt .wt-word b{font-weight:400;color:var(--blue)}
+ul.wt .wt-word code{font-size:.8em}
+ul.wt .n{font:11.5px system-ui,sans-serif;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:2px}
+ul.wt .more{color:var(--muted)}
+ul.wt .wt-rest{font-size:12.5px;color:var(--muted);padding:1px 6px;font-style:italic}
+ul.wt .wt-fold{font:12px/1 system-ui,sans-serif;color:var(--muted);padding:2px 4px;width:18px;flex:none}
+ul.wt li.fork>.wt-row .wt-fold{order:2}
+.wt-how{margin:6px 0 0;max-width:75ch}
+.wt-how summary{color:var(--blue);cursor:pointer;font-size:13.5px}
+
+/* One spelling or every form (forms.js): a switch under the search box, then each form with its count. */
+.forms-switch{display:inline-flex;flex-wrap:wrap;margin:10px 0 6px}
+.forms-switch button{padding:6px 12px;border-radius:0;margin-left:-1px}
+.forms-switch button:first-child{border-radius:6px 0 0 6px;margin-left:0}.forms-switch button:last-child{border-radius:0 6px 6px 0}
+.forms-switch button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:var(--card);cursor:default}
+.forms-switch button[aria-pressed="true"] .n,.forms-list button[aria-pressed="true"] .n{color:var(--card)}
+.forms-list{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:0 0 6px;font-size:14px}
+.forms-list .note{margin:0 4px 0 0}
+.forms-list button{padding:2px 9px;border-radius:13px;font-family:Georgia,serif}
+.forms-list button[aria-pressed="true"]{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);cursor:default}
+.forms-switch .n,.forms-list .n{font:12px system-ui,sans-serif;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:3px}
+.forms-one{margin:8px 0;color:var(--muted);font-size:14px}
+.forms-src{margin:0 0 4px;font-size:12.5px}
+
+/* Related words from a dictionary (related.js): senses as headings, tick boxes, and the search shown before it runs. */
+.rel-open{margin:6px 0;padding:6px 12px}
+.rel-open small{color:var(--muted);margin-left:4px}
+.rel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 0}
+.rel-head h3{margin:0;font-size:19px}
+.rel-head button{padding:4px 10px}
+.rel-word{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:10px 14px;margin:8px 0}
+.rel-word h4{margin:0 0 4px;font:400 18px Georgia,serif}
+.rel-word h4 small,.rel-pick small{color:var(--muted);font:12px system-ui,sans-serif}
+.rel-sense{border-top:1px solid var(--rule);padding:7px 0 5px}
+.rel-def{margin:0 0 4px;font:italic 14.5px/1.35 Georgia,serif;color:var(--ink)}
+.rel-def small{font:11.5px ui-monospace,monospace;color:var(--muted);margin-left:4px}
+.rel-row{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:4px 8px;align-items:baseline;margin:2px 0}
+.rel-kind{color:var(--muted);font-size:12.5px}
+.rel-words{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
+.rel-pick{display:inline-flex;align-items:center;gap:4px;padding:2px 9px 2px 6px;border:1px solid var(--rule);border-radius:13px;background:var(--paper);cursor:pointer;font:15px Georgia,serif;white-space:nowrap}
+.rel-pick:hover{background:var(--wash)}
+.rel-pick input{margin:0;padding:0;accent-color:var(--blue)}
+.rel-pick:has(input:checked){border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.rel-pick .n,.rel-word h4 .n,.rel-run .n{font:12px system-ui,sans-serif;color:var(--muted);font-variant-numeric:tabular-nums}
+.rel-broad{display:inline-flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
+.rel-fam{display:inline-flex;flex-wrap:wrap;gap:4px 6px;align-items:center;color:var(--muted);font-size:12.5px}
+.rel-row.opposite{margin-top:6px;padding-top:5px;border-top:1px dashed var(--rule)}
+.rel-narrow summary,.rel-more summary,.rel-how summary,.rel-licence summary{color:var(--blue);cursor:pointer;font-size:13.5px}
+.rel-more{border-top:1px solid var(--rule);padding-top:6px}
+.rel-run{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;background:var(--paper);border-top:1px solid var(--rule);padding:8px 0;margin-top:6px}
+.rel-run code{overflow-wrap:anywhere;font-size:13px}
+.rel-run .note{margin:0}
+.rel-licence{display:inline-block;vertical-align:top}
+.rel-licence pre{white-space:pre-wrap;font-size:12px;margin:6px 0;max-width:75ch}
+@media(max-width:520px){.rel-row{grid-template-columns:1fr}}
+.rel-warn{font-size:13px;font-weight:600;color:var(--ink)}
+.rel-bare{margin:6px 0 0;padding-top:6px;border-top:1px solid var(--rule)}
+.got .pair{white-space:nowrap}
+/* Closest verses (recall.js): the verses that share most with what was typed, each with the parts of its score. */
+.rc-list{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:8px}
+.rc-row{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:10px 14px}
+.rc-row.exact{border-color:var(--blue)}
+.rc-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.rc-ref{border:0;background:none;padding:0;color:var(--blue);font:600 14px system-ui,sans-serif}
+.rc-ref:hover{background:none;text-decoration:underline}
+.rc-exact{font-size:12px;background:var(--blue);color:var(--card);border-radius:10px;padding:1px 8px}
+.rc-has{font-size:13px;color:var(--muted)}
+.rc-bar{flex:1;min-width:60px;max-width:180px;height:6px;border-radius:3px;background:color-mix(in srgb,var(--rule) 55%,transparent);overflow:hidden;margin-left:auto}
+.rc-bar span{display:block;height:100%;background:var(--blue)}
+.rc-text{font:17px/1.45 Georgia,serif;margin:6px 0 4px}
+.rc-text mark{background:var(--gold);color:inherit;border-radius:3px;padding:0 2px}
+.rc-parts{display:flex;flex-wrap:wrap;gap:3px 7px;margin:0;font-size:13px;color:var(--muted)}
+.rc-parts .part{padding:0 4px}
+.rc-parts b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}.rc-parts i{font-style:normal;opacity:.6}
+.rc-miss{font-style:italic}
+.rc-from{font:17px/1.45 Georgia,serif;margin:8px 0;padding:8px 14px;border-left:3px solid var(--blue);background:var(--card);border-radius:0 8px 8px 0;max-width:80ch}
+.rc-from mark{background:var(--gold);color:inherit;border-radius:3px;padding:0 2px}
+.rc-how{max-width:75ch}.rc-how summary{color:var(--blue);cursor:pointer;font-size:13.5px}
+/* On one map (map.js): searches as rows of chapter tiles, running totals, and the densest stretches. */
+.mp-sets{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:0 0 4px}
+.mp-set{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--rule);border-radius:14px;padding:2px 9px;background:var(--card)}
+.mp-set code{font-size:13px}.mp-set .n{font:12px system-ui,sans-serif;color:var(--muted);font-variant-numeric:tabular-nums}
+.mp-x{border:0;background:none;padding:0 2px;color:var(--muted);font-size:15px;line-height:1}
+.mp-add{display:inline-flex;gap:5px}
+.mp-add input{width:min(230px,60vw);padding:4px 8px;border:1px solid var(--rule);border-radius:6px;background:var(--card);font:inherit}
+.mp-add button{padding:4px 10px}
+.mp-err{background:var(--wash);border-radius:6px;padding:5px 9px;margin:6px 0;font-size:14px}
+/* The first search is the warm colour, the second blue, the third green: the order of the colours the page gives the parts of a search. */
+.mp-sw{display:inline-block;width:10px;height:10px;border-radius:3px;flex:none;background:var(--action)}
+.mp-sw.s1{background:var(--thing)}.mp-sw.s2{background:var(--describing)}
+.mp-tools{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:2px 0 10px}
+.mp-mode{display:inline-flex}.mp-mode button{padding:4px 11px;border-radius:0;font-size:13.5px}
+.mp-mode button:first-child{border-radius:6px 0 0 6px}.mp-mode button:last-child{border-radius:0 6px 6px 0;border-left:0}
+.mp-mode button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:var(--card);cursor:default}
+.mp-scale{display:inline-flex;align-items:center;gap:3px;font-size:12.5px;color:var(--muted)}
+.mp-scale i{width:13px;height:13px;border-radius:2px;display:inline-block}
+.mp-scale i.none,.mp-t.none{box-shadow:inset 0 0 0 1px var(--rule)}
+.mp-books{display:grid;gap:7px}
+.mp-book{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:8px;align-items:center}
+.mp-name{font-size:13px;color:var(--muted);text-align:right}
+.mp-rows{display:grid;gap:2px}
+.mp-row{display:flex;gap:2px;align-items:center}
+.mp-row .mp-sw{width:7px;height:7px;margin-right:2px}
+.mp-t{flex:1 1 0;max-width:15px;min-width:2px;height:15px;padding:0;border:0;border-radius:2px;background:none}
+.mp-t:hover,.mp-t:focus-visible{outline:2px solid var(--blue);outline-offset:1px;background-color:transparent}
+.mp-say{font-size:13px;color:var(--muted);margin:6px 0 0;min-height:1.4em}
+.mp-chart{position:relative;height:200px;margin-top:6px}
+.mp-chart svg{display:block;width:100%;height:100%}
+.mp-chart .seg{fill:var(--wash)}.mp-chart .seg.odd{fill:color-mix(in srgb,var(--wash) 55%,var(--card))}
+.mp-grid{stroke:var(--rule);stroke-width:1;vector-effect:non-scaling-stroke}
+.mp-line{fill:none;stroke:var(--action);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.mp-line.s1{stroke:var(--thing)}.mp-line.s2{stroke:var(--describing)}
+.mp-tick{position:absolute;left:4px;transform:translateY(50%);font-size:11px;color:var(--muted);pointer-events:none;font-variant-numeric:tabular-nums}
+.mp-cross{position:absolute;top:0;bottom:0;width:1px;background:var(--ink);opacity:.5;pointer-events:none}
+.strip-names.mp-names{margin-top:2px}
+.rows .row.mp-meet,.rows .row.mp-d{grid-template-columns:minmax(0,1fr) auto}
+.mp-meet .num{display:inline-flex;gap:3px;align-items:center}
+.mp-dense{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:6px 22px}
+.mp-dense h4{margin:6px 0 2px;font-size:14px;font-weight:400;display:flex;gap:5px;align-items:center}
+.mp-win{padding:1px 4px}
+.mp-table,.mp-how{margin:8px 0 0;max-width:75ch}
+.mp-table summary,.mp-how summary{color:var(--blue);cursor:pointer;font-size:13.5px}
+.mp-table table{border-collapse:collapse;margin:6px 0;font-size:13.5px}
+.mp-table th,.mp-table td{padding:2px 12px 2px 0;text-align:right;font-variant-numeric:tabular-nums;font-weight:400}
+.mp-table th:first-child{text-align:left}
+@media(max-width:560px){.mp-book{grid-template-columns:minmax(0,1fr);gap:1px}.mp-name{text-align:left}.mp-row{gap:1px}}
+/* Build a search, step by step (steps.js): paths that add one piece at a time, and a line with blanks. */
+.st-paths{display:flex;flex-wrap:wrap;gap:6px 8px;margin:6px 0 10px}
+.st-paths button{border:1px solid var(--rule);border-radius:16px;background:var(--card);color:var(--ink);padding:5px 13px;font:14px system-ui,sans-serif}
+.st-paths button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:var(--card)}
+.st-list{list-style:none;counter-reset:st;margin:0 0 8px;padding:0;display:grid;gap:8px;max-width:80ch}
+.st-list li{counter-increment:st;position:relative;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:10px 14px 8px 46px}
+.st-list li::before{content:counter(st);position:absolute;left:12px;top:10px;width:24px;height:24px;border-radius:50%;background:var(--wash);color:var(--ink);font:600 13px/24px system-ui,sans-serif;text-align:center}
+.st-list li:last-child{border-color:var(--blue)}
+.st-q{font-size:15px;overflow-wrap:anywhere;background:none;padding:0}
+.st-q b{font-weight:700;border-radius:3px;outline:1.5px solid var(--blue);outline-offset:2px}
+.st-q .part{padding:1px 3px}
+.st-view{margin-left:10px;font:12px system-ui,sans-serif;color:var(--muted)}
+.st-say{margin:5px 0 4px;max-width:70ch}
+.st-foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:0;font-size:14px}
+.st-n{color:var(--muted);font-variant-numeric:tabular-nums}.st-n strong{color:var(--ink)}
+.st-bad{color:var(--ink);background:var(--wash);border-radius:6px;padding:2px 8px}
+.st-run{border:0;background:none;padding:0;color:var(--blue);font:inherit;font-size:13.5px}
+.st-run:hover{background:none;text-decoration:underline}
+.st-next{margin:0 0 10px 46px;padding:6px 14px}
+.st-end{max-width:75ch;margin:2px 0 12px;padding:8px 14px;border-left:3px solid var(--blue);background:var(--card);border-radius:0 8px 8px 0}
+.st-blank{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:14px 0 4px;padding-top:12px;border-top:1px solid var(--rule)}
+.st-blank input{width:min(150px,38vw);padding:4px 8px;border:1px solid var(--rule);border-radius:6px;background:var(--card);font:inherit}
+.st-blank select{padding:4px 6px;border:1px solid var(--rule);border-radius:6px;background:var(--card);font:inherit}
+.st-blank button{padding:4px 12px}
+.st-made{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;flex-basis:100%}
+@media(max-width:520px){.st-list li{padding-left:40px}.st-next{margin-left:0}}
+/* A page for a chapter (chapter.js): its marked words, what stands only there, repeated wordings, verses by length. */
+.cp-pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 10px}
+.cp-pick label{display:inline-flex;align-items:center;gap:5px;font-size:14px;color:var(--muted)}
+.cp-pick select{padding:4px 6px;border:1px solid var(--rule);border-radius:6px;background:var(--card);color:var(--ink);font:inherit}
+.cp-pick button{padding:4px 10px;font-size:13.5px}
+.chapter section{margin:16px 0 0}
+.cp-marks,.cp-runs,.cp-alike{list-style:none;margin:4px 0 6px;padding:0;display:grid;gap:3px;max-width:80ch}
+.cp-marks li{display:grid;grid-template-columns:minmax(90px,150px) 70px minmax(60px,180px) 1fr;gap:10px;align-items:center}
+.cp-runs li,.cp-alike li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+.cp-word,.cp-run,.cp-go{border:0;background:none;padding:0;color:var(--blue);font:inherit;text-align:left}
+.cp-word:hover,.cp-run:hover,.cp-go:hover{background:none;text-decoration:underline}
+.cp-marks .cp-word{font-weight:600}
+.cp-run{font-family:Georgia,serif;font-size:16px}
+.cp-n{font-size:13.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cp-of{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cp-bar{height:8px;border-radius:4px;background:color-mix(in srgb,var(--rule) 55%,transparent);overflow:hidden}
+.cp-bar span{display:block;height:100%;min-width:2px;border-radius:4px 0 0 4px;background:var(--blue)}
+.cp-words{margin:4px 0;max-width:85ch;line-height:1.9}
+.cp-words .cp-word{margin-right:9px}.cp-words .n{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cp-label,.cp-more{font-size:13.5px;color:var(--muted)}
+.cp-strip{display:flex;align-items:flex-end;gap:2px;height:90px;max-width:900px;margin:6px 0 4px;border-bottom:1px solid var(--rule)}
+.cp-v{flex:1 1 0;min-width:3px;max-width:22px;height:100%;padding:0;border:0;border-radius:0;background:none;display:flex;align-items:flex-end}
+.cp-v span{display:block;width:100%;border-radius:3px 3px 0 0;background:var(--blue);opacity:.75}
+.cp-v:hover,.cp-v:focus-visible{background:var(--wash)}.cp-v:hover span,.cp-v:focus-visible span{opacity:1}
+.cp-say:empty{display:none}.cp-say{background:var(--wash);border-radius:6px;padding:5px 9px;font-size:14px;max-width:75ch}
+.cp-table,.cp-how{max-width:80ch;margin-top:8px}.cp-table summary,.cp-how summary{color:var(--blue);cursor:pointer;font-size:13.5px}
+.cp-table table{border-collapse:collapse;font-size:13.5px;margin:6px 0}.cp-table th,.cp-table td{padding:2px 10px;text-align:right;font-variant-numeric:tabular-nums}
+.cp-table th:first-child{text-align:left}.cp-table thead th{font-weight:600;border-bottom:1px solid var(--rule)}
+@media(max-width:560px){.cp-marks li{grid-template-columns:minmax(80px,1fr) auto;gap:2px 10px}.cp-marks .cp-bar{grid-column:1/-1}.cp-marks .cp-of{grid-column:1/-1;margin-bottom:4px}.cp-strip{gap:1px;height:70px}}
+/* Did you mean (near.js): the closest printed spellings of a word the text does not print. */
+.near{margin:10px 0;padding:10px 14px;background:var(--card);border:1px solid var(--rule);border-radius:10px;max-width:80ch}
+.near-lead{margin:0 0 4px;font:400 20px/1.3 Georgia,serif;color:var(--blue)}
+.near-row{margin:4px 0;line-height:2}
+.near-typed{color:var(--muted);font-size:14px}
+.near-pick{border:1px solid var(--rule);border-radius:14px;background:var(--paper);color:var(--ink);padding:2px 11px;font:15px Georgia,serif}
+.near-pick .n{font:12px system-ui,sans-serif;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* tables.js: heads that sort, the switch between counts and rates, and the closed line of options */
+.tb-h{font:inherit;font-weight:600;color:inherit;background:none;border:0;padding:.2rem .1rem;cursor:pointer;text-align:inherit}
+.tb-h:hover,.tb-h:focus-visible{text-decoration:underline}
+.tb-a{font-size:.8em;color:var(--blue)}
+.tb-show{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;vertical-align:middle}
+.tb-show button{font:inherit;border:0;background:var(--card);color:var(--ink);padding:.3rem .7rem;cursor:pointer}
+.tb-show button+button{border-left:1px solid var(--rule)}
+.tb-show button[aria-pressed="true"]{background:var(--blue);color:var(--paper)}
+.tb-more{display:inline-block;margin:.3rem .8rem .3rem 0;vertical-align:top}
+.tb-more summary{cursor:pointer;color:var(--blue)}
+.tb-opts{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;align-items:center;padding:.6rem 0}
+.tb-opts fieldset{border:1px solid var(--rule);border-radius:6px;padding:.3rem .6rem;display:flex;flex-wrap:wrap;gap:.2rem .9rem;margin:0}
+.tb-opts legend{font-size:.85em;color:var(--muted);padding:0 .3rem}
+.tb-opts input[type=search]{width:11rem;max-width:100%}
+.tb-opts input[type=number]{width:4.5rem}
+.tb-reset{font:inherit;border:1px solid var(--rule);border-radius:6px;background:var(--card);color:var(--blue);padding:.25rem .6rem;cursor:pointer}
+.tb-say{font-size:.85em;color:var(--muted)}
+.tb-c{font-variant-numeric:tabular-nums}
+.tb-c.name{font-variant-numeric:normal}
+
+/* patterns.js: what goes with a verb */
+.pt-count{margin:0 0 8px}
+.pt-tools{margin:4px 0 10px;font-size:14px;display:flex;flex-wrap:wrap;gap:4px 18px}
+.pt-list{list-style:none;margin:0;padding:0;max-width:78ch}
+.pt-list>li{padding:10px 0;border-bottom:1px solid var(--rule)}
+.pt-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.pt-open{font:400 17px/1.3 Georgia,serif;color:var(--blue);background:none;border:0;padding:2px 0;text-align:left;cursor:pointer}
+.pt-open:hover,.pt-open:focus-visible{text-decoration:underline}
+.pt-head .n,.pt-phr .n{font-variant-numeric:tabular-nums;font-weight:600}
+.pt-share{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.pt-pass{font:12px system-ui,sans-serif;border:1px solid var(--rule);border-radius:10px;padding:1px 8px;color:var(--muted)}
+.pt-track{height:4px;background:var(--wash);border-radius:3px;margin:4px 0 6px}
+.pt-track>div{height:4px;background:var(--blue);border-radius:3px}
+.pt-ex{margin:0;font:16px/1.5 Georgia,serif}
+.pt-ref{font:12px system-ui,sans-serif;color:var(--muted);margin-right:4px}
+.pt-v{border-bottom:2px solid var(--blue)}
+.pt-p{display:inline-flex;flex-direction:column;align-items:center;vertical-align:baseline;line-height:1.2}
+.pt-p.maybe small{border-top-style:dotted}
+.pt-p small{font:10.5px/1.2 system-ui,sans-serif;color:var(--muted);white-space:nowrap;border-top:2px solid var(--gold);padding-top:1px}
+.pt-sub{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.pt-who{font:inherit;color:var(--blue);background:none;border:0;padding:2px 0;cursor:pointer}
+.pt-code{margin:2px 0 0;font:11.5px ui-monospace,Consolas,monospace;color:var(--muted)}
+.pt-h{font:400 18px/1.3 Georgia,serif;margin:18px 0 2px}
+.pt-phr{list-style:none;margin:0;padding:0;columns:2 18rem;max-width:78ch}
+.pt-phr li{padding:2px 0;break-inside:avoid}
+.pt-phr .pt-open{font-size:15px}
+.pt-all{font:inherit;border:1px solid var(--rule);border-radius:6px;background:var(--card);color:var(--blue);padding:.3rem .7rem;cursor:pointer}
+.pt-how{margin-top:10px;max-width:75ch}
+.pt-how summary{cursor:pointer;color:var(--blue)}
+.pt-names{margin:6px 0 0;font-size:13.5px}
+.pt-names dt{font-weight:600;margin-top:4px}
+.pt-names dd{margin:0;color:var(--muted)}
+.pt-names code{font-weight:400;color:var(--muted)}
+
+/* Signpost words (signposts.js). The five groups are told apart by their names in words and not by colour: no five
+   colours of the chart guide can be told apart when any two may stand side by side (validate_palette.js, any
+   pair, on this page's light and dark cards, 2026-12-31). */
+.sp-tools{margin:6px 0 10px;font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.sp-tools select{font:inherit;padding:.25rem .4rem;border:1px solid var(--rule);border-radius:6px;background:var(--card);color:var(--ink);max-width:100%}
+.sp-count{margin:0 0 10px}
+.sp-open,.sp-c,.sp-n,.sp-reset{font:inherit;color:var(--blue);background:none;border:0;padding:2px 0;cursor:pointer;text-align:left}
+.sp-open:hover,.sp-open:focus-visible,.sp-c:hover,.sp-c:focus-visible,.sp-n:hover,.sp-n:focus-visible,.sp-reset:hover,.sp-reset:focus-visible{text-decoration:underline}
+.sp-reset{text-decoration:underline}
+.sp-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:10px;align-items:start}
+.sp-g{border:1px solid var(--rule);border-radius:8px;background:var(--card);padding:10px 12px}
+.sp-g h3{margin:0 0 6px;font:400 17px/1.3 Georgia,serif;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sp-g h3 .n,.sp-n,.sp-books td,.sp-ch .n{font-variant-numeric:tabular-nums}
+.sp-g h3 .n{font:600 15px system-ui,sans-serif}
+.sp-g ul{list-style:none;margin:0;padding:0}
+.sp-g li{display:grid;grid-template-columns:1fr auto;align-items:baseline;column-gap:8px;padding:3px 0}
+.sp-g label{cursor:pointer}
+.sp-g li.off label,.sp-n.none{color:var(--muted)}
+.sp-n{font-weight:600;text-align:right}
+.sp-g li small{grid-column:1/-1;color:var(--muted);font-size:12px;margin-left:1.5rem}
+.sp-track{grid-column:1/-1;height:3px;background:var(--wash);border-radius:2px;margin-top:2px}
+.sp-track>div{height:3px;background:var(--blue);border-radius:2px}
+.sp-g li.off .sp-track>div{background:var(--muted)}
+.sp-h{font:400 18px/1.3 Georgia,serif;margin:20px 0 2px}
+.sp-wrap{overflow-x:auto}
+.sp-books{border-collapse:collapse;font-size:14px}
+.sp-books th,.sp-books td{padding:4px 10px;text-align:right;white-space:nowrap}
+.sp-books th[scope="row"],.sp-books thead th:first-child{text-align:left}
+.sp-books thead th{border-bottom:1px solid var(--rule);font-weight:600;vertical-align:bottom}
+.sp-books tbody tr:nth-child(even){background:var(--wash)}
+.sp-books tfoot th,.sp-books tfoot td{border-top:1px solid var(--rule);font-weight:600}
+.sp-books .off,.sp-books .off .sp-c{color:var(--muted)}
+.sp-thick{margin:0 0 8px;font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.sp-ch{font:inherit;border:1px solid var(--rule);border-radius:14px;background:var(--card);color:var(--blue);padding:2px 10px;cursor:pointer}
+.sp-ch[aria-current="true"]{background:var(--wash);font-weight:600}
+.sp-trail{list-style:none;margin:6px 0 0;padding:0;max-width:56rem}
+.sp-trail li{display:grid;grid-template-columns:3rem 8.5rem 1fr;align-items:baseline;gap:0 8px;padding:3px 0;border-bottom:1px solid var(--rule)}
+.sp-ref{font:12px system-ui,sans-serif;color:var(--muted);font-variant-numeric:tabular-nums}
+.sp-tag{font:12px system-ui,sans-serif;color:var(--muted);border:1px solid var(--rule);border-radius:10px;padding:1px 8px;white-space:nowrap;justify-self:start}
+.sp-line{font:16px/1.45 Georgia,serif;color:var(--ink);background:none;border:0;padding:2px 0;cursor:pointer;text-align:left}
+.sp-line strong{border-bottom:2px solid var(--blue)}
+.sp-line:hover,.sp-line:focus-visible{text-decoration:underline}
+@media(max-width:520px){.sp-trail li{grid-template-columns:3rem 1fr}.sp-line{grid-column:1/-1}.sp-set button{padding:.3rem .45rem;font-size:13px}}
+
+/* Shared wording with the King James Bible (echoes.js). The two passages stand side by side on a wide page and one
+   under the other on a narrow one; the shared stretch is marked in both with the page's one mark colour. */
+.ec-tools{margin:6px 0;font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.ec-tools select{font:inherit;padding:.25rem .4rem;border:1px solid var(--rule);border-radius:6px;background:var(--card);color:var(--ink);max-width:100%}
+.ec-tools label{cursor:pointer}
+.ec-ask{color:var(--muted)}
+.ec-count{margin:10px 0 8px}
+.ec-books{margin:0 0 12px;font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ec-book{font:inherit;border:1px solid var(--rule);border-radius:14px;background:var(--card);color:var(--blue);padding:2px 10px;cursor:pointer}
+.ec-book .n{color:var(--muted);font-variant-numeric:tabular-nums;font-size:12px}
+.ec-book[aria-current="true"]{background:var(--wash);font-weight:600}
+.ec-more{font:inherit;color:var(--blue);background:none;border:0;padding:2px 0;cursor:pointer;text-decoration:underline}
+.ec-list{list-style:none;margin:0;padding:0}
+.ec-row{border:1px solid var(--rule);border-radius:8px;background:var(--card);padding:10px 12px;margin:0 0 10px}
+.ec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:0 0 6px}
+.ec-ref{font:400 17px/1.3 Georgia,serif;color:var(--blue);background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.ec-ref:hover,.ec-ref:focus-visible{text-decoration:underline}
+.ec-with{font:400 17px/1.3 Georgia,serif}
+.ec-and{color:var(--muted);font:14px system-ui,sans-serif}
+.ec-size{font:12px system-ui,sans-serif;color:var(--muted);margin-left:auto}
+.ec-pair{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+.ec-pair p{margin:0;font:16px/1.5 Georgia,serif;overflow-wrap:anywhere}
+.ec-theirs{border-left:1px solid var(--rule);padding-left:20px}
+.ec-name{display:block;font:12px system-ui,sans-serif;color:var(--muted);text-transform:none}
+.ec-v sup{font:11px system-ui,sans-serif;color:var(--muted);font-variant-numeric:tabular-nums}
+.ec-pair mark{background:var(--gold);color:inherit;border-radius:3px;padding:0 1px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.ec-gap{display:block;font:12px system-ui,sans-serif;color:var(--muted);margin:2px 0}
+@media(max-width:700px){.ec-pair{grid-template-columns:1fr}.ec-theirs{border-left:0;padding-left:0;border-top:1px solid var(--rule);margin-top:8px!important;padding-top:8px}.ec-size{margin-left:0;flex-basis:100%}}
+/* Two passages word beside word (compare.js, changes.js). The stretch that is compared has a light ground, the
+   differing words the strong one, and the words outside the stretch are dimmer. A word that says no is also
+   underlined and heavier, so that it is not told by colour alone. */
+.df-table{border-collapse:collapse;width:100%;table-layout:fixed;margin:2px 0 6px;font:16px/1.45 Georgia,serif}
+.df-table th{font:12px system-ui,sans-serif;color:var(--muted);text-align:left;font-weight:400;padding:2px 12px 2px 0;border-bottom:1px solid var(--rule)}
+.df-table td{padding:4px 12px 4px 0;vertical-align:top;text-align:left;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
+.df-table tr:last-child td{border-bottom:0}
+.df-table th:nth-child(1),.df-table td:nth-child(1){width:22%;text-align:right}
+.df-table th:nth-child(2),.df-table th:nth-child(3){width:21%}
+.df-table th:nth-child(4){width:20%}
+.df-ctx{color:var(--muted)}
+.df-what{font:12px system-ui,sans-serif;color:var(--muted)}
+.df-none{font:12px system-ui,sans-serif;color:var(--muted);opacity:.75}
+.df-table mark,.df-whole mark{background:var(--gold);color:inherit;border-radius:3px;padding:0 2px}
+mark.df-neg{font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.df-in{background:var(--wash);border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.df-out{color:var(--muted)}
+.df-note{margin:6px 0 0}
+.df-role{margin:2px 0 6px;font-size:14px}
+.df-edge{margin:2px 0 6px}
+.df-rel{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
+.df-whole summary{cursor:pointer;color:var(--blue);font:14px system-ui,sans-serif;margin:2px 0 6px}
+/* Rows of several pairs on the page of repeated wording: each numbered stretch has one of four grounds and its number;
+   a stretch of a pair with no number has a line under it. The number is drawn from data-k, so it is not copied with the text. */
+.ec-pair{--rp1:var(--gold);--rp2:var(--link);--rp3:#d3efd9;--rp4:#f9dce7}
+.ec-pair mark.rp-k1,.rp-tag.rp-k1{background:var(--gold)}
+.ec-pair mark.rp-k2,.rp-tag.rp-k2{background:var(--link)}
+.ec-pair mark.rp-k3,.rp-tag.rp-k3{background:#d3efd9}
+.ec-pair mark.rp-k4,.rp-tag.rp-k4{background:#f9dce7}
+.ec-pair mark.rp-k0{background:none;box-shadow:inset 0 -2px var(--gold);border-radius:0}
+/* a stretch, from its first repeated word to its last: the pale ground of its own colour with a thin line above and
+   below (ClWiki: colour alone must not carry where a stretch begins and ends; a single line under the words is the
+   mark of a pair with no number); the words that both passages have carry the strong mark inside it, which covers the
+   two lines */
+.rp-in{--rp:var(--rp1);background:var(--wash);background:color-mix(in srgb,var(--rp) 55%,transparent);box-shadow:inset 0 1px var(--muted),inset 0 -1px var(--muted);box-shadow:inset 0 1px color-mix(in srgb,var(--rp) 50%,var(--ink)),inset 0 -1px color-mix(in srgb,var(--rp) 50%,var(--ink));border-radius:3px;padding:0;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.rp-in.rp-k2{--rp:var(--rp2)}.rp-in.rp-k3{--rp:var(--rp3)}.rp-in.rp-k4{--rp:var(--rp4)}
+.rp-in[data-k]::before,.rp-tag{display:inline-block;min-width:1.5em;padding:1px 4px;border-radius:8px;font:600 10px/1.3 system-ui,sans-serif;text-align:center;font-variant-numeric:tabular-nums}
+.rp-in[data-k]::before{content:attr(data-k);margin-right:4px;background:var(--ink);color:var(--card);vertical-align:.15em}
+.df-eg{margin-top:-4px}
+/* Repetitions: the units of a row one under another, the stretch of a crossing, and the letter of a marked word (drawn
+   from data-l, so it is not copied with the text) */
+.rv-units{list-style:none;margin:4px 0 0;padding:0}
+.rv-units li{font:17px/1.5 Georgia,serif;padding:3px 0;border-top:1px solid var(--rule)}
+.rv-units li:first-child{border-top:0}
+.rv-text{font:17px/1.6 Georgia,serif;margin:4px 0 0}
+.rv-units sup,.rv-text sup{font:11px system-ui,sans-serif;color:var(--muted)}
+mark.rv-w{background:var(--gold);color:inherit;border-radius:3px;padding:0 2px}
+mark.rv-w[data-l]{white-space:nowrap}
+.rv-passed{margin:3px 0 0}
+.rv-boxes{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.rv-box{font:14px system-ui,sans-serif}
+.rv-lost{border-left:3px solid var(--rule);padding-left:9px}
+.at-row{box-shadow:inset 4px 0 0 var(--blue);animation:at-row 2.4s ease-out 1}
+li.at-row:not(.ec-row){padding-left:10px}
+.at-row:focus{outline:3px solid var(--blue);outline-offset:2px}
+@keyframes at-row{from{background:var(--gold)}}
+@media(prefers-reduced-motion:reduce){.at-row{animation:none}}
+.sh-more{margin:-4px 0 8px}
+mark.rv-w[data-l]::before{content:attr(data-l);display:inline-block;min-width:1.3em;margin-right:3px;padding:0 3px;border-radius:8px;background:var(--ink);color:var(--card);font:600 10px/1.4 system-ui,sans-serif;text-align:center;vertical-align:.15em}
+.rv-warn{border-left:3px solid var(--gold);padding-left:9px}
+/* "Show me something": one finding as a card */
+.sh-card{border:1px solid var(--rule);border-radius:10px;background:var(--card);padding:12px 14px;margin:10px 0;max-width:75ch}
+.sh-kind{margin:0 0 4px;font:600 12px system-ui,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.sh-say{margin:0 0 8px;font:19px/1.45 Georgia,serif}
+.sh-acts{margin:10px 0 4px;display:flex;flex-wrap:wrap;gap:8px}
+.sh-id{margin:6px 0 0;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.rp-tag{color:var(--ink);box-shadow:inset 0 0 0 1px var(--rule)}
+.rp-each summary{cursor:pointer;color:var(--blue);font:14px system-ui,sans-serif;margin:6px 0}
+.rp-one{border-top:1px solid var(--rule);padding:6px 0}
+.rp-of{margin:0 0 4px;font:15px/1.3 Georgia,serif}
+.rp-size{font:12px system-ui,sans-serif;color:var(--muted);margin-left:8px}
+.rp-acts{margin:6px 0 0;font-size:14px}
+@media(prefers-color-scheme:dark){.ec-pair{--rp3:#244e37;--rp4:#63364a}.ec-pair mark.rp-k3,.rp-tag.rp-k3{background:#244e37}.ec-pair mark.rp-k4,.rp-tag.rp-k4{background:#63364a}}
+@media(max-width:700px){.df-table,.df-table tbody{display:block}.df-table thead{display:none}.df-table tr{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;border-bottom:1px solid var(--rule);padding:4px 0}.df-table tr:last-child{border-bottom:0}.df-table td{border:0;padding:1px 0;width:auto!important;text-align:left!important}.df-table td:nth-child(1),.df-table td:nth-child(4),.df-table td:nth-child(5){grid-column:1/-1}.df-table td:nth-child(2)::before{content:"First passage";display:block;font:12px system-ui,sans-serif;color:var(--muted)}.df-table td:nth-child(3)::before{content:"Second passage";display:block;font:12px system-ui,sans-serif;color:var(--muted)}}

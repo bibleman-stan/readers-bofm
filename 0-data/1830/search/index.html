@@ -1,12 +1,28 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Concordance · Book of Mormon Analysis</title><link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="views.css">
+<script defer src="start.js"></script>
+<script defer src="forms.js"></script>
+<script defer src="related.js"></script>
+<script defer src="steps.js"></script>
+<script defer src="near.js"></script>
 <script defer src="catalog.js"></script><script defer src="engine.js"></script><script defer src="profile.js"></script><script defer src="profile-view.js"></script><script defer src="guide.js"></script><script defer src="app.js"></script></head>
 <body><header><nav><a id="home" href="../">‹ &nbsp;Book of Mormon &nbsp; / &nbsp; Analysis</a><span id="edition"></span></nav></header>
 <main><div class="title"><h1>Concordance</h1><button id="help">Query guide</button></div>
 <form id="search"><div class="bar"><input type="search" id="q" aria-label="Words or query" placeholder="Enter a word, phrase or grammar query" required maxlength="500" spellcheck="false">
 <button type="button" id="jump-results" aria-controls="tabs" hidden>Skip to results</button>
 <select id="book" aria-label="Book"><option value="">All 15 books</option></select><button class="solid">Search</button></div></form>
+<div id="operators" role="group" aria-label="Insert into the search box">
+<button title="Both in one verse">AND</button><button title="Either search">OR</button><button title="Exclude verses containing the second search">NOT</button>
+<button aria-label="Group with parentheses">( )</button><button aria-label="Quote a phrase">" "</button>
+<span><button id="insert-near" title="Within this many words, either side">NEAR</button><select id="near-distance" aria-label="Distance in words"></select></span>
+<button>BEFORE</button><button>AFTER</button><button title="Search all forms of a dictionary word">Any form</button>
+</div>
+<small id="op-help" role="status"></small>
+<div class="tools"><button id="learn" aria-expanded="false" aria-controls="walk">Build a search, step by step</button>
+<button id="remember">Closest verses</button><button id="browse-chapter">Explore a chapter</button></div>
+<section id="walk" hidden><small>These examples search all 15 books.</small><div id="walk-content"></div></section>
 <div class="tools"><button id="examples" aria-expanded="true" aria-controls="start">Examples</button><button id="build" aria-expanded="false" aria-controls="builder">Build a query</button>
 <button id="save">☆ Save</button><select id="saved" aria-label="Saved queries" hidden></select><button id="link">Copy link</button></div>
 <section id="builder" hidden>
@@ -14,14 +30,23 @@
 <div id="rules"></div><div class="tools"><button id="add">＋ Add condition</button><button id="apply" class="solid">Run these conditions</button><button id="clear">Reset</button></div>
 <small>Rows apply together. Choose “Either side”, “To the left” or “To the right” for a nearby word. The next printed word is 1 away. After a proximity search you can include nearby words across verse boundaries within a book. Choose “Same related word” to narrow the preceding condition.</small></section>
 
-<section id="start"><h2>What do you want to find?</h2><p>Type a word or phrase above, or press any search below to run it. You can then change it in the search box. Searches stay in one verse unless you choose to extend a proximity window.</p><div id="samples"></div></section>
+<section id="start"><h2>What do you want to find?</h2>
+<p>Try a question, then change the search to explore your own idea.</p>
+<div id="questions"></div>
+<button id="previews" type="button">Show previews for all 15 books</button>
+<small role="status" id="preview-status"></small>
+<h3>More searches to try</h3><p>Searches stay in one verse unless you choose to extend a proximity window.</p><div id="samples"></div></section>
 <p id="older" role="status" hidden>This link was made with another version of the text or its parsing. The search below uses the current version, so the results can differ.</p>
 <p id="status" role="status"></p>
+<section id="spelling" aria-label="Spelling and dictionary forms" hidden></section>
+<section id="related-words" aria-label="Related words" hidden></section>
 <button id="boundary" hidden></button>
 <div class="tools" id="suggestions" hidden></div>
+<div id="spelling-hints"></div>
+<button hidden id="try-recall">Find the closest verses</button>
 <div id="limits" hidden><small>Parsing accuracy on this text has not been measured. A sentence graph stops at the verse boundary. It cannot link the time clause in Mosiah 27:10 to the event in 27:11. The public trees do not mark commands. Human antecedents, semantic agents and speaker identity remain unresolved. <a id="repeat">Repeat this search</a></small>
 <p id="agentNote" hidden>This search follows the <code>obl:agent</code> label in the <span data-name="parse_name"></span> trees. Some labeled phrases name no doer, and some doers lack the label. Check the verse in context.</p></div>
-<div class="results" hidden id="results"><div class="tools"><div id="tabs"></div><button id="export">↓ Export TSV</button></div>
+<div class="results" hidden id="results"><div class="tools"><div id="tabs"></div><button id="export">↓ Export TSV</button><button id="csv">↓ Export CSV</button></div>
 <div class="tools" id="options"><select id="sort" aria-label="Result order"><option value="ref">Scripture order</option><option value="left">Sort by word before</option><option value="right">Sort by word after</option><option value="left2">Second word before</option><option value="right2">Second word after</option><option value="left3">Third word before</option><option value="right3">Third word after</option><option value="form">Sort by form</option></select><label>Context <select id="window"><option>2</option><option selected>5</option><option>10</option></select> words</label><span id="hint"></span></div>
 <section id="association" hidden>
 <div class="tools"><label>Rank by <select id="rank"><option value="pairs">Pair count</option><option value="score">logDice</option></select></label>
@@ -36,6 +61,17 @@
 <label>Group length <select id="length"><option>2</option><option selected>3</option><option>4</option><option>5</option></select> printed words</label>
 <button id="all-groups" hidden>Back to word groups</button></div>
 <section id="profile" hidden></section>
+<section id="visual" hidden>
+<form id="versus-form" class="tools" hidden>
+<label>Compare <strong id="first-query"></strong> with <input id="against" type="search" maxlength="500" required placeholder="Second word or query"></label>
+<button>Compare searches</button>
+<small>A place matching both searches counts on both sides. The shares do not tell us why usage differs.</small>
+</form>
+<p id="visual-status" role="status"></p>
+<div id="overview" hidden></div><div id="versus" hidden></div><div id="sketch" hidden></div><div id="wordtree" hidden></div>
+<button hidden id="back-chart">Return to chart</button>
+<div id="map" hidden></div>
+</section>
 <section id="compare" hidden>
 <h3>Compare books</h3>
 <p>Compare this search across two groups. To rank the whole vocabulary, <button id="vocabulary">compare all printed words</button>.</p>
@@ -54,16 +90,26 @@
 <p id="comparison-summary" role="status"></p>
 <button id="compare-back" hidden>Back to comparison</button>
 </section>
+<div class="tools" id="line-tools">
+<label>Then by <select id="sort2"></select></label>
+<label>Then by <select id="sort3" aria-label="Third sort key"></select></label>
+<form class="tools" id="sample-form">
+<label>Random sample <input id="sample" type="number" min="1" max="1000000" placeholder="All" style="width:7em"></label>
+<label>Seed <input id="seed" type="number" min="0" max="4294967295" required value="1" style="width:8em"></label>
+<button>Apply</button> <button id="unsample" type="button">All hits</button>
+</form><span id="sample-note" role="status"></span></div>
 <div id="list"></div><div class="pager"><button id="prev">‹ Previous</button><span id="page"></span><button id="next">Next ›</button></div></div>
 <footer><span data-name="text_name"></span> · <span data-name="parse_name"></span> · 1830 edition &nbsp; / &nbsp; Results follow the annotations. A match can reflect a parsing error. <a href="#guide" id="guide">Read the limits</a></footer></main>
 <dialog><button id="close" aria-label="Close">×</button><article></article></dialog>
 <template id="manual"><h2>Query guide</h2>
 <p>When a search finds matches, press Tab from the search box and Enter on “Skip to results”. Tab through the views to Profile and press Enter to open it.</p>
-<p>Choose an example or build a query from menus. Searches ignore case. Type <code>it came to pass</code> for consecutive printed words within a verse. Punctuation between words is ignored. <code>sm*t?</code> matches any number of letters at * and one at ?. Use | for alternatives.</p>
+<p>Choose an example or build a query from menus. Searches ignore case. Type <code>it came to pass</code> for consecutive printed words within a verse. Punctuation between words is ignored. <code>sm*t?</code> matches any number of letters at * and one at ?. Use <code>lemma:faith|believe</code> for two values of the same field or <code>lemma:faith OR lemma:believe</code> for two complete searches.</p>
 <p>Try <code>commanded near5(pos:ADJ)</code> and choose <strong>Matching words</strong> to see which adjectives occur nearby. A hit with two adjectives gives two pairs. Select a row to open the supporting hits. This view works with one final part-of-speech window (near, left, right, NEAR or WITHIN). Pairs are raw counts. For association scores, choose Neighbors and see logDice.</p>
 <h3>Combine searches</h3><p>Write these words in capitals between two searches: <code>AND</code>, <code>OR</code>, <code>NOT</code>, <code>BEFORE</code>, <code>AFTER</code>, <code>NEAR</code> (within five printed words) and <code>WITHIN 3 WORDS</code>. By default they work inside one verse, and each side can be a word, a phrase or a grammar condition. The hits are the places of the first search. With <code>OR</code>, both sides give hits.</p>
-<p><code>faith AND faith</code> needs the word at two places. <code>son NOT "Son of Man"</code> leaves out the whole verse if the phrase stands anywhere in it. Use parentheses when OR stands beside another capital word, or after BEFORE, AFTER, NEAR or WITHIN has been used once. A search without any small letter is read as plain words.</p>
-<h3>Find a token</h3><p><code>lemma:smite pos:VERB !form:smote</code> finds a verb under the dictionary entry smite, excluding smote. <code>form:can</code> includes the first token of <i>cannot</i>. Bare <code>can</code> finds only the printed word. A phrase is counted at its first token. Additional filters apply there.</p>
+<p>Try <code>flocks NEAR9 herds</code>. This means <code>flocks WITHIN 9 WORDS herds</code>, in either order. Choose 1–10 beside NEAR or type NEAR1 through NEAR50. The next printed word is one away. Analysis measures between the closest ends of two phrases. Reader search measures between their first words.</p>
+<p><code>faith AND faith</code> needs the word at two places. <code>son NOT "Son of Man"</code> leaves out the whole verse if the phrase stands anywhere in it. Use parentheses when OR stands beside another capital word, or after BEFORE, AFTER, NEAR or WITHIN has been used once. An all-capitals search is read as plain words unless it includes a numbered operator such as NEAR9.</p>
+<h3>Printed words and tokens</h3><p>Search <code>king-men</code> or <code>Moses’</code> for the complete printed word. Straight and curly apostrophes work alike. <code>printed:Moses</code> leaves out <i>Moses’</i>. Use <code>form:Moses</code> to include the parser’s token in both spellings.</p>
+<p><code>lemma:smite pos:VERB !form:smote</code> finds a verb under the dictionary entry smite, excluding smote. <code>form:can</code> includes the first token of <i>cannot</i>. Bare <code>can</code> finds only the printed word. A phrase is counted at its first token. Additional filters apply there.</p>
 <p>Straight and curly apostrophes match equally. You can put a phrase in quotation marks or leave them off. A comma between words is optional. If a phrase has no matches, buttons offer joined or hyphenated spellings found in the selected books.</p>
 <p>A hyphen joins a printed word. Search <code>king-men</code> for the whole word. Bare <code>men</code> excludes it. Use <code>form:men</code> to include it where the parser separates the tokens. Printed-word distance counts the compound once. Token distance follows the parse.</p>
 <h3>Follow the grammar</h3><p><code>rel:obj headAfter(pos:VERB)</code> finds objects before their verb. <code>child(rel:mark form:lest)</code> finds words introducing clauses through a dependent <i>lest</i>. Use <code>child2(...)</code> for at least two dependents. The head and child must be directly linked in the same sentence. Conditions inside one pair of parentheses describe one token. Prefix ! to exclude a match.</p>

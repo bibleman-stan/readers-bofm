@@ -23,7 +23,7 @@ const guide=[
   ['What kinds of heart are there?','To learn about a thing from the words that describe it.','The first search finds only adjectives that stand under “heart” in the tree. It misses “broken heart”, “pure in heart” and “hardened their hearts”.',[['pos:ADJ rel:amod head(lemma:heart)','Lemmas'],['broken NEAR heart|hearts'],['pure in heart']]],
   ['What gets hardened, and what softened?','To compare two opposite verbs by their objects.','This does not show who does it.',[['rel:obj|nsubj:pass head(lemma:harden)','Lemmas'],['rel:obj|nsubj:pass head(lemma:soften)','Lemmas']]],
   ['Which words stand around it?','To find a word’s usual neighbors. Grammar plays no part here.','It does not show why they stand together.',[['lemma:covenant','Neighbors'],['wisdom','Neighbors']]],
-  ['What hangs on a verb?','Profile groups its subjects, objects and phrases.','',[['lemma:give pos:VERB','Profile']]],
+  ['What depends on a verb?','Profile groups its subjects, objects and phrases.','',[['lemma:give pos:VERB','Profile']]],
   ['Wherefore or therefore, by book?','To see how a habit of wording is spread. Compare hits for every 10,000 tokens, not bare counts.','Counts don’t show the cause: author, translator, scribe or subject.',[['wherefore','Books'],['therefore','Books']]]
 ]],
 ['Subjects, objects and passives',[

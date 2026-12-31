@@ -7,6 +7,39 @@ for(const x of document.querySelectorAll('[data-name]'))x.textContent=catalog[x.
 $('edition').textContent=catalog.tf?'Private study · UD + Text-Fabric':'1830 edition · Universal Dependencies';
 const note=catalog.tf?'Morphology comes from corrected Text-Fabric nodes. Try tense:Past, number:Plur or person:3. Tokens without that feature cannot satisfy a positive test.':'The public parse has no number, person or tense fields. Forms such as they, we and ye are only a proxy for plural subjects.';
 $('book').innerHTML+=catalog.files.map(([book])=>opt(book)).join('');
+$('near-distance').innerHTML=Array.from({length:10},(_,i)=>opt(String(i+1))).join('');
+$('near-distance').value='5';
+$('q').addEventListener('input',()=>$('op-help').textContent='');
+$('operators').onclick=e=>{
+  const button=e.target.closest('button');if(!button)return;
+  const q=$('q'),s=q.value,op=button.textContent;
+  let a=q.selectionStart,b=q.selectionEnd,insert,back=0,hint='';
+  q.focus();
+  if(op==='( )'||op==='" "'){
+    insert=op[0]+s.slice(a,b)+op[2];back=a===b?1:0;
+  }else if(op==='Any form'){
+    if(a===b){
+      while(a>0&&!/[\s()"]/.test(s[a-1]))a--;
+      while(b<s.length&&!/[\s()"]/.test(s[b]))b++;
+    }
+    const word=s.slice(a,b).replace(/^lemma:/,'');
+    if(word&&!/^[\p{L}\p{N}’'-]+$/u.test(word)){
+      $('op-help').textContent='Select one dictionary word, such as smite.';return;
+    }
+    insert='lemma:'+word;
+    hint='Use the dictionary form, such as smite for smote or smitten.';
+  }else{
+    const name=op==='NEAR'?'NEAR'+$('near-distance').value:op;
+    if(/\s/.test(s[b]||''))b++;
+    insert=(a&&!/\s/.test(s[a-1])?' ':'')+name+' ';
+  }
+  if(s.length+insert.length-(b-a)>q.maxLength){$('op-help').textContent='The search can contain up to 500 characters.';return}
+  q.setRangeText(insert,a,b,'end');
+  const caret=a+insert.length-back;
+  q.setSelectionRange(caret,caret);
+  q.dispatchEvent(new Event('input',{bubbles:true}));
+  $('op-help').textContent=hint;
+};
 for(const [title,items] of guide){
   const box=document.createElement('section'),h=document.createElement('h3');h.textContent=title;box.append(h);
   for(const [what,why,limit,queries] of items){
@@ -105,16 +138,204 @@ function load(i){
 }
 let rev=0,active='',scope='',hits=[],books,rows=[],tab='Concordance',page=0;
 let nearby=null,boundary=null;
-$('boundary').onclick=()=>follow(boundary.plain+(boundary.across?'':' ACROSS VERSES'),scope);
+$('boundary').onclick=()=>follow(boundary.plain+(boundary.across?'':' ACROSS VERSES'),scope,true,
+  tab===treeTab?treeTab:'','',tab===treeTab?wordTreeView?.figures():null);
 const comparison='Compare books';
-const tabs=['Concordance','Forms','Lemmas','Books','Profile','Neighbors','Word groups',comparison,'Matching words'],size=40;
+const glance='At a glance',versus='A or B?',sketch='Compare grammar';
+const treeTab='Word tree';
+const charts=new Map([[glance,'overview'],[treeTab,'wordtree'],[versus,'versus'],[sketch,'sketch']]);
+const extraCharts=new Map();
+charts.set('On one map','map');
+let mapView;
+extraCharts.set('map',async ticket=>{
+  await script('map');
+  if(ticket!==chartRev)return;
+  mapView??=makeMap({root:$('map'),esc,fmt,find:q=>Concordance.windows(selected,q,catalog.tf).hits,
+    lines:(list,label)=>supportingLines(list,label,'map')});
+  const separate=/^[\p{L}’'-]+(?: AND [\p{L}’'-]+){1,2}$/u.test(active)&&Concordance.combined(active);
+  const [query,...others]=separate?active.split(' AND '):[active];
+  await mapView.show({verses:selected,query,scope,others,hits:separate?Concordance.run(selected,query,catalog.tf).hits:hits});
+  if(ticket===chartRev)$('visual-status').textContent=separate?'Each row counts its word independently, including verses without the other words.':'';
+});
+let wordTreeView;
+function saveTreeControls(){
+  const hash=chartHash(treeTab,'',wordTreeView.figures());
+  $('repeat').href=hash;
+  history.replaceState(history.state,'',hash);
+}
+extraCharts.set('wordtree',async ticket=>{
+  await script('wordtree');
+  if(ticket!==chartRev)return;
+  const root=$('wordtree');
+  if(!wordTreeView){
+    wordTreeView=makeWordTree({root,esc,fmt,lines:supportingLines});
+    root.addEventListener('change',e=>{if(e.target.closest('[data-set]'))saveTreeControls()});
+    root.addEventListener('click',e=>{if(e.target.closest('[data-side]'))saveTreeControls()});
+  }
+  const p=new URLSearchParams(location.hash.slice(1));
+  wordTreeView.show({verses:selected,hits,query:active,scope,at:boundary?.across?boundary.at:null,
+    side:p.get('side')??undefined,depth:p.has('depth')?Number(p.get('depth')):undefined,
+    least:p.has('least')?Number(p.get('least')):undefined});
+  $('repeat').href=location.hash;
+  $('visual-status').textContent='';
+  $('csv').disabled=$('export').disabled=false;
+});
+charts.set('Words like it','alike');
+const alikeRoot=document.createElement('div');
+alikeRoot.id='alike';alikeRoot.hidden=true;$('back-chart').before(alikeRoot);
+let alikeView,allVerses;
+async function wholeText(){
+  if(!allVerses){
+    const parts=await Promise.all(catalog.files.map((_,i)=>load(i)));
+    allVerses??=parts.flat();
+  }
+  return allVerses;
+}
+extraCharts.set('alike',async ticket=>{
+  alikeView?.reset();
+  $('visual-status').textContent='Checking the selected word…';
+  await Promise.all([script('alike'),script('overview')]);
+  if(ticket!==chartRev)return;
+  const who=makeAlike.subject(hits);
+  if(!who||who.share<=.5){
+    $('visual-status').textContent='Choose one noun, name, verb, adjective or adverb. Its dictionary form and word class must account for more than half the hits.';
+    return;
+  }
+  $('visual-status').textContent='Loading all 15 books for comparison…';
+  await wholeText();
+  if(ticket!==chartRev)return;
+  const run=q=>follow(q,'');
+  alikeView??=makeAlike({root:alikeRoot,esc,fmt,run,compare:async(a,b)=>{
+    const next=rev+1;
+    await run(a);
+    if(next===rev&&!$('results').hidden){
+      visitChart(sketch,b);
+      $('tabs').querySelector('[aria-pressed="true"]').focus();
+    }
+  }});
+  alikeView.show({verses:allVerses,hits});
+  $('visual-status').textContent='The search in '+(scope||'all books')+' selects the word. Similarity, counts and following links use all 15 books. Similar usage can include opposites.';
+});
+const tabs=['Concordance','Forms','Lemmas','Books','Profile',...charts.keys(),'Neighbors','Word groups',comparison,'Matching words'],size=40;
+const visualTab=()=>charts.has(tab);
+const scripts=new Map();
+function script(name){
+  if(!scripts.has(name))scripts.set(name,new Promise((resolve,reject)=>{
+    const el=document.createElement('script');el.src=name+'.js';
+    el.onload=()=>resolve();
+    el.onerror=()=>{scripts.delete(name);el.remove();reject(Error('Could not load '+name+'. Select the view again to retry.'))};
+    document.head.append(el);
+  }));
+  return scripts.get(name);
+}
+let overviewView,versusView,sketchView,secondSearch,chartRev=0,chartLines=null,chartData=null,chartFocus=null;
+function chartHash(name,against='',settings=null){
+  const p=new URLSearchParams(url(active,scope).slice(1));
+  p.set('view',charts.get(name));
+  if(name===treeTab&&settings)for(const key of ['side','depth','least'])p.set(key,settings[key]);
+  if((name===sketch||name===versus)&&against)p.set('against',against);
+  return '#'+p;
+}
+function visitChart(name,against=''){
+  const link=chartHash(name,against);
+  if(link!==location.hash)history.pushState(null,'',link);
+  tab=name;arrange();
+}
+$('versus-form').onsubmit=e=>{
+  e.preventDefault();
+  if($('against').value.trim())visitChart(tab,$('against').value.trim());
+};
+function supportingLines(list,label,side){
+  if(!list?.length)return;
+  chartFocus=document.activeElement;
+  chartLines={label,side};rows=list;page=0;
+  $('visual-status').textContent=label+' · '+fmt(rows.length)+' hits';
+  if(side==='map'){
+    const v=list[0].v,chapter=v.ref.split(':')[0];
+    if(list.every(h=>h.v.book===v.book&&h.v.ref.split(':')[0]===chapter)){
+      const button=document.createElement('button');button.textContent='Explore '+v.book+' '+chapter;
+      button.onclick=()=>chapterPage(v);$('visual-status').append(' ',button);
+    }
+  }
+  $(charts.get(tab)).hidden=$('versus-form').hidden=true;
+  $('back-chart').hidden=$('list').hidden=$('prev').parentElement.hidden=false;
+  draw();$('back-chart').focus();
+}
+$('back-chart').onclick=()=>{
+  chartLines=null;rows=[];legend.replaceChildren();explanation=null;$('list').replaceChildren();
+  $('back-chart').hidden=$('list').hidden=$('prev').parentElement.hidden=true;
+  $(charts.get(tab)).hidden=false;$('versus-form').hidden=tab!==versus&&tab!==sketch;
+  $('visual-status').textContent='';
+  (chartFocus?.isConnected&&chartFocus.closest('#visual')?chartFocus:$('tabs').querySelector('[aria-pressed="true"]')).focus();
+  rememberView();
+};
+async function drawChart(ticket){
+  const first=tab===glance,name=charts.get(tab),root=$(name);
+  const other=new URLSearchParams(location.hash.slice(1)).get('against')||'';
+  $('first-query').textContent=active;$('against').value=other;
+  $('versus-form').querySelector('small').textContent=tab===sketch
+    ?'Each side uses its own hits. The chart shows up to eight words per relation. Export includes every qualifying row. A link in the tree does not establish meaning.'
+    :'A place matching both searches counts on both sides. The shares do not tell us why usage differs.';
+  $('versus-form').hidden=first||extraCharts.has(name);$('back-chart').hidden=true;
+  for(const id of charts.values())$(id).hidden=id!==name;
+  $('csv').disabled=$('export').disabled=true;
+  $('list').replaceChildren();rows=[];
+  $('repeat').href=chartHash(tab,other);rememberView();
+  if(!first&&!other&&!extraCharts.has(name)){$('visual-status').textContent='Enter a second search to compare the two.';return}
+  $('visual-status').textContent='Preparing the chart…';
+  try{
+    if(extraCharts.has(name)){
+      await extraCharts.get(name)(ticket);
+      return;
+    }
+    await Promise.all(tab===sketch?[script(name),script('overview')]:[script(name)]);
+    if(ticket!==chartRev)return;
+    const common={root,esc,fmt,run:(q,book=scope)=>follow(q,book),lines:supportingLines};
+    if(first){
+      overviewView??=makeOverview({...common,narrow:condition=>follow(Concordance.narrow(active,condition),scope)});
+      chartData=overviewView.show({verses:selected,hits,query:active,scope});
+    }else{
+      if(other.length>500)throw Error('The second query is too long.');
+      if(secondSearch?.query!==other){
+        const b=Concordance.windows(selected,other,catalog.tf);
+        secondSearch={query:other,hits:b.hits,boundary:b.boundary};
+      }
+      const view=tab===sketch?(sketchView??=makeSketch(common)):(versusView??=makeVersus(common));
+      chartData=view.show({verses:selected,scope,a:{query:active,hits},b:secondSearch});
+      if(tab===sketch&&(!chartData.na||!chartData.nb)){$('visual-status').textContent='';return}
+    }
+    $('csv').disabled=$('export').disabled=false;
+    $('visual-status').textContent='';
+  }catch(e){if(ticket===chartRev)$('visual-status').textContent=e.message}
+}
 const profile=makeProfileView({root:$('profile'),esc,fmt,base:()=>url(active,scope)});
+const spelling=makeForms({root:$('spelling'),esc,fmt,run:q=>follow(q,scope)});
+const lessons=makeSteps({root:$('walk-content'),esc,fmt,
+  find:async q=>Concordance.windows(await wholeText(),q,catalog.tf),
+  parts:q=>Concordance.explainer(q,catalog.tf)?.labels||[],
+  open:({query,view})=>follow(query,'',true,view)});
+function walk(show){
+  $('learn').setAttribute('aria-expanded',String(show));$('walk').hidden=!show;
+  if(show)lessons.show();else lessons.reset();
+}
+$('learn').onclick=()=>walk($('walk').hidden);
+const corrections=makeNear({root:$('spelling-hints'),esc,fmt,open:({query,all})=>follow(query,all?'':scope)});
+function clearSuggestions(){
+  corrections.reset();$('try-recall').hidden=true;
+}
+const relatedWords=makeRelated({root:$('related-words'),esc,fmt,run:q=>follow(q,scope),
+  data:async()=>{await script('related-data');return RelatedData}});
 let selected=[],frequencies=null;
 const folded=x=>x.toLowerCase().replace(/[‘’]/g,"'");
 $('tabs').innerHTML=tabs.map(x=>'<button>'+x+'</button>').join('');
-function hideResults(hidden){$('results').hidden=$('jump-results').hidden=hidden}
+function hideResults(hidden){
+  $('results').hidden=$('jump-results').hidden=hidden;
+  if(hidden){spelling.reset();relatedWords.reset()}
+}
 $('jump-results').onclick=()=>$('tabs').querySelector('[aria-pressed="true"]').focus();
 for(const b of $('tabs').children)b.onclick=()=>{
+  if(charts.has(b.textContent))return visitChart(b.textContent,$('against').value.trim());
+  if(visualTab()&&b.textContent!=='Profile')history.pushState(null,'',url(active,scope));
   if(b.textContent===comparison){
     if(scope)return follow(active,'',true,comparison);
     if(tab==='Profile')history.pushState(null,'',url(active,scope));
@@ -135,11 +356,13 @@ async function follow(...args){
   $('status').scrollIntoView({block:'start'});
   $('tabs').querySelector('[aria-pressed="true"]').focus({preventScroll:true});
 }
-async function search(q,book=$('book').value,record=true,view=''){
+async function search(q,book=$('book').value,record=true,view='',against='',treeSettings=null){
+  clearSuggestions();walk(false);
+  $('op-help').textContent='';
   const ticket=++rev;
   if(record)$('older').hidden=true;
   comparisonData=null;detail=null;
-  profile.reset();
+  profile.reset();chartRev++;overviewView?.reset();versusView?.reset();sketchView?.reset();secondSearch=chartData=chartLines=chartFocus=null;$('against').value='';
   panel('');
   
   $('start').hidden=true;$('examples').setAttribute('aria-expanded','false');$('suggestions').hidden=true;$('suggestions').replaceChildren();
@@ -152,14 +375,30 @@ async function search(q,book=$('book').value,record=true,view=''){
     Concordance.compile(q,catalog.tf);
     const data=await Promise.all(catalog.files.map(([name],i)=>!book||name===book?load(i):[]));
     if(rev!==ticket)return;
-    const corpus=data.flat(),result=Concordance.windows(corpus,q,catalog.tf);
+    const corpus=book?data.flat():(allVerses??=data.flat()),result=Concordance.windows(corpus,q,catalog.tf);
     boundary=result.boundary;
     selected=corpus;frequencies=null;
     $('agentNote').hidden=!/obl:agent/i.test(q);
     nearby=Concordance.matchingWords(q,result.hits,catalog.tf);
     $('tabs').lastElementChild.hidden=!nearby;
-    active=q;scope=book;hits=result.hits;tab='Concordance';$('sort').value='ref';
-    for(const item of Concordance.suggestions(corpus,q,hits)){
+    active=q;scope=book;hits=result.hits;tab='Concordance';
+    readLines(record?new URLSearchParams():new URLSearchParams(location.hash.slice(1)));
+    if(hits.length){
+      const input={verses:corpus,query:q,hits};
+      spelling.show(input);relatedWords.show(input);
+    }else if(!Concordance.combined(q)&&/^[\p{L}\p{N}’'“”"\s-]+$/u.test(q)){
+      let all=corpus;
+      if(book){
+        try{all=await wholeText()}catch{
+          all=null;
+          if(ticket===rev)$('spelling-hints').textContent='Could not check spelling in the other books. Try the search again.';
+        }
+        if(ticket!==rev)return;
+      }
+      if(all)corrections.show({verses:corpus,query:q,all,scope:book});
+      $('try-recall').hidden=false;
+    }
+    for(const item of hits.length?[]:Concordance.suggestions(corpus,q,hits)){
       const b=document.createElement('button');b.textContent=item.label+' · '+fmt(item.n);
       b.onclick=()=>follow(item.q,book);$('suggestions').append(b);$('suggestions').hidden=false;
     }
@@ -171,18 +410,25 @@ async function search(q,book=$('book').value,record=true,view=''){
       for(const v of corpus)for(const t of v.tokens)if(!('|'+t.feat.toLowerCase()).includes('|'+f+'='))count++;
       unknown.add(fmt(count)+' tokens lack '+f);
     }
-    $('status').innerHTML='<strong>'+fmt(hits.length)+' hits</strong> in '+fmt(new Set(hits.map(h=>h.v)).size)+' verses &nbsp; · &nbsp; Searched '+fmt(result.total)+' tokens in '+fmt(corpus.length)+' verses &nbsp; · &nbsp; 0 verses skipped'+(unknown.size?'<br>'+[...unknown].join(' · '):'')+(hits.length?'':'<br>Try a shorter phrase, a wildcard (*) or all books.');
+    const verseCount=new Set(hits.map(h=>h.v)).size;
+    const counted=hits.length&&/^[\p{L}’'-]+(?: AND [\p{L}’'-]+)+$/u.test(q)&&Concordance.combined(q)?' for “'+esc(q.split(' AND ')[0])+'”':'';
+    $('status').innerHTML='<strong>'+fmt(hits.length)+' hits'+counted+'</strong> in '+fmt(verseCount)+(verseCount===1?' verse':' verses')+' &nbsp; · &nbsp; Searched '+fmt(result.total)+' tokens in '+fmt(corpus.length)+' verses &nbsp; · &nbsp; 0 verses skipped'+(unknown.size?'<br>'+[...unknown].join(' · '):'')+(hits.length?'':'<br>Try a shorter phrase, a wildcard (*) or all books.');
     if(boundary){
       const {within,both,across}=boundary;
       $('boundary').hidden=false;
       $('boundary').textContent=across?'Limit to one verse':'Include nearby verses in the same book';
       $('status').append(' · '+fmt(within)+' within one verse · '+fmt(both)+' allowing verse crossings');
     }
+    if(!record){
+      const name=new URLSearchParams(location.hash.slice(1)).get('view');
+      for(const [title,id] of charts)if(name===id)tab=title;
+    }
     if(!record&&new URLSearchParams(location.hash.slice(1)).has('profile'))tab='Profile';
     if(!record&&new URLSearchParams(location.hash.slice(1)).has('compare'))tab=comparison;
     if(view&&view!=='Profile')tab=view;
-    if(record&&location.hash!==url(q,book)){
-      history.pushState(hits.length?viewState(0,'',null):null,'',url(q,book));
+    const address=visualTab()?chartHash(tab,against,treeSettings):url(q,book);
+    if(record&&location.hash!==address){
+      history.pushState(hits.length?viewState(0,'',null):null,'',address);
     }
     hideResults(!hits.length);
     if(record||!restoreView())arrange();
@@ -192,23 +438,72 @@ async function search(q,book=$('book').value,record=true,view=''){
 // The whole hit: a phrase, or the longest way a combined search matches, runs to its last word.
 const hitEnd=({v,t,last,display})=>last>t.w?v.words[last].end:display.end;
 const hitText=h=>h.last>h.t.w?h.v.text.slice(h.t.start,hitEnd(h)):h.display.form;
+const lineBoundary=()=>chartLines?.side==='map'?null:chartLines?.side==='b'?chartData.b.boundary:boundary;
 function adjacent(h,offset){
   const v=h.v,w=(offset>0?h.last:h.t.w)+offset;
-  return boundary?.across?boundary.at(v,w):v.words[w]?{v,w,word:v.words[w]}:null;
+  return lineBoundary()?.across?lineBoundary().at(v,w):v.words[w]?{v,w,word:v.words[w]}:null;
 }
-function context(h){
+const legend=document.createElement('div');
+legend.id='match-key';$('list').before(legend);
+let explanation=null;
+function partStyle(i){
+  return 'part hue'+i%4+' stroke'+(i+Math.floor(i/4))%4+(i>=4?' again':'');
+}
+function partLabel(i){return (i+1)+'. '+explanation.labels[i]}
+function keyHTML(){
+  return explanation.labels.map((label,i)=>'<span class="'+partStyle(i)+'">'+esc(partLabel(i))+'</span>').join(' ');
+}
+function evidenceFor(h){
+  if(!explanation)return null;
+  const end=hitEnd(h),marks=explanation.places(h);
+  const anchor=marks.find(m=>m.start===h.t.start&&m.end===end);
+  if(!anchor)return null;
+  return {anchor,marks:marks.slice().sort((a,b)=>a.start-b.start||b.end-a.end)};
+}
+function shade(text,m,center=false){
+  const tag=center?'mark':'span';
+  return '<'+tag+' class="'+partStyle(m.part)+(center?' anchor':'')+'" title="'+esc(partLabel(m.part))+'">'+esc(text)+'</'+tag+'>';
+}
+function painted(text,from,to,marks){
+  let out='',p=from;
+  for(const m of marks){
+    if(m.end<=p||m.start>=to)continue;
+    const a=Math.max(p,m.start),b=Math.min(to,m.end);
+    out+=esc(text.slice(p,a))+shade(text.slice(a,b),m);p=b;
+  }
+  return out+esc(text.slice(p,to));
+}
+function context(h,paint=null){
   const {v,t}=h,n=+$('window').value,words=v.words;
   const a=words[Math.max(0,t.w-n)].start,b=words[h.last+n+1]?.start??v.text.length;
   const parts=[v.text.slice(a,t.start),hitText(h),v.text.slice(hitEnd(h),b)];
+  if(paint){
+    const {anchor,marks}=paint;
+    const extra=m=>shade(v.text.slice(m.start,m.end),m);
+    const earlier=marks.filter(m=>m.end<=a),later=marks.filter(m=>m.start>=b);
+    parts[0]=(earlier.length?earlier.map(extra).join(' … ')+' … ':'')+painted(v.text,a,t.start,marks);
+    parts[1]=shade(parts[1],anchor,true);
+    parts[2]=painted(v.text,hitEnd(h),b,marks)+(later.length?' … '+later.map(extra).join(' … '):'');
+  }
   for(const side of [-1,1]){
     let prior=v;
-    for(let i=1;i<=n&&boundary?.across;i++){
+    const seen=new Set();
+    for(let i=1;i<=n&&lineBoundary()?.across;i++){
       const item=adjacent(h,side*i);if(!item)break;
       if(item.v===v)continue;
-      const text=item.word.form;
+      seen.add(item.word);
+      let text=item.word.form;
+      if(paint)text=h.outside?.some(x=>x.v===item.v&&x.t.w===item.w)?shade(text,{part:1}):esc(text);
       if(side<0)parts[0]=text+' '+(prior!==item.v?'| ':'')+parts[0];
       else parts[2]+=(prior!==item.v?' | ':' ')+text;
       prior=item.v;
+    }
+    if(paint&&h.outside){
+      const other=h.outside.filter(x=>!seen.has(x.v.words[x.t.w])&&Math.sign(selected.indexOf(x.v)-selected.indexOf(v))===side);
+      if(other.length){
+        const extra=other.sort((a,b)=>selected.indexOf(a.v)-selected.indexOf(b.v)||a.t.w-b.t.w).map(x=>shade(x.t.form,{part:1})).join(' … ');
+        if(side<0)parts[0]=extra+' … '+parts[0];else parts[2]+=' … '+extra;
+      }
     }
   }
   return parts;
@@ -262,7 +557,7 @@ function showComparison(){
       comparisonData.groups.filter(g=>g.words<10000).map(g=>' In group '+g.name+', one hit alone amounts to '+(1e6/g.words).toFixed(2)+' per million. Treat rare results with care.').join('')+
       (rows.length?' Select a count to read its lines.':'');
   }catch(e){rows=[];$('comparison-summary').textContent=e.message}
-  $('export').disabled=!rows.length;
+  $('csv').disabled=$('export').disabled=!rows.length;
   draw();
 }
 function comparisonRows(start,chunk){
@@ -279,15 +574,49 @@ function comparisonTable(){
     ...rows.map(r=>[r.key,...r.lines.flatMap((ls,i)=>[ls.length,r.rates[i],r.books[i]]),r.score,k,...groups.flatMap(g=>[g.books.join(', '),g.words]),comparisonData.min,comparisonData.excluded])];
 }
 let groupName;
-const showingLines=()=>tab==='Concordance'||(tab==='Word groups'&&!!groupName)||(tab===comparison&&!!detail);
+const showingLines=()=>!!chartLines||tab==='Concordance'||(tab==='Word groups'&&!!groupName)||(tab===comparison&&!!detail);
 $('length').onchange=()=>arrange();
 $('all-groups').onclick=backToList;
 // Keep display choices in the history entry. Shared query URLs still work
 // without a session, and only opening supporting lines adds a drill-down step.
-const controls=['sort','window','rank','length'];
+const controls=['sort','sort2','sort3','window','rank','length'];
+let sampleSize=0,sampleSeed=1;
+for(const id of ['sort2','sort3']){
+  $(id).innerHTML=$('sort').innerHTML;
+  $(id).options[0].textContent='No further sort';
+}
+function readLines(p){
+  const keys=p.get('order')?.split(',')||[];
+  if(keys.length>3||keys.some(k=>![...$('sort').options].some(o=>o.value===k&&k!=='ref')))
+    throw Error('Invalid sort order in this link.');
+  ['sort','sort2','sort3'].forEach((id,i)=>$(id).value=keys[i]||'ref');
+  if(p.has('context')){
+    if(!['2','5','10'].includes(p.get('context')))throw Error('Invalid context in this link.');
+    $('window').value=p.get('context');
+  }
+  sampleSize=p.has('sample')?Number(p.get('sample')):0;
+  sampleSeed=p.has('seed')?Number(p.get('seed')):1;
+  if((p.has('sample')&&(!Number.isInteger(sampleSize)||sampleSize<1||sampleSize>1000000))||
+    !Number.isInteger(sampleSeed)||sampleSeed<0||sampleSeed>4294967295)
+    throw Error('Invalid sample size or seed in this link.');
+  $('sample').value=sampleSize||'';$('seed').value=sampleSeed;
+}
+function lineKeys(){
+  if($('sort').value==='ref')$('sort2').value='ref';
+  if($('sort2').value==='ref')$('sort3').value='ref';
+  $('sort2').disabled=$('sort').value==='ref';
+  $('sort3').disabled=$('sort2').value==='ref';
+  return ['sort','sort2','sort3'].map(id=>$(id).value).filter(k=>k!=='ref');
+}
+$('sample-form').onsubmit=e=>{
+  e.preventDefault();
+  sampleSize=Number($('sample').value);sampleSeed=Number($('seed').value);
+  arrange();
+};
+$('unsample').onclick=()=>{sampleSize=0;$('sample').value='';arrange()};
 function viewState(page,groupName,detail){
   const settings=Object.fromEntries(controls.map(id=>[id,$(id).value]));
-  return {concordance:true,active,scope,tab,page,settings,groupName,
+  return {concordance:true,active,scope,tab,page,settings,groupName,sampleSize,sampleSeed,
     detail:tab===comparison?detail:null};
 }
 function rememberView(returnTo){
@@ -300,7 +629,9 @@ function restoreView(){
   const s=history.state;
   if(!s?.concordance||s.active!==active||s.scope!==scope||!tabs.includes(s.tab))return false;
   if(s.tab==='Matching words'&&!nearby)return false;
-  for(const id of controls)$(id).value=s.settings[id];
+  for(const id of controls)if(s.settings[id]!=null)$(id).value=s.settings[id];
+  sampleSize=s.sampleSize||0;sampleSeed=s.sampleSeed??1;
+  $('sample').value=sampleSize||'';$('seed').value=sampleSeed;
   tab=s.tab;
   arrange();
   if(tab===comparison&&s.detail){
@@ -315,14 +646,18 @@ function restoreView(){
   return true;
 }
 function arrange(){
+  legend.replaceChildren();explanation=null;
+  chartRev++;chartLines=chartData=chartFocus=null;overviewView?.reset();versusView?.reset();sketchView?.reset();wordTreeView?.reset();
+  $('visual').hidden=!visualTab();
   groupName='';
-  $('export').disabled=false;
+  $('csv').disabled=$('export').disabled=false;
   $('compare').hidden=tab!==comparison;
   $('group-tools').hidden=tab!=='Word groups';$('all-groups').hidden=true;
-  page=0;const kw=tab===tabs[0],sort=$('sort').value;
+  page=0;const kw=tab==='Concordance';
+  $('line-tools').hidden=!kw;
   const profiling=tab==='Profile';
-  $('list').hidden=$('prev').parentElement.hidden=profiling;
-  $('options').hidden=profiling||tab===comparison;
+  $('list').hidden=$('prev').parentElement.hidden=profiling||visualTab();
+  $('options').hidden=profiling||tab===comparison||visualTab();
   $('profile').hidden=!profiling;
   $('repeat').href=profiling?location.hash:url(active,scope);
   $('association').hidden=tab!=='Neighbors';
@@ -336,6 +671,7 @@ function arrange(){
     }
   }
   for(const b of $('tabs').children)b.setAttribute('aria-pressed',String(b.textContent===tab));
+  if(visualTab())return drawChart(chartRev);
   if(tab===comparison)return showComparison();
   if(profiling){profile.show(hits,new URLSearchParams(location.hash.slice(1)));return}
   if(tab==='Word groups'){
@@ -348,10 +684,14 @@ function arrange(){
     rows=nearby.rows;
     $('hint').textContent=fmt(rows.reduce((s,r)=>s+r[1],0))+' pairs across '+fmt(hits.length)+' hits. Each matching token counts once per hit. Select a row for its lines.';
   }else if(kw){
-    const offset=(sort.startsWith('left')?-1:1)*Number(sort.slice(-1).match(/[23]/)?.[0]||1);
-    const key=h=>sort==='form'?folded(h.display.form):folded(adjacent(h,offset)?.word.form||'');
-    rows=sort==='ref'?hits:hits.map(h=>[key(h),h])
-      .sort((a,b)=>Number(!a[0])-Number(!b[0])||a[0].localeCompare(b[0],'en')).map(x=>x[1]);
+    const keys=lineKeys(),p=new URLSearchParams(url(active,scope).slice(1));
+    if(keys.some(k=>k.endsWith('3'))&&+$('window').value<3)$('window').value='5';
+    if(keys.length)p.set('order',keys.join(','));
+    if($('window').value!=='5'||keys.length||sampleSize)p.set('context',$('window').value);
+    if(sampleSize){p.set('sample',sampleSize);p.set('seed',sampleSeed)}
+    $('repeat').href='#'+p;
+    rows=Concordance.concordanceRows(hits,adjacent,keys,sampleSize,sampleSeed);
+    $('sample-note').textContent=sampleSize?'Showing '+fmt(rows.length)+' of '+fmt(hits.length)+' hits, seed '+sampleSeed+'. Other views use all hits. A sample can miss rare patterns.':'';
   }else{
     const counts=tab==='Neighbors'?Concordance.neighbors(hits,+$('window').value):new Map(),inc=x=>counts.set(x,1+(counts.get(x)||0));
     if(tab==='Books')for(const name of books.keys())counts.set(name,0);
@@ -367,6 +707,9 @@ function arrange(){
   draw();
 }
 function draw(){
+  const lineQuery=chartLines?.side==='map'?'':chartLines?.side==='b'?secondSearch.query:active;
+  explanation=showingLines()&&lineQuery?Concordance.explainer(lineQuery,catalog.tf):null;
+  legend.innerHTML=explanation?keyHTML():'';
   const start=page*size,chunk=rows.slice(start,start+size),max=showingLines()||tab===comparison?1:rows.reduce((m,x)=>Math.max(m,x[1]),1);
   if(showingLines())$('list').style.setProperty('--kw',Math.max(4,...chunk.map(h=>hitText(h).length))+'ch');
   const summary=tab==='Matching words'||(tab==='Word groups'&&!groupName);
@@ -374,8 +717,8 @@ function draw(){
   if(tab===comparison&&!detail)comparisonRows(start,chunk);
   else $('list').innerHTML=heading+chunk.map((h,i)=>{
     if(showingLines()){
-      const [l,x,r]=context(h);
-      return '<button class="hit" data-i="'+(start+i)+'"><span class="ref">'+esc(h.v.book+' '+h.v.ref+(h.outside?' / '+[...new Set(h.outside.map(x=>x.v.ref))].join(', '):''))+'</span><span class="before"><bdi>'+esc(l)+'</bdi></span> <mark>'+esc(x)+'</mark> <span class="after">'+esc(r)+'</span></button>';
+      const paint=evidenceFor(h),[l,x,r]=context(h,paint);
+      return '<button class="hit" data-i="'+(start+i)+'"><span class="ref">'+esc(h.v.book+' '+h.v.ref+(h.outside?' / '+[...new Set(h.outside.map(x=>x.v.ref))].join(', '):''))+'</span><span class="before"><bdi>'+(paint?l:esc(l))+'</bdi></span> '+(paint?x:'<mark>'+esc(x)+'</mark>')+' <span class="after">'+(paint?r:esc(r))+'</span></button>';
     }
     const [name,n]=h;
     if(summary)return '<button class="match-row" data-i="'+(start+i)+'"><span>'+esc(name)+'</span><span>'+fmt(n)+'</span><span>'+fmt(h[2])+'</span></button>';
@@ -387,7 +730,7 @@ function draw(){
   $('prev').disabled=!page;$('next').disabled=start+size>=rows.length;
   rememberView();
 }
-$('sort').onchange=$('window').onchange=$('rank').onchange=()=>{
+$('sort').onchange=$('sort2').onchange=$('sort3').onchange=$('window').onchange=$('rank').onchange=()=>{
   if($('sort').value.endsWith('3')&&+$('window').value<3)$('window').value='5';
   arrange();
 };
@@ -429,42 +772,163 @@ $('list').onclick=e=>{
   follow(Concordance.narrow(active,tab==='Neighbors'?'near'+$('window').value+'('+x+')':field+x),scope);
 };
 const dialog=document.querySelector('dialog'),article=dialog.querySelector('article');
+// Keep exploratory readings separate from the exact search and its export.
+const study=document.createElement('dialog');
+study.id='study';study.setAttribute('aria-label','Explore passages');document.body.append(study);
+study.addEventListener('close',()=>{if(!study.open)study.replaceChildren()});
+function studyPage(title){
+  const previous=[...study.children],focus=document.activeElement,scroll=study.scrollTop;
+  const controls=document.createElement('div'),root=document.createElement('div');
+  controls.className='tools';
+  if(study.open){
+    const back=document.createElement('button');back.textContent='Back';
+    back.onclick=()=>{study.replaceChildren(...previous);study.scrollTop=scroll;focus.focus({preventScroll:true})};
+    controls.append(back);
+  }
+  const close=document.createElement('button');close.textContent='Close';close.onclick=()=>study.close();controls.append(close);
+  const h=document.createElement('h2');h.textContent=title;
+  study.replaceChildren(controls,h,root);
+  if(!study.open)study.showModal();
+  study.scrollTop=0;controls.firstChild.focus();
+  return root;
+}
+function passageActions(v){
+  const box=document.createElement('div');box.className='tools';
+  const like=document.createElement('button'),chapter=document.createElement('button');
+  like.textContent='Verses like this one';like.onclick=()=>recall(v);
+  chapter.textContent='Explore this chapter';chapter.onclick=()=>chapterPage(v);
+  box.append(like,chapter);return box;
+}
+function passage(v,indexes=[]){
+  const root=studyPage(v.book+' '+v.ref),line=document.createElement('p');
+  line.className='verse';
+  let last=0;const chosen=new Set(indexes);
+  v.words.forEach((word,i)=>{
+    if(!chosen.has(i))return;
+    const mark=document.createElement('mark');mark.textContent=v.text.slice(word.start,word.end);
+    line.append(v.text.slice(last,word.start),mark);last=word.end;
+  });
+  line.append(v.text.slice(last));root.append(line,passageActions(v));
+}
+async function chapterPage(v){
+  const root=studyPage('Explore a chapter');root.textContent='Reading the chapters…';
+  try{
+    const [verses]=await Promise.all([wholeText(),script('chapter')]);
+    if(!root.isConnected)return;
+    const book=v?.book||$('book').value||verses[0].book;
+    makeChapter({root,esc,fmt,find:q=>Concordance.run(verses,q,catalog.tf),open:passage,
+      lines:(list,label)=>{
+        const page=studyPage(label);
+        for(const h of list){
+          const b=document.createElement('button');b.className='chapter-line';
+          b.textContent=h.v.book+' '+h.v.ref+' · '+context(h).join('');
+          b.onclick=()=>passage(h.v,Array.from({length:h.last-h.t.w+1},(_,i)=>h.t.w+i));page.append(b);
+        }
+      }}).show({verses,book,chapter:v?.ref.split(':')[0]||'1'});
+  }catch(e){root.textContent=e.message}
+}
+async function recall(verse=null,text=$('q').value,book=$('book').value){
+  const root=studyPage(verse?'Verses like this one':'Closest verses');
+  root.textContent='Reading the verses…';
+  try{
+    const [verses]=await Promise.all([wholeText(),script('recall')]);
+    if(!root.isConnected)return;
+    const result=document.createElement('div');
+    root.replaceChildren(result);
+    const panel=makeRecall({root:result,esc,fmt,open:passage});
+    if(verse)panel.like({verses,verse,scope:book===verse.book?book:''});
+    else{
+      const form=document.createElement('form');form.className='tools';
+      form.innerHTML='<input type="search" required maxlength="500" aria-label="Words you remember" placeholder="Words you remember"><button>Find closest verses</button>';
+      const input=form.querySelector('input');
+      input.value=text;result.before(form);
+      const find=()=>panel.show({verses,text:input.value.trim(),scope:book});
+      form.onsubmit=e=>{e.preventDefault();find()};
+      if(text.trim())find();else input.focus();
+    }
+  }catch(e){root.textContent=e.message}
+}
+$('remember').onclick=()=>recall();
+$('try-recall').onclick=()=>recall(null,active,scope);
+$('browse-chapter').onclick=()=>chapterPage();
 $('close').onclick=()=>dialog.close();
 $('help').onclick=$('guide').onclick=e=>{
   e.preventDefault();article.replaceChildren($('manual').content.cloneNode(true));$('coverage').textContent=note;dialog.showModal();dialog.scrollTop=0;
 };
 function inspect(h){
   const {v,t,linked}=h;
-  const related=new Set(linked);let last=0,line='';
-  for(const u of v.tokens){
+  const related=new Set(linked),paint=evidenceFor(h);let last=0,line='';
+  if(paint){
+    last=hitEnd(h);
+    line=painted(v.text,0,t.start,paint.marks)+shade(hitText(h),paint.anchor,true)+painted(v.text,last,v.text.length,paint.marks);
+    last=v.text.length;
+  }else for(const u of v.tokens){
     if(u.start<last||t!==u&&!related.has(u.i))continue;
     line+=esc(v.text.slice(last,u.start))+'<mark class="'+(u===t?'':'related')+'">'+esc(u===t?hitText(h):u.form)+'</mark>';
     last=u===t?hitEnd(h):u.end;
   }
   const href=base+v.book.toLowerCase().replaceAll(' ','-')+'.html#v'+v.ref.replace(':','-');
   const tokens=v.tokens.filter(u=>t.s===u.s||related.has(u.i));
-  article.innerHTML='<h2>'+esc(v.book+' '+v.ref)+'</h2><a href="'+href+'" target="_blank" rel="noopener">Open in Analysis ↗</a><p class="verse">'+line+esc(v.text.slice(last))+'</p><small>Gold marks your hit. Blue marks related tokens. Select a lemma to search it.</small><div class="scroll"><table><thead><tr><th>Sent.ID</th><th>Word</th><th>Lemma</th><th>POS</th><th>Relation</th><th>Head</th>'+(catalog.tf?'<th>TF node</th><th>Morphology</th>':'')+'</tr></thead><tbody>'+
+  article.innerHTML='<h2>'+esc(v.book+' '+v.ref)+'</h2><a href="'+href+'" target="_blank" rel="noopener">Open in Analysis ↗</a><p class="verse">'+line+esc(v.text.slice(last))+'</p>'+(paint?'<div class="match-key">'+keyHTML()+'</div><small>The bold word or phrase is this line’s hit. ':'<small>Gold marks your hit. Blue marks related tokens. ')+'Select a lemma to search it.</small><div class="scroll"><table><thead><tr><th>Sent.ID</th><th>Word</th><th>Lemma</th><th>POS</th><th>Relation</th><th>Head</th>'+(catalog.tf?'<th>TF node</th><th>Morphology</th>':'')+'</tr></thead><tbody>'+
   tokens.map(u=>'<tr class="'+(t===u||related.has(u.i)?'related':'')+'"><td>'+u.s+'.'+u.id+'</td><td>'+esc(u.form)+'</td><td><button data-lemma="'+esc(u.lemma)+'">'+esc(u.lemma)+'</button></td><td>'+esc(u.pos)+'</td><td>'+esc(u.rel)+'</td><td>'+esc(u.parent?u.parent.form+' · '+u.head:'ROOT')+'</td>'+(catalog.tf?'<td>'+u.node+'</td><td>'+esc(u.feat.replaceAll('|',' ')||'—')+'</td>':'')+'</tr>').join('')+'</tbody></table></div>';
   for(const {v:b,t:u} of h.outside||[]){
     const line=document.createElement('p');
-    line.innerHTML='<strong>'+esc(b.book+' '+b.ref)+'</strong> '+esc(b.text.slice(0,u.start))+'<mark class="related">'+esc(u.form)+'</mark>'+esc(b.text.slice(u.end));
+    line.innerHTML='<strong>'+esc(b.book+' '+b.ref)+'</strong> '+esc(b.text.slice(0,u.start))+'<mark class="related'+(paint?' '+partStyle(1):'')+'">'+esc(u.form)+'</mark>'+esc(b.text.slice(u.end));
     article.querySelector('.scroll').before(line);
   }
+  article.querySelector('.scroll').before(passageActions(v));
+  const diagram=document.createElement('details'),title=document.createElement('summary'),root=document.createElement('div');
+  title.textContent='Explore this sentence · diagram and outline';
+  diagram.append(title,root);article.querySelector('.scroll').before(diagram);
+  diagram.ontoggle=async()=>{
+    if(!diagram.open||root.dataset.ready)return;
+    root.textContent='Loading sentence…';
+    try{
+      await Promise.all([script('arcs'),script('overview')]);
+      if(!root.isConnected)return;
+      makeArcs({esc,roles:makeOverview.roles,run:(q,view)=>{dialog.close();follow(q,scope,true,view)}})
+        .show(root,tokens.filter(u=>u.s===t.s),{hit:t,related:new Set(linked.map(i=>v.tokens[i]))});
+      root.dataset.ready='1';
+    }catch(e){root.textContent=e.message}
+  };
   dialog.showModal();dialog.scrollTop=0;
+  return diagram;
 }
 article.onclick=e=>{if(e.target.dataset.lemma){dialog.close();follow('lemma:'+e.target.dataset.lemma,scope)}};
-$('export').onclick=()=>{
+function chartTable(){
+  if(tab===treeTab){
+    const {side,depth,least,nodes}=wordTreeView.figures();
+    return [['Branch','Hits','Direction','Depth','Minimum','Boundary'],
+      ...nodes.map(([label,n])=>[label,n,side,depth,least,boundary?.across?'book':'verse'])];
+  }
+  if(tab===sketch)return [['Relation','Direction','Word','Hits A','Hits B','% A','% B','All A','All B','Query B'],
+    ...chartData.slots.flatMap(s=>s.rows.map(r=>[s.slot.replace(/^\^/,''),s.slot.startsWith('^')?'Parent':'Child',r.label,
+      r.a.length,r.b.length,r.ra,r.rb,chartData.na,chartData.nb,chartData.b.query]))];
+  if(tab===glance)return [['Book','Printed words','Hits','Per 1000 printed words','Scope DP','Scope normalized DP'],
+    ...chartData.d.books.map(b=>[b.book,b.words,b.count,b.per1000,chartData.d.dp??'',chartData.d.dpNorm??''])];
+  return [['Book','Printed words','Hits A','Hits B','Share A','Wilson low','Wilson high','Query B'],
+    ...chartData.books.map(b=>[b.name,b.words,b.a.length,b.b.length,b.share??'',...(b.interval||['','']),chartData.b.query])];
+}
+$('export').onclick=$('csv').onclick=e=>{
+  const csv=e.currentTarget.id==='csv';
   const data=showingLines()?[['Book','Verse','Sentence','ID','Left','Match','Right','Lemma','POS','Relation','Head ID','Related sentence.ID','TF node','Features'],
     ...rows.map(h=>[h.v.book,h.v.ref,h.t.s,h.t.id,...context(h),h.t.lemma,h.t.pos,h.t.rel,h.t.head,h.linked.map(i=>h.v.tokens[i].s+'.'+h.v.tokens[i].id).concat((h.outside||[]).map(x=>x.v.ref+'/'+x.t.s+'.'+x.t.id)).join(' '),h.t.node||'',h.t.feat])]:
-    tab===comparison?comparisonTable():tab==='Word groups'?[['Group','Pairs','Hits'],...rows]:tab==='Matching words'?[['Form','Pairs','Hits'],...rows]:tab==='Profile'?profile.table():tab==='Neighbors'?neighborTable():[[tab,'Hits','Per 10k tokens'],...rows.map(([k,n])=>[k,n,tab==='Books'?10000*n/books.get(k):''])];
+    visualTab()?chartTable():tab===comparison?comparisonTable():tab==='Word groups'?[['Group','Pairs','Hits'],...rows]:tab==='Matching words'?[['Form','Pairs','Hits'],...rows]:tab==='Profile'?profile.table():tab==='Neighbors'?neighborTable():[[tab,'Hits','Per 10k tokens'],...rows.map(([k,n])=>[k,n,tab==='Books'?10000*n/books.get(k):''])];
+  if(chartLines)data.forEach((r,i)=>r.push(i?chartLines.label:'Selection'));
   if(tab===comparison&&detail)data.forEach((r,i)=>r.push(i?detail.key:'Entry',i?comparisonData.groups[detail.side].books.join(', '):'Books'));
   if(tab==='Word groups'&&groupName)data.forEach((r,i)=>r.push(i?groupName:'Group'));
-  const cell=x=>String(x).replace(/[\t\r\n]/g,' ').replace(/^[=+\-@]/,"'$&");
-  const blob=new Blob([data.map((r,i)=>[...r,i?active:'Query',i?scope||'All':'Scope',i?catalog.parse:'Parse SHA256'].map(cell).join('\t')).join('\n')],{type:'text/tab-separated-values;charset=utf-8'});
-  const a=document.createElement('a');a.download='analysis-'+tab+'.tsv';a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  if(tab==='Concordance'&&sampleSize)data.forEach((r,i)=>r.push(...(i?[sampleSize,sampleSeed,hits.length]:['Requested sample','Seed','All hits'])));
+  const cell=x=>{
+    const value=String(x).replace(/[\t\r\n]/g,' ').replace(/^\s*[=+\-@]/,"'$&");
+    return csv?'"'+value.replaceAll('"','""')+'"':value;
+  };
+  const query=chartLines?.side==='b'?chartData.b.query:active;
+  const body=data.map((r,i)=>[...r,i?query:'Query',i?scope||'All':'Scope',i?catalog.parse:'Parse SHA256'].map(cell).join(csv?',':'\t')).join(csv?'\r\n':'\n');
+  const blob=new Blob([csv?'\ufeff':'',body],{type:csv?'text/csv;charset=utf-8':'text/tab-separated-values;charset=utf-8'});
+  const a=document.createElement('a');a.download='analysis-'+tab+(csv?'.csv':'.tsv');a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 };
 $('link').onclick=async()=>{
-  const link=(tab==='Profile'||tab===comparison)&&!$('results').hidden?location.href:location.href.split('#')[0]+url($('q').value,$('book').value);
+  const link=!$('results').hidden&&$('q').value===active&&$('book').value===scope?$('repeat').href:location.href.split('#')[0]+url($('q').value,$('book').value);
   try{await navigator.clipboard.writeText(link);$('link').textContent='Copied';setTimeout(()=>$('link').textContent='Copy link',1600)}
   catch{prompt('Copy this query link',link)}
 };
@@ -507,11 +971,11 @@ function restore(){
   }
   const q=p.get('q')||'',b=p.get('book')||'';
   if(!q){
-    rev++;$('boundary').hidden=true;panel('');$('q').value=active='';$('book').value=scope='';$('status').textContent='';
+    clearSuggestions();rev++;$('boundary').hidden=true;panel('');$('q').value=active='';$('book').value=scope='';$('status').textContent='';
     $('start').hidden=false;$('examples').setAttribute('aria-expanded','true');$('suggestions').hidden=$('limits').hidden=true;hideResults(true);
     return;
   }
-  if(q!==active||b!==scope||$('results').hidden)return search(q,b,false);
+  if(q!==active||b!==scope||$('results').hidden||(!history.state?.concordance&&!p.has('profile')&&!p.has('compare')))return search(q,b,false);
   else if(restoreView())return;
   else if(p.has('profile')||tab==='Profile'||p.has('compare')||tab===comparison){
     tab=p.has('profile')?'Profile':p.has('compare')?comparison:'Concordance';arrange();
@@ -533,4 +997,67 @@ window.onpopstate=async e=>{
   (target||enabled[0])?.focus();
 };
 window.onhashchange=e=>{if(e.newURL===location.href&&!history.state?.concordance)restore()};
+async function openQuestion({query,against,view,book='',ref}){
+  if(view!=='Sentence')return follow(query,book,true,view,against);
+  const ticket=rev+1;
+  await follow(query,book);
+  if(ticket!==rev||$('results').hidden)return;
+  const hit=hits.find(h=>h.v.book===book&&h.v.ref===ref);
+  if(hit)inspect(hit).open=true;
+  else $('status').append(' The example was not found in '+book+' '+ref+'.');
+}
+const questions=makeStart({root:$('questions'),esc,fmt,open:openQuestion});
+const previewButton=$('previews'),previewStatus=$('preview-status');
+for(const el of $('questions').querySelectorAll('.wait'))el.remove();
+let previewBusy=false,previewReady=false;
+function fillPictures(verses){
+  const failures=[];
+  $('questions').querySelectorAll('.pic').forEach((el,i)=>{
+    const card=questions.cards[i];
+    try{
+      const html=makeStart.pictures[card.id]({verses,esc,fmt},card);
+      if(!html?.trim())throw Error('Empty picture');
+      el.innerHTML=html;
+    }catch(e){
+      failures.push(card.id);
+      el.textContent='Preview unavailable. Select this question to run the search.';
+    }
+  });
+  return failures;
+}
+async function previews(manual=false){
+  if(previewReady||previewBusy||$('start').hidden)return;
+  const idlePage=()=>!document.hidden&&!$('start').hidden&&!$('book').value&&!$('q').value;
+  if(!manual&&!idlePage())return;
+  previewBusy=true;previewButton.setAttribute('aria-disabled','true');previewStatus.textContent='Reading the 15 books…';
+  try{
+    // Each picture can still draw if a different view script fails to load.
+    await Promise.allSettled(['overview','alike','sketch'].map(script));
+    if(!manual&&!idlePage())return;
+    const verses=await wholeText();
+    if($('start').hidden||(!manual&&!idlePage()))return;
+    // Update only pictures so keyboard focus stays on the same question.
+    const missing=fillPictures(verses);
+    if(missing.length){
+      previewButton.textContent='Retry previews';
+      previewStatus.textContent=(questions.cards.length-missing.length)+' of '+questions.cards.length+' previews ready. You can still open every question.';
+      return;
+    }
+    previewReady=true;
+    if(document.activeElement===previewButton)$('questions').querySelector('button').focus();
+    previewButton.hidden=true;
+  }catch(e){previewStatus.textContent='Previews unavailable. '+e.message;return}
+  finally{
+    previewBusy=false;previewButton.removeAttribute('aria-disabled');
+    if(previewStatus.textContent==='Reading the 15 books…')previewStatus.textContent='';
+  }
+}
+previewButton.onclick=()=>previews(true);
+const connection=navigator.connection;
+if(!location.hash&&!connection?.saveData&&!['slow-2g','2g','3g'].includes(connection?.effectiveType)){
+  setTimeout(()=>{
+    if('requestIdleCallback' in window)requestIdleCallback(()=>previews());
+    else previews();
+  },2000);
+}
 refresh();restore();
