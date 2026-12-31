@@ -22,7 +22,7 @@
 <style>
   :root {
     --line-height: 2.35;
-    --wrap-indent: 0.75em;
+    --wrap-indent: 1.4em;
     --verse-gap: 6px;
     --cola-gap: 1em;
     --punct-opacity: 0;
@@ -111,6 +111,10 @@
     color: var(--accent);
     font-weight: 600;
     white-space: nowrap;
+    /* on a narrow phone the book's name gives way, never the chapter (CodBM, 2026-12-31) */
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .topbar-sep {
@@ -121,6 +125,7 @@
     font-size: 0.84em;
     color: var(--accent);
     font-weight: 600;
+    flex-shrink: 0;
     white-space: nowrap;
   }
 
@@ -790,6 +795,28 @@
   }
   .landing-link:hover { text-decoration: underline; }
 
+  /* How line breaks are shown (Stan 2026-12-31): the dialog of the "?" in the top bar and of the landing page's link */
+  .lines-help-scrim { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 1000; display: none; }
+  .lines-help-scrim.open { display: block; }
+  .lines-help { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1001; overscroll-behavior: contain;
+    width: min(28em, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow-y: auto; box-sizing: border-box;
+    background: var(--bg-raised); color: var(--text); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px 20px 16px; font-size: var(--font-size); line-height: 1.5; } /* the reader's own text size, so the example looks as the page does (CodBM) */
+  .lines-help[hidden] { display: none; }
+  .lines-help h2 { font-size: 1.1em; margin: 0 0 0.6em; }
+  .lines-help p { margin: 0 0 0.7em; }
+  .lines-help a { color: var(--accent); }
+  /* the example: two of Stan's lines (Mosiah 2:17) in a box narrow enough that the first always goes on in a row below;
+     its indent is fixed, since the reader's own can be switched off (tests/reader_lines.py) */
+  .lines-help-example { margin: 0.4em 0 0.9em; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; }
+  .lines-help-example .ex-box { width: 18em; max-width: 100%; }
+  .lines-help-example .ex-line { line-height: 1.22; margin-bottom: calc(var(--cola-gap) + 0.5em); padding-left: 1.4em; text-indent: -1.4em; }
+  .lines-help-example .ex-line:last-child { margin-bottom: 0; }
+  .lines-help-example figcaption { font-size: 0.8em; color: var(--text-dim, inherit); opacity: 0.75; margin-top: 0.5em; }
+  .lines-help-close { font: inherit; font-size: 0.9em; padding: 6px 16px; border-radius: 999px; cursor: pointer;
+    background: rgba(124,175,194,.12); color: var(--text); border: 1px solid rgba(124,175,194,.35); }
+  button.landing-link { background: none; border: 0; padding: 0; font-family: inherit; }
+
   @media (max-width: 380px) {
     .landing-books {
       grid-template-columns: repeat(4, 1fr);
@@ -1003,8 +1030,8 @@
   }
   body.show-lines .line {
     display: block;
-    margin-bottom: var(--cola-gap);
-    line-height: 1.45;
+    margin-bottom: calc(var(--cola-gap) + 0.5em);
+    line-height: 1.22;
   }
   body.show-lines .line.verse-diff {
     display: none;  /* KJV diff annotation hidden in Lines mode — only shown via diff layer toggle */
@@ -1015,7 +1042,7 @@
   /* Verse numbers hidden: one even gap between every line. Otherwise a verse's last line
      dropped to the 6px verse gap while lines inside a verse kept the full line gap. */
   body.show-lines.hide-verse-num .line:last-of-type {
-    margin-bottom: var(--cola-gap);
+    margin-bottom: calc(var(--cola-gap) + 0.5em);
   }
   body.show-lines.hide-verse-num .verse {
     margin-bottom: 0;
@@ -2199,6 +2226,9 @@
   <div class="topbar-home" id="topbar-home" style="flex:1; text-align:center;"></div>
   <div style="flex:1; display:flex; align-items:center; justify-content:flex-end;" class="topbar-icons">
     <a class="topbar-icon" href="analysis/compare/" title="Analysis: the other ways of dividing the lines" style="width:auto; padding:0 8px; font:600 14px system-ui,sans-serif; color:inherit; text-decoration:underline;">Analysis</a>
+    <button class="topbar-icon" id="lines-help-open" onclick="openLinesHelp(this)" aria-haspopup="dialog" aria-controls="lines-help" aria-label="How line breaks are shown" title="How line breaks are shown">
+      <svg viewBox="0 0 24 24"><path d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"/></svg>
+    </button>
     <button class="topbar-icon" onclick="openSearch()" aria-controls="search-overlay" aria-label="Search" title="Search">
       <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
     </button>
@@ -2246,6 +2276,24 @@
   <div class="verse-popover-grid" id="verse-popover-grid"></div>
 </div>
 
+<!-- How line breaks are shown (Stan 2026-12-31): opened by the "?" in the top bar and by the landing page's link -->
+<div class="lines-help-scrim" id="lines-help-scrim" onclick="closeLinesHelp()"></div>
+<div class="lines-help" id="lines-help" role="dialog" aria-modal="true" aria-labelledby="lines-help-title" tabindex="-1" hidden>
+  <h2 id="lines-help-title">How line breaks are shown</h2>
+  <p>The text is divided into short lines.</p>
+  <p>A new line starts at the left edge.</p>
+  <p>When a line is too long for your screen, it goes on in the row below. That row starts a little to the right, so you can see that it is still the same line.</p>
+  <figure class="lines-help-example" data-verse="Mosiah 2:17">
+    <div class="ex-box">
+      <div class="ex-line">that ye may learn that when ye are in the service of your fellow beings</div>
+      <div class="ex-line">ye are only in the service of your God</div>
+    </div>
+    <figcaption>Two lines of Mosiah 2:17. The first is too long for this box, so it goes on below, a little to the right.</figcaption>
+  </figure>
+  <p>Turn Lines off to see whole verses instead.</p>
+  <p><a href="analysis/about.html">More about the lines on the Analysis pages</a></p>
+  <button type="button" class="lines-help-close" onclick="closeLinesHelp()">Close</button>
+</div>
 <!-- Bottom sheet (reading controls) -->
 <div class="sheet-scrim" id="sheetScrim" onclick="toggleSheet()"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1" aria-label="Settings">
@@ -2363,7 +2411,7 @@
 
     <div class="feature-card">
       <div class="feature-name">Lines</div>
-      <div class="feature-desc">Short lines for easier reading. Off: verses.</div>
+      <div class="feature-desc">Short lines for easier reading. Off: verses. A line too long for the screen goes on in the row below, a little to the right.</div>
     </div>
 
     <div class="feature-card">
@@ -2395,7 +2443,7 @@
 
     <div class="feature-card">
       <div class="feature-name">Search</div>
-      <div class="feature-desc">Searches the whole book. Quotes for a phrase; AND, OR, NOT, NEAR to combine (NEAR: within five words; NEAR9: within nine).</div>
+      <div class="feature-desc">Searches the whole book. A word finds its other forms too (day finds days and day’s); in quotes, only that spelling. Quotes for a phrase; AND, OR, NOT, NEAR to combine (NEAR: within five words; NEAR9: within nine).</div>
     </div>
 
     <div class="feature-card">
@@ -2417,7 +2465,8 @@
     <div class="landing-books" id="landing-books">
       <!-- Generated dynamically by JS -->
     </div>
-    <a class="landing-link" onclick="showAboutPage()">Learn more about the features</a>
+    <a class="landing-link" onclick="showAboutPage()">Learn more about the features</a><br>
+    <button type="button" class="landing-link" id="lines-help-landing" onclick="openLinesHelp(this)" aria-haspopup="dialog" aria-controls="lines-help">How line breaks are shown</button>
   </div>
 
   <!-- Book content loaded dynamically by JS -->
@@ -3129,7 +3178,7 @@
 
   window.toggleWrapIndent = function(on) {
     tabOverrides[currentTab].wrap = on;
-    root.style.setProperty('--wrap-indent', on ? '0.75em' : '0em');
+    root.style.setProperty('--wrap-indent', on ? '1.4em' : '0em');
   };
 
   window.setSpacing = function(level) {
@@ -3197,7 +3246,7 @@
     applyTextMode(savedLinesMode());
     root.style.setProperty('--punct-opacity', punct ? '0' : '1');
     document.body.classList.toggle('hide-punct', punct);
-    root.style.setProperty('--wrap-indent', wrap ? '0.75em' : '0em');
+    root.style.setProperty('--wrap-indent', wrap ? '1.4em' : '0em');
     root.style.setProperty('--line-height', spacingValues[spacing]);
     root.style.setProperty('--cola-gap', colaGapValues[spacing]);
     root.style.setProperty('--font-size', sizeValues[size]);
@@ -3279,7 +3328,7 @@
     function get(how) {
       var sw = navigator.serviceWorker;
       var first = sw && !sw.controller && /^text\/([a-z0-9-]+)\.html$/.exec(path);
-      return fetch(path + '?v=681beb8b1b', { cache: how }).then(function(r) {
+      return fetch(path + '?v=9f311b0929', { cache: how }).then(function(r) {
         if (!r.ok) throw new Error('not found: ' + path);
         return r.arrayBuffer();
       }).then(function(bytes) {
@@ -3299,7 +3348,7 @@
   // Until the new edition is saved, a reader's offline copy of an earlier one can still be read, and says what it is. It is
   // taken only from the stores of the releases written down as earlier (editions/earlier-releases.json), newest first, and
   // looked up with caches.match: opening a store would make it again after the worker deleted it (w405).
-  var EARLIER = {"lastOld": 584, "stamps": ["57ea95a2c\x35", "2e1863efb\x35", "687294bb6\x64", "96b1a1480\x33", "3b3bb5564\x36", "46cadb47c\x61", "ac2dbb63e\x63", "86d431f94\x31", "c084b5de2\x34", "9bfc2a29d\x38", "100524519\x33", "1d0e7093a\x64", "9fe2048eb\x36", "c01d786d2\x32", "ef4b0c0b2\x31", "8df87fb22\x64", "aeb85075f\x62", "b17469a3b\x38", "4e3d7f167\x35", "2ddf7194f\x38", "f3de25451\x32", "8cc6cf129\x33", "8d6226cfe\x37", "5f37aefb0\x32", "a526bb0d8\x32", "1fbd7bfc0\x31", "0cbdfb3b5\x31", "eee1d8222\x65", "d4d80b598\x64", "1b7ebb85b\x39", "3e36a7e0e\x64", "e973d3413\x66", "79753fff4\x36", "c3fb14d23\x30", "695724ffb\x38", "68c61adf1\x36", "e2dbb2ce4\x30", "8b2d40713\x30", "2232385f2\x65", "1e07e13c0\x66", "b47a965ee\x38", "8fe1bb05d\x63", "eaa0cc991\x62", "f9d944858\x35", "b9d0f9b09\x61", "9607f4df3\x32", "b26cf08dd\x36", "51b4dbee8\x30", "ab2b0aa6f\x36", "b5cc9f628\x34", "dc0cbd769\x33", "3525fdc93\x61", "dab297302\x35", "0d81ceba3\x65", "89c326a1d\x37", "8514a019c\x36", "18ad8bdcc\x36", "5d67a35d1\x65", "f730715d2\x61", "1056987d3\x30", "798d7d9fc\x31", "0aab9947c\x31", "c47b43eaa\x36", "655d742b7\x36", "d9fa72c9e\x30", "abbe80c55\x34", "070a361ab\x64"]};
+  var EARLIER = {"lastOld": 584, "stamps": ["681beb8b1\x62", "57ea95a2c\x35", "2e1863efb\x35", "687294bb6\x64", "96b1a1480\x33", "3b3bb5564\x36", "46cadb47c\x61", "ac2dbb63e\x63", "86d431f94\x31", "c084b5de2\x34", "9bfc2a29d\x38", "100524519\x33", "1d0e7093a\x64", "9fe2048eb\x36", "c01d786d2\x32", "ef4b0c0b2\x31", "8df87fb22\x64", "aeb85075f\x62", "b17469a3b\x38", "4e3d7f167\x35", "2ddf7194f\x38", "f3de25451\x32", "8cc6cf129\x33", "8d6226cfe\x37", "5f37aefb0\x32", "a526bb0d8\x32", "1fbd7bfc0\x31", "0cbdfb3b5\x31", "eee1d8222\x65", "d4d80b598\x64", "1b7ebb85b\x39", "3e36a7e0e\x64", "e973d3413\x66", "79753fff4\x36", "c3fb14d23\x30", "695724ffb\x38", "68c61adf1\x36", "e2dbb2ce4\x30", "8b2d40713\x30", "2232385f2\x65", "1e07e13c0\x66", "b47a965ee\x38", "8fe1bb05d\x63", "eaa0cc991\x62", "f9d944858\x35", "b9d0f9b09\x61", "9607f4df3\x32", "b26cf08dd\x36", "51b4dbee8\x30", "ab2b0aa6f\x36", "b5cc9f628\x34", "dc0cbd769\x33", "3525fdc93\x61", "dab297302\x35", "0d81ceba3\x65", "89c326a1d\x37", "8514a019c\x36", "18ad8bdcc\x36", "5d67a35d1\x65", "f730715d2\x61", "1056987d3\x30", "798d7d9fc\x31", "0aab9947c\x31", "c47b43eaa\x36", "655d742b7\x36", "d9fa72c9e\x30", "abbe80c55\x34", "070a361ab\x64"]};
   function earlierAt(name) {
     var stamp = name.slice('bomreader-'.length), v = /^v(\d+)$/.exec(stamp), i = EARLIER.stamps.indexOf(stamp);
     if (name.indexOf('bomreader-') !== 0) return null;
@@ -4722,6 +4771,63 @@
     }, 300);
   });
 
+  // How line breaks are shown: the dialog keeps the keyboard inside it while open; Escape and Close give focus back to
+  // the control that opened it (the "?" or the landing page's link); the page under it does not scroll (Stan 2026-12-31)
+  (function() {
+    var opener = null, keptY = 0;
+    window.openLinesHelp = function(from) {
+      var d = document.getElementById('lines-help');
+      opener = from || document.activeElement;
+      keptY = window.scrollY;
+      d.hidden = false;
+      d.scrollTop = 0;
+      document.addEventListener('wheel', hold, { passive: false, capture: true });
+      document.addEventListener('touchmove', hold, { passive: false, capture: true });
+      document.getElementById('lines-help-scrim').classList.add('open');
+      d.focus({ preventScroll: true });
+    };
+    window.closeLinesHelp = function() {
+      var d = document.getElementById('lines-help');
+      if (d.hidden) return;
+      d.hidden = true;
+      document.removeEventListener('wheel', hold, { capture: true });
+      document.removeEventListener('touchmove', hold, { capture: true });
+      document.getElementById('lines-help-scrim').classList.remove('open');
+      if (opener && opener.focus) opener.focus({ preventScroll: true });
+      opener = null;
+      if (window.scrollY !== keptY) window.scrollTo(0, keptY);
+    };
+    function hold(e) {
+      var d = document.getElementById('lines-help');
+      if (!d || d.hidden || e.ctrlKey || (e.touches && e.touches.length > 1)) return;
+      if (!d.contains(e.target) || d.scrollHeight <= d.clientHeight) e.preventDefault();
+    }
+    // first in the capture phase: while it is open no other key handler of the page (the chapter arrows, the other
+    // dialogs' Escape) sees a key
+    document.addEventListener('keydown', function(e) {
+      var d = document.getElementById('lines-help');
+      if (!d || d.hidden) return;
+      e.stopPropagation();
+      if (e.key === 'Escape') { e.preventDefault(); closeLinesHelp(); return; }
+      var step = { PageDown: 0.9, PageUp: -0.9, ArrowDown: 0.1, ArrowUp: -0.1, ' ': 0.9, Home: -99, End: 99 }[e.key];
+      if (step !== undefined && !e.ctrlKey && !e.altKey && !e.metaKey && !(e.key === ' ' && e.target.tagName === 'BUTTON')) {
+        e.preventDefault();
+        if (e.key === ' ' && e.shiftKey) step = -step;
+        d.scrollTop += step * d.clientHeight;
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      var f = Array.prototype.slice.call(d.querySelectorAll('a[href], button'));
+      var first = f[0], last = f[f.length - 1], a = document.activeElement;
+      if (e.shiftKey && (a === first || a === d)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (a === last || !d.contains(a))) { e.preventDefault(); first.focus(); }
+    }, true);
+    document.addEventListener('focusin', function(e) {
+      var d = document.getElementById('lines-help');
+      if (d && !d.hidden && !d.contains(e.target)) d.focus({ preventScroll: true });
+    });
+  })();
+
   // Escape key handler
   document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
@@ -4944,6 +5050,7 @@
     var dy = e.changedTouches[0].clientY - touchStartY;
     var dt = Date.now() - touchStartTime;
     touchStartTime = 0;
+    if (!document.getElementById('lines-help').hidden) return;
 
     // Must be fast-ish, mostly horizontal, and beyond threshold
     if (dt > 500) return;
@@ -4979,7 +5086,7 @@
 // =========================================================================
 // SERVICE WORKER — offline support
 // =========================================================================
-var THIS_RELEASE = '681beb8b1b';
+var THIS_RELEASE = '9f311b0929';
 // asks the browser to look for a new worker now; given up after 10 s, as the page goes on either way
 function lookForUpdate() {
   if (!navigator.serviceWorker) return Promise.resolve();
@@ -5443,6 +5550,23 @@ async function flushAndReload() {
   })();
 
   /* Expand a query word to all its stem-related forms found in BOM text */
+  // A printed word: a letter, digit, apostrophe or hyphen next to it makes it part of a longer one, so "Lehi" is not
+  // found inside Lehi-Nephi nor "plates" inside breast-plates (Stan, 2026-12-31). A possessive ’s or a final ’ still
+  // belongs to the word it follows. No lookbehind (older phones lack it): the edge before the word is group 1, the
+  // word group 2, and a highlight puts group 1 back.
+  var WORD_EDGE = "[^A-Za-z0-9_\u2019'-]";
+  function wordSource(body, strict) {
+    return '(^|' + WORD_EDGE + ')(' + body + ')(?=' + (strict ? '' : "(?:[\u2019'](?:s)?)?") + '(?:$|' + WORD_EDGE + '))';
+  }
+  // a quoted word or phrase: literal whole printed words, joined by any run of spaces
+  function phraseSource(phrase) {
+    return phrase.trim().split(/\s+/).map(termSource).join('\\s+');
+  }
+  // a typed word as a pattern: its own characters, and either apostrophe for an apostrophe
+  function termSource(term) {
+    return term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[\u2019']/g, "[\u2019']");
+  }
+
   function expandStemForms(word) {
     if (!stemIndex) return [word.toLowerCase()];
     var stem = porterStem(word);
@@ -5458,6 +5582,8 @@ async function flushAndReload() {
   }
 
   var lastSearchForms = [];  // the expanded word forms for highlighting
+  var lastInside = {verses: 0, count: 0, words: {}};  // a single word's occurrences inside hyphenated words, in any verse
+  var lastOccurrences = 0;  // a single word's occurrences as whole printed words, in the verses found
   var lastWildcardData = null;  // wildcard regex data for highlighting
 
   /* ── Boolean query detection and parsing ── */
@@ -5469,11 +5595,11 @@ async function flushAndReload() {
 
   // Find all word-index positions where a term matches in the verse
   function termWordPositions(term, verseText) {
-    var words = verseText.toLowerCase().replace(/[^\w\s'-]/g, '').split(/\s+/);
+    var words = verseText.toLowerCase().replace(/\u2019/g, "'").replace(/[^\w\s'-]/g, '').split(/\s+/);
     var positions = [];
     if (term.charAt(0) === '"' && term.charAt(term.length - 1) === '"') {
       // Exact phrase: find where the phrase starts in word array
-      var phrase = term.slice(1, -1).toLowerCase().split(/\s+/);
+      var phrase = term.slice(1, -1).toLowerCase().replace(/\u2019/g, "'").trim().split(/\s+/);
       for (var i = 0; i <= words.length - phrase.length; i++) {
         var match = true;
         for (var p = 0; p < phrase.length; p++) {
@@ -5486,7 +5612,7 @@ async function flushAndReload() {
       var forms = expandStemForms(term);
       for (var i = 0; i < words.length; i++) {
         for (var f = 0; f < forms.length; f++) {
-          var re = new RegExp('^' + forms[f].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i');
+          var re = new RegExp('^' + forms[f].replace(/\u2019/g, "'").replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + "(?:'s?)?$", 'i');
           if (re.test(words[i])) { positions.push(i); break; }
         }
       }
@@ -5531,13 +5657,12 @@ async function flushAndReload() {
   function termMatchesVerse(term, verseText) {
     if (term.charAt(0) === '"' && term.charAt(term.length - 1) === '"') {
       // Exact phrase match
-      var phrase = term.slice(1, -1).toLowerCase();
-      return verseText.toLowerCase().indexOf(phrase) !== -1;
+      return new RegExp(wordSource(phraseSource(term.slice(1, -1)), true), 'i').test(verseText);
     }
     // Single word: stem-expand and word-boundary match
     var forms = expandStemForms(term);
     for (var i = 0; i < forms.length; i++) {
-      var re = new RegExp('\\b' + forms[i].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+      var re = new RegExp(wordSource(termSource(forms[i])), 'i');
       if (re.test(verseText)) return true;
     }
     return false;
@@ -5685,14 +5810,13 @@ async function flushAndReload() {
         parts.push('\\S+(?:\\s+\\S+)*');
         highlightParts.push('\\S+(?:\\s+\\S+)*');
       } else {
-        var escaped = words[i].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        parts.push(escaped);
+        parts.push(termSource(words[i]));
       }
     }
     return {
-      regex: new RegExp('\\b' + parts.join('\\s+') + '\\b', 'gi'),
-      // For highlighting, build pattern that captures the whole matched phrase
-      highlightRegex: new RegExp('\\b(' + parts.join('\\s+') + ')\\b', 'gi')
+      regex: new RegExp(wordSource(parts.join('\\s+')), 'gi'),
+      // For highlighting: group 1 the edge before it, group 2 the whole matched phrase
+      highlightRegex: new RegExp(wordSource(parts.join('\\s+')), 'gi')
     };
   }
 
@@ -5741,6 +5865,17 @@ async function flushAndReload() {
     var hits = [];
     var bookCounts = new Array(searchIndex.books.length).fill(0);
     var corpusAllowed = getCorpusAllowedBookIdx(); // null = no filter
+    var termRes = (searchTerms || []).map(function(f) {
+      return new RegExp(isExact ? wordSource(phraseSource(f), true) : f.indexOf(' ') >= 0 ? wordSource(phraseSource(f), true)
+        : wordSource(termSource(f)), 'i');
+    });
+    // a single word's forms found inside a hyphenated word: the whole printed word is group 2
+    var single = !wildcardData && !boolMatcher && !isExact && searchTerms && searchTerms[0].indexOf(' ') < 0;
+    var piece = "[A-Za-z0-9_\u2019']+";
+    var insideRe = single ? new RegExp('(^|' + WORD_EDGE + ')((?:' + piece + '-)*(?:' + searchTerms.map(termSource).join('|')
+      + ')(?:-' + piece + ')*)(?=$|' + WORD_EDGE + ')', 'gi') : null;
+    var inside = {verses: 0, count: 0, words: {}}, occurrences = 0;
+    var countRes = single ? termRes.map(function(r) { return new RegExp(r.source, 'gi'); }) : null;
     for (var i = 0; i < searchIndex.verses.length; i++) {
       var v = searchIndex.verses[i];
       // Corpus filter: skip verses not in any active filter group.
@@ -5755,25 +5890,37 @@ async function flushAndReload() {
         // Boolean mode
         matched = boolMatcher(v.t);
       } else {
-        var tLower = v.t.toLowerCase();
         for (var j = 0; j < searchTerms.length; j++) {
-          // Word-boundary match: ensure the term is a whole word (not substring)
-          // For single words, use word-boundary regex; for phrases, use indexOf
-          if (!isExact && searchTerms.length > 1 || (searchTerms[0].indexOf(' ') >= 0)) {
-            if (tLower.indexOf(searchTerms[j]) !== -1) { matched = true; break; }
-          } else {
-            // Use word-boundary matching for single-word stem forms
-            var wbRe = new RegExp('\\b' + searchTerms[j].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
-            if (wbRe.test(v.t)) { matched = true; break; }
-          }
+          // every form and phrase as whole printed words (wordSource): never inside a longer or hyphenated word
+          if (termRes[j].test(v.t)) { matched = true; break; }
         }
       }
 
       if (matched) {
         hits.push(v);
         bookCounts[v.b]++;
+        if (countRes) {
+          // one form's match is never counted again under another: the forms are tried at each place once
+          var seen = {};
+          countRes.forEach(function(r) { r.lastIndex = 0; var mm;
+            while ((mm = r.exec(v.t))) { seen[mm.index + mm[1].length] = 1; if (mm[0] === '') r.lastIndex++; } });
+          occurrences += Object.keys(seen).length;
+        }
+      }
+      if (insideRe) {
+        insideRe.lastIndex = 0;
+        var m, found = false;
+        while ((m = insideRe.exec(v.t))) {
+          if (m[2].indexOf('-') < 0) continue;
+          found = true;
+          inside.count++;
+          inside.words[m[2]] = (inside.words[m[2]] || 0) + 1;
+        }
+        if (found) inside.verses++;
       }
     }
+    lastInside = inside;
+    lastOccurrences = occurrences;
     lastHits = hits;
     lastBookCounts = bookCounts;
     lastWildcardData = wildcardData;
@@ -5809,7 +5956,9 @@ async function flushAndReload() {
     if (total === 0) { el.innerHTML = ''; return; }
     var countHtml;
     if (showing === total) {
-      countHtml = total + ' verse' + (total !== 1 ? 's' : '') + ' found. Tap chart to filter.';
+      countHtml = total + ' verse' + (total !== 1 ? 's' : '') + ' found'
+        + (lastOccurrences > 0 ? ' (' + lastOccurrences + ' time' + (lastOccurrences !== 1 ? 's' : '') + ')' : '')
+        + '. Tap chart to filter.';
     } else {
       countHtml = 'Showing ' + showing + ' of ' + total + ' verses.';
     }
@@ -5817,7 +5966,21 @@ async function flushAndReload() {
     if (lastSearchForms.length > 1) {
       countHtml += '<br><span style="font-size:0.85em;opacity:0.7">Matching: ' + lastSearchForms.join(', ') + '</span>';
     }
+    var insideWords = Object.keys(lastInside.words);
+    if (lastInside.verses > 0) {
+      countHtml += '<br><button type="button" id="search-inside" style="font:inherit;font-size:0.85em;opacity:0.7;'
+        + 'background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;text-align:left">'
+        + 'Also found inside hyphenated words (' + lastInside.count + ' time' + (lastInside.count !== 1 ? 's' : '')
+        + ', in ' + lastInside.verses + ' verse' + (lastInside.verses !== 1 ? 's' : '') + '): '
+        + escapeHtml(insideWords.map(function(w) { return w + ' (' + lastInside.words[w] + ')'; }).join(', ')) + '</button>';
+    }
     el.innerHTML = countHtml;
+    var insideBtn = document.getElementById('search-inside');
+    if (insideBtn) insideBtn.addEventListener('click', function() {
+      var q = insideWords.join(' OR ');
+      document.getElementById('search-input').value = q;
+      runSearch(q);
+    });
   }
 
   /* ── Section 1: Plate groups ── */
@@ -5999,23 +6162,23 @@ async function flushAndReload() {
     // Wildcard mode: use the wildcard highlight regex directly
     if (lastWildcardData && lastWildcardData.highlightRegex) {
       lastWildcardData.highlightRegex.lastIndex = 0;
-      return escaped.replace(lastWildcardData.highlightRegex, '<span class="search-highlight">$1</span>');
+      return escaped.replace(lastWildcardData.highlightRegex, '$1<span class="search-highlight">$2</span>');
     }
     // Build regex from all matched forms (stem-expanded or exact)
     var forms = lastSearchForms.length > 0 ? lastSearchForms : [query.toLowerCase()];
     var patterns = forms.map(function(f) {
-      return escapeHtml(f).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return phraseSource(escapeHtml(f));
     });
     // For single-word forms, use word boundaries; for phrases, plain match
     var isPhrase = forms.some(function(f) { return f.indexOf(' ') >= 0; });
     var reStr;
     if (isPhrase) {
-      reStr = '(' + patterns.join('|') + ')';
+      reStr = wordSource(patterns.join('|'), true);
     } else {
-      reStr = '\\b(' + patterns.join('|') + ')\\b';
+      reStr = wordSource(patterns.join('|'), /^".*"$/.test((query || '').trim()));
     }
     var re = new RegExp(reStr, 'gi');
-    return escaped.replace(re, '<span class="search-highlight">$1</span>');
+    return escaped.replace(re, '$1<span class="search-highlight">$2</span>');
   }
 
   function escapeHtml(s) {
@@ -6199,9 +6362,9 @@ async function flushAndReload() {
 })();
 </script>
 <!-- narration.js retired 2026-12-01 (a50): audio is off the site until it is regenerated -->
-<style>.line-g{display:contents}body.show-lines .line-g .line{margin-bottom:var(--cola-gap)}
+<style>.line-g{display:contents}body.show-lines .line-g .line{margin-bottom:calc(var(--cola-gap) + 0.5em)}
 body.show-lines:not(.hide-verse-num) .line-g:last-child .line:last-child{margin-bottom:0}
-body.show-lines.aid-active .line-g{display:block;line-height:1.45;margin-bottom:var(--cola-gap);padding-left:var(--wrap-indent);text-indent:calc(var(--wrap-indent) * -1)}
+body.show-lines.aid-active .line-g{display:block;line-height:1.22;margin-bottom:calc(var(--cola-gap) + 0.5em);padding-left:var(--wrap-indent);text-indent:calc(var(--wrap-indent) * -1)}
 body.show-lines.aid-active:not(.hide-verse-num) .line-g:last-child{margin-bottom:0}body.show-lines.aid-active .line-g .line{display:inline;padding:0}</style>
 <script>(function(){function keep(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 var dark=window.toggleDarkMode,size=window.setSize;
