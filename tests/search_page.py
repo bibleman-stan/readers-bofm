@@ -45,12 +45,18 @@ for i, (book, name, size) in enumerate(books):
     check(len(b) == size and pm is not None and int(pm.group(1)) == i
           and name == f"book-{i}-{sha(pm.group(2))[:12]}.js", f"{book}: {name}, {size} bytes, named by its payload")
 
-CODE = {"index.html", "app.js", "engine.js", "style.css", "catalog.js", "profile.js", "profile-view.js", "guide.js"}    # guide.js: F189
+CODE = {"index.html", "app.js", "engine.js", "style.css", "catalog.js", "profile.js", "profile-view.js", "guide.js",    # guide.js: F189
+        # F210 round one (atu-method 87ea059): its views, their style sheet and Related words (related-data.js, loaded only by
+        # that panel, carries the WordNet notice)
+        "alike.js", "arcs.js", "chapter.js", "forms.js", "map.js", "near.js", "overview.js", "recall.js", "related.js",
+        "related-data.js", "sketch.js", "start.js", "steps.js", "versus.js", "views.css", "wordtree.js"}
 made = CODE | {n for _, n, _ in books}
 have = {p.name for p in S.iterdir()}
 check(have == made, "the folder holds exactly the files the public build makes"
       + (f" (extra {sorted(have - made)}, missing {sorted(made - have)})" if have != made else ""))
-adv = re.compile(r"grew|replayQueries|queries\.js|setRequest|id=\"advanced\"|id=\"expert\"", re.I)
+# the Advanced matcher as code (its file grew.js and its function grewSubset), not the English word: wordtree.js says a
+# fork "grew from" (CodPipe on d9519a7)
+adv = re.compile(r"grew\.js|grewSubset|replayQueries|queries\.js|setRequest|id=\"advanced\"|id=\"expert\"", re.I)
 for n in sorted(have & CODE):
     check(not adv.search((S / n).read_text(encoding="utf-8")), f"{n}: no trace of Advanced")
 
