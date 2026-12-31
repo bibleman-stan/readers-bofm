@@ -97,7 +97,10 @@ if(mode!=='analysis'){
     ['"land of Lehi"','Mosiah',7,1,false],['"land ? Lehi"','Mosiah',7,1,false],
     ['"land ? Lehi-Nephi"','Mosiah',7,1,true],['"land * Lehi"','Mosiah',7,1,false],
     ['Lehi-Nephi NEAR3 city','Mosiah',7,1,true],
-    ["fathers' NEAR2 nativity",'Alma',21,1,true]
+    ["fathers' NEAR2 nativity",'Alma',21,1,true],
+    // a plain word finds its other forms, a possessive among them; in quotes, only that spelling (CodBM, CodAM 2026-12-31)
+    ['day','Helaman',4,7,true],['"day"','Helaman',4,7,false],['"day\'s"','Helaman',4,7,true],['"day’s"','Helaman',4,7,true],
+    ['men','Ether',10,5,true],['"men"','Ether',10,5,false],['"men\'s"','Ether',10,5,true],['"men’s"','Ether',10,5,true]
   ]){
     const key=book+' '+chapter+':'+verse;
     check('reader '+q,api.find(q).filter(v=>ref(v)===key).map(ref),want?[key]:[]);
