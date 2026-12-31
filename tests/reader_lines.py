@@ -8,9 +8,11 @@ dropped, entities read) and compared with the lines the applicable table gives: 
 ("reader": "lines"), the predicted table's in its chapters ("reader": "lines-predicted"), Cola elsewhere. The lines are
 cut here from the table and words.tsv, not by the generator's code: a line opens at the last space before a word whose
 row has break 1. Verses with no break inside them are counted on their own, so a verse that should be one line is
-checked too. The help dialog's example in index.html (the <figure> with data-verse) is checked the same way: its verse
-must be in a chapter on Stan's list and its two lines (the caption says two) must be consecutive lines of his table
-there, compared without punctuation, since the example shows none, as Lines do by default. Exit 0 only if all 6604 verses are found and every one matches, and the example does.
+checked too. Every lines example in index.html (each <figure class="lines-help-example"> with data-verse: the help
+dialog's and the About page's, F223) is checked the same way: its verse must be in a chapter on Stan's list and its two
+lines (the caption says two) must be consecutive lines of his table there, compared without punctuation, since the
+example shows none, as Lines do by default. The About page's Modern example (<figure class="about-example">) must
+name a change that stands in its verse on the book page, with the same 1830 and modern words, and show the modern ones. Exit 0 only if all 6604 verses are found and every one matches, and the examples do.
 """
 import html, json, re, sys
 from html.parser import HTMLParser
@@ -102,21 +104,38 @@ for book, verses in books.items():
         single[name] = single.get(name, 0) + (len(lines) == 1)
         if got != lines:
             wrong.append((f"{book} {ref}", name, next(((i, g, w) for i, (g, w) in enumerate(zip(got + [""] * 9, lines + [""] * 9)) if g != w), None)))
-# the help dialog's example: lines Stan made, as his table gives them
-ex_ok = False
+# the lines examples (the help dialog's, the About page's): lines Stan made, as his table gives them
 idx = (SITE / "index.html").read_text(encoding="utf-8")
-fig = re.search(r'<figure class="lines-help-example" data-verse="([^"]+)">(.*?)</figure>', idx, re.S)
-if fig:
-    book, ref = fig.group(1).rsplit(" ", 1)
+figs = re.findall(r'<figure class="lines-help-example" data-verse="([^"]+)">(.*?)</figure>', idx, re.S)
+bare = lambda x: " ".join(re.sub(r"[^\w\s’'-]", "", x).split())
+ex_ok = len(figs) == 2
+for verse, inner in figs:
+    book, ref = verse.rsplit(" ", 1)
     shown = [" ".join(html.unescape(re.sub(r"<[^>]+>", "", x)).split())
-             for x in re.findall(r'<div class="ex-line">(.*?)</div>', fig.group(2), re.S)]
+             for x in re.findall(r'<div class="ex-line">(.*?)</div>', inner, re.S)]
     name, lines = want(book, ref)
-    bare = lambda x: " ".join(re.sub(r"[^\w\s’'-]", "", x).split())
     shown, lines, n = [bare(x) for x in shown], [bare(x) for x in lines], len(shown)
-    ex_ok = name == "Stan" and n == 2 and any(lines[i:i + n] == shown for i in range(len(lines) - n + 1))
-    print(f"help example: {book} {ref}, {n} lines, {name}'s table: {'the same' if ex_ok else 'NOT the same'}")
-else:
-    print("help example: NOT FOUND")
+    same = name == "Stan" and n == 2 and any(lines[i:i + n] == shown for i in range(len(lines) - n + 1))
+    ex_ok = ex_ok and same
+    print(f"lines example: {book} {ref}, {n} lines, {name}'s table: {'the same' if same else 'NOT the same'}")
+print(f"lines examples: {len(figs)} found, 2 expected")
+# the About page's Modern example: a change in its verse, with these words
+mod = re.findall(r'<figure class="about-example" data-verse="([^"]+)" data-orig="([^"]+)" data-mod="([^"]+)">(.*?)</figure>', idx, re.S)
+mod_ok = len(mod) == 1
+for verse, orig, new, inner in mod:
+    book, ref = verse.rsplit(" ", 1)
+    page = (SITE / "text" / (book.lower().replace(" ", "") + ".html"))
+    page = page if page.exists() else SITE / "text" / (book.lower().replace(" ", "-") + ".html")
+    src = page.read_text(encoding="utf-8")
+    at = src.find(f'<span class="verse-num">{ref}</span>')
+    nxt = src.find('<span class="verse-num">', at + 1)
+    has = at >= 0 and f'data-orig="{html.escape(orig, quote=True)}" data-mod="{html.escape(new, quote=True)}"' in src[at:nxt if nxt > 0 else None]
+    shows = re.search(r'<span class="ex-mod">(.*?)</span>', inner) and html.unescape(re.search(r'<span class="ex-mod">(.*?)</span>', inner).group(1)) == new
+    mod_ok = mod_ok and has and bool(shows)
+    print(f"Modern example: {book} {ref}, “{orig}” → “{new}”: {'in the verse' if has else 'NOT in the verse'}, {'shown' if shows else 'NOT shown'}")
+if not mod:
+    print("Modern example: NOT FOUND")
+ex_ok = ex_ok and mod_ok
 total = sum(count.values())
 for name in sorted(count):
     print(f"{name}: {count[name]} verses ({single[name]} with no break inside), lines as the table gives")

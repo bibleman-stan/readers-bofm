@@ -62,7 +62,7 @@ font:500 13px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;curs
 .ver b,.mod[aria-pressed=true]{background:rgba(124,175,194,.22);border-color:rgba(124,175,194,.55);color:var(--on)}
 .sep{flex:none;width:1px;height:18px;background:var(--border)}
 header svg{display:block;width:18px;height:18px;fill:currentColor}header .ic{display:flex;align-items:center;gap:8px;height:43px;min-width:36px;
-justify-content:center;background:none;border:0;color:var(--dim);cursor:pointer;font:inherit}header .right{display:flex;align-items:center;flex:none}
+justify-content:center;background:none;border:0;color:var(--dim);cursor:pointer;font:inherit}header .right{display:flex;align-items:center;flex:none}header .left{display:flex;align-items:center;min-width:0}
 header #books{color:var(--accent);min-width:0}#books svg{flex:none}#books .t{min-width:0;overflow:hidden;text-overflow:ellipsis}#books svg{color:var(--dim);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .books{display:grid;grid-auto-flow:dense;grid-template-columns:repeat(5,1fr);gap:7px;max-width:360px;letter-spacing:0;word-spacing:0}
 @media(max-width:380px){.books{grid-template-columns:repeat(4,1fr)}}
@@ -126,6 +126,7 @@ h.style.setProperty('--size',{small:'15px',large:'20px'}[g('size')]||'17px')})()
 GEAR = ("<svg viewBox=\"0 0 24 24\"><path d=\"M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.49.49 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 00-.48-.41h-3.84a.48.48 0 00-.48.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 00-.59.22L2.74 8.87a.48.48 0 00.12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.26.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1115.6 12 3.61 3.61 0 0112 15.6z\"/></svg>")
 HELP = ("<svg viewBox=\"0 0 24 24\"><path d=\"M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z\"/></svg>")
 MENU = "<svg viewBox=\"0 0 24 24\"><path d=\"M3 6h18M3 12h18M3 18h18\"/></svg>"
+HOUSE = "<svg viewBox=\"0 0 24 24\"><path d=\"M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z\"/></svg>"    # Home, top left (F222)
 SEARCH = "<svg viewBox=\"0 0 24 24\"><path d=\"M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z\"/></svg>"
 
 
@@ -418,13 +419,27 @@ def credit(layer):
 
 
 # the About page; its sources and figures are said here once, not on each page
-ABOUT = ("<p><b>The text.</b> The first edition (1830), in today’s verses. The wording of the 1830 printing is usually "
-         "kept. The few exceptions have a note on the Analysis pages. Royal Skousen’s work pointed to many of the places "
-         "we checked.</p><p><b>Marks.</b> ° marks a note; a pale one, a slip of a letter.</p>"
-         "<p><b>Modern.</b> Old words in today’s English. Tap a blue word for the original.</p>"
-         "<p><b>The lines.</b> Programs made every version but Verses and Paragraphs; no line was moved by hand. The grammar the programs read "
-         "was corrected first, under written rules. A lone "    # no claim that AI did or did not do anything (Stan, 2026-12-27)
-         "“and” moves to the next line; that step is ours. The 1830 punctuation had some influence.</p>")
+# the About page: the reader's text (F223, ClWiki's refinement of the owner's draft, wiki 88376df7), then this page's
+# own facts on how its lines were made (w395); its sources and figures are said here once, not on each page
+ABOUT = ("<p><b>The text.</b> This site uses the first edition (1830). The wording of the 1830 printing is usually kept. "
+         "The few exceptions have a note on the Analysis pages. Royal Skousen’s work informed some of the places where the "
+         "1830 text has been modified. Other editions of the Book of Mormon influenced others.</p>"
+         "<p><b>Marks.</b> On the Analysis pages, ° marks a note. A pale ° marks a slip of a letter. Tap the mark to read the note.</p>"
+         "<p><b>Modern wording.</b> To make the text more approachable for modern readers, the Modern button shows archaic words "
+         "and phrases in more modern English. Words and phrases that have been changed appear in blue. Tap one to see the original.</p>"
+         "<p><b>Brief summaries.</b> A very brief overview of each book gives readers essential background and key themes. "
+         "<a href=\"../#introductions\">Read the summaries</a></p>"
+         "<p><b>The lines.</b> Line breaks show the divisions between ideas, clauses, or chunks of speech. When a line is too "
+         "long for the screen, it continues on the next row, indented to distinguish it from a new line. Turn Lines off to read "
+         "the text in the Book of Mormon’s modern verse divisions.</p>"
+         "<p><b>Mechanical breaks.</b> Automated text parsers and segmenters were used to create some of the layers on the site. "
+         "The Analysis view lets you examine these divisions and explore how different linguistic theories map onto the text "
+         "of the Book of Mormon. Programs made every version here but Verses and Paragraphs; no line was moved by hand. The "
+         "grammar the programs read was corrected first, under written rules. A lone "    # no claim that AI did or did not do anything (Stan, 2026-12-27)
+         "“and” moves to the next line; that step is ours. The 1830 punctuation had some influence.</p>"
+         "<p><b>Search and study.</b> Find a word or phrase anywhere in the text, explore its different forms, and see the words "
+         "around it. Compare how often words appear in different books, explore how sentences are built, or find a verse you "
+         "only partly remember. <a href=\"search/\">Explore the search and study tools</a></p>")
 # version and its source
 SOURCES = [("clauses", "Each line is a clause; a clause interrupted by another goes on in a new line. A relative clause stays on one line with the noun or pronoun it describes, up to 30 syllables, as in the cola of ancient rhetoric (Marschall 2024)."),
            ("discourse-units", "SLSeg 0.2: Tofiloski, Brooke and Taboada, 2009"),
@@ -440,10 +455,10 @@ SOURCES = [("clauses", "Each line is a clause; a clause interrupted by another g
 def about(layers):
     rows = "".join(f"<tr><td><a href=\"{k}/\">{esc(layers[k]['short'])}</a></td><td>{source}</td></tr>"
                    for k, source in SOURCES)
-    body = [f"<h1>About the 1830 pages</h1>{ABOUT}",
+    body = [f"<h1>About this version of the Book of Mormon</h1>{ABOUT}",
             "<div class=\"table\"><table><tr><th>Version</th><th>Source</th></tr>"
             f"{rows}</table></div>"]
-    (OUT / "about.html").write_text(page("About the 1830 pages", "\n".join(body), layers, ""), encoding="utf-8", newline="\n")
+    (OUT / "about.html").write_text(page("About this version of the Book of Mormon", "\n".join(body), layers, ""), encoding="utf-8", newline="\n")
 
 
 # a view that left the site -> the view its old addresses lead to, at the same book and verse
@@ -811,7 +826,8 @@ def page(title, body, layers, here, book="", bar="", head="", chapters=None):
             "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;"
             "0,7..72,600;1,7..72,400&amp;display=swap\">"
             f"<style>{CSS}</style>{THEME_SCRIPT}</head><body>\n"
-            f"<header><div class=\"bar\">{where}<div class=\"right\"><a class=\"go\" href=\"{top}\" data-book=\"{bid}\">Reader</a>"
+            f"<header><div class=\"bar\"><div class=\"left\"><a class=\"ic\" id=\"home\" href=\"{top}\" aria-label=\"Home\" title=\"Home\">{HOUSE}</a>"
+            f"{where}</div><div class=\"right\"><a class=\"go\" href=\"{top}\" data-book=\"{bid}\">Reader</a>"
             f"<a class=\"ic\" id=\"search\" href=\"{up}search/\" aria-label=\"Search\" title=\"Search words and grammar (concordance)\">{SEARCH}</a>"
             f"<button class=\"ic\" id=\"gear\" type=\"button\" aria-label=\"Settings\" aria-expanded=\"false\" title=\"Reading settings\">{GEAR}</button>"
             f"<a class=\"ic\" href=\"{up}about.html\" aria-label=\"About\" title=\"About these pages\">{HELP}</a></div></div></header>\n"
