@@ -3279,7 +3279,7 @@
   // endless-scroll backward extend; caller is responsible for scroll-anchor adjustment).
   // A file of this release. Its bytes are checked, since an old or wrong answer from the network must never be shown as this
   // text; one that fails is asked for once more, past the caches.
-  var SHA256 = {"1nephi.html": "0683810bf658bb536760dc23c9fd06daa607debab27c5ef4b4af1e5fee46c279", "2nephi.html": "df09dce83b3d53e9e09de8e00eb19c74e69dbd625ce610f1bd266f376eb1b6d3", "jacob.html": "6c7bd8723788d693e2c298315d364ab4039df977cf9b1b533c8a081d4b4e4d63", "enos.html": "d10c561b27eb116ed1988f190ffe4b0c06bfed336057371b8897cffc1c35a9e6", "jarom.html": "7da1f340967c41dea10a542dbad1e45ce0d1a5576fd38352788edb1e68b53581", "omni.html": "730c2426833ff5cd02941cfcbe2de17379c2a5b5c9b91d2dfef76f72a47dff6f", "words-of-mormon.html": "101e3180889996341e694c59b59d84758a3f5a75b6d905f15a14c5159e8ff700", "mosiah.html": "2232914ada50b5fe16a96e785ca3f252f8cc6ce61517b51c6c5cd6348f3a4c70", "alma.html": "8129cf9fc9450dbd9f82e50b72ce06d8658301403ba0580d91e1f65450d8000b", "helaman.html": "97af5b3d6bfbd4098fca3cf892b71eb697392e766a6c7ffd7bbb615ed0e7c75f", "3nephi.html": "e4b58b1a0176b1c41dd524d3075c7fea7b0cae775dd3f469d5ad6f43e350eca0", "4nephi.html": "b54e1ab5132300941eb8ed17933d9b0ed1b6ee50226439b7837dff2c9a185f5c", "mormon.html": "019c3795f628ef96ab3b5fb31ad8c79e7cfb9a02c6048e08df6829de7d374e65", "ether.html": "15a15fd13329a56a81fa7f4cd330ed7ed2ac2b96f70f32297e7ce56bcab05cae", "moroni.html": "f36ece1fa08cb7fb1101acc8d3934b4ff85106d81c1b7bc24be80b879bf638c8", "search_index.json": "aeb783bd969f1520a70d75629f9db8ba4f75f531921284fb3fcaa31f125dfe0a", "stem_index.json": "450cecf6a98e3c95005f7d5079c58d7307d56320cade6537dd27888ece4b8f7b"};
+  var SHA256 = {"1nephi.html": "93c408fae600513922b37e7b63bd8c1e3b9a4b506c8d3414da45b92089f8095a", "2nephi.html": "37447a40d443e2223bf7c4a8d4a204ae28633489bfe658dfafd68e231b6c6b5a", "jacob.html": "84d484b073fc94b954cabb83703447b64f39bde3cb367087e52cc93e507c4328", "enos.html": "41945a58f126bd70b94825acc780cd7a1c5f3b7b01aa4797a56a04605428baf2", "jarom.html": "1d861c45b70e5c402f5afb3e8b0ca9b9c1c6cf7a45822ff8e67948f9a0cbcabf", "omni.html": "730c2426833ff5cd02941cfcbe2de17379c2a5b5c9b91d2dfef76f72a47dff6f", "words-of-mormon.html": "d2d9e1fa6b236ddc199ad9d56502d48cd51fc32462de901d19059ac9850ec167", "mosiah.html": "26f18ba27e7681a25282daf5c6679ba14347fa5cdd16cfd833da30c6095acfe9", "alma.html": "4abec0d0b9e00784c10f7a52f734dfb2a38a03797bf0748245fd55d7b281f3bb", "helaman.html": "3301dbacffcf0ec919e459b08c5470e88aa13abeb78a0df2328eb68e3ee83679", "3nephi.html": "c8b1ed6e2f5d6e144867b660fad1dca96dcb6f7306fdad95c70e3d49f47ac6e6", "4nephi.html": "eda6c0df43c9099798431b7a3969613d03cd1c65772f90e2f17969703bc496bc", "mormon.html": "4a452ad5bba77d9d42026a30994f0a69772ca28449f2191f9b98090d96d1a553", "ether.html": "31c9f1526d9f8db3c8b3a85eec976265533a464cc6050f59e408eccb2f5fbeb4", "moroni.html": "28fbef3991e0fb6a1eae78f7484aeeea2ab064d04631eb816b9006424389aaee", "search_index.json": "aeb783bd969f1520a70d75629f9db8ba4f75f531921284fb3fcaa31f125dfe0a", "stem_index.json": "450cecf6a98e3c95005f7d5079c58d7307d56320cade6537dd27888ece4b8f7b"};
   // F107: the first book can be fetched before a new worker controls the tab. Hand it the
   // checked bytes when it takes over, without waiting here or downloading the book again.
   function keepFirstBook(sw, book, bytes) {
@@ -3305,7 +3305,7 @@
     function get(how) {
       var sw = navigator.serviceWorker;
       var first = sw && !sw.controller && /^text\/([a-z0-9-]+)\.html$/.exec(path);
-      return fetch(path + '?v=42ebf9f1e9', { cache: how }).then(function(r) {
+      return fetch(path + '?v=7a4a7f155a', { cache: how }).then(function(r) {
         if (!r.ok) throw new Error('not found: ' + path);
         return r.arrayBuffer();
       }).then(function(bytes) {
@@ -5078,7 +5078,7 @@
 // =========================================================================
 // SERVICE WORKER — offline support
 // =========================================================================
-var THIS_RELEASE = '42ebf9f1e9';
+var THIS_RELEASE = '7a4a7f155a';
 // asks the browser to look for a new worker now; given up after 10 s, as the page goes on either way
 function lookForUpdate() {
   if (!navigator.serviceWorker) return Promise.resolve();
