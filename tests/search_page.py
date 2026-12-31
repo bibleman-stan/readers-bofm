@@ -7,7 +7,8 @@ hand in 0-data/1830/search; nothing here rebuilds it. This test fails when:
 - the build is not the public one: Advanced, the experimental sentence matcher or the private TF package is in it;
 - a book script is missing, has another size than the catalog says, or its name does not carry its payload's checksum;
 - the folder holds a file the build does not make;
-- the reader's page refers to it, or its offline worker does not leave its addresses to the browser before it keeps
+- the reader's page refers to it other than by one plain link on its About page (F223), or its offline worker does not
+  leave its addresses to the browser before it keeps
   anything (its 2.4 MB of book scripts stay out of the reader and its store);
 - the Analysis starting pages lose their link to it, or any Analysis page loses the search icon in its header that
   leads to it (F200).
@@ -62,7 +63,26 @@ for n in sorted(have & CODE):
     check(not adv.search((S / n).read_text(encoding="utf-8")), f"{n}: no trace of Advanced")
 
 page, sw = ((site / n).read_text(encoding="utf-8") for n in ("index.html", "sw.js"))
-check("analysis/search" not in page and "1830/search" not in page and not re.search(r"book-\d+-[0-9a-f]{12}\.js", page), "the reader's page does not refer to it")
+# one plain link to it is allowed, on the About page ("Search and study", F223): an ordinary <a> whose own href is
+# analysis/search/, inside the About page's own <div id="about-page"> (to its matching </div>), outside any script, style
+# or comment. It loads nothing of the concordance into the reader. Every other mention (a script, a style, a fetch, a
+# frame, a prefetch, a second link, a link elsewhere, a book script's name) still fails, and so does the link's absence
+# (ClWiki and CodAM, the e9a1e9c full run)
+plain = re.compile(r'<a\s(?:[^<>]*\s)?href="analysis/search/"[^<>]*>')
+hidden = [(m.start(), m.end()) for m in re.finditer(r"<script\b.*?</script>|<style\b.*?</style>|<!--.*?-->", page, re.S)]
+p0, p1, depth = page.find('<div id="about-page"'), -1, 0
+for m in re.finditer(r"<div\b|</div>", page[p0:] if p0 >= 0 else ""):
+    if any(a <= p0 + m.start() < b for a, b in hidden):
+        continue
+    depth += 1 if m.group() == "<div" else -1
+    if depth == 0:
+        p1 = p0 + m.end(); break
+inside = [m for m in plain.finditer(page) if 0 <= p0 <= m.start() < p1 and not any(a <= m.start() < b for a, b in hidden)]
+rest = page
+for m in reversed(inside):
+    rest = rest[:m.start()] + rest[m.end():]
+check(len(inside) == 1 and "analysis/search" not in rest and "1830/search" not in rest and not re.search(r"book-\d+-[0-9a-f]{12}\.js", rest),
+      f"the reader's page refers to it only by one plain link on its About page ({len(inside)} such link(s), 1 expected)")
 # the worker names it once: to leave its addresses to the browser before anything is kept (tests/browser/search-page.mjs
 # checks in a browser that no store holds them)
 leave = ("  for (const at of ['analysis/search', '1830/search']) {\n"
