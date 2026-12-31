@@ -161,8 +161,8 @@
   "sha256": "655ee4d5731dfe113dcf4cfd78bae80ace8262d3503672d2ee91bdb4fe6dc848"
  },
  "search": {
-  "label": "the Analysis concordance, public build: F210 round one, its new views on the live search (atu-method 87ea059; CodBM's browser review yes, CodAM, 2026-12-31), rebuilt on UD72 with the same page code and its comments cleared of chat quotations (ClAM ef7369b and b323e66, CodWiki's UD72 verb figures 08a0395; CodAM, 2026-12-31)",
-  "commit": "b323e669432a35e6a79b53d6f38744b5639674ba",
+  "label": "the Analysis concordance, public build: F210 round one on UD72 (b323e66), with Home at the top left of the search page and its dialogs (F222) and the Query guide in a page of its own (F227); CodAM's browser check at 320, 390 and 1280 px (2026-12-31)",
+  "commit": "a5ba3ed77a0e4348f5fc4488338ce780fd4852c1",
   "folder": "reviews/2026-12-29-analysis-search"
  }
 }

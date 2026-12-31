@@ -11,8 +11,10 @@ row has break 1. Verses with no break inside them are counted on their own, so a
 checked too. Every lines example in index.html (each <figure class="lines-help-example"> with data-verse: the help
 dialog's and the About page's, F223) is checked the same way: its verse must be in a chapter on Stan's list and its two
 lines (the caption says two) must be consecutive lines of his table there, compared without punctuation, since the
-example shows none, as Lines do by default. The About page's Modern example (<figure class="about-example">) must
-name a change that stands in its verse on the book page, with the same 1830 and modern words, and show the modern ones. Exit 0 only if all 6604 verses are found and every one matches, and the examples do.
+example shows none, as Lines do by default. The About page's Modern example (<figure class="about-example">) names
+its changes (data-orig, data-mod, "|" between them): each must stand in its verse on the book page with the same 1830 and
+modern words, the blue words (ex-mod) must be the modern ones in order, and the figure's text must read in the verse as
+Modern draws it, every change put in and punctuation left out. Exit 0 only if all 6604 verses are found and every one matches, and the examples do.
 """
 import html, json, re, sys
 from html.parser import HTMLParser
@@ -129,10 +131,21 @@ for verse, orig, new, inner in mod:
     src = page.read_text(encoding="utf-8")
     at = src.find(f'<span class="verse-num">{ref}</span>')
     nxt = src.find('<span class="verse-num">', at + 1)
-    has = at >= 0 and f'data-orig="{html.escape(orig, quote=True)}" data-mod="{html.escape(new, quote=True)}"' in src[at:nxt if nxt > 0 else None]
-    shows = re.search(r'<span class="ex-mod">(.*?)</span>', inner) and html.unescape(re.search(r'<span class="ex-mod">(.*?)</span>', inner).group(1)) == new
-    mod_ok = mod_ok and has and bool(shows)
-    print(f"Modern example: {book} {ref}, “{orig}” → “{new}”: {'in the verse' if has else 'NOT in the verse'}, {'shown' if shows else 'NOT shown'}")
+    region = src[at:nxt if nxt > 0 else None] if at >= 0 else ""
+    olds, news = orig.split("|"), new.split("|")
+    has = at >= 0 and len(olds) == len(news) and all(
+        f'data-orig="{html.escape(o, quote=True)}" data-mod="{html.escape(m, quote=True)}"' in region for o, m in zip(olds, news))
+    shows = [html.unescape(x) for x in re.findall(r'<span class="ex-mod">(.*?)</span>', inner)] == news
+    # the verse as Modern draws it: each change's span becomes its modern words, punctuation goes, tags go
+    drawn = re.sub(r'<span class="[^"]*\bswap\b[^"]*" data-orig="[^"]*" data-mod="([^"]*)">.*?</span>', lambda m: html.unescape(m.group(1)), region)
+    drawn = re.sub(r'<span class="punct">.*?</span>', '', drawn)
+    norm = lambda t: re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', t))).strip().lower()
+    box = re.search(r'<div class="ex-box">(.*?)</div>', inner, re.S)
+    reads = bool(box) and norm(box.group(1)) in norm(drawn)
+    mod_ok = mod_ok and has and shows and reads
+    print(f"Modern example: {book} {ref}, {' + '.join(f'“{o}” → “{m}”' for o, m in zip(olds, news))}: "
+          f"{'in the verse' if has else 'NOT in the verse'}, {'shown' if shows else 'NOT shown'}, "
+          f"{'reads as Modern draws it' if reads else 'does NOT read as Modern draws it'}")
 if not mod:
     print("Modern example: NOT FOUND")
 ex_ok = ex_ok and mod_ok

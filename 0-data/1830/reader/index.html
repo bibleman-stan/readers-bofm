@@ -31,7 +31,7 @@
     --word-spacing: 0.06em;
     --content-padding: 26px;
     /* the page is dark by default: said so, phone browsers' automatic dark modes leave its colors alone instead of
-       re-tinting them (they can lighten grey text such as the verse numbers) - Stan 2026-12-06 */
+       re-tinting them (they can lighten grey text such as the verse numbers); 2026-12-06 */
     color-scheme: dark;
     --bg: #1c1f24;
     --bg-raised: #22262d;
@@ -199,7 +199,7 @@
     align-self: center;
   }
 
-  /* Modern pill active state (Modern words ON — KJV/source toggle). Lines pill (Stan 2026-12-06): active = ATU lines,
+  /* Modern pill active state (Modern words ON — KJV/source toggle). Lines pill (2026-12-06): active = ATU lines,
      off = traditional verses; styled the same. */
   #lines-pill.active-lines,
   #aid-pill.active-aid,
@@ -796,7 +796,7 @@
   }
   .landing-link:hover { text-decoration: underline; }
 
-  /* How line breaks are shown (Stan 2026-12-31): the dialog of the "?" in the top bar and of the landing page's link */
+  /* How line breaks are shown (2026-12-31): the dialog of the "?" in the top bar and of the landing page's link */
   .lines-help-scrim { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 1000; display: none; }
   .lines-help-scrim.open { display: block; }
   .lines-help { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1001; overscroll-behavior: contain;
@@ -807,7 +807,7 @@
   .lines-help h2 { font-size: 1.1em; margin: 0 0 0.6em; }
   .lines-help p { margin: 0 0 0.7em; }
   .lines-help a { color: var(--accent); }
-  /* the example: two of Stan's lines (Mosiah 2:17) in a box narrow enough that the first always goes on in a row below;
+  /* the example: two of the finished lines of Mosiah 2:17 in a box narrow enough that the first always goes on in a row below;
      its indent is fixed, since the reader's own can be switched off (tests/reader_lines.py) */
   .nav-intro-back svg { width: 18px; height: 18px; fill: currentColor; vertical-align: middle; }
   .about-example .ex-mod { color: #7cafc2; }
@@ -914,7 +914,7 @@
   body.light-mode .float-nav { background: rgba(220,220,220,0.7); color: #666; }
   body.light-mode .float-nav:hover { background: rgba(200,200,200,0.9); color: #333; }
 
-  /* Search return: the way back after a search jump, and an x that closes it (Stan, 2026-12-29) */
+  /* Search return: the way back after a search jump, and an x that closes it (F174, 2026-12-29) */
   #search-return {
     display: none;
     position: fixed;
@@ -972,7 +972,7 @@
     transition: margin-bottom 0.3s ease;
   }
   /* Publication (b): a verse lined by hand in the gold study (w303 (3)(a), "marked hand-lined") carries a small gold
-     asterisk right after its verse number (m197, Stan 2026-12-14: "put a little gold asterisk after the verse number";
+     asterisk right after its verse number (m197, 2026-12-14: a small gold asterisk after the verse number;
      the margin bar it replaces made reading worse). Drawn by CSS, so the page text and every line are unchanged; the
      title attribute names it on hover; it hides with the verse numbers. */
   .verse.hand-lined .verse-num::after {
@@ -991,15 +991,15 @@
     vertical-align: super;
     display: inline;
   }
-  /* Light theme: #666 on the cream page is 5.1:1, nearly as strong as the text (Stan 2026-12-06: "on the phone, the
-     verse numbers still seem pretty bright"). #948e85 is 2.86:1, the same faintness #666 has on the dark page (2.88:1). */
+  /* Light theme: #666 on the cream page is 5.1:1, nearly as strong as the text (2026-12-06: on a phone the
+     verse numbers still looked too bright). #948e85 is 2.86:1, the same faintness #666 has on the dark page (2.88:1). */
   body.light-mode .verse-num {
     color: #948e85;
   }
   body.light-mode {
     color-scheme: light;
   }
-  /* Dark theme on a sharp (phone) screen: Stan 2026-12-06 - faint on Windows Chrome, "pretty bright" on the phone with
+  /* Dark theme on a sharp (phone) screen (2026-12-06): faint on Windows Chrome, too bright on a phone with
      the same #666. Windows smooths 0.6em glyphs thin and washes them out; a 2x+ screen draws them crisp at full
      strength. #55585d (2.31:1 on the page) there, against #666's 2.88:1 on ordinary screens. */
   @media (min-resolution: 2dppx) {
@@ -1061,7 +1061,7 @@
   }
 
   /* Hide punct: collapse characters to zero width - in Lines view only. Punctuation's zero force is about where lines
-     break, not about display, so traditional verse view always shows it (Stan's two-view layout, 2026-12-06). */
+     break, not about display, so traditional verse view always shows it (the two-view layout, 2026-12-06). */
   body:not(.show-lines) .punct {
     opacity: 1;
   }
@@ -1069,7 +1069,7 @@
     font-size: 0;
     opacity: 0;
   }
-  /* Sentence capitals (m206, Stan 2026-12-17): a capital that is there only because the word opens a sentence is the
+  /* Sentence capitals (m206, 2026-12-17): a capital that is there only because the word opens a sentence is the
      old mark showing through, so it goes lowercase with the marks; names, I, O and a verse's first word keep theirs
      (editions/sentence_caps.py decides the words). */
   body.hide-punct.show-lines .cap {
@@ -1454,7 +1454,7 @@
     border-left: 2px solid rgba(124,175,194,0.45); background: rgba(124,175,194,0.06); border-radius: 0 4px 4px 0; }
   .isa-src { display: block; font-size: 0.85em; opacity: 0.85; margin-top: 2px; }    /* smaller, and lighter only a little: at 0.6 its contrast was too low (CodBM) */
   /* a note written out under the line that holds its last word in Lines, under the verse in the paragraph view, while the
-     notes are on (Stan, 2026-12-27); the words it explains first. The hidden .isa-mark carries the notes; the page makes
+     notes are on (2026-12-27); the words it explains first. The hidden .isa-mark carries the notes; the page makes
      these only while they are shown. With Modern on, a note stands after the group of lines Modern joins (CodBM) */
   .isa-note { display: none; font: 0.8em/1.45 system-ui, -apple-system, sans-serif; color: var(--text); opacity: 0.85; text-indent: 0;
     margin: 0.1em 0 0.8em; padding: 0.35em 0.7em; border-left: 2px solid rgba(124,175,194,0.45); background: rgba(124,175,194,0.06);
@@ -1464,7 +1464,7 @@
   body.show-lines.aid-active .isa-note-g { display: block; }
   .isa-note-row + .isa-note-row { margin-top: 0.5em; }
   .isa-note-w { font-style: italic; opacity: 0.8; }
-  /* F151 (Stan: "the text of the note should be copy-pasteable"): selectable when the selection starts in one; one started
+  /* F151 (a note's text can be copied): selectable when the selection starts in one; one started
      in the text leaves them out, so verses copied across a note come without it */
   body.isa-copy .isa-note, body.isa-copy .isa-who, body.isa-copy .isa-head, body.isa-copy .isa-intro {
     user-select: text; -webkit-user-select: text; }
@@ -2238,7 +2238,7 @@
     <button class="topbar-icon" onclick="openSearch()" aria-controls="search-overlay" aria-label="Search" title="Search">
       <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
     </button>
-    <!-- AUDIO RETIRED 2026-12-01 (Stan, decision a50, after a28 hid it): audio/ and narration.js
+    <!-- AUDIO RETIRED 2026-12-01 (decision a50, after a28 hid it): audio/ and narration.js
          are off the site, so this hidden button has nothing to call. Restoring needs narration.js
          and the audio back on the publish list and in the page and offline cache, not just
          removing style="display:none". -->
@@ -2282,7 +2282,7 @@
   <div class="verse-popover-grid" id="verse-popover-grid"></div>
 </div>
 
-<!-- How line breaks are shown (Stan 2026-12-31): opened by the "?" in the top bar and by the landing page's link -->
+<!-- How line breaks are shown (2026-12-31): opened by the "?" in the top bar and by the landing page's link -->
 <div class="lines-help-scrim" id="lines-help-scrim" onclick="closeLinesHelp()"></div>
 <div class="lines-help" id="lines-help" role="dialog" aria-modal="true" aria-labelledby="lines-help-title" tabindex="-1" hidden>
   <h2 id="lines-help-title">How line breaks are shown</h2>
@@ -2415,9 +2415,9 @@
     <p><b>The text.</b> This site uses the first edition (1830). The wording of the 1830 printing is usually kept. The few exceptions have a note on the <a href="analysis/" style="color:#7cafc2;">Analysis pages</a>. Royal Skousen’s work informed some of the places where the 1830 text has been modified. Other editions of the Book of Mormon influenced others.</p>
     <p><b>Marks.</b> On the Analysis pages, ° marks a note. A pale ° marks a slip of a letter. Tap the mark to read the note.</p>
     <p><b>Modern wording.</b> To make the text more approachable for modern readers, the Modern button shows archaic words and phrases in more modern English. Words and phrases that have been changed appear in blue. Tap one to see the original.</p>
-    <figure class="about-example" data-verse="Mosiah 1:2" data-orig="And it came to pass that" data-mod="And">
-      <div class="ex-box"><span class="ex-mod">And</span> he had three sons</div>
-      <figcaption>Mosiah 1:2 with Modern on. The blue word stands for the 1830 words “And it came to pass that”.</figcaption>
+    <figure class="about-example" data-verse="1 Nephi 3:29" data-orig="ye|smite" data-mod="you|strike">
+      <div class="ex-box">Why do <span class="ex-mod">you</span> <span class="ex-mod">strike</span> your younger brother with a rod</div>
+      <figcaption>1 Nephi 3:29 with Modern on. The blue words stand for the 1830 words “ye” and “smite”.</figcaption>
     </figure>
     <p><b>Brief summaries.</b> A very brief overview of each book gives readers essential background and key themes. <a href="#introductions" style="color:#7cafc2;">Read the summaries</a></p>
     <p><b>The lines.</b> Line breaks show the divisions between ideas, clauses, or chunks of speech. When a line is too long for the screen, it continues on the next row, indented to distinguish it from a new line. Turn Lines off to read the text in the Book of Mormon’s modern verse divisions.</p>
@@ -2458,7 +2458,7 @@
       <!-- Generated dynamically by JS -->
     </div>
     <a class="landing-link" href="#introductions">Brief summaries of each book</a><br>
-    <a class="landing-link" onclick="showAboutPage()">Learn more about the features</a><br>
+    <a class="landing-link" onclick="showAboutPage()">About this version</a><br>
     <button type="button" class="landing-link" id="lines-help-landing" onclick="openLinesHelp(this)" aria-haspopup="dialog" aria-controls="lines-help">How line breaks are shown</button>
   </div>
 
@@ -2760,8 +2760,8 @@
   }
 
   // ---- READING AID TOGGLE ----
-  // Modern words: one of the site's two independent offerings (Stan 2026-12-06: "the lines and the word swaps are truly two
-  // different value-added propositions") - works in Lines and in traditional verses alike, and is remembered on its own
+  // Modern words: one of the site's two independent offerings (2026-12-06: the lines and the word swaps are two
+  // separate aids) - works in Lines and in traditional verses alike, and is remembered on its own
   // (localStorage 'bomreader-modern'); the reader's place is kept, since swapped words change line lengths
   window.toggleAid = function() {
     keepReadingPlace(applyAidToggle);
@@ -2793,7 +2793,7 @@
       book.querySelectorAll('[class^="isa-"], [class*=" isa-"]').forEach(function(e) { e.remove(); });
     });
     // a book saved by an earlier release may end its Isaiah chapters with a list of other differences from the King James
-    // and a line on the headings; nothing of ours follows a chapter's last verse now, in a saved book too (Stan, F127)
+    // and a line on the headings; nothing of ours follows a chapter's last verse now, in a saved book too (F127)
     root.querySelectorAll('.isa-end, .isa-sources').forEach(function(e) { e.remove(); });
     root.querySelectorAll('.isa-invite').forEach(function(b) {
       var s = b.querySelector('.isa-state');
@@ -2838,7 +2838,7 @@
       else el.appendChild(document.createTextNode(x));
     });
   }
-  // a citation with its links (F151; Stan: "I want the citations hyperlinked"): [start, end, address] from isaiah.py, each
+  // a citation with its links (F151: citations are links): [start, end, address] from isaiah.py, each
   // built as an element from its address and words, so nothing in it is read as markup. An outside page opens in a new
   // tab; a verse of this site is its address here, so the jump and Back go as for any address. A book saved before has no
   // links in its marks: its citations stay plain
@@ -2884,7 +2884,7 @@
           var row = document.createElement('div'), w = document.createElement('span');
           row.className = 'isa-note-row'; w.className = 'isa-note-w';
           w.textContent = '\u201c' + r[0] + '\u201d '; row.appendChild(w); putRich(row, r[1]);
-          var s = document.createElement('span'); s.className = 'isa-src'; putLinked(s, r[2], r[3]); row.appendChild(s);    // its citation (Stan), linked (F151)
+          var s = document.createElement('span'); s.className = 'isa-src'; putLinked(s, r[2], r[3]); row.appendChild(s);    // its citation, linked (F151)
           d.appendChild(row);
         });
         return d;
@@ -3109,7 +3109,7 @@
     document.body.classList.toggle('show-lines', mode === 1);
     document.body.classList.toggle('show-parry', mode === 2);
     document.body.classList.remove('show-parallels');
-    // The pill's label never changes ("Lines"); active = ATU lines, off = traditional verses (Stan 2026-12-06)
+    // The pill's label never changes ("Lines"); active = ATU lines, off = traditional verses (2026-12-06)
     var pill = document.getElementById('lines-pill');
     if (pill) {
       pill.classList.toggle('active-lines', mode === 1);
@@ -3217,7 +3217,7 @@
     var size    = getSetting(tab, 'size');
     var density = getSetting(tab, 'density');
 
-    // Lines or traditional verses: the reader's saved choice, Lines by default (Stan 2026-12-06)
+    // Lines or traditional verses: the reader's saved choice, Lines by default (2026-12-06)
     applyTextMode(savedLinesMode());
     root.style.setProperty('--punct-opacity', punct ? '0' : '1');
     document.body.classList.toggle('hide-punct', punct);
@@ -3303,7 +3303,7 @@
     function get(how) {
       var sw = navigator.serviceWorker;
       var first = sw && !sw.controller && /^text\/([a-z0-9-]+)\.html$/.exec(path);
-      return fetch(path + '?v=035910ae05', { cache: how }).then(function(r) {
+      return fetch(path + '?v=9487cfb214', { cache: how }).then(function(r) {
         if (!r.ok) throw new Error('not found: ' + path);
         return r.arrayBuffer();
       }).then(function(bytes) {
@@ -3676,10 +3676,10 @@
   };
 
   window.toggleEditorial = function(on) { document.body.classList.toggle('editorial-active', on); };
-  // Keep the reader's place across a layout change (Stan 2026-12-06: toggling verse numbers moved his place). Hiding the
+  // Keep the reader's place across a layout change (2026-12-06: toggling verse numbers moved the reader's place). Hiding the
   // numbers changes every verse's height above the viewport, so the page jumps; anchor on the first verse whose bottom is
   // below the fixed header, and after the change scroll by however far it moved.
-  // Stan 2026-12-06 ("When I toggle lines to verses, it backs up my position on screen"): holding the verse's TOP still
+  // 2026-12-06 (switching Lines to verses moved the place back): holding the verse's TOP still
   // is wrong when the reading line is partway into a long verse - the verse changes height, so the words being read
   // move (Lines makes a verse taller, so the place backs up). Now the anchor is the first letter at the reading line:
   // its character position in the verse's visible text is found before the change, and the same letter is put back at
@@ -3746,7 +3746,7 @@
         }
       } catch (e) { k = -1; }
     }
-    // Stan 2026-12-06, after the first fix: "Toggling verses on and off also causes the view to go backward". The page
+    // 2026-12-06, after the first fix: switching verse numbers still moved the view back. The page
     // animates a verse's bottom margin (0.3s) and punctuation's font-size (0.15s) under .transitions-enabled, so the
     // correction measured the layout before those animations ran; as the verses above grew, the text slid down. Now the
     // animations are off for the change (and the browser's own scroll anchoring, which could add a second correction),
@@ -4762,7 +4762,7 @@
   });
 
   // How line breaks are shown: the dialog keeps the keyboard inside it while open; Escape and Close give focus back to
-  // the control that opened it (the "?" or the landing page's link); the page under it does not scroll (Stan 2026-12-31)
+  // the control that opened it (the "?" or the landing page's link); the page under it does not scroll (2026-12-31)
   (function() {
     var opener = null, keptY = 0;
     window.openLinesHelp = function(from) {
@@ -5076,7 +5076,7 @@
 // =========================================================================
 // SERVICE WORKER — offline support
 // =========================================================================
-var THIS_RELEASE = '035910ae05';
+var THIS_RELEASE = '9487cfb214';
 // asks the browser to look for a new worker now; given up after 10 s, as the page goes on either way
 function lookForUpdate() {
   if (!navigator.serviceWorker) return Promise.resolve();
@@ -5304,7 +5304,7 @@ async function flushAndReload() {
       match: function(v) { return (v.b === 12 && v.c >= 8) || v.b === 13 || v.b === 14; } },
   ];
 
-  // Corpus filter chips — Stan Option A 2026-05-16. Text-structural divisions,
+  // Corpus filter chips — option A, 2026-05-16. Text-structural divisions,
   // finer than the 3 chart-GROUPS above (which group search-result counts in
   // the chart). Each chip narrows the search scope to its book set; multiple
   // chips OR together. Books indexed per searchIndex.books order:
@@ -5541,7 +5541,7 @@ async function flushAndReload() {
 
   /* Expand a query word to all its stem-related forms found in BOM text */
   // A printed word: a letter, digit, apostrophe or hyphen next to it makes it part of a longer one, so "Lehi" is not
-  // found inside Lehi-Nephi nor "plates" inside breast-plates (Stan, 2026-12-31). A possessive ’s or a final ’ still
+  // found inside Lehi-Nephi nor "plates" inside breast-plates (2026-12-31). A possessive ’s or a final ’ still
   // belongs to the word it follows. No lookbehind (older phones lack it): the edge before the word is group 1, the
   // word group 2, and a highlight puts group 1 back.
   var WORD_EDGE = "[^A-Za-z0-9_\u2019'-]";
@@ -6299,7 +6299,7 @@ async function flushAndReload() {
     <span class="search-op" tabindex="0" role="button" onclick="insertSearchOp('&quot;', '&quot;')">" "</span>
     <span class="search-op" tabindex="0" role="button" onclick="insertSearchOp(' NEAR5 ')">NEAR</span>
   </div>
-  <!-- Corpus filter chips (Stan Option A 2026-05-16). Tap to narrow search
+  <!-- Corpus filter chips (option A, 2026-05-16). Tap to narrow search
        scope; multiple chips OR together. -->
   <div class="corpus-filters" id="corpus-filters">
     <span class="corpus-chip" tabindex="0" role="button" aria-pressed="false" data-corpus="small-plates" onclick="toggleCorpusFilter(this)">Small Plates</span>

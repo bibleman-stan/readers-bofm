@@ -1,8 +1,9 @@
 'use strict';
 const $=id=>document.getElementById(id), esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),
  fmt=x=>x.toLocaleString('en-US'),opt=(v,k=v)=>'<option value="'+esc(v)+'">'+esc(k)+'</option>';
-const local=location.protocol==='file:',base=local?'https://bomreader.com/1830/':'../';
-$('home').href=base;
+const local=location.protocol==='file:',base=local?'https://bomreader.com/analysis/':'../';
+$('analysis-home').href=base;
+if(local)for(const link of document.querySelectorAll('.home-link'))link.href='https://bomreader.com/';
 for(const x of document.querySelectorAll('[data-name]'))x.textContent=catalog[x.dataset.name];
 $('edition').textContent=catalog.tf?'Private study · UD + Text-Fabric':'1830 edition · Universal Dependencies';
 const note=catalog.tf?'Morphology comes from corrected Text-Fabric nodes. Try tense:Past, number:Plur or person:3. Tokens without that feature cannot satisfy a positive test.':'The public parse has no number, person or tense fields. Forms such as they, we and ye are only a proxy for plural subjects.';
@@ -786,10 +787,11 @@ function studyPage(title){
     controls.append(back);
   }
   const close=document.createElement('button');close.textContent='Close';close.onclick=()=>study.close();controls.append(close);
+  const home=$('home').cloneNode(true);home.removeAttribute('id');controls.prepend(home);
   const h=document.createElement('h2');h.textContent=title;
   study.replaceChildren(controls,h,root);
   if(!study.open)study.showModal();
-  study.scrollTop=0;controls.firstChild.focus();
+  study.scrollTop=0;controls.querySelector('button').focus();
   return root;
 }
 function passageActions(v){
@@ -852,8 +854,12 @@ $('remember').onclick=()=>recall();
 $('try-recall').onclick=()=>recall(null,active,scope);
 $('browse-chapter').onclick=()=>chapterPage();
 $('close').onclick=()=>dialog.close();
+function renderManual(root){
+  root.replaceChildren($('manual').content.cloneNode(true));
+  $('coverage').textContent=note;
+}
 $('help').onclick=$('guide').onclick=e=>{
-  e.preventDefault();article.replaceChildren($('manual').content.cloneNode(true));$('coverage').textContent=note;dialog.showModal();dialog.scrollTop=0;
+  e.preventDefault();renderManual(article);dialog.showModal();dialog.scrollTop=0;
 };
 function inspect(h){
   const {v,t,linked}=h;
@@ -1054,10 +1060,21 @@ async function previews(manual=false){
 }
 previewButton.onclick=()=>previews(true);
 const connection=navigator.connection;
-if(!location.hash&&!connection?.saveData&&!['slow-2g','2g','3g'].includes(connection?.effectiveType)){
+const guidePage=new URLSearchParams(location.search).has('guide');
+if(!guidePage&&!location.hash&&!connection?.saveData&&!['slow-2g','2g','3g'].includes(connection?.effectiveType)){
   setTimeout(()=>{
     if('requestIdleCallback' in window)requestIdleCallback(()=>previews());
     else previews();
   },2000);
 }
-refresh();restore();
+if(guidePage){
+  const main=document.querySelector('main');
+  renderManual(main);
+  main.classList.add('guide-page');
+  const heading=document.createElement('h1');
+  heading.textContent=document.title='Query guide';
+  main.querySelector('h2').replaceWith(heading);
+  const link=$('guide-tab');
+  link.textContent='Open the search';link.href=location.href.split('?')[0];
+  window.onhashchange=window.onpopstate=null;
+}else{refresh();restore()}

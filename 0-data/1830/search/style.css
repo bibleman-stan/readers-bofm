@@ -136,3 +136,11 @@ td button{padding:3px 6px}
 .contrast div{grid-column:1/-1;font-size:14px}
 .contrast button{min-width:54px;padding:7px}
 @media(min-width:940px){.contrast{grid-template-columns:minmax(0,1fr) auto 1fr 1fr;align-items:center}.contrast div{grid-column:auto}}
+
+.site-links,.home-link{display:inline-flex;align-items:center;gap:8px}
+.site-links{gap:16px}
+.home-link{min-height:44px;color:var(--blue);font-weight:600;text-decoration:none}
+.home-link::before{content:"";width:1em;height:1em;background:currentColor;clip-path:polygon(0 44%,50% 0,100% 44%,90% 44%,90% 100%,61% 100%,61% 62%,39% 62%,39% 100%,10% 100%,10% 44%)}
+.home-link:hover,.home-link:focus-visible{text-decoration:underline}
+main.guide-page{max-width:76ch;line-height:1.55;overflow-wrap:anywhere}
+main.guide-page code{white-space:normal}

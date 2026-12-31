@@ -8,7 +8,7 @@
 <script defer src="steps.js"></script>
 <script defer src="near.js"></script>
 <script defer src="catalog.js"></script><script defer src="engine.js"></script><script defer src="profile.js"></script><script defer src="profile-view.js"></script><script defer src="guide.js"></script><script defer src="app.js"></script></head>
-<body><header><nav><a id="home" href="../">‹ &nbsp;Book of Mormon &nbsp; / &nbsp; Analysis</a><span id="edition"></span></nav></header>
+<body><header><nav aria-label="Site"><span class="site-links"><a class="home-link" id="home" href="/">Home</a><a id="analysis-home" href="../">Analysis</a></span><span id="edition"></span></nav></header>
 <main><div class="title"><h1>Concordance</h1><button id="help">Query guide</button></div>
 <form id="search"><div class="bar"><input type="search" id="q" aria-label="Words or query" placeholder="Enter a word, phrase or grammar query" required maxlength="500" spellcheck="false">
 <button type="button" id="jump-results" aria-controls="tabs" hidden>Skip to results</button>
@@ -100,9 +100,9 @@
 </form><span id="sample-note" role="status"></span></div>
 <div id="list"></div><div class="pager"><button id="prev">‹ Previous</button><span id="page"></span><button id="next">Next ›</button></div></div>
 <footer><span data-name="text_name"></span> · <span data-name="parse_name"></span> · 1830 edition &nbsp; / &nbsp; Results follow the annotations. A match can reflect a parsing error. <a href="#guide" id="guide">Read the limits</a></footer></main>
-<dialog><button id="close" aria-label="Close">×</button><article></article></dialog>
+<dialog><button id="close" aria-label="Close">×</button><a class="home-link" href="/">Home</a><article></article></dialog>
 <template id="manual"><h2>Query guide</h2>
-<p>When a search finds matches, press Tab from the search box and Enter on “Skip to results”. Tab through the views to Profile and press Enter to open it.</p>
+<a id="guide-tab" href="?guide" target="_blank" rel="noopener">Open in a new tab</a>
 <p>Choose an example or build a query from menus. Searches ignore case. Type <code>it came to pass</code> for consecutive printed words within a verse. Punctuation between words is ignored. <code>sm*t?</code> matches any number of letters at * and one at ?. Use <code>lemma:faith|believe</code> for two values of the same field or <code>lemma:faith OR lemma:believe</code> for two complete searches.</p>
 <p>Try <code>commanded near5(pos:ADJ)</code> and choose <strong>Matching words</strong> to see which adjectives occur nearby. A hit with two adjectives gives two pairs. Select a row to open the supporting hits. This view works with one final part-of-speech window (near, left, right, NEAR or WITHIN). Pairs are raw counts. For association scores, choose Neighbors and see logDice.</p>
 <h3>Combine searches</h3><p>Write these words in capitals between two searches: <code>AND</code>, <code>OR</code>, <code>NOT</code>, <code>BEFORE</code>, <code>AFTER</code>, <code>NEAR</code> (within five printed words) and <code>WITHIN 3 WORDS</code>. By default they work inside one verse, and each side can be a word, a phrase or a grammar condition. The hits are the places of the first search. With <code>OR</code>, both sides give hits.</p>
@@ -116,5 +116,7 @@
 <p><code>heart|hearts near5(hard*)</code> looks within five printed words on either side in the verse. Use <code>left3</code> or <code>right3</code> for one direction. The token versions are <code>nearToken5</code>, <code>leftToken3</code> and <code>rightToken3</code>. Select a hit to inspect the sentence and dependency links.</p>
 <p>Printed-word windows exclude the whole phrase and measure from its two ends. Token distances use the first token. For counts, a final apostrophe outside the token is ignored, so Moses’ counts with Moses and fathers’ with fathers.</p>
 <h3>Coverage</h3><p id="coverage"></p><p>Absent annotations cannot establish a negative linguistic finding. This version cannot identify speakers, a human antecedent, the agent God across voices, reported speech boundaries, main-clause openings, commands, intervening time clauses or purpose versus result. Searches for those meanings have no available count. A surface match or dependency is only evidence for the condition you wrote.</p>
-<p>Book rates use all UD tokens in the book. Neighbors count printed words within the verse, once per matching window. A repeated word can contribute twice. Results and exports count one hit per matching anchor regardless of how many dependents qualify.</p></template>
+<p>Book rates use all UD tokens in the book. Neighbors count printed words within the verse, once per matching window. A repeated word can contribute twice. Results and exports count one hit per matching anchor regardless of how many dependents qualify.</p>
+<h3>With the keyboard</h3>
+<p>When a search finds matches, press Tab from the search box and Enter on “Skip to results”. Tab through the views to Profile and press Enter to open it.</p></template>
 </body></html>
