@@ -1,7 +1,6 @@
 'use strict';
 // "Build a search, step by step": how a search is made, one piece at a time (F210). ClAM, 2026-12-30.
-// Stan, 2026-12-31 01:00Z: "a few "guided examples of how to build interesting searches" could spur some follow-on
-// creativity". The guide lists finished searches; here each path starts small and changes one piece, says in a
+// The guide lists finished searches; here each path starts small and changes one piece, says in a
 // sentence what the piece does, and shows the count the page's own search gives at that step. Nothing is stored:
 // every count is made when the step is opened. At the end of a path the reader is asked to change something.
 // The line with blanks makes "A NEARn B" from two words and a distance.

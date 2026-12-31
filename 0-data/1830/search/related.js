@@ -1,6 +1,5 @@
 'use strict';
-// Related words: widen a search of one word to words a dictionary ties to it (F210; Stan, 30 Dec 2026: "some
-// sort of semantic equivalance search so when i search on faith, i am getting believe, belief, etc.").
+// Related words: widen a search of one word to words a dictionary ties to it (F210).
 // ClAM, 2026-12-30.
 // The ties come from WordNet 3.0 alone, through related-data.js (made by related-build.py; the licence is at
 // the head of that file and is shown here in full). Nobody and nothing chooses a sense: every sense of the word,

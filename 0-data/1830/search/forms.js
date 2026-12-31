@@ -1,6 +1,6 @@
 'use strict';
-// One spelling or every form: a switch for the search box (F210; Stan, 30 Dec 2026: "searching on smite and
-// having it only pull that form vs. all forms smote, smitten, etc."). ClAM, 2026-12-30.
+// One spelling or every form: a switch for the search box (F210): "smite" alone, or with
+// "smote" and "smitten". ClAM, 2026-12-30.
 // For a search of one word, of lemma:x, or of lemma:x form:y, the page shows the spelling with its count, the
 // dictionary word it belongs to with the count of all its forms, and every form found in the text with its
 // own count. Each is a button that runs a search in the page's own language (smite · lemma:smite ·

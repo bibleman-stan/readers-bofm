@@ -1,6 +1,6 @@
 'use strict';
 // "Did you mean": the printed spellings closest to a word that the text does not print (F210). ClAM, 2026-12-30.
-// Stan, 2026-12-30: "some sort of fuzzy search, maybe...?" A reader who types "wikedness" or "Nefi" should not get
+// A reader who types "wikedness" or "Nefi" should not get
 // an empty page. Two plain measures, both our own steps:
 //  - letters: how many single changes turn one spelling into the other (a letter added, left out or changed, or two
 //    neighbours swapped). One change is allowed for a word of up to 4 letters, two for a longer word.
