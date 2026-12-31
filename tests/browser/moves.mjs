@@ -87,7 +87,7 @@ const loaded=t=>t.calm().then(()=>t.ev(`document.readyState==='complete'&&!!wind
 async function move(t,mv,k){const [b,c,v]=OPEN[k%OPEN.length]
  if(mv==='open'){await t.ev(`openNavPanel();showVersePopover('${b}',${c});document.querySelectorAll('#verse-popover-grid .verse-popover-num')[${v-1}].click();1`);return `open ${b}-${c}-${v}`}
  if(mv==='home'){await t.ev('showWelcome();1');return mv}
- if(mv==='about'){await t.ev(`[...document.querySelectorAll('#landing .landing-link')].find(a=>/about the features/.test(a.textContent)).click();1`);return mv}
+ if(mv==='about'){await t.ev(`[...document.querySelectorAll('#landing .landing-link')].find(a=>/About this version/.test(a.textContent)).click();1`);return mv}
  if(mv==='backread'){await t.ev(`document.querySelector('#about-page .about-back-link').click();1`);return mv}
  if(mv==='intro'){const i=INTRO[k%INTRO.length];await t.ev(`openNavPanel();document.querySelector('#nav-ch-grid-${i} .nav-ch-intro').click();1`);return 'intro '+i}
  if(mv==='introback'){await t.ev(`document.querySelector('.nav-intro-back').click();1`);return mv}

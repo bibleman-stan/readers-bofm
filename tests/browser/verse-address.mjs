@@ -204,7 +204,7 @@ function late(){const c={}
   'F75: a book 3.8 s late, Home, About, Back to reading':async t=>{
    await t.open(); await zz(500); slow={path:'/text/ether.html',ms:3800}
    try{await t.ev(`openNavPanel();showVersePopover('ether',3);document.querySelectorAll('#verse-popover-grid .verse-popover-num')[5].click()`); await zz(300)
-    await t.ev('showWelcome()'); await zz(300); await t.ev(`[...document.querySelectorAll('#landing .landing-link')].find(a=>/about the features/.test(a.textContent)).click()`); await zz(4500)
+    await t.ev('showWelcome()'); await zz(300); await t.ev(`[...document.querySelectorAll('#landing .landing-link')].find(a=>/About this version/.test(a.textContent)).click()`); await zz(4500)
     await t.ev(`document.querySelector('#about-page .about-back-link').click()`); const a=await t.calm('back to reading')
     const n=await t.ev(`[...document.querySelectorAll('#book-ether .verse')].filter(v=>v.getBoundingClientRect().height).length`)
     ok(n>0&&/^#ether-3/.test(a.hash)&&a.bar==='3',`${W} px, Ether 3:6 asked for with its text 3.8 s late, Home, About, Back to reading after it came: Ether 3, with its text`,JSON.stringify(a)+' verses '+n)
