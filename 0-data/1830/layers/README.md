@@ -15,7 +15,7 @@ Analysis view, and it is never mixed with his: `editions/finished_chapters.py` r
 a row of his in this one. Why it stays: Stan reads his remaining chapters in these lines while he works through them
 (w454). Without its entry, Lines would show Cola outside his chapters.
 
-## layer-stan.tsv (007bc61b)
+## layer-stan.tsv (690048d3)
 
 Stan's own lines, divided by hand, for the chapters he has finished and frozen; exported from his page by the
 wiki (atu-nlp-wiki `admin/gold-study/export_lines.py`). Only the verses of those chapters, each whole. The rows
