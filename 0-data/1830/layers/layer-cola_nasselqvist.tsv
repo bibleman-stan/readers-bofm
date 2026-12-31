@@ -18332,7 +18332,7 @@ word	book	verse	form	break	by	opens
 18331	1 Nephi	17:30	things	0	none	
 18332	1 Nephi	17:30	for	0	none	
 18333	1 Nephi	17:30	them	0	none	
-18334	1 Nephi	17:30	which	0	none	
+18334	1 Nephi	17:30	which	1	cola_nasselqvist	
 18335	1 Nephi	17:30	was	0	none	
 18336	1 Nephi	17:30	expedient	0	none	
 18337	1 Nephi	17:30	for	0	none	
@@ -24114,8 +24114,8 @@ word	book	verse	form	break	by	opens
 24113	1 Nephi	22:7	the	0	none	
 24114	1 Nephi	22:7	time	0	none	
 24115	1 Nephi	22:7	cometh	0	none	
-24116	1 Nephi	22:7	that	0	none	
-24117	1 Nephi	22:7	after	1	cola_nasselqvist	
+24116	1 Nephi	22:7	that	1	cola_nasselqvist	
+24117	1 Nephi	22:7	after	0	none	
 24118	1 Nephi	22:7	all	0	none	
 24119	1 Nephi	22:7	the	0	none	
 24120	1 Nephi	22:7	House	0	none	
@@ -26550,12 +26550,12 @@ word	book	verse	form	break	by	opens
 26549	2 Nephi	1:26	is	0	none	
 26550	2 Nephi	1:26	in	0	none	
 26551	2 Nephi	1:26	God	0	none	
-26552	2 Nephi	1:26	which	0	none	
+26552	2 Nephi	1:26	which	1	cola_nasselqvist	
 26553	2 Nephi	1:26	he	0	none	
 26554	2 Nephi	1:26	could	0	none	
 26555	2 Nephi	1:26	not	0	none	
 26556	2 Nephi	1:26	constrain	0	none	
-26557	2 Nephi	1:26	manifesting	1	cola_nasselqvist	
+26557	2 Nephi	1:26	manifesting	0	none	
 26558	2 Nephi	1:26	boldly	0	none	
 26559	2 Nephi	1:26	concerning	0	none	
 26560	2 Nephi	1:26	your	0	none	
@@ -58903,7 +58903,7 @@ word	book	verse	form	break	by	opens
 58902	Jacob	5:13	of	0	none	
 58903	Jacob	5:13	my	0	none	
 58904	Jacob	5:13	vineyard	0	none	
-58905	Jacob	5:13	whithersoever	0	none	
+58905	Jacob	5:13	whithersoever	1	cola_nasselqvist	
 58906	Jacob	5:13	I	0	none	
 58907	Jacob	5:13	will	0	none	
 58908	Jacob	5:13	it	1	cola_nasselqvist	
@@ -59291,8 +59291,8 @@ word	book	verse	form	break	by	opens
 59290	Jacob	5:20	they	0	none	
 59291	Jacob	5:20	went	0	none	
 59292	Jacob	5:20	forth	0	none	
-59293	Jacob	5:20	whither	0	none	
-59294	Jacob	5:20	the	1	cola_nasselqvist	
+59293	Jacob	5:20	whither	1	cola_nasselqvist	
+59294	Jacob	5:20	the	0	none	
 59295	Jacob	5:20	master	0	none	
 59296	Jacob	5:20	of	0	none	
 59297	Jacob	5:20	the	0	none	
@@ -60918,7 +60918,7 @@ word	book	verse	form	break	by	opens
 60917	Jacob	5:54	which	0	none	
 60918	Jacob	5:54	I	0	none	
 60919	Jacob	5:54	planted	0	none	
-60920	Jacob	5:54	whithersoever	0	none	
+60920	Jacob	5:54	whithersoever	1	cola_nasselqvist	
 60921	Jacob	5:54	I	0	none	
 60922	Jacob	5:54	would	0	none	
 60923	Jacob	5:54	are	0	none	
@@ -73910,9 +73910,9 @@ word	book	verse	form	break	by	opens
 73909	Mosiah	4:30	in	0	none	
 73910	Mosiah	4:30	the	0	none	
 73911	Mosiah	4:30	faith	0	none	
-73912	Mosiah	4:30	of	0	none	
+73912	Mosiah	4:30	of	1	cola_nasselqvist	
 73913	Mosiah	4:30	what	0	none	
-73914	Mosiah	4:30	ye	1	cola_nasselqvist	
+73914	Mosiah	4:30	ye	0	none	
 73915	Mosiah	4:30	have	0	none	
 73916	Mosiah	4:30	heard	0	none	
 73917	Mosiah	4:30	concerning	0	none	
@@ -98399,7 +98399,7 @@ word	book	verse	form	break	by	opens
 98398	Mosiah	29:23	among	0	none	
 98399	Mosiah	29:23	his	0	none	
 98400	Mosiah	29:23	people	0	none	
-98401	Mosiah	29:23	yea	1	cola_nasselqvist	
+98401	Mosiah	29:23	yea	0	none	
 98402	Mosiah	29:23	laws	0	none	
 98403	Mosiah	29:23	after	0	none	
 98404	Mosiah	29:23	the	0	none	
@@ -98408,7 +98408,7 @@ word	book	verse	form	break	by	opens
 98407	Mosiah	29:23	his	0	none	
 98408	Mosiah	29:23	own	0	none	
 98409	Mosiah	29:23	wickedness	0	none	
-98410	Mosiah	29:23	and	0	none	
+98410	Mosiah	29:23	and	1	cola_nasselqvist	
 98411	Mosiah	29:23	whosoever	0	none	
 98412	Mosiah	29:23	doth	0	none	
 98413	Mosiah	29:23	not	0	none	
@@ -103006,15 +103006,15 @@ word	book	verse	form	break	by	opens
 103005	Alma	3:17	called	0	none	
 103006	Alma	3:17	thy	0	none	
 103007	Alma	3:17	seed	0	none	
-103008	Alma	3:17	and	1	cola_nasselqvist	
+103008	Alma	3:17	and	0	none	
 103009	Alma	3:17	I	0	none	
 103010	Alma	3:17	will	0	none	
 103011	Alma	3:17	bless	0	none	
 103012	Alma	3:17	thee	0	none	
 103013	Alma	3:17	c	0	none	
-103014	Alma	3:17	and	0	none	
+103014	Alma	3:17	and	1	cola_nasselqvist	
 103015	Alma	3:17	whomsoever	0	none	
-103016	Alma	3:17	shall	1	cola_nasselqvist	
+103016	Alma	3:17	shall	0	none	
 103017	Alma	3:17	be	0	none	
 103018	Alma	3:17	called	0	none	
 103019	Alma	3:17	thy	0	none	
@@ -112221,8 +112221,8 @@ word	book	verse	form	break	by	opens
 112220	Alma	10:8	found	0	none	
 112221	Alma	10:8	the	0	none	
 112222	Alma	10:8	man	0	none	
-112223	Alma	10:8	which	0	none	
-112224	Alma	10:8	the	1	cola_nasselqvist	
+112223	Alma	10:8	which	1	cola_nasselqvist	
+112224	Alma	10:8	the	0	none	
 112225	Alma	10:8	angel	0	none	
 112226	Alma	10:8	said	0	none	
 112227	Alma	10:8	unto	0	none	
@@ -119967,8 +119967,8 @@ word	book	verse	form	break	by	opens
 119966	Alma	15:13	unto	0	none	
 119967	Alma	15:13	the	0	none	
 119968	Alma	15:13	Lord	0	none	
-119969	Alma	15:13	whosoever	0	none	
-119970	Alma	15:13	were	1	cola_nasselqvist	
+119969	Alma	15:13	whosoever	1	cola_nasselqvist	
+119970	Alma	15:13	were	0	none	
 119971	Alma	15:13	desirous	0	none	
 119972	Alma	15:13	to	0	none	
 119973	Alma	15:13	be	0	none	
@@ -125376,9 +125376,9 @@ word	book	verse	form	break	by	opens
 125375	Alma	19:14	thanksgiving	0	none	
 125376	Alma	19:14	to	0	none	
 125377	Alma	19:14	God	0	none	
-125378	Alma	19:14	for	0	none	
+125378	Alma	19:14	for	1	cola_nasselqvist	
 125379	Alma	19:14	what	0	none	
-125380	Alma	19:14	he	1	cola_nasselqvist	
+125380	Alma	19:14	he	0	none	
 125381	Alma	19:14	had	0	none	
 125382	Alma	19:14	done	0	none	
 125383	Alma	19:14	for	0	none	
@@ -125573,7 +125573,7 @@ word	book	verse	form	break	by	opens
 125572	Alma	19:17	unto	0	none	
 125573	Alma	19:17	the	0	none	
 125574	Alma	19:17	people	0	none	
-125575	Alma	19:17	what	0	none	
+125575	Alma	19:17	what	1	cola_nasselqvist	
 125576	Alma	19:17	had	0	none	
 125577	Alma	19:17	happened	0	none	
 125578	Alma	19:17	among	0	none	
@@ -127289,8 +127289,8 @@ word	book	verse	form	break	by	opens
 127288	Alma	20:23	grant	0	none	
 127289	Alma	20:23	unto	0	none	
 127290	Alma	20:23	thee	0	none	
-127291	Alma	20:23	whatsoever	0	none	
-127292	Alma	20:23	thou	1	cola_nasselqvist	
+127291	Alma	20:23	whatsoever	1	cola_nasselqvist	
+127292	Alma	20:23	thou	0	none	
 127293	Alma	20:23	wilt	0	none	
 127294	Alma	20:23	ask	0	none	
 127295	Alma	20:23	even	0	none	
@@ -128370,7 +128370,7 @@ word	book	verse	form	break	by	opens
 128369	Alma	21:16	went	0	none	
 128370	Alma	21:16	forth	0	none	
 128371	Alma	21:16	whithersoever	0	none	
-128372	Alma	21:16	they	1	cola_nasselqvist	
+128372	Alma	21:16	they	0	none	
 128373	Alma	21:16	were	0	none	
 128374	Alma	21:16	led	0	none	
 128375	Alma	21:16	by	0	none	
@@ -133851,8 +133851,8 @@ word	book	verse	form	break	by	opens
 133850	Alma	26:6	with	0	none	
 133851	Alma	26:6	fierce	0	none	
 133852	Alma	26:6	winds	0	none	
-133853	Alma	26:6	whithersoever	0	none	
-133854	Alma	26:6	the	1	cola_nasselqvist	
+133853	Alma	26:6	whithersoever	1	cola_nasselqvist	
+133854	Alma	26:6	the	0	none	
 133855	Alma	26:6	enemy	0	none	
 133856	Alma	26:6	listeth	0	none	
 133857	Alma	26:6	to	0	none	
@@ -143974,8 +143974,8 @@ word	book	verse	form	break	by	opens
 143973	Alma	33:3	to	0	none	
 143974	Alma	33:3	have	0	none	
 143975	Alma	33:3	read	0	none	
-143976	Alma	33:3	what	0	none	
-143977	Alma	33:3	Zenos	1	cola_nasselqvist	
+143976	Alma	33:3	what	1	cola_nasselqvist	
+143977	Alma	33:3	Zenos	0	none	
 143978	Alma	33:3	the	0	none	
 143979	Alma	33:3	prophet	0	none	
 143980	Alma	33:3	of	0	none	
@@ -150896,7 +150896,7 @@ word	book	verse	form	break	by	opens
 150895	Alma	39:1	thee	0	none	
 150896	Alma	39:1	than	0	none	
 150897	Alma	39:1	what	0	none	
-150898	Alma	39:1	I	1	cola_nasselqvist	
+150898	Alma	39:1	I	0	none	
 150899	Alma	39:1	said	0	none	
 150900	Alma	39:1	unto	0	none	
 150901	Alma	39:1	thy	0	none	
@@ -180849,8 +180849,8 @@ word	book	verse	form	break	by	opens
 180848	Alma	60:29	now	0	none	
 180849	Alma	60:29	at	0	none	
 180850	Alma	60:29	hand	0	none	
-180851	Alma	60:29	that	0	none	
-180852	Alma	60:29	except	1	cola_nasselqvist	
+180851	Alma	60:29	that	1	cola_nasselqvist	
+180852	Alma	60:29	except	0	none	
 180853	Alma	60:29	ye	0	none	
 180854	Alma	60:29	do	0	none	
 180855	Alma	60:29	bestir	0	none	
@@ -189088,7 +189088,7 @@ word	book	verse	form	break	by	opens
 189087	Helaman	4:14	concerning	0	none	
 189088	Helaman	4:14	their	0	none	
 189089	Helaman	4:14	iniquities	0	none	
-189090	Helaman	4:14	and	0	none	
+189090	Helaman	4:14	and	1	cola_nasselqvist	
 189091	Helaman	4:14	what	0	none	
 189092	Helaman	4:14	should	0	none	
 189093	Helaman	4:14	come	0	none	
@@ -191938,7 +191938,7 @@ word	book	verse	form	break	by	opens
 191937	Helaman	6:8	did	0	none	
 191938	Helaman	6:8	also	0	none	
 191939	Helaman	6:8	go	0	none	
-191940	Helaman	6:8	whithersoever	0	none	
+191940	Helaman	6:8	whithersoever	1	cola_nasselqvist	
 191941	Helaman	6:8	they	0	none	
 191942	Helaman	6:8	would	0	none	
 191943	Helaman	6:8	whether	1	cola_nasselqvist	
@@ -201079,8 +201079,8 @@ word	book	verse	form	break	by	opens
 201078	Helaman	13:14	saith	0	none	
 201079	Helaman	13:14	the	0	none	
 201080	Helaman	13:14	Lord	0	none	
-201081	Helaman	13:14	that	0	none	
-201082	Helaman	13:14	when	1	cola_nasselqvist	
+201081	Helaman	13:14	that	1	cola_nasselqvist	
+201082	Helaman	13:14	when	0	none	
 201083	Helaman	13:14	ye	0	none	
 201084	Helaman	13:14	shall	0	none	
 201085	Helaman	13:14	cast	0	none	
@@ -210732,9 +210732,9 @@ word	book	verse	form	break	by	opens
 210731	3 Nephi	5:8	a	0	none	
 210732	3 Nephi	5:8	hundredth	0	none	
 210733	3 Nephi	5:8	part	0	none	
-210734	3 Nephi	5:8	of	0	none	
+210734	3 Nephi	5:8	of	1	cola_nasselqvist	
 210735	3 Nephi	5:8	what	0	none	
-210736	3 Nephi	5:8	was	1	cola_nasselqvist	
+210736	3 Nephi	5:8	was	0	none	
 210737	3 Nephi	5:8	done	0	none	
 210738	3 Nephi	5:8	among	0	none	
 210739	3 Nephi	5:8	so	0	none	
@@ -211968,8 +211968,8 @@ word	book	verse	form	break	by	opens
 211967	3 Nephi	6:17	of	0	none	
 211968	3 Nephi	6:17	the	0	none	
 211969	3 Nephi	6:17	Devil	0	none	
-211970	3 Nephi	6:17	whithersoever	0	none	
-211971	3 Nephi	6:17	he	1	cola_nasselqvist	
+211970	3 Nephi	6:17	whithersoever	1	cola_nasselqvist	
+211971	3 Nephi	6:17	he	0	none	
 211972	3 Nephi	6:17	desired	0	none	
 211973	3 Nephi	6:17	to	0	none	
 211974	3 Nephi	6:17	carry	0	none	
@@ -220146,9 +220146,9 @@ word	book	verse	form	break	by	opens
 220145	3 Nephi	14:11	then	0	none	
 220146	3 Nephi	14:11	being	0	none	
 220147	3 Nephi	14:11	evil	0	none	
-220148	3 Nephi	14:11	know	0	none	
+220148	3 Nephi	14:11	know	1	cola_nasselqvist	
 220149	3 Nephi	14:11	how	0	none	
-220150	3 Nephi	14:11	to	1	cola_nasselqvist	
+220150	3 Nephi	14:11	to	0	none	
 220151	3 Nephi	14:11	give	0	none	
 220152	3 Nephi	14:11	good	0	none	
 220153	3 Nephi	14:11	gifts	0	none	
@@ -222440,8 +222440,8 @@ word	book	verse	form	break	by	opens
 222439	3 Nephi	17:8	shew	0	none	
 222440	3 Nephi	17:8	unto	0	none	
 222441	3 Nephi	17:8	you	0	none	
-222442	3 Nephi	17:8	what	0	none	
-222443	3 Nephi	17:8	I	1	cola_nasselqvist	
+222442	3 Nephi	17:8	what	1	cola_nasselqvist	
+222443	3 Nephi	17:8	I	0	none	
 222444	3 Nephi	17:8	have	0	none	
 222445	3 Nephi	17:8	done	0	none	
 222446	3 Nephi	17:8	unto	0	none	
@@ -248072,7 +248072,7 @@ word	book	verse	form	break	by	opens
 248071	Ether	3:4	can	0	none	
 248072	Ether	3:4	do	0	none	
 248073	Ether	3:4	whatsoever	0	none	
-248074	Ether	3:4	thou	1	cola_nasselqvist	
+248074	Ether	3:4	thou	0	none	
 248075	Ether	3:4	wilt	0	none	
 248076	Ether	3:4	for	0	none	
 248077	Ether	3:4	the	0	none	
@@ -262325,7 +262325,7 @@ word	book	verse	form	break	by	opens
 262324	Moroni	1:3	I	0	none	
 262325	Moroni	1:3	wander	0	none	
 262326	Moroni	1:3	whithersoever	0	none	
-262327	Moroni	1:3	I	1	cola_nasselqvist	
+262327	Moroni	1:3	I	0	none	
 262328	Moroni	1:3	can	0	none	
 262329	Moroni	1:3	for	0	none	
 262330	Moroni	1:3	the	0	none	

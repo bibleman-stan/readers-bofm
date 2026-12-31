@@ -29,13 +29,13 @@ finished; the commit check and `make_reader.py` refuse the table if it holds a c
 that is (F68). The list grows only from a table ClWiki hands over with the chapter names and its SHA-256; list, table and
 pin change in one commit that names ClWiki's message, made by `python editions/stan_chapters.py <table> <sha256>`.
 
-## layer-clause_relative.tsv (1f62e581)
+## layer-clause_relative.tsv (aab66e63)
 
 The Clauses and Tags views (w388, w389): the clause lines (version 6 of the rules, atu-nlp-wiki
 `admin/layer-rules/clauses.md`) with one rule of the colometric tradition (Marschall 2024, §6.1.2; Louw 1973, p. 105). A noun phrase and the relative clause inside it share a line, up to 30 syllables,
 and a relative clause keeps its relative word (or the preposition just before it). Built by CodPipe (settings
-1.9.0) from the text 13 parse as corrected under the written UD rules (UD69; parse manifest c7cf049d). Line
-breaks only: 37,061 lines. Version 6 (F198, F202) adds two rules: one adjective directly after its verb
+1.9.0) from the text 13 parse as corrected under the written UD rules (UD70; parse manifest 73f71dbc). Line
+breaks only: 37,053 lines. Version 6 (F198, F202) adds two rules: one adjective directly after its verb
 heads no clause (*and carried helpless / even until*, Mosiah 27:19; one place), and a clause whose verb is left out
 (relation *orphan*) still heads a clause when a mark or a subject hangs on it (*and your minds / that the mysteries of
 God may be unfolded*; five verses). Version 5 (F149) adds rule 12: a joined participle used as a noun heads no clause
@@ -50,12 +50,12 @@ longer ends on it (*that they might witness / what the Lord had done for his son
 belongs to a deeper clause is not cut from its own (*which the Father hath commanded me / that I should give unto
 you*, 3 Nephi 18:14).
 
-## layer-iu.tsv (0806be2f): Speech, version 15
+## layer-iu.tsv (74055a4d): Speech, version 16
 
 The Speech view: breaks where speech would pause, under the written rules (atu-nlp-wiki
-`admin/layer-rules/speech.md`), built by CodPipe from the same corrected parse. 32,120 lines. That page gives each
-version's changes, their sources, what each costs and what would reopen it; versions 8 to 15 are its sections
-11 to 18 (F78, F117, F119, F121, F148, F149, F157, F168, F197, F203). Version 8:
+`admin/layer-rules/speech.md`), built by CodPipe from the same corrected parse. 32,122 lines. That page gives each
+version's changes, their sources, what each costs and what would reopen it; versions 8 to 16 are its sections
+11 to 19 (F78, F117, F119, F121, F148, F149, F157, F168, F197, F203, F195). Version 8:
 
 1. A long phrase in front that a later word takes up again is broken from its clause (*whosoever will not come / the
    same is not compelled to come*, Alma 42:27), from a list read at every place.
@@ -94,19 +94,33 @@ Version 15 (F197, F203, with UD69):
 2. An adverbial clause set in front of a complement is closed before it (*Now it came to pass / after Abinadi had
    spoken these words / that the people of king Noah*, Mosiah 13:5).
 
+Version 16 (F195, with UD70):
+
+1. A long phrase set off in front is broken from its clause also when no later word takes it up, and so is a clause
+   set off in front (*you that belong to this Church / have you sufficiently retained in remembrance*, Alma 5:6;
+   *and whither I go / it mattereth not*, Mormon 8:4).
+2. A phrase inside the predicate, after a helping verb, is not cut from its verb (*hath not as yet swept them off*,
+   Jarom 1:3).
+3. A *while* clause that hangs on a noun is broken like an adverbial clause (*in the days of temptation / while the
+   children of Israel were in the wilderness*, Jacob 1:7).
+
 The longest line has 54 words (Helaman 14:28); the method has no length limit.
 
-## layer-clause.tsv (6275acc4)
+## layer-clause.tsv (5dbd1c51)
 
-The Clauses lines without that rule, under version 6 like the table above: 37,672 lines. No view reads it; it is kept
+The Clauses lines without that rule, under version 6 like the table above: 37,664 lines. No view reads it; it is kept
 beside the new table (w388). `checks/private_wall.py` clears it by name.
 
-## layer-cola_nasselqvist.tsv (ede1e50b)
+## layer-cola_nasselqvist.tsv (d8f31b95)
 
 The Cola view: lines by Dan Nässelqvist's method for Greek prose (`editions/layers.json`), built by CodPipe from the
-same parse and the same clause pieces as Clauses, so the Clauses rules reach it too: 26,705 lines.
+same parse and the same clause pieces as Clauses, so the Clauses rules reach it too: 26,706 lines.
+Version 4 (F195, with UD70; atu-nlp-wiki `admin/layer-rules/cola.md`, section 6): a relative or question word goes
+on the line of its own clause (*I found the man / which the angel said unto me*, Alma 10:8), and a short piece made
+only of such words joins the piece after it (*the time is now at hand / that except ye do bestir yourselves*,
+Alma 60:29).
 
-## layer-pause_lrb.tsv (d80d9877)
+## layer-pause_lrb.tsv (fa22502b)
 
 The Predicted pauses view: lines where a formula predicts a break in speech (`editions/layers.json` gives what the
 view says of it), built by CodPipe from the same parse: 42,336 lines.

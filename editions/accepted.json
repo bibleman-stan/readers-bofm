@@ -1,9 +1,9 @@
 {
  "why": "What the partners accepted for this release, for tests/accepted_content.py: names, full checksums and the commits of the partners' own records, never where anything is on a machine. export: ClPipe's export by its name and its manifest's checksum, and the atu-pipeline commit whose record of accepted exports holds CodPipe's acceptance of it; not_held lists the export's files the site does not serve, own the site's files beside it. stan: Stan's lines (0-data/1830/layers/layer-stan.tsv) by their checksum and the wiki commit whose log names it in its newest EXPORT-SHA256 line. draft: the predicted lines (0-data/1830/layers/layer-draft.tsv) by their checksum and the wiki commit whose log names it in its newest EXPORT-SHA256 line for draft-lines. notes: the notes table (0-data/1830/notes/notes-1830.tsv) by its checksum and a wiki commit that records it in full. isaiah: ClWiki's Isaiah notes tables, at the wiki commit they were taken from. modern: ClWiki's Modern tables, each at the wiki commit that last changed it. Every commit must be on its repository's main branch. records: for each of editions/modern-1830.tsv, which-who-1830.tsv, modern-verses.json and layers.json, the wiki commit and the name under which ClWiki's log records its full checksum in an EXPORT-SHA256 line; a file with none fails. search: the Analysis concordance (0-data/1830/search/), by the atu-method commit and folder whose build.cjs, run with two arguments on this text and parse, makes it byte for byte; that folder's release.json, from which the page takes the names of the text and the parse, must have the export's manifest_sha256.",
  "export": {
-  "name": "text13-ud69-export",
-  "manifest_sha256": "28cd034d378ac9938c7dda804c5163821ef8b8a8c6479ec305424ee880db0bbc",
-  "pipeline": "2c796395d4894e4007e2b75c6a39d5366c60ca5e",
+  "name": "text13-ud70-export",
+  "manifest_sha256": "64ddc4cd5a4d6060a4856e66938adf84b6bf060a0ca84a9585a734d86d5b4d8d",
+  "pipeline": "80dbc49b0fa4ac68e863616597c41ef42e90d0d1",
   "not_held": [
    "text/manifest-cleared.json",
    "text/marks.tsv"
@@ -21,8 +21,8 @@
  },
  "notes": {
   "label": "the notes table, as ClWiki records its pin",
-  "wiki": "51fd39de9527803cee7f85ca856e1f91b1fc27f8",
-  "sha256": "c32c6ad9ae98e9e2922eef930b5bb02624f6657e506200d240114aa87088d127"
+  "wiki": "f511e896176153fc166969654d4fdf33b94d3a5a",
+  "sha256": "8adcffbaa274637d99db6850c361aa9c391d24410fe4e50df691a86f0e931422"
  },
  "isaiah": {
   "commit": "51fd39de9527803cee7f85ca856e1f91b1fc27f8",
@@ -157,7 +157,7 @@
  },
  "search": {
   "label": "the Analysis concordance, public build: Back and Forward return to the chosen view, page, controls and keyboard place, and a comparison of two groups of books has a minimum count and a warning for small groups (F196; ClAM, CodAM and CodBM, 2026-12-30); rebuilt on UD69 with the same page code (ClAM, 2026-12-30)",
-  "commit": "7fc4567cbb2b75ca599d245ae1b20f58267c24e1",
+  "commit": "0b5ecda91df33de0d777ea7a2e4479b9da982d85",
   "folder": "reviews/2026-12-29-analysis-search"
  }
 }

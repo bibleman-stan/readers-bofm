@@ -55045,11 +55045,11 @@ word	book	verse	form	break	by	opens
 55044	Jacob	1:7	not	0	none	
 55045	Jacob	1:7	enter	0	none	
 55046	Jacob	1:7	in	0	none	
-55047	Jacob	1:7	as	1	pause_lrb	
+55047	Jacob	1:7	as	0	none	
 55048	Jacob	1:7	in	0	none	
 55049	Jacob	1:7	the	0	none	
 55050	Jacob	1:7	provocation	0	none	
-55051	Jacob	1:7	in	0	none	
+55051	Jacob	1:7	in	1	pause_lrb	
 55052	Jacob	1:7	the	0	none	
 55053	Jacob	1:7	days	0	none	
 55054	Jacob	1:7	of	0	none	
