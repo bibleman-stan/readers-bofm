@@ -154,6 +154,8 @@
     background: rgba(255,255,255,0.04);
   }
   .topbar-icon svg { width: 16px; height: 16px; fill: currentColor; }
+  /* Home is the clearest icon in the bar, as bright as the Analysis pages' (F222, ClAM) */
+  #topbar-homebtn, #topbar-homebtn:hover { color: var(--text); }
 
   /* Row 2 — layer pillbox toolbar (Modern toggle). Sits below topbar. */
   .layer-bar {
@@ -2409,7 +2411,7 @@
   <div id="about-page">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.3em;">
       <h2 style="margin:0;">About this version of the Book of Mormon</h2>
-      <a href="#" onclick="showWelcome(); return false;" style="color:#7cafc2; font-size:0.85em; text-decoration:none; white-space:nowrap;">Home ↗</a>
+      <a href="#" onclick="showWelcome(); return false;" style="color:#7cafc2; font-size:0.85em; text-decoration:none; white-space:nowrap;">Home</a>
     </div>
     <!-- the text: ClWiki's refinement of the owner's draft (F223, wiki 88376df7); the same on analysis/about.html -->
     <p><b>The text.</b> This site uses the first edition (1830). The wording of the 1830 printing is usually kept. The few exceptions have a note on the <a href="analysis/" style="color:#7cafc2;">Analysis pages</a>. Royal Skousen’s work informed some of the places where the 1830 text has been modified. Other editions of the Book of Mormon influenced others.</p>

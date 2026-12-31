@@ -89,5 +89,12 @@ try{
   ok(await ch()==='6','F103: a touch the browser cancelled, far to the left, leaves the chapter',await ch())
   await ev(`(()=>{const el=document.getElementById('book-content-container'),T=x=>new Touch({identifier:1,target:el,clientX:x,clientY:400});el.dispatchEvent(new TouchEvent('touchstart',{touches:[T(300)],changedTouches:[T(300)],bubbles:true}));el.dispatchEvent(new TouchEvent('touchend',{touches:[],changedTouches:[T(60)],bubbles:true}))})()`)
   ok(await ch()==='7','F103: a one-finger swipe still opens the next chapter',await ch())}
+ // the front page by keyboard (CodBM on 9d77386): Tab from "Brief summaries of each book" reaches "About this version", and
+ // Enter on it opens About (an anchor without href was skipped by Tab)
+ {await size(390,844);await go('','document.getElementById("landing")&&getComputedStyle(document.getElementById("landing")).display!=="none"')
+  await ev(`[...document.querySelectorAll('#landing .landing-link')].find(e=>/Brief summaries/.test(e.textContent)).focus()`)
+  ok(await at()==='Brief summaries of each book','front page: focus on Brief summaries of each book',await at())
+  await key('Tab',9);ok(await at()==='About this version','front page: Tab from Brief summaries reaches About this version',await at())
+  await enter();await zz(400);ok(await ev(`getComputedStyle(document.getElementById('about-page')).display!=='none'`),'front page: Enter on About this version opens About')}
  console.log(fail?fail+' FAILED':'all passed');process.exitCode=fail?1:0;console.log('errors',errors.filter(e=>!/favicon/.test(e)));ws.close()
 }finally{ch.kill();await new Promise(r=>ch.exitCode!==null?r():ch.once('exit',r));for(let i=0;i<20;i++){try{rmSync(dir,{recursive:true,force:true});break}catch{await zz(250)}}}

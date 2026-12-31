@@ -430,7 +430,7 @@ ABOUT = ("<p><b>The text.</b> This site uses the first edition (1830). The wordi
          "<p><b>Brief summaries.</b> A very brief overview of each book gives readers essential background and key themes. "
          "<a href=\"../#introductions\">Read the summaries</a></p>"
          "<p><b>The lines.</b> Line breaks show the divisions between ideas, clauses, or chunks of speech. When a line is too "
-         "long for the screen, it continues on the next row, indented to distinguish it from a new line. Turn Lines off to read "
+         "long for the screen, it continues on the next row, indented to distinguish it from a new line. In the reader, turn Lines off to read "
          "the text in the Book of Mormon’s modern verse divisions.</p>"
          "<p><b>Mechanical breaks.</b> Automated text parsers and segmenters were used to create some of the layers on the site. "
          "The Analysis view lets you examine these divisions and explore how different linguistic theories map onto the text "
