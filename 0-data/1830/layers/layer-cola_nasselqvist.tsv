@@ -56950,8 +56950,8 @@ word	book	verse	form	break	by	opens
 56949	Jacob	3:2	love	0	none	
 56950	Jacob	3:2	for	0	none	
 56951	Jacob	3:2	ye	0	none	
-56952	Jacob	3:2	may	1	cola_nasselqvist	
-56953	Jacob	3:2	if	0	none	
+56952	Jacob	3:2	may	0	none	
+56953	Jacob	3:2	if	1	cola_nasselqvist	
 56954	Jacob	3:2	your	0	none	
 56955	Jacob	3:2	minds	0	none	
 56956	Jacob	3:2	are	0	none	
@@ -83580,7 +83580,7 @@ word	book	verse	form	break	by	opens
 83579	Mosiah	15:9	bowels	0	none	
 83580	Mosiah	15:9	of	0	none	
 83581	Mosiah	15:9	mercy	0	none	
-83582	Mosiah	15:9	being	0	none	
+83582	Mosiah	15:9	being	1	cola_nasselqvist	
 83583	Mosiah	15:9	filled	0	none	
 83584	Mosiah	15:9	with	0	none	
 83585	Mosiah	15:9	compassion	0	none	
@@ -165895,12 +165895,12 @@ word	book	verse	form	break	by	opens
 165894	Alma	50:23	people	0	none	
 165895	Alma	50:23	of	0	none	
 165896	Alma	50:23	Nephi	0	none	
-165897	Alma	50:23	since	0	none	
+165897	Alma	50:23	since	1	cola_nasselqvist	
 165898	Alma	50:23	the	0	none	
 165899	Alma	50:23	days	0	none	
 165900	Alma	50:23	of	0	none	
 165901	Alma	50:23	Nephi	0	none	
-165902	Alma	50:23	than	1	cola_nasselqvist	
+165902	Alma	50:23	than	0	none	
 165903	Alma	50:23	in	0	none	
 165904	Alma	50:23	the	0	none	
 165905	Alma	50:23	days	0	none	
@@ -165911,7 +165911,7 @@ word	book	verse	form	break	by	opens
 165910	Alma	50:23	at	0	none	
 165911	Alma	50:23	this	0	none	
 165912	Alma	50:23	time	0	none	
-165913	Alma	50:23	in	0	none	
+165913	Alma	50:23	in	1	cola_nasselqvist	
 165914	Alma	50:23	the	0	none	
 165915	Alma	50:23	twenty	0	none	
 165916	Alma	50:23	and	0	none	
@@ -183863,17 +183863,17 @@ word	book	verse	form	break	by	opens
 183862	Alma	62:41	of	0	none	
 183863	Alma	62:41	the	0	none	
 183864	Alma	62:41	war	0	none	
-183865	Alma	62:41	between	1	cola_nasselqvist	
+183865	Alma	62:41	between	0	none	
 183866	Alma	62:41	the	0	none	
 183867	Alma	62:41	Nephites	0	none	
-183868	Alma	62:41	and	0	none	
+183868	Alma	62:41	and	1	cola_nasselqvist	
 183869	Alma	62:41	the	0	none	
 183870	Alma	62:41	Lamanites	0	none	
 183871	Alma	62:41	many	0	none	
 183872	Alma	62:41	had	0	none	
 183873	Alma	62:41	become	0	none	
 183874	Alma	62:41	hardened	0	none	
-183875	Alma	62:41	because	1	cola_nasselqvist	
+183875	Alma	62:41	because	0	none	
 183876	Alma	62:41	of	0	none	
 183877	Alma	62:41	the	0	none	
 183878	Alma	62:41	exceeding	0	none	
@@ -214131,11 +214131,11 @@ word	book	verse	form	break	by	opens
 214130	3 Nephi	8:17	earth	0	none	
 214131	3 Nephi	8:17	became	0	none	
 214132	3 Nephi	8:17	deformed	0	none	
-214133	3 Nephi	8:17	because	1	cola_nasselqvist	
+214133	3 Nephi	8:17	because	0	none	
 214134	3 Nephi	8:17	of	0	none	
 214135	3 Nephi	8:17	the	0	none	
 214136	3 Nephi	8:17	tempests	0	none	
-214137	3 Nephi	8:17	and	0	none	
+214137	3 Nephi	8:17	and	1	cola_nasselqvist	
 214138	3 Nephi	8:17	the	0	none	
 214139	3 Nephi	8:17	thunderings	0	none	
 214140	3 Nephi	8:17	and	0	none	

@@ -33896,7 +33896,7 @@ word	book	verse	form	break	by	opens
 33895	2 Nephi	8:21	hear	0	none	
 33896	2 Nephi	8:21	now	0	none	
 33897	2 Nephi	8:21	this	0	none	
-33898	2 Nephi	8:21	thou	1	clause	
+33898	2 Nephi	8:21	thou	0	none	
 33899	2 Nephi	8:21	afflicted	0	none	
 33900	2 Nephi	8:21	and	0	none	
 33901	2 Nephi	8:21	drunken	0	none	
@@ -56948,10 +56948,10 @@ word	book	verse	form	break	by	opens
 56947	Jacob	3:2	upon	0	none	
 56948	Jacob	3:2	his	0	none	
 56949	Jacob	3:2	love	0	none	
-56950	Jacob	3:2	for	0	none	
+56950	Jacob	3:2	for	1	clause	
 56951	Jacob	3:2	ye	0	none	
-56952	Jacob	3:2	may	1	clause	
-56953	Jacob	3:2	if	0	none	
+56952	Jacob	3:2	may	0	none	
+56953	Jacob	3:2	if	1	clause	
 56954	Jacob	3:2	your	0	none	
 56955	Jacob	3:2	minds	0	none	
 56956	Jacob	3:2	are	0	none	
@@ -83580,7 +83580,7 @@ word	book	verse	form	break	by	opens
 83579	Mosiah	15:9	bowels	0	none	
 83580	Mosiah	15:9	of	0	none	
 83581	Mosiah	15:9	mercy	0	none	
-83582	Mosiah	15:9	being	0	none	
+83582	Mosiah	15:9	being	1	clause	
 83583	Mosiah	15:9	filled	0	none	
 83584	Mosiah	15:9	with	0	none	
 83585	Mosiah	15:9	compassion	0	none	
@@ -97979,7 +97979,7 @@ word	book	verse	form	break	by	opens
 97978	Mosiah	29:12	judged	0	none	
 97979	Mosiah	29:12	of	0	none	
 97980	Mosiah	29:12	God	0	none	
-97981	Mosiah	29:12	than	1	clause	
+97981	Mosiah	29:12	than	0	none	
 97982	Mosiah	29:12	of	0	none	
 97983	Mosiah	29:12	man	0	none	
 97984	Mosiah	29:12	for	1	clause	
@@ -110856,7 +110856,7 @@ word	book	verse	form	break	by	opens
 110855	Alma	9:15	day	0	none	
 110856	Alma	9:15	of	0	none	
 110857	Alma	9:15	judgment	0	none	
-110858	Alma	9:15	than	1	clause	
+110858	Alma	9:15	than	0	none	
 110859	Alma	9:15	for	0	none	
 110860	Alma	9:15	you	0	none	
 110861	Alma	9:15	if	1	clause	
@@ -111371,7 +111371,7 @@ word	book	verse	form	break	by	opens
 111370	Alma	9:23	for	0	none	
 111371	Alma	9:23	the	0	none	
 111372	Alma	9:23	Lamanites	0	none	
-111373	Alma	9:23	than	1	clause	
+111373	Alma	9:23	than	0	none	
 111374	Alma	9:23	for	0	none	
 111375	Alma	9:23	them	0	none	
 111376	Alma	9:24	For	1	verse	
@@ -165900,13 +165900,13 @@ word	book	verse	form	break	by	opens
 165899	Alma	50:23	days	0	none	
 165900	Alma	50:23	of	0	none	
 165901	Alma	50:23	Nephi	0	none	
-165902	Alma	50:23	than	1	clause	
+165902	Alma	50:23	than	0	none	
 165903	Alma	50:23	in	0	none	
 165904	Alma	50:23	the	0	none	
 165905	Alma	50:23	days	0	none	
 165906	Alma	50:23	of	0	none	
 165907	Alma	50:23	Moroni	0	none	
-165908	Alma	50:23	yea	1	clause	
+165908	Alma	50:23	yea	0	none	
 165909	Alma	50:23	even	0	none	
 165910	Alma	50:23	at	0	none	
 165911	Alma	50:23	this	0	none	
@@ -194379,7 +194379,7 @@ word	book	verse	form	break	by	opens
 194378	Helaman	7:23	for	0	none	
 194379	Helaman	7:23	the	0	none	
 194380	Helaman	7:23	Lamanites	0	none	
-194381	Helaman	7:23	than	1	clause	
+194381	Helaman	7:23	than	0	none	
 194382	Helaman	7:23	for	0	none	
 194383	Helaman	7:23	you	0	none	
 194384	Helaman	7:23	except	1	clause	
@@ -204231,7 +204231,7 @@ word	book	verse	form	break	by	opens
 204230	Helaman	15:14	better	0	none	
 204231	Helaman	15:14	for	0	none	
 204232	Helaman	15:14	them	0	none	
-204233	Helaman	15:14	than	1	clause	
+204233	Helaman	15:14	than	0	none	
 204234	Helaman	15:14	for	0	none	
 204235	Helaman	15:14	you	0	none	
 204236	Helaman	15:14	except	1	clause	

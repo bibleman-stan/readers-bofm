@@ -33896,7 +33896,7 @@ word	book	verse	form	break	by	opens
 33895	2 Nephi	8:21	hear	0	none	
 33896	2 Nephi	8:21	now	0	none	
 33897	2 Nephi	8:21	this	0	none	
-33898	2 Nephi	8:21	thou	1	pause_lrb	
+33898	2 Nephi	8:21	thou	0	none	
 33899	2 Nephi	8:21	afflicted	0	none	
 33900	2 Nephi	8:21	and	0	none	
 33901	2 Nephi	8:21	drunken	0	none	
@@ -56948,9 +56948,9 @@ word	book	verse	form	break	by	opens
 56947	Jacob	3:2	upon	0	none	
 56948	Jacob	3:2	his	0	none	
 56949	Jacob	3:2	love	0	none	
-56950	Jacob	3:2	for	0	none	
+56950	Jacob	3:2	for	1	pause_lrb	
 56951	Jacob	3:2	ye	0	none	
-56952	Jacob	3:2	may	1	pause_lrb	
+56952	Jacob	3:2	may	0	none	
 56953	Jacob	3:2	if	0	none	
 56954	Jacob	3:2	your	0	none	
 56955	Jacob	3:2	minds	0	none	
@@ -110856,10 +110856,10 @@ word	book	verse	form	break	by	opens
 110855	Alma	9:15	day	0	none	
 110856	Alma	9:15	of	0	none	
 110857	Alma	9:15	judgment	0	none	
-110858	Alma	9:15	than	1	pause_lrb	
+110858	Alma	9:15	than	0	none	
 110859	Alma	9:15	for	0	none	
 110860	Alma	9:15	you	0	none	
-110861	Alma	9:15	if	0	none	
+110861	Alma	9:15	if	1	pause_lrb	
 110862	Alma	9:15	ye	0	none	
 110863	Alma	9:15	remain	0	none	
 110864	Alma	9:15	in	0	none	
