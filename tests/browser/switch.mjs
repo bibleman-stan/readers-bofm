@@ -25,10 +25,11 @@ try{
  const errors=[]
  // F212: a failed command is named with its method, its tab, the step (the last line printed) and the time, and whether
  // it came inside a retried poll, as switch-fail.mjs names them (F96); every one still fails the test
- const tab=async(u='about:blank',name='a')=>{const t=await (await fetch(`${api}/new?${encodeURIComponent(u)}`,{method:'PUT'})).json();const ws=new WebSocket(t.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);let id=0;const w={}
-  ws.onmessage=m=>{const d=JSON.parse(m.data);if(w[d.id]){if(d.error)errors.push(`command ${w[d.id].m} of tab ${name}, step "${cmdSaid}", at ${cmdAt()}${w[d.id].p?', in a retried poll':''}: ${d.error.message||JSON.stringify(d.error)}`);w[d.id].r(d.result||{});delete w[d.id]}else if(d.method==='Runtime.exceptionThrown')errors.push(d.params.exceptionDetails.exception?.description?.split('\n')[0])}
+ const tab=async(u='about:blank',name='a')=>{const t=await (await fetch(`${api}/new?${encodeURIComponent(u)}`,{method:'PUT'})).json();const ws=new WebSocket(t.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);let id=0;const w={};let navs=0
+  ws.onmessage=m=>{const d=JSON.parse(m.data);if(w[d.id]){if(d.error)errors.push(`command ${w[d.id].m} of tab ${name}, step "${cmdSaid}", at ${cmdAt()}${w[d.id].p?', in a retried poll':''}: ${d.error.message||JSON.stringify(d.error)}`);w[d.id].r(d.result||{});delete w[d.id]}else if(d.method==='Page.frameNavigated'&&!d.params.frame.parentId&&d.params.frame.url.startsWith(B))navs++
+   else if(d.method==='Runtime.exceptionThrown')errors.push(d.params.exceptionDetails.exception?.description?.split('\n')[0])}
   const cmd=(method,params={})=>new Promise(r=>{const k=++id,tm=setTimeout(()=>cmdLost(method,params,()=>ch.kill()),30000);w[k]={r:v=>{clearTimeout(tm);r(v)},m:method,p:polling>0};ws.send(JSON.stringify({id:k,method,params}))});await cmd('Runtime.enable');await cmd('Page.enable')
-  const o={cmd,ev:async e=>(await cmd('Runtime.evaluate',{expression:e,returnByValue:true,awaitPromise:true})).result?.value,
+  const o={cmd,navs:()=>navs,ev:async e=>(await cmd('Runtime.evaluate',{expression:e,returnByValue:true,awaitPromise:true})).result?.value,
    go:async u=>{await cmd('Page.bringToFront');await cmd('Page.navigate',{url:'about:blank'});await cmd('Page.navigate',{url:B+u})},
    shot:async n=>writeFileSync(join(S,n),Buffer.from((await cmd('Page.captureScreenshot',{format:'png'})).data,'base64'))};
   await cmd('Emulation.setDeviceMetricsOverride',{width:420,height:860,deviceScaleFactor:1,mobile:true});return o}
@@ -38,6 +39,9 @@ try{
  const isNew=t=>t.ev(`document.readyState==='complete'&&typeof window.release==='function'`)
 
  console.log('--- the site of today');const a=await tab('about:blank','a');await a.go('#alma-32-21')
+ // F212: the old worker's first activation makes the old page reload itself (site-v584 sw.js, index.html); a poll
+ // in flight then dies, so nothing is polled until tab a has had both loads, the address and that reload
+ await until(()=>a.navs()>=2,"the old page's own reload when the old worker takes control (F212)")
  const o1=await settled(a,'alma','32:21'); await until(()=>a.ev(`!!navigator.serviceWorker.controller`),'old worker');await a.go('#alma-32-21');await settled(a,'alma','32:21')
  await a.ev(`toggleAid();toggleLines();document.getElementById('versenum-toggle').click()`)
  const set=`JSON.stringify({modern:document.body.classList.contains('aid-active'),lines:document.body.classList.contains('show-lines'),num:!document.body.classList.contains('hide-verse-num')})`
