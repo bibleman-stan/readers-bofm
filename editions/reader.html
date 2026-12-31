@@ -5475,7 +5475,8 @@ async function flushAndReload() {
   }
 
   var lastSearchForms = [];  // the expanded word forms for highlighting
-  var lastInside = {verses: 0, words: {}};  // a single word's verses found only inside hyphenated words
+  var lastInside = {verses: 0, count: 0, words: {}};  // a single word's occurrences inside hyphenated words, in any verse
+  var lastOccurrences = 0;  // a single word's occurrences as whole printed words, in the verses found
   var lastWildcardData = null;  // wildcard regex data for highlighting
 
   /* ── Boolean query detection and parsing ── */
@@ -5766,7 +5767,8 @@ async function flushAndReload() {
     var piece = "[A-Za-z0-9_\u2019']+";
     var insideRe = single ? new RegExp('(^|' + WORD_EDGE + ')((?:' + piece + '-)*(?:' + searchTerms.map(termSource).join('|')
       + ')(?:-' + piece + ')*)(?=$|' + WORD_EDGE + ')', 'gi') : null;
-    var inside = {verses: 0, words: {}};
+    var inside = {verses: 0, count: 0, words: {}}, occurrences = 0;
+    var countRes = single ? termRes.map(function(r) { return new RegExp(r.source, 'gi'); }) : null;
     for (var i = 0; i < searchIndex.verses.length; i++) {
       var v = searchIndex.verses[i];
       // Corpus filter: skip verses not in any active filter group.
@@ -5790,18 +5792,28 @@ async function flushAndReload() {
       if (matched) {
         hits.push(v);
         bookCounts[v.b]++;
-      } else if (insideRe) {
+        if (countRes) {
+          // one form's match is never counted again under another: the forms are tried at each place once
+          var seen = {};
+          countRes.forEach(function(r) { r.lastIndex = 0; var mm;
+            while ((mm = r.exec(v.t))) { seen[mm.index + mm[1].length] = 1; if (mm[0] === '') r.lastIndex++; } });
+          occurrences += Object.keys(seen).length;
+        }
+      }
+      if (insideRe) {
         insideRe.lastIndex = 0;
         var m, found = false;
         while ((m = insideRe.exec(v.t))) {
           if (m[2].indexOf('-') < 0) continue;
           found = true;
+          inside.count++;
           inside.words[m[2]] = (inside.words[m[2]] || 0) + 1;
         }
         if (found) inside.verses++;
       }
     }
     lastInside = inside;
+    lastOccurrences = occurrences;
     lastHits = hits;
     lastBookCounts = bookCounts;
     lastWildcardData = wildcardData;
@@ -5837,7 +5849,9 @@ async function flushAndReload() {
     if (total === 0) { el.innerHTML = ''; return; }
     var countHtml;
     if (showing === total) {
-      countHtml = total + ' verse' + (total !== 1 ? 's' : '') + ' found. Tap chart to filter.';
+      countHtml = total + ' verse' + (total !== 1 ? 's' : '') + ' found'
+        + (lastOccurrences > 0 ? ' (' + lastOccurrences + ' time' + (lastOccurrences !== 1 ? 's' : '') + ')' : '')
+        + '. Tap chart to filter.';
     } else {
       countHtml = 'Showing ' + showing + ' of ' + total + ' verses.';
     }
@@ -5849,7 +5863,8 @@ async function flushAndReload() {
     if (lastInside.verses > 0) {
       countHtml += '<br><button type="button" id="search-inside" style="font:inherit;font-size:0.85em;opacity:0.7;'
         + 'background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;text-align:left">'
-        + 'Also inside hyphenated words in ' + lastInside.verses + ' verse' + (lastInside.verses !== 1 ? 's' : '') + ': '
+        + 'Also found inside hyphenated words (' + lastInside.count + ' time' + (lastInside.count !== 1 ? 's' : '')
+        + ', in ' + lastInside.verses + ' verse' + (lastInside.verses !== 1 ? 's' : '') + '): '
         + escapeHtml(insideWords.map(function(w) { return w + ' (' + lastInside.words[w] + ')'; }).join(', ')) + '</button>';
     }
     el.innerHTML = countHtml;
