@@ -8,9 +8,11 @@ dropped, entities read) and compared with the lines the applicable table gives: 
 ("reader": "lines"), the predicted table's in its chapters ("reader": "lines-predicted"), Cola elsewhere. The lines are
 cut here from the table and words.tsv, not by the generator's code: a line opens at the last space before a word whose
 row has break 1. Verses with no break inside them are counted on their own, so a verse that should be one line is
-checked too. Exit 0 only if all 6604 verses are found and every one matches.
+checked too. The help dialog's example in index.html (the <figure> with data-verse) is checked the same way: its verse
+must be in a chapter on Stan's list and its lines must be consecutive lines of his table there. Exit 0 only if all 6604
+verses are found and every one matches, and the example does.
 """
-import html, json, sys
+import html, json, re, sys
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -100,6 +102,20 @@ for book, verses in books.items():
         single[name] = single.get(name, 0) + (len(lines) == 1)
         if got != lines:
             wrong.append((f"{book} {ref}", name, next(((i, g, w) for i, (g, w) in enumerate(zip(got + [""] * 9, lines + [""] * 9)) if g != w), None)))
+# the help dialog's example: lines Stan made, as his table gives them
+ex_ok = False
+idx = (SITE / "index.html").read_text(encoding="utf-8")
+fig = re.search(r'<figure class="lines-help-example" data-verse="([^"]+)">(.*?)</figure>', idx, re.S)
+if fig:
+    book, ref = fig.group(1).rsplit(" ", 1)
+    shown = [" ".join(html.unescape(re.sub(r"<[^>]+>", "", x)).split())
+             for x in re.findall(r'<div class="ex-line">(.*?)</div>', fig.group(2), re.S)]
+    name, lines = want(book, ref)
+    n = len(shown)
+    ex_ok = name == "Stan" and n >= 2 and any(lines[i:i + n] == shown for i in range(len(lines) - n + 1))
+    print(f"help example: {book} {ref}, {n} lines, {name}'s table: {'the same' if ex_ok else 'NOT the same'}")
+else:
+    print("help example: NOT FOUND")
 total = sum(count.values())
 for name in sorted(count):
     print(f"{name}: {count[name]} verses ({single[name]} with no break inside), lines as the table gives")
@@ -108,6 +124,6 @@ for x in wrong[:10]:
     print("DIFFERS", *x)
 for x in missing[:10]:
     print("NOT FOUND", x)
-ok = total == 6604 and not wrong and not missing
+ok = total == 6604 and not wrong and not missing and ex_ok
 print("all passed" if ok else "FAILED")
 sys.exit(0 if ok else 1)
