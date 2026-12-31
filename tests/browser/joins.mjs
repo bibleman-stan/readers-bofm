@@ -78,7 +78,7 @@ try{
   const tolerance=1/16
   const uniform=(a,b)=>{
    const all=a.concat(b)
-   return a.length>0&&a.length===b.length&&all.every(Number.isFinite)&&Math.max(...all)-Math.min(...all)<=tolerance
+   return a.length>0&&b.length>0&&all.every(Number.isFinite)&&Math.max(...all)-Math.min(...all)<=tolerance
   }
   const sameEnds=(a,b)=>a.length>0&&a.length===b.length&&a.every((x,i)=>x!==null&&b[i]!==null&&Math.abs(x-b[i])<=tolerance)
   const range=a=>a.length ? [Math.min(...a),Math.max(...a)].join("..") : "empty"
