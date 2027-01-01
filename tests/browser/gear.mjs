@@ -113,6 +113,32 @@ try{
  const gap=await ev(`(()=>{const dash=document.querySelector('#v22-6 .p.d')
    return dash&&document.documentElement.classList.contains('bare')&&getComputedStyle(dash).fontSize==='0px'&&dash.getBoundingClientRect().width})()`)
  ok(gap>0,'hidden dash in Alma 22:6 still separates words',gap)
+ // the verse gap (Mosiah 15:10-11, 2027-01-01): verse numbers off, a layer page draws one even gap, 1.5 times its text
+ // size, between every two lines of Mosiah 15, inside a verse and before the next one, at 390 and 1280 px, Modern off and
+ // on (Tags has no Modern), as the reader does. Every layer with lines is measured: layers.json without the reader's own
+ // entries and the paragraphs, which are verse prose (CodBM)
+ {const f=join(S,'layers.json'),LJ=existsSync(f)?JSON.parse(readFileSync(f,'utf8')):{},L=Object.keys(LJ).filter(k=>!LJ[k].reader&&!LJ[k].paragraphs),seen=[]
+  ok(L.length>=8,'the layers with lines, from layers.json ('+L.length+')',L.join(', '))
+  for(const [W,H] of [[390,844],[1280,900]]){await size(W,H)
+  for(const lay of L)for(const mod of [0,1]){
+   await go('analysis/','true');await ev(`localStorage.clear();localStorage.setItem('bomreader-verse-num','0')`)
+   await go(`analysis/${lay}/mosiah.html#v15-10`,"document.querySelector('#v15-11')")
+   if(mod&&LJ[lay].tags&&!await ev(`!!document.querySelector('.mod')`))continue
+   if(mod){await ev(`document.querySelector('.mod').click()`);await zz(300)}
+   const g=await J(`(()=>{const vs=[...document.querySelectorAll('p.v[id^="v15-"]')],inside=[],across=[];let last=null
+     for(const v of vs){const rows=[...v.querySelectorAll('.l,.g')].filter(e=>getComputedStyle(e).display==='block'&&e.getClientRects().length)
+      rows.forEach((r,i)=>{const b=r.getBoundingClientRect();if(i)inside.push(b.top-last);else if(last!==null)across.push(b.top-last);last=b.bottom})}
+     const all=inside.concat(across),r=x=>Math.round(x*10)/10
+     return {aid:document.body.classList.contains('aid'),nonum:document.documentElement.classList.contains('nonum'),verses:vs.length,
+       inside:inside.length,across:across.length,want:r(1.5*parseFloat(getComputedStyle(document.querySelector('p.v .l')).fontSize)),
+       min:r(Math.min(...all)),max:r(Math.max(...all)),minAcross:r(Math.min(...across))}})()`)
+   seen.push(W+' '+lay+(mod?' Modern':''))
+   ok(g.aid===!!mod&&g.nonum&&g.verses>20&&g.inside>20&&g.across>20&&g.min>=g.want-1&&g.max<=g.want+1,
+      `${W} px, ${lay}, Mosiah 15, numbers off, Modern ${mod?'on':'off'}: every gap between lines, the one before a verse too, is 1.5 times the text size`,JSON.stringify(g))
+  }}
+  const want=2*(2*L.length-L.filter(k=>LJ[k].tags).length)
+  ok(seen.length===want,`even gaps measured on every layer page with lines (${seen.length} of ${want})`,seen.join(', '))
+  await ev('localStorage.clear()')}
  {const e=errors.filter(e=>!/favicon|manifest|sw\.js/.test(e));ok(e.length===0,'no errors on the pages',JSON.stringify(e.slice(0,6)))}
  console.log(fail?fail+' FAILED':'all passed');process.exitCode=fail?1:0
  ws.close()

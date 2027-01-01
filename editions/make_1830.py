@@ -107,6 +107,11 @@ p.v>.n+.l,p.v>.n+.g>.l:first-child,.aid p.v>.n+.g{margin-top:.2em}p.v>.l:last-ch
 /* lines that are one while Modern is on (joined()) */
 .g{display:contents}.aid .g{display:block;line-height:1.22;margin-bottom:1.5em;padding-left:1.4em;text-indent:-1.4em}.aid p.v>.g:last-child{margin-bottom:0}
 .aid .g>.l:not([hidden]){display:inline;padding:0}
+/* verse numbers off: one even gap between every line, as in the reader (body.show-lines.hide-verse-num); with no number
+   to mark it, the gap before the next verse was smaller than the gap inside one (Mosiah 15:10-11, 2027-01-01).
+   Only verses drawn as lines: a page of verse prose keeps its paragraph gap */
+html.nonum p.v:has(>.l,>.g){margin-bottom:0}html.nonum p.v>.n+.l,html.nonum p.v>.n+.g>.l:first-child,html.nonum .aid p.v>.n+.g{margin-top:0}
+html.nonum p.v>.l:last-child,html.nonum p.v>.g:last-child>.l:last-child,html.nonum .aid p.v>.g:last-child{margin-bottom:1.5em}
 u.sw{text-decoration:underline dotted rgba(124,175,194,.55);text-underline-offset:3px}u.sw.q{text-decoration:none}
 html.light u.sw{text-decoration-color:rgba(58,122,146,.4)}.aid u.sw{color:#7cafc2;text-decoration:none;cursor:pointer}
 html.light .aid u.sw{color:#3a7a92}.aid u.sw.on{background:#f4e3b2;color:#1f1d1a}
