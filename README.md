@@ -66,6 +66,11 @@ A push to `main` publishes, through `.github/workflows/pages.yml`, only the path
 The workflow serves `0-data/1830/reader/` at the root, `0-data/1830/pages/` at `/analysis/`, `0-data/1830/search/` at `/analysis/search/` and `0-data/1830/forward/` at `/1830/`. The generator stamps each release, so
 no version is raised by hand: readers' offline copies are renewed when the stamp changes. This repository is public: only material cleared for publication belongs in it.
 
+The short checksum that names a built site in the release messages (`bash tests/site_at.sh <commit> <folder>`), and the
+one that names a search build from atu-method in a commit message, is made in that folder with
+`find . -type f | LC_ALL=C sort | xargs sha256sum -b | sha256sum | cut -c1-16`. `-b` and `LC_ALL=C` make it the same on
+every system: Git Bash's sha256sum writes `*` before each name by itself, and Linux's does so only with `-b`.
+
 ### First visit by bookmark
 
 A book request can start before the browser gives the service worker control of the page.
@@ -92,7 +97,8 @@ commit (`origin/main`) and G is the commit whose content is wanted:
    equal. The reader gets a new stamp.
 5. Commit, then `bash tests/run.sh HEAD origin/main <empty folder>`. The tests that guard saved books must pass:
    switch-fail, switch-fail-from-last (books saved under P survive the move), page-choice, cut-page-cut,
-   cut-page-whole, release-check, and every store and offline step of switch. A test of a fix that is being taken
+   cut-page-whole, release-check, and every store and offline step of switch (a release that changes no reader file
+   has no update to test: `tests/same_reader.py` then skips switch-fail-from-last and cut-page-cut and says so). A test of a fix that is being taken
    back fails, as it should, because the fault comes back; `tests/README.md` names the build each test fails on.
 6. The reviewers say yes to that build (w406). Push, then compare the live site with it:
    `bash tests/site_at.sh HEAD <folder>`, then `python tests/live_matches.py <folder>`.

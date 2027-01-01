@@ -37,6 +37,12 @@ bash "$T/site_at.sh" "$old" "$W/site-old" || exit 1
 # saved books then and have not visited since are updated from it
 bash "$T/site_at.sh" da5a41a "$W/site-v584" || exit 1
 bash "$T/site_at.sh" "$newref" "$W/site-new" || exit 1
+# F233: the two tests of an update from the live release need one. With the same reader in both sites (the same stamp,
+# worker, front page and saved files, as in search-names-1) they are skipped and said so, never passed; anything in
+# between fails them with its reason (tests/same_reader.py). switch-fail from site-v584 always runs.
+SAME_SKIPS="switch-fail-from-last cut-page-cut"
+$py -X utf8 "$(win "$T/same_reader.py")" "$(win "$W/site-old")" "$(win "$W/site-new")" > "$O/same-reader.txt" 2>&1; SAME=$?
+echo "the reader in the two sites: $(tail -1 "$O/same-reader.txt")"
 # the short run's own harness first, in seconds (F170)
 if [ "${SHORT:-}" = 1 ]; then bash "$T/short_preflight.sh" "$W/site-new" || exit 1; fi
 # the list of Stan's finished chapters in the build under test, for gear (the Cola page shows his lines nowhere)
@@ -61,6 +67,10 @@ failed=()
 PASSED='^(all passed|all as expected|PASS )|^[0-9]+ px: 0/[0-9]+ wrong, extra failures 0$'
 run() { local name=$1; shift; local t=$SECONDS
   if [ "${SHORT:-}" = 1 ] && [[ " $SHORT_SKIPS " == *" $name "* ]]; then echo "$name: left out (short run)"; return; fi
+  if [[ " ${SAME_SKIPS:-} " == *" $name "* ]] && [ "${SAME:-1}" != 1 ]; then cp "$O/same-reader.txt" "$O/$name.txt"
+    if [ "$SAME" = 0 ]; then echo "$name: skipped ($(tail -1 "$O/same-reader.txt"))"; touch "$O/SKIPPED-$name"; return; fi
+    echo "STOPPED the reader check (tests/same_reader.py) failed, exit $SAME" >> "$O/$name.txt"
+    echo "$name: exit 2 ($(tail -1 "$O/same-reader.txt"))"; touch "$O/FAILED-$name"; return; fi
   timeout "${LIMIT:-600}" "$@" > "$O/$name.txt" 2>&1; local rc=$?
   if [ $rc -eq 0 ] && ! grep -qE "$PASSED" "$O/$name.txt"; then rc=3; echo "STOPPED exit 0 but no line saying it passed" >> "$O/$name.txt"; fi
   echo "$name: exit $rc ($((SECONDS-t)) s)"; [ $rc -eq 0 ] || touch "$O/FAILED-$name"; }
@@ -93,6 +103,7 @@ run first-book node "$B/first-book.mjs" "$(win "$W/site-new")"
 run old-book node "$B/old-book.mjs" "$WW" "$U"
 run cut-page-cut node "$B/cut-page.mjs" "$WW" site-old site-new cut
 run cut-page-whole node "$B/cut-page.mjs" "$WW" site-old site-new whole
+if [ "${SAME:-1}" = 0 ]; then echo "cut-page-whole: offline reading only (the reader is the same in both sites, so it shows no update)"; fi
 run reader-output node "$T/reader_output.mjs" "$(win "$W/site-new")"
 # the search on printed words (F215): hyphenated words, possessives, quoted words, in the reader and on the Analysis
 # concordance, both halves since F210 round one passed them (CodAM, 2026-12-31; ClAM: the test was in no step)
@@ -132,4 +143,6 @@ echo "--- the old store stayed after the takeover (F88, allowed)"
 grep -H "F88: the old store stayed" "$O"/*.txt | cut -c1-300 || echo "none"
 for f in "$O"/FAILED-*; do [ -e "$f" ] && failed+=("${f##*/FAILED-}"); done
 if [ ${#failed[@]} -gt 0 ]; then echo "FAILED: ${failed[*]} (logs in $O)"; exit 1; fi
+skipped=(); for f in "$O"/SKIPPED-*; do [ -e "$f" ] && skipped+=("${f##*/SKIPPED-}"); done
+if [ ${#skipped[@]} -gt 0 ]; then echo "all passed, and skipped, not passed: ${skipped[*]} (the reader is the same in both sites; $O/same-reader.txt)"; exit 0; fi
 echo "all passed (logs in $O)"

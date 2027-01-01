@@ -1,0 +1,75 @@
+"""Whether the reader is the same in two built sites (F233): python tests/same_reader.py <old site> <new site>
+
+The two tests of an update from the live release (switch-fail-from-last, cut-page-cut) need an update: a new stamp, a new
+worker. When a release changes no file a reader keeps (only the Analysis pages or the search page, say), there is none,
+and they fail for that reason alone, as on 2027-01-01 (search-names-1). run.sh asks this first:
+
+  exit 0  the same reader: the same stamp, and the worker, the front page and every file the worker saves are byte for
+          byte the same in both sites. The two tests are skipped, said so in the log, never counted as passed.
+  exit 1  the stamps differ: there is an update, and the two tests run as always.
+  exit 2  something does not fit, and the two tests fail with this message:
+          - in either site, the worker's own list does not match its files (a saved file, or the front page, is not the
+            one the worker's sha256 names), or the front page's stamp is not the worker's;
+          - the same stamp in both sites, but the worker, the front page or a saved file differs: a reader who saved the
+            old release would never be given the new one.
+
+The files the worker saves under the stamp are the ones its SHA256 list names (the books in text/, the two search files in
+data/) and the front page; the stamp is taken from them (editions/make_reader.py), so they are what an update is. The worker
+keeps other pages too, fetched again when the connection allows; a change to them alone does not need a new stamp.
+The last line printed is the reason, for the run's log."""
+import hashlib, json, re, sys
+from pathlib import Path
+
+def sha(b):
+    return hashlib.sha256(b).hexdigest()
+
+def reader(site):
+    """The stamp and the files a reader keeps, with what is wrong in this site's own list."""
+    faults = []
+    worker = (site / "sw.js").read_bytes()
+    w = worker.decode("utf-8")
+    version = re.search(r"const VERSION = '([0-9a-f]{10})'", w)[1]
+    sums = json.loads(re.search(r"const SHA256 = (\{.*?\});", w)[1])
+    page_sum = re.search(r"const PAGE_SHA256 = '([0-9a-f]{64})'", w)[1]
+    files = {"sw.js": worker, "index.html": (site / "index.html").read_bytes()}
+    page = files["index.html"].decode("utf-8")
+    shown = re.findall(r"var THIS_RELEASE = '([0-9a-f]{10})'", page)
+    if shown != [version] or page.count(version) != 2:
+        faults.append(f"{site.name}: the front page's stamp {shown} and count {page.count(version)} do not fit the worker's {version}")
+    if sha(page.replace(version, "RELEASE").encode("utf-8")) != page_sum:
+        faults.append(f"{site.name}: index.html is not the page the worker names")
+    for name, want in sorted(sums.items()):
+        rel = ("text/" if name.endswith(".html") else "data/") + name
+        p = site / rel
+        if not p.is_file():
+            faults.append(f"{site.name}: {rel} is missing"); continue
+        files[rel] = p.read_bytes()
+        if sha(files[rel]) != want:
+            faults.append(f"{site.name}: {rel} is not the file the worker names (same worker, changed saved file)")
+    return version, files, faults
+
+def main(old, new):
+    vo, fo, bad_o = reader(old)
+    vn, fn, bad_n = reader(new)
+    for f in bad_o + bad_n:
+        print("FAIL", f)
+    if bad_o or bad_n:
+        print(f"the reader check failed: {len(bad_o + bad_n)} faults in the sites' own lists")
+        return 2
+    if vo != vn:
+        print(f"the stamps differ (old {vo}, new {vn}): there is an update, and its tests run")
+        return 1
+    changed = sorted(k for k in set(fo) | set(fn) if fo.get(k) != fn.get(k))
+    for k in changed:
+        print("FAIL", k, "differs under the same stamp")
+    if changed:
+        print(f"the same stamp {vo} in both sites, but {', '.join(changed)} differ: a reader who saved the old release would never be given the new one")
+        return 2
+    for k in sorted(fo):
+        print(f"same  {k}  {sha(fo[k])[:16]}")
+    print(f"the reader is the same in both sites: stamp {vo}, sw.js {sha(fo['sw.js'])[:16]}, index.html "
+          f"{sha(fo['index.html'])[:16]}, {len(fo) - 2} saved files the same")
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main(Path(sys.argv[1]), Path(sys.argv[2])))
