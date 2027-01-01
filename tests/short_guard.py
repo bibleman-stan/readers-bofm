@@ -18,6 +18,9 @@
 #     and styles must be byte for byte the same. Being scripts, they are read, not only named (ClWiki): catalog.js is
 #     exactly `const catalog=<JSON>;` with the same keys and kinds of value as before, each book script exactly
 #     `SearchBook(<its number>,"<base64>");`, and the book scripts held are those catalog.js names, of its sizes.
+#     The two tables a new parse remakes, alike-data.js and related-data.js, may change too (ClWiki, after UD76): every
+#     line but the table's is the same, the table's line is exactly `const <Name>=<JSON>;` with the same keys and kinds
+#     of value, and related-data.js keeps WordNet's source and notice.
 #     tests/accepted_content.py rebuilds the folder with atu-method's build.cjs at the accepted commit and compares
 #     every file;
 #   - any other file, a page added or removed, or any other script or style, means the full run.
@@ -43,6 +46,8 @@ DATA = re.compile(r"^(0-data/1830/[^.]+\.(tsv|json|txt|md)"                     
 PAGE, WORKER = "0-data/1830/reader/index.html", "0-data/1830/reader/sw.js"
 SERVED_HTML = re.compile(r"^0-data/1830/(reader|pages)/.+\.html$")
 SEARCH_DATA = re.compile(r"0-data/1830/search/(catalog|book-\d+-[0-9a-f]{12})\.js")    # F188: the rest of search/ is code
+# the two generated tables a new parse remakes (UD76 changed both): the file name and the one constant it defines
+SEARCH_TABLES = {"0-data/1830/search/alike-data.js": "AlikeData", "0-data/1830/search/related-data.js": "RelatedData"}
 # a generator's pins of data files: the name, the file, the length the value must have (None: as long as in the base)
 PINS = {"PINNED": ("0-data/1830/text/manifest.json", 64), "PARSE_PINNED": ("0-data/1830/parse/manifest.json", 64),
         "NOTES_PINNED": ("0-data/1830/notes/notes-1830.tsv", None)}
@@ -213,7 +218,7 @@ for f in changed:
     # the search folder has its own rule, decided before DATA, which would let a .json, .txt, .tsv or .md there through
     # (CodAM's review of a1ec7ea)
     if f.startswith("0-data/1830/search/"):
-        if not SEARCH_DATA.fullmatch(f):
+        if not (SEARCH_DATA.fullmatch(f) or f in SEARCH_TABLES):
             bad.append(f"{f}: in the search folder, and not one of its data scripts")
         continue
     if DATA.match(f):
@@ -278,6 +283,39 @@ if any(f.startswith(SEARCH) for f in changed):
                 bad.append(f"{SEARCH}{name}: not exactly SearchBook({i},\"<base64>\"); of {size} bytes")
     except (ValueError, UnicodeDecodeError, subprocess.CalledProcessError) as e:
         bad.append(f"{SEARCH}catalog.js: {e}")
+
+# the generated tables, read (ClWiki, after UD76): every line but the table's own is byte for byte the live one (the comments, the
+# WordNet licence, the export line), and the table's line is exactly `const <Name>=<JSON>;` whose top-level keys and
+# kinds of value are those of before; in related-data.js the source and the notice (WordNet's credit) are unchanged.
+def table(c, f, name):
+    lines = show(c, f).split(b"\n")
+    at = [i for i, x in enumerate(lines) if x.startswith(b"const ")]
+    if len(at) != 1:
+        raise ValueError(f"{len(at)} lines begin with const, not 1")
+    m = re.fullmatch(rb"const " + name.encode() + rb"=(\{.*\});", lines[at[0]], re.S)
+    if not m:
+        raise ValueError(f"its const line is not exactly const {name}=<JSON>;")
+    value = json.loads(m.group(1).decode("utf-8"), parse_constant=lambda x: (_ for _ in ()).throw(ValueError(x)))
+    if not isinstance(value, dict):
+        raise ValueError("its table is not a JSON object")
+    return lines[:at[0]] + [b"<table>"] + lines[at[0] + 1:], value
+for f in changed:
+    if f not in SEARCH_TABLES:
+        continue
+    try:
+        if not (exists(base, f) and exists(new, f)):
+            raise ValueError("added or removed")
+        (ra, va), (rb_, vb) = table(base, f, SEARCH_TABLES[f]), table(new, f, SEARCH_TABLES[f])
+        if ra != rb_:
+            bad.append(f"{f}: a line outside its table differs")
+        kinds = lambda d: {k: type(v).__name__ for k, v in d.items()}
+        if kinds(va) != kinds(vb):
+            bad.append(f"{f}: its keys or kinds of value differ: {kinds(va)} -> {kinds(vb)}")
+        for k in ("source", "notice"):
+            if k in va and va.get(k) != vb.get(k):
+                bad.append(f"{f}: its {k} differs")
+    except (ValueError, UnicodeDecodeError, subprocess.CalledProcessError) as e:
+        bad.append(f"{f}: {e}")
 
 for b in bad:
     print("DIFFERS", b)
