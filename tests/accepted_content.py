@@ -12,10 +12,8 @@
 #   1. the export: CodPipe's record (atu-pipeline docs/reviews/accepted-exports.json at the commit named) lists the export
 #      by its name with the same manifest checksum as accepted.json and as the folder's manifest, and the same reader
 #      checksum as the manifest's "reader"; every file the manifest lists has its checksum, and every text, parse, notes
-#      and line table it lists is held byte for byte under 0-data/1830/; nothing else is held there but the site's own.
-#      One exception, fixed below by three full checksums (NOTES_REPLACED): for the one export named there, its notes
-#      table is held as the one replacement table named, a note changed without a new export (Mosiah 15:9, CodBM);
-#      3 still checks that table against the notes record. It goes when the next export carries the table;
+#      and line table it lists is held byte for byte under 0-data/1830/; nothing else is held there but the site's own
+#      (a changed note comes in a new export: Mosiah 7:20 in UD70, Mosiah 15:9 in UD75);
 #   2. Stan's lines (layers/layer-stan.tsv), the predicted lines (layers/layer-draft.tsv, w454), and each of
 #      editions/modern-1830.tsv, which-who-1830.tsv, modern-verses.json and layers.json: the newest "EXPORT-SHA256 <name>
 #      <64 hex>" line of ClWiki's wiki/log.md for its name (the name, or the name and "-" and more) at the commit named
@@ -94,12 +92,6 @@ ex = acc["export"]
 # accepted.json that names other sets, or the same in another order, is refused, and so is an export-only file in 0-data
 NOT_HELD = ["text/manifest-cleared.json", "text/marks.tsv"]
 OWN = ["layers/README.md", "layers/layer-draft.tsv", "layers/layer-stan.tsv"]
-# a note changed without a new export (Mosiah 15:9, 2027-01-01): for this export only (its manifest), its notes table
-# (the first checksum) is held as the second; fixed here, never taken from accepted.json (CodBM). Remove it when the next
-# export carries the table. (The note at Mosiah 7:20 came in a new export, UD70, and needed none.)
-NOTES_REPLACED = {"a59e7dc6373db263374e3222200730329b598d238d1165eb6ab66c2ac5058448":
-                  ("8adcffbaa274637d99db6850c361aa9c391d24410fe4e50df691a86f0e931422",
-                   "8ad72b8cceb8c72a4cf3090b75fbaa40c0063798db1663f111e4f89701c0f1b2")}
 for key, fixed in (("not_held", NOT_HELD), ("own", OWN)):
     if ex.get(key) != fixed:
         say(f"accepted.json: export.{key} is {ex.get(key)}, not the checker's {fixed}")
@@ -150,9 +142,6 @@ else:
             if not mine.is_file():
                 say(f"0-data/1830/{rel}: in the accepted export, not held"); continue
             if mine.read_bytes() != f.read_bytes():
-                if rel == "notes/notes-1830.tsv" and NOTES_REPLACED.get(ex.get("manifest_sha256")) == (h, sha(mine.read_bytes())):
-                    print(f"0-data/1830/{rel}: held as {sha(mine.read_bytes())[:8]} in place of the export's {h[:8]}, as NOTES_REPLACED names for this export; checked in 3")
-                    continue
                 say(f"0-data/1830/{rel}: not the accepted export's"); continue
             held += 1
         for d in ("text", "parse", "notes", "layers"):
