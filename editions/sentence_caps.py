@@ -15,9 +15,11 @@ and it is not kept by:
   - being the first word of a verse (a verse start is a verse boundary, not punctuation), including a verse merged in
     after a verse-number superscript;
   - being "I" or vocative "O";
-  - being a proper noun: the parse's PROPN in this verse or a neighbouring one (the lines of a merged verse).
-Capitals not after a mark ("Holy Ghost") are never touched. No word list: the tests are the marks, the parse's
-UPOS and its tree.
+  - being a proper noun: the parse's PROPN in this verse or a neighbouring one (the lines of a merged verse);
+  - being a word named in KEEP below, each with its reason.
+Capitals not after a mark ("Holy Ghost") are never touched. Otherwise no word list: the tests are the marks, the
+parse's UPOS and its tree. KEEP holds only the words the parse rightly tags as common nouns whose capital is still
+the word's own, each added on a ruling; tests/kept_capitals.py fails if one of them is lowered on any page.
 """
 import re
 
@@ -25,6 +27,14 @@ PARSE = {}    # book id -> {"chapter:verse": sentences}; make_reader.py fills it
 SUP = "²³⁰¹⁴⁵⁶⁷⁸⁹"
 WORD = re.compile(r"[A-Za-z]+")
 SENT_MARK = re.compile(r"[.;:?!]|--|—")
+# words whose capital is kept wherever they stand, with the reason (F243)
+KEEP = {
+    # Alma 18:13, twice. CodWiki ruled it a common noun (NOUN) at both places (wiki 2c5c7e15), so the parse will not
+    # keep it; but the verse itself explains the word as a title ("which is, being interpreted, powerful, or great
+    # king"), the 1830 prints both capitals (page 274), and it is the only one of the six words the text translates
+    # that would lose one (ClAM, 2027-01-01). Under UD76 the second, after "him,", was lowered.
+    "Rabbanah": "a title kept in its own language, explained by its verse (Alma 18:13; F243)",
+}
 
 
 def _sents(book, c, v):
@@ -98,7 +108,7 @@ def decide(lines, book, c, v):
         if first or any(ch in SUP for ch in gap):
             first = False
             continue
-        if not w[0].isupper() or w in ("I", "O") or w in propn:
+        if not w[0].isupper() or w in ("I", "O") or w in propn or w in KEEP:
             continue
         if SENT_MARK.search(gap):
             low.add((w, k))

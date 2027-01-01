@@ -121,6 +121,8 @@ run search-page $py -X utf8 "$(win "$T/search_page.py")" "$(win "$W/site-new")" 
 run search-page-store node "$B/search-page.mjs" "$WW" "$U"
 run forward node "$B/forward.mjs" "$(win "$W/site-new")" "$U"
 run isaiah-links $py -X utf8 "$(win "$T/isaiah_links_test.py")"
+# the capitals editions/sentence_caps.py keeps by name (KEEP, F243: "Rabbanah" twice in Alma 18:13), on every page
+run kept-capitals $py -X utf8 "$(win "$T/kept_capitals.py")" "$(win "$W/site-new")"
 if [ -f "$T/chapter_address.py" ]; then run chapter-address $py -X utf8 "$(win "$T/chapter_address.py")" "$(win "$W/site-new")"; fi
 # the short run checks the chapters whose text changed and the chapter on each side, at both widths (CodBM). When none
 # changed and the two sites' text/ is the same byte for byte, a fixed set named here runs instead, said so in the log;
