@@ -719,6 +719,7 @@ mark.rv-w[data-l]::before{content:attr(data-l);display:inline-block;min-width:1.
 .nm-table .nm-num{text-align:right;font-variant-numeric:tabular-nums}
 .nm-table .nm-where{width:100%;min-width:140px;padding-right:0}
 .nm-main th{font-weight:700}
+.nm-as{color:var(--muted);font-size:12.5px}   /* the name with the adjective it mostly has: "mostly “Holy Ghost”" */
 .nm-sort{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
 .nm-sort:hover,.nm-sort:focus-visible{color:var(--blue)}
 .nm-strip{display:block;width:100%;height:12px;background:color-mix(in srgb,var(--rule) 35%,transparent);border-radius:2px}
@@ -747,4 +748,32 @@ mark.rv-w[data-l]::before{content:attr(data-l);display:inline-block;min-width:1.
 .nm-table:not(.nm-one) tr>:nth-child(3){display:none}
 .nm-table th:first-child{position:static;background:none;overflow:hidden;text-overflow:ellipsis}
 .nm-table .nm-where{grid-column:1/-1;min-width:0;width:auto;padding-bottom:6px}
+}
+/* Word pairs (pairs.js). Its tables, strips and axis are those of Names; these are its own parts. */
+.wp-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.wp-tab{font:14px system-ui,sans-serif;padding:4px 12px;border:1px solid var(--rule);border-radius:999px;background:none;color:inherit;cursor:pointer}
+.wp-tab[aria-pressed="true"]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+/* The usual order is the blue of the tiles; the other order is the color of the text, and stands in the lower row. */
+.wp-other{fill:var(--ink)}
+.wp-other:hover{fill:var(--blue)}
+.wp-bar{display:inline-flex;gap:2px;width:64px;height:8px;vertical-align:middle;margin-right:6px}
+.wp-usual{background:var(--blue);border-radius:2px;min-width:2px}
+.wp-rest{background:var(--ink);border-radius:2px;min-width:2px}
+.wp-key{display:inline-block;width:9px;height:9px;margin-right:6px}
+.wp-share{white-space:nowrap}
+/* a long list wraps in its own cell and leaves the strip its width */
+.wp-long tbody th{white-space:normal;max-width:34em}
+.wp-long tbody th button{text-align:left}
+@media(min-width:561px){.wp-long tbody th{min-width:22em}}
+.wp-alsos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px 24px;margin:10px 0}
+.wp-also h4{font:600 14px system-ui,sans-serif;margin:0 0 4px}
+.wp-also ul{list-style:none;margin:0;padding:0;font:14px system-ui,sans-serif}
+.wp-also li{padding:2px 0}
+.wp-lone{margin:8px 0}
+/* On a phone a pair is read whole: its label wraps onto a second line and is never cut, and a share that is told in words
+   ("both orders alike") wraps under its bar and does not run off the row. */
+@media(max-width:560px){
+.wp-table tbody th:first-child{white-space:normal;overflow:visible}
+.wp-table tbody th button{text-align:left}
+.wp-table .wp-share{white-space:normal}
 }

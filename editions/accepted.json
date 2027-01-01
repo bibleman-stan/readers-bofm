@@ -181,8 +181,8 @@
   "sha256": "655ee4d5731dfe113dcf4cfd78bae80ace8262d3503672d2ee91bdb4fe6dc848"
  },
  "search": {
-  "label": "the Analysis concordance, public build: the Names view and F210's studies on UD74 (atu-method 345b37c)",
-  "commit": "345b37ccce0117efb19d0548a77ac5ebd6498fbb",
+  "label": "the Analysis concordance, public build: Word pairs, the Names view and F210's studies on UD75 (atu-method 43176f4)",
+  "commit": "43176f46e3dec6e2f680346fd46ac01c312d8178",
   "folder": "reviews/2026-12-29-analysis-search"
  }
 }

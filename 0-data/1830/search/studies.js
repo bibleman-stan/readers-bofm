@@ -4,6 +4,8 @@ const Studies=(()=>{
   // Keep the loader identity stable so reopening the dialog can reuse its list.
   const offered=async()=>{await script('blank-data');return BlankData};
   const views=[
+    {id:'pairs',title:'Word pairs',make:o=>makePairs(o),
+      fields:{tab:'text',pair:'text',list:'text',kind:'text',join:'text',least:'number',sort:'text',rev:'flag',more:'number',word:'text'}},
     {id:'names',title:'Names',make:o=>makeNames(o),
       fields:{name:'text',unit:'text',order:'text',least:'number',sort:'text',rev:'flag',more:'number'}},
     {id:'repeats',title:'Repeated passages',needs:['compare'],make:o=>makeRepeats(o),

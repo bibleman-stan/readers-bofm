@@ -7,6 +7,8 @@
 //    Which words are names is settled on the whole text, also when one book is searched (CodWiki's review of
 //    b365121): else "judge" would be a name in one book and not in the text.
 //    A name is a word, not a person: two persons with one name are one row, and a person with two names has two.
+//    A name written as one word with hyphens and held by the parse in parts is one name where every part is tagged
+//    as a name ("Maher-shalal-hash-baz", "Anti-Nephi-Lehi"): see wholes() below.
 //  - Where it stands: one tile for each chapter of the text searched, in the order of the text, darker for more
 //    places (darkest from 8, the scale of "On one map").
 //  - With which others: the verses (or the chapters, if the reader asks) that have both names in two printed
@@ -28,11 +30,38 @@ const makeNames=(()=>{
   const score=(both,a,b)=>14+Math.log2(2*both/(a+b));
   const kept=new WeakMap(),able=new WeakMap();
   const counted=(v,t)=>t.lemma&&t.lemma!=='_'&&v.words[t.w];
+  const most=forms=>[...forms].sort((a,b)=>b[1]-a[1]||cmp(a[0],b[0]))[0][0];   // the spelling most often printed
+  // A name is shown with its adjective in the list where it has that adjective in more than half of its places.
+  const mostly=e=>e.as.length&&e.as[0].n*2>e.n?e.as[0]:null;
+  // A name written as one word with hyphens ("Maher-shalal-hash-baz", "Anti-Nephi-Lehi", "Lehi-Nephi", held by the parse in
+  // parts; "Ani-anti", held whole) is one name where every part is tagged as a name. Its key is the written word; its parts are not
+  // counted for the names "Lehi" or "Nephi", which name it on their own pages (ClWiki, CodAM and CodWiki on UD74,
+  // 2027-01-01: the live list had rows for "shalal", "hash" and "baz"). How the parts hang together in the tree
+  // ("flat", or "compound" as in "Anti-Christ") is not asked.
+  // wholes(v) -> Map token -> {key,form,parts,lem} at the first part of such a word, null at each later part; lem: the
+  // dictionary forms of its parts, by which a search for one of them as a name finds the word too.
+  const clean=s=>s.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'');
+  const wholeOf=new WeakMap();
+  function wholes(v){
+    let W=wholeOf.get(v);if(W)return W;
+    W=new Map();const ts=v.tokens;
+    for(let i=0;i<ts.length;){
+      let j=i+1;while(j<ts.length&&ts[j].w===ts[i].w)j++;
+      const at=v.words[ts[i].w];
+      if(at&&typeof v.text==='string'){
+        const word=clean(v.text.slice(at.start,at.end)),part=ts.slice(i,j);
+        if(word.includes('-')&&part.every(t=>t.pos==='PROPN'&&counted(v,t))){
+          W.set(part[0],{key:fold(word),form:word,lem:new Set(part.map(t=>fold(t.lemma))),parts:new Set(part.flatMap(t=>[fold(t.lemma),fold(t.form)]).flatMap(s=>s.split('-')).filter(Boolean))});
+          for(const t of part.slice(1))W.set(t,null)}
+      }
+      i=j}
+    wholeOf.set(v,W);return W}
   // The names of a whole text: the dictionary forms tagged PROPN in more than half of their places in it.
   function eligible(all){
     let S=able.get(all);if(S)return S;
     const n=new Map(),p=new Map();
-    for(const v of all)for(const t of v.tokens){if(!counted(v,t))continue;const k=fold(t.lemma);n.set(k,(n.get(k)||0)+1);if(t.pos==='PROPN')p.set(k,(p.get(k)||0)+1)}
+    for(const v of all){const W=wholes(v);for(const t of v.tokens){if(!counted(v,t))continue;const w=W.get(t);if(w===null)continue;
+      const k=w?w.key:fold(t.lemma);n.set(k,(n.get(k)||0)+1);if(t.pos==='PROPN')p.set(k,(p.get(k)||0)+1)}}
     S=new Set();for(const [k,c] of p)if(c*2>n.get(k))S.add(k);
     able.set(all,S);return S;
   }
@@ -52,12 +81,23 @@ const makeNames=(()=>{
       let c=chapters[chapters.length-1];const ch=chapterOf(v);
       if(!c||c.book!==v.book||c.ch!==ch){c={book:v.book,ch,i:chapters.length};chapters.push(c);b.n++}
       where.set(v,{vi,ci:c.i});
+      const W=wholes(v);
       for(const t of v.tokens){
         if(!counted(v,t))continue;
-        const k=fold(t.lemma);total.set(k,(total.get(k)||0)+1);
+        const w=W.get(t);if(w===null)continue;
+        const k=w?w.key:fold(t.lemma),form=w?w.form:t.form;total.set(k,(total.get(k)||0)+1);
         if(t.pos!=='PROPN')continue;
-        let e=tagged.get(k);if(!e)tagged.set(k,e={key:k,n:0,forms:new Map(),hits:[],vi:[],ch:new Map(),wv:new Map(),wc:new Map()});
-        e.n++;e.forms.set(t.form,(e.forms.get(t.form)||0)+1);e.hits.push({v,t,last:t.w});
+        let e=tagged.get(k);if(!e)tagged.set(k,e={key:k,n:0,forms:new Map(),hits:[],vi:[],ch:new Map(),wv:new Map(),wc:new Map(),parts:null,lem:null,before:null});
+        if(w){if(!e.parts){e.parts=new Set();e.lem=new Map()}for(const x of w.parts)e.parts.add(x);for(const x of w.lem)e.lem.set(x,(e.lem.get(x)||0)+1)}
+        e.n++;e.forms.set(form,(e.forms.get(form)||0)+1);e.hits.push({v,t,last:t.w});
+        // An adjective printed with a capital directly before the name, that belongs to it in the parse ("Holy Ghost",
+        // where only "Ghost" is tagged as a name): it is shown with the name and is no name itself. The capital is what
+        // tells a part of the name from any adjective ("whole Palestina", "more Bible", "same God" on UD75), so the first
+        // word of a verse, which has a capital anyway, does not count (ClWiki, 2027-01-01).
+        const p=w?null:v.tokens[t.i-1];
+        if(p&&p.pos==='ADJ'&&p.rel==='amod'&&p.parent===t&&p.w===t.w-1&&p.w>0&&v.words[p.w]&&/^\p{Lu}/u.test(p.form)){
+          if(!e.before)e.before=new Map();const kb=fold(p.form);let f=e.before.get(kb);if(!f)e.before.set(kb,f={n:0,forms:new Map()});
+          f.n++;f.forms.set(p.form,(f.forms.get(p.form)||0)+1)}
         if(e.vi[e.vi.length-1]!==vi)e.vi.push(vi);
         e.ch.set(c.i,(e.ch.get(c.i)||0)+1);
         let a=e.wv.get(vi);if(!a)e.wv.set(vi,a=new Set());a.add(t.w);
@@ -67,7 +107,9 @@ const makeNames=(()=>{
     const names=[];
     for(const e of tagged.values()){
       e.all=total.get(e.key);if(!names_.has(e.key))continue;
-      e.shown=[...e.forms].sort((a,b)=>b[1]-a[1]||cmp(a[0],b[0]))[0][0];
+      e.shown=most(e.forms);
+      // as: the name with each adjective that stands before it, the commonest first: [{n,text}]
+      e.as=e.before?[...e.before.values()].map(f=>({n:f.n,text:most(f.forms)+' '+e.shown})).sort((a,b)=>b.n-a.n||cmp(a.text,b.text)):[];
       e.first=e.hits[0].v;e.last=e.hits[e.hits.length-1].v;names.push(e);
     }
     names.sort((a,b)=>b.n-a.n||cmp(a.shown,b.shown)||cmp(a.key,b.key));
@@ -76,7 +118,13 @@ const makeNames=(()=>{
       for(const vi of e.vi){let l=inVerse.get(vi);if(!l)inVerse.set(vi,l=[]);l.push(e.key)}
       for(const ci of e.ch.keys())inChapter[ci].add(e.key);
     }
-    kept.set(verses,X={verses,all,books,chapters,where,names,by,inVerse,inChapter});return X;
+    // partOf: a part -> the written names that have it, in the order of the list
+    const partOf=new Map();
+    for(const e of names)if(e.parts)for(const x of e.parts){let l=partOf.get(x);if(!l)partOf.set(x,l=[]);l.push(e)}
+    // called: a name with its adjective, as a reader types it ("holy ghost") -> the names it can mean
+    const called=new Map();
+    for(const e of names)for(const a of e.as){const k=fold(a.text);let l=called.get(k);if(!l)called.set(k,l=[]);l.push(e)}
+    kept.set(verses,X={verses,all,books,chapters,where,names,by,inVerse,inChapter,partOf,called});return X;
   }
   // together(X,key,unit) -> {name,unit,size,rows:[{name,n,units,of,score}]}: every other name that shares a verse
   // (or a chapter) with the name; units are the numbers of the shared verses (or chapters), in the order of the text.
@@ -133,16 +181,41 @@ const makeNames=(()=>{
       (X.books.length===1||b.n*NARROW*2>=b.name.length*13?esc(b.name):'')+'</span>').join('')+'</div>';
     const sel=(name,list,now,label)=>'<label>'+label[0]+' <select data-set="'+name+'">'+list.map(([x,say])=>'<option value="'+x+'"'+(x===now?' selected':'')+'>'+say+'</option>').join('')+'</select>'+(label[1]?' '+label[1]:'')+'</label>';
     const form=()=>'<form class="nm-form sd-tools"><label>Find a name <input class="nm-in" name="nm" type="text" list="nm-all" autocomplete="off" autocapitalize="off" spellcheck="false"></label>'+
-      '<datalist id="nm-all">'+X.names.map(e=>'<option value="'+esc(e.shown)+'">').join('')+'</datalist><button class="nm-go">Show</button></form>';
+      '<datalist id="nm-all">'+X.names.flatMap(e=>mostly(e)?[e.shown,mostly(e).text]:[e.shown]).map(s=>'<option value="'+esc(s)+'">').join('')+'</datalist><button class="nm-go">Show</button></form>';
     const SAME='<p class="note nm-same">People and places that share a name are counted together: for example, Moroni the captain and Moroni the son of Mormon are one row.</p>';
     const U=()=>state.name&&state.unit==='chapter'?'chapters':'verses';
     const how=()=>'<details class="nm-how"><summary>How this is counted</summary><p class="note">A name here is a dictionary form that the parse of this text tags as a proper noun in more than half of its places in the whole text: names of persons, peoples and places, and titles such as “Lord”. '+
       'It is counted only where it is tagged so. Which words are names is the parse’s tagging; its accuracy on this text has not been measured. '+
-      'A name is a word, not a person: two persons with one name are one row, and a person with two names has two rows.</p>'+
-      '<p class="note">Two names stand together where one verse has both (or one chapter, if you ask for chapters) in two printed words: the parts of one written name, as of “Anti-Nephi-Lehi”, do not stand together. '+
+      'A name is a word, not a person: two persons with one name are one row, and a person with two names has two rows. '+
+      'An adjective printed with a capital directly before a name that it belongs to in the parse, as “Holy” in “Holy Ghost”, is shown with the name. No adjective is counted as a name. '+
+      'A name written as one word with hyphens, as “Anti-Nephi-Lehi”, is one name where the parse tags each of its parts as a name: it has its own row and is not counted for “Lehi” or “Nephi”.</p>'+
+      '<p class="note">Two names stand together where one verse has both (or one chapter, if you ask for chapters) in two printed words. '+
       'The score is 14 + log₂(2 × together / ('+U()+' of the one + '+U()+' of the other)), the measure of the Neighbors table (Rychlý 2008, p. 9), counted here on verses or chapters and not on pairs of words; that step is ours. '+
       'It rises with the share of their '+U()+' that the two names have in common, so two rare names that always stand together score higher than two common names that often do. It does not say why two names stand together.</p></details>';
-    const missed=()=>state.miss?'<p class="note" role="status">'+q(state.miss)+' is not among the names of the text searched.</p>':'';
+    const link=e=>'<button type="button" class="sd-link" data-name="'+esc(e.key)+'">'+esc(e.shown)+'</button>';
+    const series=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' and '+l[l.length-1];
+    // a word that is no name by itself but a part of written names: the reader is shown them
+    const missed=()=>{
+      if(!state.miss)return '';
+      const of=X.partOf.get(fold(state.miss))||[];
+      return '<p class="note" role="status">'+q(state.miss)+(of.length?' by itself':'')+' is not among the names of the text searched'+
+        (of.length?'; it is a part of the written '+(of.length===1?'name ':'names ')+series(of.map(link)):'')+'.</p>'};
+    // The written names that have this name as a part, and the names that are parts of this written name: each is
+    // counted on its own page only.
+    const parts=a=>{
+      const of=(X.partOf.get(a.key)||[]).filter(e=>e!==a),mine=a.parts?[...a.parts].map(k=>X.by.get(k)).filter(e=>e&&e!==a):[];
+      const all=of.reduce((n,e)=>n+e.n,0),also=a.parts?0:of.reduce((n,e)=>n+(e.lem.get(a.key)||0),0);
+      return (of.length?'<p class="note nm-part">'+esc(a.shown)+' is also a part of the written '+(of.length===1?'name ':'names ')+series(of.map(e=>link(e)+' ('+plural(e.n,'place','places')+')'))+
+          ', counted as '+(of.length===1?'a name of its own: its places are':'names of their own: their places are')+' not counted here.'+
+          (run&&also?' The search for '+q(a.shown)+' as a name also finds '+(also<all?fmt(also)+' of those places':all===1?'that place':'those '+fmt(all)+' places')+', because it goes by the dictionary form.':'')+'</p>':'')+
+        (a.parts?'<p class="note nm-part">'+esc(a.shown)+' is written as one word and counted as one name'+(mine.length?'; its places are not counted for '+series(mine.map(link)):'')+'.</p>':'')};
+
+    // The adjectives printed with a capital that stand directly before the name and belong to it: at most three, each in 2 places or more, or
+    // the one that the name has in more than half of its places.
+    const asNote=a=>{
+      const l=a.as.filter(x=>x.n>=2||x.n*2>a.n).slice(0,3),one=l.length===1;if(!l.length)return '';
+      return '<p class="note nm-part">'+esc(a.shown)+' stands as '+series(l.map((x,i)=>q(x.text)+(one?', with a capital,':'')+' in '+fmt(x.n)+(i?'':' of its '+plural(a.n,'place','places'))))+(one?'':', each with a capital')+
+        ': the '+(one?'word before it belongs':'words before it belong')+' to it in the parse and '+(one?'is not counted as a name':'are not counted as names')+'.</p>'};
 
     function list(){
       const S=state.sort,dir=state.rev?-1:1,first=e=>X.where.get(e.first).vi;
@@ -155,7 +228,7 @@ const makeNames=(()=>{
         form()+missed()+
         '<div class="nm-scroll" tabindex="0" role="group" aria-label="The names"><table class="nm-table"><thead><tr>'+head('name','Name')+head('n','Places','nm-num')+head('chapters','Chapters','nm-num')+head('first','First place')+
         '<td class="nm-where">'+axis()+'</td></tr></thead><tbody>'+
-        some.map(e=>'<tr><th scope="row"><button type="button" class="sd-link" data-name="'+esc(e.key)+'">'+esc(e.shown)+'</button></th><td class="nm-num">'+fmt(e.n)+'</td><td class="nm-num">'+fmt(e.ch.size)+'</td><td>'+esc(ref(e.first))+'</td><td class="nm-where">'+strip(e,null,false)+'</td></tr>').join('')+
+        some.map(e=>'<tr><th scope="row"><button type="button" class="sd-link" data-name="'+esc(e.key)+'">'+esc(e.shown)+'</button>'+(mostly(e)?' <span class="nm-as">mostly '+q(mostly(e).text)+'</span>':'')+'</th><td class="nm-num">'+fmt(e.n)+'</td><td class="nm-num">'+fmt(e.ch.size)+'</td><td>'+esc(ref(e.first))+'</td><td class="nm-where">'+strip(e,null,false)+'</td></tr>').join('')+
         '</tbody></table></div>'+
         (left>0?'<p class="bl-acts"><button type="button" class="ec-more" data-more="1">Show '+fmt(Math.min(STEP,left))+' more of the '+plural(left,'further name','further names')+'</button></p>':'')+
         '<p class="note nm-cap">Each tile is a chapter, from the first of the text searched on the left to the last on the right; a darker tile has the name more often (darkest from '+DARK+' times). A column head sorts the list.</p>'+how();
@@ -172,7 +245,7 @@ const makeNames=(()=>{
         sel('order',[['score','Highest score first'],['count','Most often together first']],state.order,['Order',''])+'</div>';
       const acts='<p class="nm-acts"><button type="button" class="sd-link" data-all="1">← All names</button>'+
         (lines?'<button type="button" class="sd-link" data-own="1">Read the '+plural(a.n,'line','lines')+'</button>':'')+
-        (run?'<button type="button" class="sd-link" data-run="'+esc(a.key)+'">Search '+q(a.shown)+' as a name</button>':'')+'</p>';
+        (run?'<button type="button" class="sd-link" data-run="'+esc(a.key)+'">Search '+q(a.shown)+(a.parts?'':' as a name')+'</button>':'')+'</p>';   // a written name is searched as it is written: it has no one dictionary form
       const less=LEASTS.filter(m=>m<state.least).pop();
       const said=rows.length?plural(rows.length,'other name stands','other names stand')+' in the same '+u+' as '+esc(a.shown)+' at least '+times(state.least)+'. '+
           (rows.length>1?(state.order==='count'?'The names most often together with it are on top.':'The highest scores are on top.'):'')
@@ -187,7 +260,7 @@ const makeNames=(()=>{
       const cap='<p class="note nm-cap">Each row is a name and each tile a chapter, from the first of the text searched on the left to the last on the right; a darker tile has the name more often (darkest from '+DARK+' times). '+
         (rows.length?'A small bar under a tile marks a chapter where '+(state.unit==='chapter'?'both names stand':'a verse has both names')+'. Together: the '+u+'s that have both names; the number opens them. Its '+u+'s: in how many '+u+'s the name stands at all. ':'')+
         'A name opens its own row; a tile opens the lines of its chapter.</p>';
-      root.innerHTML='<p class="lead">'+lead+'</p>'+acts+form()+missed()+tools+'<p class="nm-said">'+said+'</p>'+SAME+table+
+      root.innerHTML='<p class="lead">'+lead+'</p>'+acts+form()+missed()+tools+'<p class="nm-said">'+said+'</p>'+SAME+parts(a)+asNote(a)+table+
         (left>0?'<p class="bl-acts"><button type="button" class="ec-more" data-more="1">Show '+fmt(Math.min(ROWS,left))+' more of the '+plural(left,'further name','further names')+'</button></p>':'')+cap+how();
     }
     function draw(){
@@ -232,7 +305,7 @@ const makeNames=(()=>{
         if(lines&&e2&&X.chapters[ci])lines(e2.hits.filter(h=>X.where.get(h.v).ci===ci),'Names: “'+e2.shown+'” in '+chapterName(ci));
         return}
       if((b=at('[data-own]'))){if(lines&&T&&T.kind==='one')lines(T.a.hits,'Names: “'+T.a.shown+'”');return}
-      if((b=at('[data-run]'))){if(run)run('lemma:'+b.dataset.run+' pos:PROPN');return}
+      if((b=at('[data-run]'))){const e2=X.by.get(b.dataset.run);if(run&&e2)run(e2.parts?e2.shown:'lemma:'+e2.key+' pos:PROPN');return}
       if((b=at('[data-all]'))){back();return}
       if((b=at('[data-name]'))){if(X.by.has(b.dataset.name))open(b.dataset.name);return}
       if((b=at('[data-sort]'))){
@@ -257,6 +330,10 @@ const makeNames=(()=>{
       const typed=String(e.target.elements?.nm?.value??root.querySelector?.('.nm-in')?.value??'').trim();if(!typed)return;
       const k=fold(typed),found=X.by.get(k)||X.names.find(n=>fold(n.shown)===k);
       if(found){open(found.key);return}
+      // a name typed with its adjective ("Holy Ghost") opens the name, if the words mean one name only
+      const as=X.called.get(k)||[];if(as.length===1){open(as[0].key);return}
+      // a part of one written name opens that name; a part of several is told which they are
+      const of=X.partOf.get(k)||[];if(of.length===1){open(of[0].key);return}
       state.miss=typed;draw();again('.nm-in');
     });
     return {

@@ -106,15 +106,25 @@ const makeChapter=(()=>{
     const short=c.words<SHORT,marks=short?[]:marked(L,c,opts),own=[],once=[];
     for(const [lemma,n] of c.lemmas)if(L.total.get(lemma)===n)(n===1?once:own).push({lemma,n});
     own.sort((a,b)=>b.n-a.n||cmp(a.lemma,b.lemma));once.sort((a,b)=>cmp(a.lemma,b.lemma));
-    // Names: dictionary words that the parse tags as proper nouns, with the spelling most often printed.
-    const tagged=new Map();
-    for(const v of c.verses)for(const t of v.tokens){
-      if(t.pos!=='PROPN'||!t.lemma||t.lemma==='_'||!v.words[t.w])continue;
-      const l=fold(t.lemma);let e=tagged.get(l);if(!e)tagged.set(l,e={lemma:l,n:0,forms:new Map()});
-      e.n++;e.forms.set(t.form,1+(e.forms.get(t.form)||0));
+    // Names: dictionary words that the parse tags as proper nouns, with the spelling most often printed. A name written
+    // as one word with hyphens, every part of it tagged as a name ("Anti-Nephi-Lehi", "Maher-shalal-hash-baz"), is one
+    // name by its written word and is not counted for its parts: the rule of the Names view (names.js, wholes).
+    // tagged: by dictionary word, for the words passed over above; shown: what the list shows.
+    const tagged=new Map(),shown=new Map(),isName=t=>t.pos==='PROPN'&&t.lemma&&t.lemma!=='_';
+    const add=(M,l,form,whole)=>{let e=M.get(l);if(!e)M.set(l,e={lemma:l,n:0,forms:new Map(),whole});e.n++;e.forms.set(form,1+(e.forms.get(form)||0))};
+    for(const v of c.verses){
+      const ts=v.tokens;
+      for(let i=0;i<ts.length;){
+        let j=i+1;while(j<ts.length&&ts[j].w===ts[i].w)j++;
+        const at=v.words[ts[i].w],part=ts.slice(i,j);i=j;if(!at)continue;
+        for(const t of part)if(isName(t))add(tagged,fold(t.lemma),t.form,false);
+        const word=typeof v.text==='string'?v.text.slice(at.start,at.end).replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,''):'';
+        if(word.includes('-')&&part.every(isName))add(shown,fold(word),word,true);
+        else for(const t of part)if(isName(t))add(shown,fold(t.lemma),t.form,false);
+      }
     }
-    const names=[...tagged.values()].map(e=>({lemma:e.lemma,n:e.n,form:[...e.forms].sort((a,b)=>b[1]-a[1]||cmp(a[0],b[0]))[0][0]})).sort((a,b)=>b.n-a.n||cmp(a.lemma,b.lemma));
-    const proper=new Set(names.filter(x=>x.n*2>c.lemmas.get(x.lemma)).map(x=>x.lemma));
+    const names=[...shown.values()].map(e=>({lemma:e.lemma,n:e.n,form:[...e.forms].sort((a,b)=>b[1]-a[1]||cmp(a[0],b[0]))[0][0],whole:e.whole})).sort((a,b)=>b.n-a.n||cmp(a.lemma,b.lemma));
+    const proper=new Set([...tagged.values()].filter(x=>x.n*2>c.lemmas.get(x.lemma)).map(x=>x.lemma));
     const openers=new Map();
     for(const v of c.verses){const w=v.words[0];if(w){const f=fold(w.form);openers.set(f,1+(openers.get(f)||0))}}
     const lengths=c.verses.map(v=>v.words.length);
@@ -161,7 +171,7 @@ const makeChapter=(()=>{
         '<span style="height:'+Math.max(4,Math.round(100*v.words.length/top))+'%"></span></button>').join('')+'</div>'+
         '<p class="note">A bar for each verse; its height is the verse’s length. The longest is '+esc(r.longest.ref)+' ('+one(r.longest.words.length,'word','words')+'), the shortest '+esc(r.shortest.ref)+' ('+fmt(r.shortest.words.length)+'). '+
         (and&&c.verses.length>1?one(and[1],'verse begins','verses begin')+' with “'+esc(and[0][0].toUpperCase()+and[0].slice(1))+'”'+(r.openers[1]?', '+fmt(r.openers[1][1])+' with “'+esc(r.openers[1][0][0].toUpperCase()+r.openers[1][0].slice(1))+'”':'')+'.':'')+'</p></section>';
-      const names=r.names.length?'<section><h3>Names and titles</h3><p class="cp-words">'+few(r.names,40,x=>'<button class="cp-word" data-l="'+esc(x.lemma)+'" data-p="PROPN">'+esc(x.form)+' <span class="n">'+fmt(x.n)+'</span></button>')+'</p>'+
+      const names=r.names.length?'<section><h3>Names and titles</h3><p class="cp-words">'+few(r.names,40,x=>'<button class="cp-word" data-l="'+esc(x.lemma)+'"'+(x.whole?' data-w="'+esc(x.form)+'"':' data-p="PROPN"')+'>'+esc(x.form)+' <span class="n">'+fmt(x.n)+'</span></button>')+'</p>'+
         '<p class="note">Words that the parse of this text tags as proper nouns: names, and titles such as “Lord”. A word is counted only where it is tagged so; the same word can be a common noun or a verb elsewhere. The accuracy of the parse on this text has not been measured.</p></section>':'';
       const alikeList=r.alike.length?'<section><h3>Chapters marked by the same words</h3><ol class="cp-alike">'+r.alike.map(a=>'<li><button class="cp-go" data-go="'+a.c.i+'">'+esc(a.c.book+' '+a.c.ch)+'</button> '+
         '<span class="cp-n">'+fmt(a.shared.length)+' shared</span><span class="cp-of">'+a.shared.map(l=>esc(cap(l))).join(', ')+'</span></li>').join('')+'</ol>'+
@@ -197,6 +207,8 @@ const makeChapter=(()=>{
       const c=s.r.c,name=c.book+' '+c.ch;let b;
       if((b=t('[data-go]'))){const x=s.r.L.chapters[+b.dataset.go];if(x)draw({verses:s.verses,book:x.book,chapter:x.ch});return}
       // a name opens only the places tagged as a name, so the lines are as many as the number beside it
+      // a name written as one word with hyphens is searched as it is written: it has no one dictionary form
+      if((b=t('.cp-word[data-w]')))return show(b.dataset.w,b.dataset.w+' in '+name);
       if((b=t('.cp-word')))return show('lemma:'+b.dataset.l+(b.dataset.p?' pos:'+b.dataset.p:''),b.dataset.l+(b.dataset.p?' as a name':'')+' in '+name);
       if((b=t('.cp-run'))){const x=s.r.runs[+b.dataset.k];if(x)return show(x.text,'“'+x.text+'” in '+name);return}
       if((b=t('.cp-v'))){const v=c.verses[+b.dataset.v];if(v)open?.(v)}
