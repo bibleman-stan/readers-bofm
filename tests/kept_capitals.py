@@ -40,7 +40,7 @@ for w in sorted(set(S.KEEP) | set(REQUIRED)):
     if n == 0:
         print(f"FAIL {w}: not found on any page, so nothing was checked"); bad += 1
     elif where:
-        print(f"FAIL {w}: lowered {len(where)} times, of {n} on the pages ({S.KEEP[w]})")
+        print(f"FAIL {w}: lowered {len(where)} times, of {n} on the pages ({S.KEEP.get(w) or REQUIRED.get(w)})")
         for x in where[:20]:
             print("  " + x)
         bad += 1
