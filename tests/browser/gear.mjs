@@ -139,6 +139,37 @@ try{
   const want=2*(2*L.length-L.filter(k=>LJ[k].tags).length)
   ok(seen.length===want,`even gaps measured on every layer page with lines (${seen.length} of ${want})`,seen.join(', '))
   await ev('localStorage.clear()')}
+ // the same gaps in the reader's Lines view, and the two sides alike (F237's loop, 2027-01-01): the reader's numbers-off
+ // rule was there first and the Analysis pages never got it, with nothing to notice. Mosiah 15 at 390 and 1280 px, Modern
+ // off and on, numbers off and on, in the reader and on the Cola page (the Analysis view that equals the reader): numbers
+ // off, every gap 1.5 times the text size on both sides and the two the same within 1 px; numbers on, on both sides the gap
+ // before a verse is not smaller than the largest gap inside one (the number stands on a line of its own). A spacing change
+ // on one side alone fails here until the other side has it too
+ {const rows=(verses,sel)=>`(()=>{const vs=[...document.querySelectorAll('${verses}')],inside=[],across=[];let last=null
+    for(const v of vs){const rs=[...v.querySelectorAll('${sel}')].filter(e=>getComputedStyle(e).display==='block'&&e.getClientRects().length&&e.getBoundingClientRect().height>0)
+     rs.forEach((r,i)=>{const b=r.getBoundingClientRect();if(i)inside.push(b.top-last);else if(last!==null)across.push(b.top-last);last=b.bottom})}
+    const r=x=>Math.round(x*10)/10,fs=parseFloat(getComputedStyle(document.querySelector('${verses} ${sel.split(',')[0]}')).fontSize)
+    return {verses:vs.length,inside:inside.length,across:across.length,want:r(1.5*fs),minIn:r(Math.min(...inside)),maxIn:r(Math.max(...inside)),
+      minAcross:r(Math.min(...across)),maxAcross:r(Math.max(...across))}})()`
+  let n=0
+  for(const [W,H] of [[390,844],[1280,900]]){await size(W,H)
+  for(const num of ['0','1'])for(const mod of [0,1]){
+   await go('analysis/','true');await ev(`localStorage.clear();localStorage.setItem('bomreader-verse-num','${num}')`)
+   await go('analysis/cola/mosiah.html#v15-10',"document.querySelector('#v15-11')")
+   if(mod){await ev(`document.querySelector('.mod').click()`);await zz(300)}
+   const a=await J(rows('p.v[id^="v15-"]','.l,.g'))
+   await go('','true');await ev(`localStorage.clear();localStorage.setItem('bomreader-verse-num','${num}')`)
+   await go('#mosiah',`document.querySelectorAll('#book-mosiah .verse').length>0`)
+   await ev(`(()=>{if(document.body.classList.contains('aid-active')!==${mod===1})toggleAid();document.querySelectorAll('#book-mosiah .chapter-content').forEach(c=>c.style.display='block')})()`);await zz(300)
+   const lines=await ev(`document.body.classList.contains('show-lines')&&document.body.classList.contains('hide-verse-num')===${num==='0'}`)
+   const r=await J(rows('#ch-mosiah-15 .verse','.line,.line-g'))
+   const full=g=>g.verses>20&&g.inside>20&&g.across>20, even=g=>g.minIn>=g.want-1&&g.maxAcross<=g.want+1&&g.maxIn<=g.want+1&&g.minAcross>=g.want-1
+   const good=num==='0'?full(a)&&full(r)&&even(a)&&even(r)&&Math.abs(a.minAcross-r.minAcross)<=1&&Math.abs(a.maxIn-r.maxIn)<=1
+                       :full(a)&&full(r)&&a.minAcross>=a.maxIn-1&&r.minAcross>=r.maxIn-1
+   n++;ok(lines&&good,`${W} px, Mosiah 15, numbers ${num==='0'?'off':'on'}, Modern ${mod?'on':'off'}: the reader's gaps and the Cola page's ${num==='0'?'even and alike':'never smaller before a verse'}`,JSON.stringify({cola:a,reader:r}))
+  }}
+  ok(n===8,'the reader and Cola gaps compared in all 8 settings ('+n+')')
+  await ev('localStorage.clear()')}
  {const e=errors.filter(e=>!/favicon|manifest|sw\.js/.test(e));ok(e.length===0,'no errors on the pages',JSON.stringify(e.slice(0,6)))}
  console.log(fail?fail+' FAILED':'all passed');process.exitCode=fail?1:0
  ws.close()
