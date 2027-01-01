@@ -12,6 +12,8 @@ and they fail for that reason alone, as on 2027-01-01 (search-names-1). run.sh a
   exit 2  something does not fit, or a file could not be read, and the two tests fail with this message:
           - in either site, the worker's own list does not match its files (a saved file, or the front page, is not the
             one the worker's sha256 names), or the front page's stamp is not the worker's;
+          - in either site, the worker's list or its BOOKS are not exactly make_1830's 15 books and the two search files,
+            or text/ holds any other page (an empty, short or long list would otherwise check nothing);
           - the same stamp in both sites, but the worker, the front page or a saved file differs: a reader who saved the
             old release would never be given the new one.
 
@@ -21,6 +23,14 @@ keeps other pages too, fetched again when the connection allows; a change to the
 The last line printed is the reason, for the run's log."""
 import hashlib, json, re, sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "editions"))
+import make_1830
+
+# What every worker's list must name, from the place make_reader.py takes it, never from the worker itself (CodWiki, ClWiki:
+# an empty or short list checked nothing and passed): a page for each book of make_1830.BOOKS, and the two search files
+# make_reader.py writes beside them.
+BOOK_IDS = [make_1830.book_id(b) for b in make_1830.BOOKS]
+EXPECTED = {f"{b}.html" for b in BOOK_IDS} | {"search_index.json", "stem_index.json"}
 
 def sha(b):
     return hashlib.sha256(b).hexdigest()
@@ -40,6 +50,16 @@ def reader(site):
         faults.append(f"{site.name}: the front page's stamp {shown} and count {page.count(version)} do not fit the worker's {version}")
     if sha(page.replace(version, "RELEASE").encode("utf-8")) != page_sum:
         faults.append(f"{site.name}: index.html is not the page the worker names")
+    if set(sums) != EXPECTED:
+        faults.append(f"{site.name}: the worker's list is not the reader's files: missing {sorted(EXPECTED - set(sums))}, "
+                      f"extra {sorted(set(sums) - EXPECTED)}")
+    books = json.loads("[" + re.search(r"const BOOKS = \[(.*?)\];", w, re.S)[1].replace("'", '"') + "]")
+    if books != BOOK_IDS:
+        faults.append(f"{site.name}: the worker's BOOKS {books} are not make_1830's books")
+    pages = sorted(p.name for p in (site / "text").glob("*.html"))
+    if pages != sorted(n for n in EXPECTED if n.endswith(".html")):
+        faults.append(f"{site.name}: text/ holds {len(pages)} pages, not the {len(BOOK_IDS)} books: "
+                      f"{sorted(set(pages) ^ {n for n in EXPECTED if n.endswith('.html')})}")
     for name, want in sorted(sums.items()):
         rel = ("text/" if name.endswith(".html") else "data/") + name
         p = site / rel
