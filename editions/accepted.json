@@ -21,8 +21,8 @@
  },
  "notes": {
   "label": "the notes table, as ClWiki records its pin",
-  "wiki": "f511e896176153fc166969654d4fdf33b94d3a5a",
-  "sha256": "8adcffbaa274637d99db6850c361aa9c391d24410fe4e50df691a86f0e931422"
+  "wiki": "4223eafcdd47c215e872db6856cdb3021a63e0d9",
+  "sha256": "8ad72b8cceb8c72a4cf3090b75fbaa40c0063798db1663f111e4f89701c0f1b2"
  },
  "isaiah": {
   "commit": "51fd39de9527803cee7f85ca856e1f91b1fc27f8",
@@ -149,6 +149,11 @@
    "table": "modern-fixes-20.tsv",
    "commit": "23c04163",
    "sha256": "d814769c4a0d96489e55291f9c95f0e4d7d1b2e047d13aca6d3ad0f5c9f6ffda"
+  },
+  {
+   "table": "modern-fixes-21.tsv",
+   "commit": "4223eafc",
+   "sha256": "f58a1ca58ba93863eabdae28b075121a51fbc8df6bc3bf6deb1f97e064e1119a"
   }
  ],
  "records": {
