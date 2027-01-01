@@ -34,7 +34,7 @@ pin change in one commit that names ClWiki's message, made by `python editions/s
 The Clauses and Tags views (w388, w389): the clause lines (version 7 of the rules, atu-nlp-wiki
 `admin/layer-rules/clauses.md`) with one rule of the colometric tradition (Marschall 2024, §6.1.2; Louw 1973, p. 105). A noun phrase and the relative clause inside it share a line, up to 30 syllables,
 and a relative clause keeps its relative word (or the preposition just before it). Built by CodPipe (settings
-1.9.0) from the text 13 parse as corrected under the written UD rules (UD75; parse manifest f7f66243). Line
+1.9.0) from the text 13 parse as corrected under the written UD rules (UD76; parse manifest 95648307). Line
 breaks only: 37,046 lines. Version 7 (F219, with UD72) adds rule 15: a verb form joined to a preposition heads no clause (*which was
 prepared with and according to a preparatory redemption*, Alma 13:3, not *with / and according to / a preparatory
 redemption*; one place). Version 6 (F198, F202) adds two rules: one adjective directly after its verb
@@ -123,7 +123,7 @@ The longest line has 54 words (Helaman 14:28); the method has no length limit.
 The Clauses lines without that rule, under version 7 like the table above: 37,659 lines. No view reads it; it is kept
 beside the new table (w388). `checks/private_wall.py` clears it by name.
 
-## layer-cola_nasselqvist.tsv (801ab831)
+## layer-cola_nasselqvist.tsv (7d02fce0)
 
 The Cola view: lines by Dan Nässelqvist's method for Greek prose (`editions/layers.json`), built by CodPipe from the
 same parse and the same clause pieces as Clauses, so the Clauses rules reach it too: 26,708 lines.
@@ -138,10 +138,10 @@ because of their many flocks*, Alma 4:6, not *because of / their many flocks*); 
 its own article or possessive, is a place for one (*did go forth / with their sick and their afflicted*, 3 Nephi
 17:9).
 
-## layer-pause_lrb.tsv (4ca7d1c9)
+## layer-pause_lrb.tsv (d26ed996)
 
 The Predicted pauses view: lines where a formula predicts a break in speech (`editions/layers.json` gives what the
-view says of it), built by CodPipe from the same parse: 42,350 lines.
+view says of it), built by CodPipe from the same parse: 42,349 lines.
 
 ## layer-edu_trained.tsv (c4459927)
 
