@@ -7,6 +7,7 @@ hand in 0-data/1830/search; nothing here rebuilds it. This test fails when:
 - the build is not the public one: Advanced, the experimental sentence matcher or the private TF package is in it;
 - a book script is missing, has another size than the catalog says, or its name does not carry its payload's checksum;
 - the folder holds a file the build does not make;
+- near.js does not load before recall.js, or the related words lose WordNet's licence or credit (F210);
 - the reader's page refers to it other than by one plain link on its About page (F223), or its offline worker does not
   leave its addresses to the browser before it keeps
   anything (its 2.4 MB of book scripts stay out of the reader and its store);
@@ -71,6 +72,24 @@ adv = re.compile(r"(?-i:\bGrew\b)|grew\.fr|grew\.js|grewSubset|replayQueries|que
 for n in sorted(have & CODE):
     check(not adv.search((S / n).read_text(encoding="utf-8")), f"{n}: no trace of Advanced")
 
+# F210: near.js is one of the scripts the page loads at once and recall.js is not (app.js loads it when asked), so
+# near.js is always there before recall.js (ClAM; written for F210's first round and left out of its commit, put back
+# 2027-01-01)
+idx = (S / "index.html").read_text(encoding="utf-8")
+static = re.findall(r'<script[^>]*\bsrc="([^"]+)"', idx)
+check("near.js" in static and "recall.js" not in static and "script('recall')" in (S / "app.js").read_text(encoding="utf-8"),
+      "near.js loads with the page, recall.js only later through app.js")
+# F210: the related words come from WordNet 3.0, whose licence goes with them in whole, and the page credits it (a
+# licensed layer shows its credit wherever it is shown)
+rd, rel = ((S / n).read_text(encoding="utf-8") if (S / n).is_file() else "" for n in ("related-data.js", "related.js"))
+# the licence is the file's opening comment, whole: its checksum, as WordNet 3.0's licence stands in the build (a phrase
+# test passed with one sentence of it changed, since the licence says "THIS SOFTWARE AND DATABASE IS PROVIDED" twice)
+lic = rd[:rd.index("*/") + 2] if rd.startswith("/*") and "*/" in rd else ""
+check(hashlib.sha256(lic.encode("utf-8")).hexdigest() == "b209dbbc8b70ea35701eb0f1326503a678d167cb738501e46f517690c84f0cc6"
+      and '"notice":"WordNet 3.0, Copyright 2006 by Princeton University"' in rd,
+      "related-data.js begins with WordNet 3.0's licence, whole, and carries its notice")
+check("'<div class=\"note rel-credit\">Related words from '+esc(D.notice)+'. <details class=\"rel-licence\"" in rel,
+      "related.js shows the credit, Related words from WordNet 3.0, Copyright 2006 by Princeton University, and the licence")
 page, sw = ((site / n).read_text(encoding="utf-8") for n in ("index.html", "sw.js"))
 # one plain link to it is allowed, on the About page ("Search and study", F223): an ordinary <a> whose own href is
 # analysis/search/, inside the About page's own <div id="about-page"> (to its matching </div>), outside any script, style
