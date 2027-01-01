@@ -26,11 +26,11 @@ import sentence_caps    # capitals that only open a sentence
 import modern_words    # the word lists for Modern, and the verse-by-verse choices
 
 PINNED = "c73850534e5731e7aa16477aa9fa2dd0e37ae6f881d1a11db7e888b3e807f7fb"
-PARSE_PINNED = "3449bccbeb596795e63c3c356063dcf13f7dca14fb4d4258a3cea99749b559ab"
+PARSE_PINNED = "f7f662430e9973bdda42050a6dcca288e40aa5b2bfda57b650d14c6e8f43fa87"
 DATA = Path(__file__).resolve().parents[1] / "0-data" / "1830"
 OUT = DATA / "pages"
 FORWARD = DATA / "forward"    # served at /1830/, the Analysis address until F201 (Stan, 2026-12-30)
-NOTES_PINNED = "8ad72b8c"
+NOTES_PINNED = "672783cc"
 REGISTRY = Path(__file__).resolve().parent / "layers.json"
 BOOKS = ["1 Nephi", "2 Nephi", "Jacob", "Enos", "Jarom", "Omni", "Words of Mormon", "Mosiah", "Alma", "Helaman",
          "3 Nephi", "4 Nephi", "Mormon", "Ether", "Moroni"]

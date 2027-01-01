@@ -108707,7 +108707,7 @@ word	book	verse	form	break	by	opens
 108706	Alma	7:20	which	1	clause	
 108707	Alma	7:20	is	0	none	
 108708	Alma	7:20	right	0	none	
-108709	Alma	7:20	to	0	none	
+108709	Alma	7:20	to	1	clause	
 108710	Alma	7:20	that	0	none	
 108711	Alma	7:20	which	1	clause	
 108712	Alma	7:20	is	0	none	
@@ -153095,7 +153095,7 @@ word	book	verse	form	break	by	opens
 153094	Alma	41:5	desires	0	none	
 153095	Alma	41:5	of	0	none	
 153096	Alma	41:5	good	0	none	
-153097	Alma	41:5	and	1	clause	
+153097	Alma	41:5	and	0	none	
 153098	Alma	41:5	the	0	none	
 153099	Alma	41:5	other	0	none	
 153100	Alma	41:5	to	0	none	
