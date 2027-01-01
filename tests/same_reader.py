@@ -6,8 +6,10 @@ and they fail for that reason alone, as on 2027-01-01 (search-names-1). run.sh a
 
   exit 0  the same reader: the same stamp, and the worker, the front page and every file the worker saves are byte for
           byte the same in both sites. The two tests are skipped, said so in the log, never counted as passed.
-  exit 1  the stamps differ: there is an update, and the two tests run as always.
-  exit 2  something does not fit, and the two tests fail with this message:
+  exit 10 the stamps differ, both read and checked: there is an update, and the two tests run as always. Only this code
+          runs them: any other, a crash included (Python's own exit 1), fails them (CodBM's plants: a missing index.html,
+          a worker whose VERSION could not be read).
+  exit 2  something does not fit, or a file could not be read, and the two tests fail with this message:
           - in either site, the worker's own list does not match its files (a saved file, or the front page, is not the
             one the worker's sha256 names), or the front page's stamp is not the worker's;
           - the same stamp in both sites, but the worker, the front page or a saved file differs: a reader who saved the
@@ -58,7 +60,7 @@ def main(old, new):
         return 2
     if vo != vn:
         print(f"the stamps differ (old {vo}, new {vn}): there is an update, and its tests run")
-        return 1
+        return 10
     changed = sorted(k for k in set(fo) | set(fn) if fo.get(k) != fn.get(k))
     for k in changed:
         print("FAIL", k, "differs under the same stamp")
@@ -72,4 +74,9 @@ def main(old, new):
     return 0
 
 if __name__ == "__main__":
-    sys.exit(main(Path(sys.argv[1]), Path(sys.argv[2])))
+    try:
+        code = main(Path(sys.argv[1]), Path(sys.argv[2]))
+    except Exception as e:    # a missing file, a worker that cannot be read: a fault, never an update (CodBM)
+        print(f"the reader check failed: could not read the sites ({type(e).__name__}: {e})")
+        code = 2
+    sys.exit(code)

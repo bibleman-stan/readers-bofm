@@ -67,7 +67,7 @@ failed=()
 PASSED='^(all passed|all as expected|PASS )|^[0-9]+ px: 0/[0-9]+ wrong, extra failures 0$'
 run() { local name=$1; shift; local t=$SECONDS
   if [ "${SHORT:-}" = 1 ] && [[ " $SHORT_SKIPS " == *" $name "* ]]; then echo "$name: left out (short run)"; return; fi
-  if [[ " ${SAME_SKIPS:-} " == *" $name "* ]] && [ "${SAME:-1}" != 1 ]; then cp "$O/same-reader.txt" "$O/$name.txt"
+  if [[ " ${SAME_SKIPS:-} " == *" $name "* ]] && [ "${SAME:-10}" != 10 ]; then cp "$O/same-reader.txt" "$O/$name.txt"
     if [ "$SAME" = 0 ]; then echo "$name: skipped ($(tail -1 "$O/same-reader.txt"))"; touch "$O/SKIPPED-$name"; return; fi
     echo "STOPPED the reader check (tests/same_reader.py) failed, exit $SAME" >> "$O/$name.txt"
     echo "$name: exit 2 ($(tail -1 "$O/same-reader.txt"))"; touch "$O/FAILED-$name"; return; fi
@@ -103,7 +103,7 @@ run first-book node "$B/first-book.mjs" "$(win "$W/site-new")"
 run old-book node "$B/old-book.mjs" "$WW" "$U"
 run cut-page-cut node "$B/cut-page.mjs" "$WW" site-old site-new cut
 run cut-page-whole node "$B/cut-page.mjs" "$WW" site-old site-new whole
-if [ "${SAME:-1}" = 0 ]; then echo "cut-page-whole: offline reading only (the reader is the same in both sites, so it shows no update)"; fi
+if [ "${SAME:-10}" = 0 ]; then echo "cut-page-whole: offline reading only (the reader is the same in both sites, so it shows no update)"; fi
 run reader-output node "$T/reader_output.mjs" "$(win "$W/site-new")"
 # the search on printed words (F215): hyphenated words, possessives, quoted words, in the reader and on the Analysis
 # concordance, both halves since F210 round one passed them (CodAM, 2026-12-31; ClAM: the test was in no step)
