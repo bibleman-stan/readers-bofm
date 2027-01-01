@@ -176,8 +176,8 @@
   "sha256": "655ee4d5731dfe113dcf4cfd78bae80ace8262d3503672d2ee91bdb4fe6dc848"
  },
  "search": {
-  "label": "the Analysis concordance, public build: F210's new views on UD73 (atu-method 1c26e8e)",
-  "commit": "1c26e8e60f90fe2a96d0e62d0cd3a3f1827c0275",
+  "label": "the Analysis concordance, public build: the Names view on F210's studies on UD73 (atu-method 4f9af68)",
+  "commit": "4f9af688dca04901eae7a516c874e0edb8a8b63e",
   "folder": "reviews/2026-12-29-analysis-search"
  }
 }

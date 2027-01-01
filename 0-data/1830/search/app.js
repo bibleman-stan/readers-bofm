@@ -1076,7 +1076,7 @@ async function resultStudy(id,params=null,initial={}){
       parts:id==='lit'?Concordance.explainer(active,catalog.tf)?.places:undefined});
     studyTools(root,panel,book,id+'-repeat',spec.title,
       ()=>Studies.resultLink(spec,view.figures(),search),view.table?()=>view.table():null);
-    if(id==='lit')panel.querySelector('.lt-at')?.scrollIntoView({block:'center'});
+    if(id==='lit')(panel.querySelector('.lt-at')||panel.querySelector('.lt-has'))?.scrollIntoView({block:'center'});
   }catch(e){root.textContent=e.message}
 }
 for(const {id} of Studies.results)$(id+'-open').onclick=()=>resultStudy(id,null,
@@ -1118,7 +1118,8 @@ async function openStudy(spec,book,params=new URLSearchParams(),landing={}){
     const [all,data]=await Promise.all([wholeText(),['changes','repeats'].includes(spec.id)?loadRepeatedData():null,loadView(spec)]);
     if(!root.isConnected||!study.open)return;
     const panel=document.createElement('div');
-    const view=spec.make({root:panel,esc,fmt,lines:studyLines});
+    const view=spec.make({root:panel,esc,fmt,lines:studyLines,
+      run:q=>{study.close();follow(q,book)}});
     const verses=book?all.filter(v=>v.book===book):all;
     view.show({verses,all,data,...options,...landing});
     studyTools(root,panel,book,spec.id+'-repeat',spec.title,

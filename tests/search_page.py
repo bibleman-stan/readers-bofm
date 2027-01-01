@@ -55,7 +55,9 @@ CODE = {"index.html", "app.js", "engine.js", "style.css", "catalog.js", "profile
         # for Words like it, Fill the gap, Repeated passages and the start page (alike-, blank-, repeats-, start-data.js)
         "alike-data.js", "blank-data.js", "blank.js", "changes.js", "company.js", "compare.js", "lit.js", "patterns.js",
         "repeats-data.js", "repeats.js", "repetitions.js", "show.js", "sides.js", "signposts.js", "start-data.js",
-        "studies.js", "tables.js", "usual.js"}
+        "studies.js", "tables.js", "usual.js",
+        # the Names view (atu-method, the search-names-1 release)
+        "names.js"}
 made = CODE | {n for _, n, _ in books}
 have = {p.name for p in S.iterdir()}
 check(have == made, "the folder holds exactly the files the public build makes"

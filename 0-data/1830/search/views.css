@@ -705,3 +705,46 @@ mark.rv-w[data-l]::before{content:attr(data-l);display:inline-block;min-width:1.
 .cy-row{display:contents}
 .cy-row span:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
 .cy-head span{color:var(--muted);font-size:12.5px}
+/* Names (names.js): a line of chapter tiles for each name, and the names that stand with it */
+.nm-form input{padding:4px 8px;width:12em}
+.nm-form button{padding:4px 10px}
+.nm-acts{display:flex;flex-wrap:wrap;gap:6px 18px;font:14px system-ui,sans-serif;margin:6px 0}
+.nm-said{font:15px system-ui,sans-serif;margin:8px 0 4px}
+.nm-scroll{overflow-x:auto;margin:6px 0}
+.nm-scroll:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.nm-table{border-collapse:collapse;width:100%;font:14px system-ui,sans-serif}
+.nm-table th,.nm-table td{padding:3px 10px 3px 0;text-align:left;vertical-align:middle;white-space:nowrap;font-weight:400}
+.nm-table thead th{color:var(--muted);font-size:12.5px;vertical-align:bottom}
+.nm-table th:first-child{position:sticky;left:0;background:var(--card);z-index:1}
+.nm-table .nm-num{text-align:right;font-variant-numeric:tabular-nums}
+.nm-table .nm-where{width:100%;min-width:140px;padding-right:0}
+.nm-main th{font-weight:700}
+.nm-sort{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.nm-sort:hover,.nm-sort:focus-visible{color:var(--blue)}
+.nm-strip{display:block;width:100%;height:12px;background:color-mix(in srgb,var(--rule) 35%,transparent);border-radius:2px}
+.nm-strip.nm-big{height:22px}
+.nm-tile{fill:var(--blue);cursor:pointer}
+.nm-tile:hover{fill:var(--ink)}
+.nm-both{fill:var(--ink)}
+.nm-edge{stroke:var(--rule);stroke-width:1px;vector-effect:non-scaling-stroke}
+.nm-axis{display:flex;font-size:11px;color:var(--muted);line-height:1.3}
+/* A book's name that does not fit over its chapters is left out, not cut: it wraps to a second line, which is hidden. */
+/* A book's part of the axis is as wide as its share of the chapters and no wider: it has no padding and no border of
+   its own (either would push every later edge off its chapter); the space before the name is the ::before. */
+.nm-axis span{display:flex;flex-wrap:wrap;align-content:flex-start;height:1.3em;overflow:hidden;white-space:nowrap;box-shadow:inset 1px 0 var(--rule);min-width:0}
+.nm-axis span::before{content:"";width:0;height:1.3em}
+.nm-axis span:not(:first-child)::before{width:3px}
+.nm-axis span:first-child{box-shadow:none}
+.nm-cap{max-width:46em}
+/* On a phone each name takes two lines: its figures, then its strip across the whole width. */
+@media(max-width:560px){
+.nm-scroll{overflow-x:visible}
+.nm-table,.nm-table thead,.nm-table tbody{display:block}
+.nm-table tr{display:grid;grid-template-columns:minmax(0,1fr) 3.8em 10.2em;align-items:baseline;border-bottom:1px solid var(--rule)}
+.nm-table.nm-one tr{grid-template-columns:minmax(0,1fr) 4.8em 6.8em 3.4em}
+.nm-table th,.nm-table td{border-bottom:0}
+.nm-table:not(.nm-one) tr>:nth-child(3){display:none}
+.nm-table th:first-child{position:static;background:none;overflow:hidden;text-overflow:ellipsis}
+.nm-table .nm-where{grid-column:1/-1;min-width:0;width:auto;padding-bottom:6px}
+.nm-strip.nm-big{min-width:0!important}
+}
