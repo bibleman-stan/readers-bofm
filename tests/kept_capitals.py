@@ -18,7 +18,13 @@ site = pathlib.Path(sys.argv[1])
 pages = sorted(site.glob("text/*.html")) + sorted(site.glob("analysis/**/*.html"))
 assert pages, f"no pages in {site}"
 bad = 0
-for w in S.KEEP:
+# the words this test requires on its own (CodBM's review of b5f9ced): a word named here is checked whether or not
+# KEEP still holds it, and its leaving KEEP fails too, so deleting an exception cannot silence the check
+REQUIRED = {"Rabbanah": "F243, Alma 18:13"}
+for w in REQUIRED:
+    if w not in S.KEEP:
+        print(f"FAIL {w}: no longer in sentence_caps.KEEP ({REQUIRED[w]})"); bad += 1
+for w in sorted(set(S.KEEP) | set(REQUIRED)):
     e = re.escape(w)
     seen = re.compile(rf"(?<![A-Za-z]){e}(?![A-Za-z])")
     # q: a quote as on the page, or escaped inside a JSON string (the Compare pages hold their verses so: \" and <\/)

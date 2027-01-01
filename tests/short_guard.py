@@ -284,9 +284,16 @@ if any(f.startswith(SEARCH) for f in changed):
     except (ValueError, UnicodeDecodeError, subprocess.CalledProcessError) as e:
         bad.append(f"{SEARCH}catalog.js: {e}")
 
-# the generated tables, read (ClWiki, after UD76): every line but the table's own is byte for byte the live one (the comments, the
-# WordNet licence, the export line), and the table's line is exactly `const <Name>=<JSON>;` whose top-level keys and
-# kinds of value are those of before; in related-data.js the source and the notice (WordNet's credit) are unchanged.
+# the generated tables, read (ClWiki, after UD76): every line but the table's own is byte for byte the live one (the
+# comments, the WordNet licence, the export line), and the table's line is exactly `const <Name>=<JSON>;` whose
+# top-level keys and kinds of value are those of before; in related-data.js the source and the notice (WordNet's
+# credit) are unchanged. A key found twice in any object, at any depth, is refused: JSON keeps the last, so an earlier
+# one could hide a changed value from these checks (CodBM's review of b5f9ced).
+def unique(pairs):
+    keys = [k for k, _ in pairs]
+    if len(keys) != len(set(keys)):
+        raise ValueError(f"a key found twice in one object: {sorted({k for k in keys if keys.count(k) > 1})[:5]}")
+    return dict(pairs)
 def table(c, f, name):
     lines = show(c, f).split(b"\n")
     at = [i for i, x in enumerate(lines) if x.startswith(b"const ")]
@@ -295,7 +302,8 @@ def table(c, f, name):
     m = re.fullmatch(rb"const " + name.encode() + rb"=(\{.*\});", lines[at[0]], re.S)
     if not m:
         raise ValueError(f"its const line is not exactly const {name}=<JSON>;")
-    value = json.loads(m.group(1).decode("utf-8"), parse_constant=lambda x: (_ for _ in ()).throw(ValueError(x)))
+    value = json.loads(m.group(1).decode("utf-8"), object_pairs_hook=unique,
+                       parse_constant=lambda x: (_ for _ in ()).throw(ValueError(x)))
     if not isinstance(value, dict):
         raise ValueError("its table is not a JSON object")
     return lines[:at[0]] + [b"<table>"] + lines[at[0] + 1:], value
