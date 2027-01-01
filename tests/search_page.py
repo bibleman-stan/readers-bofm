@@ -57,7 +57,9 @@ CODE = {"index.html", "app.js", "engine.js", "style.css", "catalog.js", "profile
         "repeats-data.js", "repeats.js", "repetitions.js", "show.js", "sides.js", "signposts.js", "start-data.js",
         "studies.js", "tables.js", "usual.js",
         # the Names view (atu-method, the search-names-1 release)
-        "names.js"}
+        "names.js",
+        # Word pairs (atu-method 369f7bc, UD75)
+        "pairs.js"}
 made = CODE | {n for _, n, _ in books}
 have = {p.name for p in S.iterdir()}
 check(have == made, "the folder holds exactly the files the public build makes"
