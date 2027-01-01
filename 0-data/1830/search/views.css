@@ -722,6 +722,7 @@ mark.rv-w[data-l]::before{content:attr(data-l);display:inline-block;min-width:1.
 .nm-sort{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
 .nm-sort:hover,.nm-sort:focus-visible{color:var(--blue)}
 .nm-strip{display:block;width:100%;height:12px;background:color-mix(in srgb,var(--rule) 35%,transparent);border-radius:2px}
+/* The strip is as wide as its column and no wider: a least width made a name's table wider than the dialog. */
 .nm-strip.nm-big{height:22px}
 .nm-tile{fill:var(--blue);cursor:pointer}
 .nm-tile:hover{fill:var(--ink)}
@@ -746,5 +747,4 @@ mark.rv-w[data-l]::before{content:attr(data-l);display:inline-block;min-width:1.
 .nm-table:not(.nm-one) tr>:nth-child(3){display:none}
 .nm-table th:first-child{position:static;background:none;overflow:hidden;text-overflow:ellipsis}
 .nm-table .nm-where{grid-column:1/-1;min-width:0;width:auto;padding-bottom:6px}
-.nm-strip.nm-big{min-width:0!important}
 }

@@ -1,9 +1,9 @@
 {
  "why": "What the partners accepted for this release, for tests/accepted_content.py: names, full checksums and the commits of the partners' own records, never where anything is on a machine. export: ClPipe's export by its name and its manifest's checksum, and the atu-pipeline commit whose record of accepted exports holds CodPipe's acceptance of it; not_held lists the export's files the site does not serve, own the site's files beside it. stan: Stan's lines (0-data/1830/layers/layer-stan.tsv) by their checksum and the wiki commit whose log names it in its newest EXPORT-SHA256 line. draft: the predicted lines (0-data/1830/layers/layer-draft.tsv) by their checksum and the wiki commit whose log names it in its newest EXPORT-SHA256 line for draft-lines. notes: the notes table (0-data/1830/notes/notes-1830.tsv) by its checksum and a wiki commit that records it in full. isaiah: ClWiki's Isaiah notes tables, at the wiki commit they were taken from. modern: ClWiki's Modern tables, each at the wiki commit that last changed it. Every commit must be on its repository's main branch. records: for each of editions/modern-1830.tsv, which-who-1830.tsv, modern-verses.json and layers.json, the wiki commit and the name under which ClWiki's log records its full checksum in an EXPORT-SHA256 line; a file with none fails. search: the Analysis concordance (0-data/1830/search/), by the atu-method commit and folder whose build.cjs, run with two arguments on this text and parse, makes it byte for byte; that folder's release.json, from which the page takes the names of the text and the parse, must have the export's manifest_sha256.",
  "export": {
-  "name": "text13-ud73-export",
-  "manifest_sha256": "a3581e39f72aec54b8ea47c014c14fbe506eac5d3e89a16a2c6823f0dc62f25d",
-  "pipeline": "9b2efb9929a8723d6d5753647a64c16c1e915d93",
+  "name": "text13-ud74-export",
+  "manifest_sha256": "a59e7dc6373db263374e3222200730329b598d238d1165eb6ab66c2ac5058448",
+  "pipeline": "f5907bee5e60cadc70f167d00b80ec70bd70e01c",
   "not_held": [
    "text/manifest-cleared.json",
    "text/marks.tsv"
@@ -176,8 +176,8 @@
   "sha256": "655ee4d5731dfe113dcf4cfd78bae80ace8262d3503672d2ee91bdb4fe6dc848"
  },
  "search": {
-  "label": "the Analysis concordance, public build: the Names view on F210's studies on UD73 (atu-method 4f9af68)",
-  "commit": "4f9af688dca04901eae7a516c874e0edb8a8b63e",
+  "label": "the Analysis concordance, public build: the Names view and F210's studies on UD74 (atu-method 345b37c)",
+  "commit": "345b37ccce0117efb19d0548a77ac5ebd6498fbb",
   "folder": "reviews/2026-12-29-analysis-search"
  }
 }

@@ -20,7 +20,7 @@
 // without drawing; figures() is what the address keeps; table() is the list for a download.
 const makeNames=(()=>{
   const UNITS=['verse','chapter'],ORDERS=['score','count'],LEASTS=[1,2,3,5,10],SORTS=['n','name','first','chapters'];
-  const STEP=30,ROWS=10,DARK=8,NARROW=3;   // NARROW: the least width of a chapter's tile in the large picture, in px
+  const STEP=30,ROWS=10,DARK=8,NARROW=3;   // NARROW: a book is named over the tiles if its name fits at this width of a chapter's tile, in px (the style sheet hides a name that still does not fit)
   const WRONG='Check the unit, the order, the least number of times and the column to sort by.';
   const fold=s=>String(s).toLowerCase().replace(/[‘’]/g,"'");
   const cmp=(a,b)=>a.localeCompare(b,'en');
@@ -121,7 +121,7 @@ const makeNames=(()=>{
     // One line of tiles for a name: a tile for each chapter that has it. marks: the chapters to mark underneath.
     function strip(e,marks,big){
       const n=X.chapters.length,h=big?16:10,under=marks?5:0;
-      let s='<svg class="nm-strip'+(big?' nm-big':'')+'" viewBox="0 0 '+n+' '+(h+under)+'" preserveAspectRatio="none"'+(big?' style="min-width:'+n*NARROW+'px"':'')+
+      let s='<svg class="nm-strip'+(big?' nm-big':'')+'" viewBox="0 0 '+n+' '+(h+under)+'" preserveAspectRatio="none"'+
         ' role="img" aria-label="'+esc(e.shown)+': in '+fmt(e.ch.size)+' of the '+plural(n,'chapter','chapters')+'">';
       s+=X.books.slice(1).map(b=>'<line class="nm-edge" x1="'+b.first+'" x2="'+b.first+'" y1="0" y2="'+(h+under)+'"/>').join('');
       for(const [ci,k] of e.ch)s+='<rect class="nm-tile" data-ch="'+ci+'" data-k="'+esc(e.key)+'" x="'+ci+'" y="0" width="1" height="'+h+'" fill-opacity="'+tone(k)+'"><title>'+esc(chapterName(ci))+': '+esc(e.shown)+' '+times(k)+'</title></rect>';

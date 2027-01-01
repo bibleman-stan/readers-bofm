@@ -38,12 +38,14 @@ const makeChanges=(()=>{
 
   // send (optional): a function that takes a pair to a screen where the two passages are compared; when it is given
   // each row has a button for it, and the function gets repeats.handed(pair).
+  // Kept for the page and not for one opening: the page makes the view anew each time it is opened, and setting the
+  // pairs word beside word is the long step. A pair is the object repeats.read() keeps for the table, so it is found again.
+  const diffs=new WeakMap();
   function make({root,esc,fmt,lines,compare,repeats,send}){
     const C=compare,R=repeats;
     let input=null,state=null,made=null,opens=[];
     const keep=m=>opens.push(m)-1,count=(n,one,many)=>fmt(n)+' '+(n===1?one:many);
-    // a pair set word beside word, once: the two passages, the differences, their kinds, the verbs with another subject or object
-    const diffs=new WeakMap();
+    // a pair set word beside word, once (see diffs above): the two passages, the differences, their kinds, the verbs with another subject or object
     function diff(m,all){
       let d=diffs.get(m);if(d&&d.all===all)return d;
       const A=C.ours(all,m.a0,m.ak0,m.a1,m.ak1),B=C.ours(all,m.b0,m.bk0,m.b1,m.bk1),ops=C.align(A.items,B.items);
