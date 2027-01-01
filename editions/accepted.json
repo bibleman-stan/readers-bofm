@@ -154,6 +154,11 @@
    "table": "modern-fixes-21.tsv",
    "commit": "4223eafc",
    "sha256": "f58a1ca58ba93863eabdae28b075121a51fbc8df6bc3bf6deb1f97e064e1119a"
+  },
+  {
+   "table": "modern-fixes-22.tsv",
+   "commit": "72bfd697",
+   "sha256": "0957600a981442f6e7fc3e1610c83011985ffe8ebf9156b06d047d663cb219d0"
   }
  ],
  "records": {
@@ -166,7 +171,7 @@
    "name": "which-who-1830"
   },
   "editions/modern-verses.json": {
-   "wiki": "9db4db1d0888ded3cd308fe66c269c13b240b2d9",
+   "wiki": "e6643aa131dc6cfb7e70d7c1ee170114670fb38a",
    "name": "modern-verses"
   },
   "editions/layers.json": {
