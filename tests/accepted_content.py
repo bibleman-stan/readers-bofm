@@ -19,7 +19,8 @@
 #      <64 hex>" line of ClWiki's wiki/log.md for its name (the name, or the name and "-" and more) at the commit named
 #      carries the committed file's checksum; one with no record fails. A file outside 0-data/ is taken as git stores it
 #      (its line ends as committed), since git turns them on checkout on Windows; 0-data/ is never turned (.gitattributes);
-#   3. the notes table (notes/notes-1830.tsv): its full checksum is recorded in the wiki at the commit named;
+#   3. the notes table (notes/notes-1830.tsv): its full checksum is recorded in the wiki at the commit named.
+#      Neither generic formula may appear at a new location against --live (ACCEPTED_LIVE, default origin/main);
 #   4. ClWiki's tables: each Isaiah notes table and each Modern table is a file at its wiki commit with its full checksum;
 #      the Isaiah notes held are those tables byte for byte, and no other; every row of each Modern table shows in its
 #      verse as the table says (the word swaps);
@@ -35,6 +36,7 @@
 # Prints "PASS accepted content" only if all of it holds; exit 1 otherwise.
 import argparse, csv, hashlib, html, io, json, os, re, subprocess, sys
 from pathlib import Path
+from note_ratchet import check_notes
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "0-data" / "1830"
@@ -43,6 +45,8 @@ ap.add_argument("--export", default=os.environ.get("ACCEPTED_EXPORT"))
 ap.add_argument("--wiki", default=os.environ.get("ACCEPTED_WIKI"))
 ap.add_argument("--pipeline", default=os.environ.get("ACCEPTED_PIPELINE"))
 ap.add_argument("--method", default=os.environ.get("ACCEPTED_METHOD"))
+ap.add_argument("--live", default=os.environ.get("ACCEPTED_LIVE", "origin/main"),
+                help="previous live reader commit for the notes comparison (default origin/main)")
 opt = ap.parse_args()
 bad = []
 say = lambda x: bad.append(x) or print("FAIL", x)
@@ -238,6 +242,20 @@ elif wiki:
             say(f"wiki {c[:8]}: does not record the notes table's checksum {h[:8]} in full")
         else:
             print(f"{nt['label']}: {h[:8]}, recorded in full in wiki {c[:8]}")
+
+
+# Compare with the live reader, independent of the export and of the last full run.
+previous = git(ROOT, "rev-parse", "--verify", "--end-of-options", opt.live + "^{commit}")
+if previous.returncode:
+    say("cannot resolve previous live reader for the notes comparison")
+else:
+    base = previous.stdout.decode().strip()
+    prior = git(ROOT, "show", base + ":0-data/1830/notes/notes-1830.tsv")
+    if prior.returncode or not f.is_file():
+        say("cannot read both notes tables for the comparison")
+    else:
+        print(f"Previous live reader for notes: {base}")
+        check_notes(prior.stdout, f.read_bytes(), say)
 
 
 def wiki_file(commit, name, want, what):
