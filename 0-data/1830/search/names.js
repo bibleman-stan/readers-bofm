@@ -93,11 +93,13 @@ const makeNames=(()=>{
         // An adjective printed with a capital directly before the name, that belongs to it in the parse ("Holy Ghost",
         // where only "Ghost" is tagged as a name): it is shown with the name and is no name itself. The capital is what
         // tells a part of the name from any adjective ("whole Palestina", "more Bible", "same God" on UD75), so the first
-        // word of a verse, which has a capital anyway, does not count (ClWiki, 2027-01-01).
-        const p=w?null:v.tokens[t.i-1];
-        if(p&&p.pos==='ADJ'&&p.rel==='amod'&&p.parent===t&&p.w===t.w-1&&p.w>0&&v.words[p.w]&&/^\p{Lu}/u.test(p.form)){
-          if(!e.before)e.before=new Map();const kb=fold(p.form);let f=e.before.get(kb);if(!f)e.before.set(kb,f={n:0,forms:new Map()});
-          f.n++;f.forms.set(p.form,(f.forms.get(p.form)||0)+1)}
+        // word of a verse, which has a capital anyway, does not count (ClWiki, 2027-01-01). The capital is asked of the
+        // printed word, and the printed word is what is shown: the parse holds "All-powerful" (Jacob 2:5) in two parts,
+        // and the part that hangs on the name is "powerful" (CodWiki, 2027-01-01).
+        const p=w?null:v.tokens[t.i-1],at=p&&v.words[p.w],pf=at&&typeof v.text==='string'?clean(v.text.slice(at.start,at.end)):p&&p.form;
+        if(p&&p.pos==='ADJ'&&p.rel==='amod'&&p.parent===t&&p.w===t.w-1&&p.w>0&&at&&/^\p{Lu}/u.test(pf)){
+          if(!e.before)e.before=new Map();const kb=fold(pf);let f=e.before.get(kb);if(!f)e.before.set(kb,f={n:0,forms:new Map()});
+          f.n++;f.forms.set(pf,(f.forms.get(pf)||0)+1)}
         if(e.vi[e.vi.length-1]!==vi)e.vi.push(vi);
         e.ch.set(c.i,(e.ch.get(c.i)||0)+1);
         let a=e.wv.get(vi);if(!a)e.wv.set(vi,a=new Set());a.add(t.w);

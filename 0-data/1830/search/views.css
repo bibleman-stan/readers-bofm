@@ -45,7 +45,11 @@
 .strip .ticks rect{fill:var(--blue)}
 .strip .zone{fill:transparent}.strip .zone:hover{fill:color-mix(in srgb,var(--gold) 55%,transparent)}
 .strip-names{display:flex;font-size:11.5px;color:var(--muted);margin-top:-16px;pointer-events:none;position:relative}
-.strip-names span{overflow:hidden;white-space:nowrap;text-align:center;flex:none}
+.strip-names span{overflow:hidden;white-space:nowrap;flex:none}
+/* A book's name that does not fit over its part of the strip is left out, not cut ("Ethe" on a phone): the name wraps to a
+   second line, which is hidden. The ::before is what it wraps away from. */
+.strip-names span{display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;height:1.5em;line-height:1.5}
+.strip-names span::before{content:"";width:0;height:1.5em}
 .strip-say{margin:4px 0 0;font-size:13.5px;color:var(--ink);min-height:1.4em}
 
 /* The sentence drawn */
@@ -746,8 +750,15 @@ mark.rv-w[data-l]::before{content:attr(data-l);display:inline-block;min-width:1.
 .nm-table.nm-one tr{grid-template-columns:minmax(0,1fr) 4.8em 6.8em 3.4em}
 .nm-table th,.nm-table td{border-bottom:0}
 .nm-table:not(.nm-one) tr>:nth-child(3){display:none}
-.nm-table th:first-child{position:static;background:none;overflow:hidden;text-overflow:ellipsis}
+.nm-table th:first-child{position:static;background:none;white-space:normal}
+.nm-table .nm-as{display:block}
 .nm-table .nm-where{grid-column:1/-1;min-width:0;width:auto;padding-bottom:6px}
+}
+/* On the narrowest phones a name would have a quarter of the row and be cut ("Lamanit…"): the place where it first stands
+   gives its room to the name. The name's own page has it. */
+@media(max-width:359px){
+.nm-table:not(.nm-one) tr{grid-template-columns:minmax(0,1fr) 3.8em}
+.nm-table:not(.nm-one) tr>:nth-child(4){display:none}
 }
 /* Word pairs (pairs.js). Its tables, strips and axis are those of Names; these are its own parts. */
 .wp-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
