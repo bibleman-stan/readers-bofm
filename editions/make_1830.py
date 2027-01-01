@@ -26,7 +26,7 @@ import sentence_caps    # capitals that only open a sentence
 import modern_words    # the word lists for Modern, and the verse-by-verse choices
 
 PINNED = "c73850534e5731e7aa16477aa9fa2dd0e37ae6f881d1a11db7e888b3e807f7fb"
-PARSE_PINNED = "9564830756d7586a328d13fac4e61d2be8269f968b9f35d9fe47e6337606093f"
+PARSE_PINNED = "798090aff61a23fd83c6ea4745d97b256049cc9305a79c47d199d2caa576c130"
 DATA = Path(__file__).resolve().parents[1] / "0-data" / "1830"
 OUT = DATA / "pages"
 FORWARD = DATA / "forward"    # served at /1830/, the Analysis address until F201 (Stan, 2026-12-30)

@@ -138689,8 +138689,8 @@ word	book	verse	form	break	by	opens
 138688	Alma	30:22	do	0	none	
 138689	Alma	30:22	ye	0	none	
 138690	Alma	30:22	go	0	none	
-138691	Alma	30:22	about	1	cola_nasselqvist	
-138692	Alma	30:22	perverting	0	none	
+138691	Alma	30:22	about	0	none	
+138692	Alma	30:22	perverting	1	cola_nasselqvist	
 138693	Alma	30:22	the	0	none	
 138694	Alma	30:22	ways	0	none	
 138695	Alma	30:22	of	0	none	
@@ -139731,7 +139731,7 @@ word	book	verse	form	break	by	opens
 139730	Alma	30:45	ye	0	none	
 139731	Alma	30:45	go	0	none	
 139732	Alma	30:45	about	0	none	
-139733	Alma	30:45	leading	0	none	
+139733	Alma	30:45	leading	1	cola_nasselqvist	
 139734	Alma	30:45	away	0	none	
 139735	Alma	30:45	the	0	none	
 139736	Alma	30:45	hearts	0	none	
@@ -155482,12 +155482,12 @@ word	book	verse	form	break	by	opens
 155481	Alma	43:19	the	0	none	
 155482	Alma	43:19	Lamanites	0	none	
 155483	Alma	43:19	saw	0	none	
-155484	Alma	43:19	that	1	cola_nasselqvist	
+155484	Alma	43:19	that	0	none	
 155485	Alma	43:19	the	0	none	
 155486	Alma	43:19	people	0	none	
 155487	Alma	43:19	of	0	none	
 155488	Alma	43:19	Nephi	0	none	
-155489	Alma	43:19	or	0	none	
+155489	Alma	43:19	or	1	cola_nasselqvist	
 155490	Alma	43:19	that	0	none	
 155491	Alma	43:19	Moroni	0	none	
 155492	Alma	43:19	had	0	none	
@@ -155505,11 +155505,11 @@ word	book	verse	form	break	by	opens
 155504	Alma	43:19	and	0	none	
 155505	Alma	43:19	also	0	none	
 155506	Alma	43:19	shields	0	none	
-155507	Alma	43:19	to	1	cola_nasselqvist	
+155507	Alma	43:19	to	0	none	
 155508	Alma	43:19	defend	0	none	
 155509	Alma	43:19	their	0	none	
 155510	Alma	43:19	heads	0	none	
-155511	Alma	43:19	and	0	none	
+155511	Alma	43:19	and	1	cola_nasselqvist	
 155512	Alma	43:19	also	0	none	
 155513	Alma	43:19	they	0	none	
 155514	Alma	43:19	were	0	none	
@@ -206916,7 +206916,7 @@ word	book	verse	form	break	by	opens
 206915	3 Nephi	2:3	did	0	none	
 206916	3 Nephi	2:3	go	0	none	
 206917	3 Nephi	2:3	about	0	none	
-206918	3 Nephi	2:3	leading	0	none	
+206918	3 Nephi	2:3	leading	1	cola_nasselqvist	
 206919	3 Nephi	2:3	away	0	none	
 206920	3 Nephi	2:3	the	0	none	
 206921	3 Nephi	2:3	hearts	0	none	
