@@ -6,7 +6,7 @@
 # Exit 0 only if every test passed; a test that could not run, or ran out of time, is a failure, never a pass.
 # SHORT=1 bash tests/run.sh ...: the short run, for a release that changes only text, notes, lines or word swaps (rule 2 of
 # atu-method reviews/2026-12-28-release-pace/README.md). It starts only if tests/short_gate.sh lets the release through
-# against old (the guard, the rebuild comparison, the accepted content), and leaves out the tests named in SHORT_SKIPS.
+# (guard against SHORT_BASE, notes against old), and leaves out the tests named in SHORT_SKIPS.
 set -uo pipefail
 here=$(git rev-parse --show-toplevel); T="$here/tests"
 new=${1:-.}; old=${2:-origin/main}; W=${3:-$(mktemp -d)}
@@ -27,7 +27,7 @@ if [ "${SHORT:-}" = 1 ]; then
   # the guard's base is the last release with a full run (SHORT_BASE); old stays the live release the update starts from.
   # After a short release they differ: name SHORT_BASE then (CodBM, 2026-12-29)
   base=${SHORT_BASE:-$old}; echo "SHORT RUN: the last release with a full run, $base; the live release, $old"
-  bash "$T/short_gate.sh" "$base" "$newref" "$W" || exit 1
+  bash "$T/short_gate.sh" "$base" "$newref" "$W" "$old" || exit 1
   echo "SHORT RUN: leaving out $SHORT_SKIPS"; fi
 echo "work folder $W; new $new ($(git -C "$here" rev-parse --short "$newref")); old $old ($(git -C "$here" rev-parse --short "$old"))"
 
